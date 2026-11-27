@@ -1,0 +1,38 @@
+// abi_probe.fl -- 测 FLINT_CHAN 的指针算术步进 / int 宽度 / int_64 数组（一次性实验）
+// 目的：gpu_probe.fl 读 PDH_FMT_COUNTERVALUE_ITEM 时需要对「第 i 项 + 项内偏移」做字节定位，
+//       而 FLC 的 int* 加法按几字节步进没有明文（候选记录只说过 int 数组元素 4 字节步进）。
+// 已知边界：int*/struct* 指针不能直接 print（E-LIM-9CEC），只能转 int_64 后打印。
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+
+int main() {
+  int *p;
+  int *q;
+  int *r;
+  int iarr[4];
+  int_64 larr[4];
+  int_64 a;
+  int_64 b;
+
+  p = VirtualAlloc(0, 64, 0x3000, 4);
+  if (p == 0) { print(["alloc failed\n"]); return 1; }
+  q = p + 1;
+  r = p + 4;
+
+  a = p;
+  print(["p addr low part ok?  a=", a, "\n"]);
+  b = q;
+  print(["q-p = ", b - a, " bytes (int* +1)\n"]);
+  b = r;
+  print(["r-p = ", b - a, " bytes (int* +4)\n"]);
+
+  iarr[0] = 111;
+  iarr[1] = 222;
+  larr[0] = 111;
+  larr[1] = 222;
+  print(["iarr[0]=", iarr[0], " iarr[1]=", iarr[1], "\n"]);
+  print(["larr[0]=", larr[0], " larr[1]=", larr[1], "\n"]);
+
+  a = 1234567890123;
+  print(["int_64 big=", a, "\n"]);
+  return 0;
+}

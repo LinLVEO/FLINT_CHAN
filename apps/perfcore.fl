@@ -1,0 +1,806 @@
+// perfcore.fl -- FLINT_CHAN 写的进程级采样引擎（DSH 性能侦测台的核心引擎）
+//
+// 干什么：直接问 Windows 要**单个进程**的 CPU / 内存 / 句柄 / 线程 / 父 PID，
+//   按固定间隔差分算每进程 CPU 百分比，写成一份 JSON 给两个消费者：
+//     · 浮窗 perffloat.exe（FLGUI，读同一个文件）
+//     · DSH 插件 dsh-perf（host.js 读同一个文件，或 spawn 一次 --once）
+//
+// 为什么用 FLC 自己写：进程级数据要么走 WMI/PDH（起 COM、慢、口径含糊），
+//   要么直接 toolhelp32 + psapi（快、准、可解释）。后者是一次 system call 的事，
+//   不需要 C# 桥也不需要子进程 —— 这正是 FLC 擅长的：直接声明 api 打 Win32。
+//
+// 用法：
+//   perfcore.exe                        采一次，JSON 打到 stdout
+//   perfcore.exe -once                  同上
+//   perfcore.exe -watch 1000 PATH       每 1000ms 采一次，覆盖写 PATH（给浮窗/插件读）
+//   perfcore.exe -watch 1000 PATH 20    同上，采 20 轮后退出（自检用）
+//
+// 输出 JSON（单行）：
+//   {"ts":<tick>,"wall_ms":1000,"n":181,"self_pid":1234,
+//    "list":[{"pid":4,"ppid":0,"cpu":3,"ws":102400,"priv":2048,"h":12,"th":298,"name":"System"},...]}
+//   cpu = 上一采样区间内占用**单核**的百分比（0..100，四舍五入）
+//   ws/priv = KB；h = 句柄数；th = 线程数
+//
+// 已实测的三个硬事实（2026-11-27，apps/perf_probe.fl 探针）：
+//   · sizeof(PROCESSENTRY32)=304，工具链枚举 181 个进程、名字正确
+//   · sizeof(PROCESS_MEMORY_COUNTERS_EX)=80（SIZE_T 是 8 字节，写窄了 mem_ok=0）
+//   · GetProcessTimes 的 100ns 计数用低 32 位做 1s 差分足够（429 秒才绕回一次）
+// ===== 硬件桥（HwBridge.dll = C# 的 LibreHardwareMonitor 编成的原生 DLL）=====
+// 模块名必须写**裸名 HwBridge**：写 "HwBridge.dll" 字符串时 hoist_apis 不认（它只前移
+// 「api 后跟标识符」的声明）⇒ 一旦触发 print 注入就报「api 声明必须放在文件最顶部」。
+// 产物目录必须有 HwBridge.dll（已复制到 E:\dsh-plugins\perf-engine\）。
+// CPU 温度/功耗走 Ring0（WinRing0+MSR）⇒ 不提权时这三项拿不到，GPU 仍可用。
+api HwBridge int hw_init();
+api HwBridge int hw_snap64(int);
+api HwBridge int hw_status();
+api HwBridge int hw_ready();
+api kernel32 int MultiByteToWideChar(int, int, ptr, int, ptr, int);
+api kernel32 int GetModuleFileNameA(int, int, int);
+api kernel32 int WideCharToMultiByte(int, int, ptr, int, ptr, int, ptr, ptr);
+api pdh int PdhOpenQueryA(int, int, int);
+api pdh int PdhAddEnglishCounterA(int, int, int, int);
+api pdh int PdhCollectQueryData(int);
+api pdh int PdhGetFormattedCounterValue(int, int, int, int);
+api pdh int PdhCloseQuery(int);
+api pdh int PdhGetFormattedCounterArrayA(int, int, int, int, ptr);
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+api kernel32 ptr CreateToolhelp32Snapshot(int, int);
+api kernel32 int Process32First(ptr, ptr);
+api kernel32 int Process32Next(ptr, ptr);
+api kernel32 ptr OpenProcess(int, int, int);
+api kernel32 int CloseHandle(int);
+api kernel32 int GetProcessTimes(ptr, ptr, ptr, ptr, ptr);
+api kernel32 int GetProcessHandleCount(ptr, ptr);
+api kernel32 int GetTickCount();
+api kernel32 int GetCurrentProcessId();
+api kernel32 int Sleep(int);
+api kernel32 int CreateDirectoryA(int, int);
+api psapi int GetProcessMemoryInfo(ptr, ptr, int);
+// —— 系统级（搬自 apps/m2_float/hw.fl 的零依赖部分：纯 kernel32，不碰 ADL / WinRing0 / HwBridge）——
+api kernel32 int GetSystemTimes(int, int, int);
+api kernel32 int GlobalMemoryStatusEx(int);
+api kernel32 int GetDiskFreeSpaceA(int, int, int, int, int);
+api kernel32 int GetActiveProcessorCount(int);
+
+include "io_lib.fl"
+include "dstr_lib.fl"
+include "str_lib.fl"
+
+// x64 PROCESSENTRY32 = 304 字节
+struct PE32 {
+  int dwSize;
+  int cntUsage;
+  int pid;
+  int pad0;
+  int heapLo;
+  int heapHi;
+  int modId;
+  int cntThreads;
+  int ppid;
+  int priBase;
+  int flags;
+  char exe[260];
+}
+
+// x64 PROCESS_MEMORY_COUNTERS_EX = 80 字节：2 个 DWORD + 9 个 SIZE_T(8)
+struct PMC {  int cb;
+  int pageFaultCount;
+  int wsPeakLo;
+  int wsPeakHi;
+  int wsLo;
+  int wsHi;
+  int qPeakPagedLo;
+  int qPeakPagedHi;
+  int qPagedLo;
+  int qPagedHi;
+  int qPeakNonLo;
+  int qPeakNonHi;
+  int qNonLo;
+  int qNonHi;
+  int pfLo;
+  int pfHi;
+  int pfPeakLo;
+  int pfPeakHi;
+  int privLo;
+  int privHi;
+}
+
+// FILETIME：GetSystemTimes 三份（idle/kernel/user）都用它，只取低 32 位做差分
+struct FT {
+  int lo;
+  int hi;
+}
+
+// MEMORYSTATUSEX = 64 字节。布局（照 apps\m2_float\hw.fl 的实测口径）：
+//   f0=dwLength f1=dwMemoryLoad f2/f3=ullTotalPhys(低/高) f4/f5=ullAvailPhys …
+struct MEM {
+  int f0; int f1; int f2; int f3; int f4; int f5; int f6; int f7;
+  int f8; int f9; int f10; int f11; int f12; int f13; int f14; int f15;
+}
+
+int MAXPROC = 512;
+int NAMECAP = 64;
+
+// 追加一个整数（走 dstr）
+// ---- 硬件桥：CPU/GPU 温度·占用·频率·功耗·FPS（全部 ×1000 定点整数）----
+// 数据槽（hw_snap64 填 int b[24]，FLC 的 int 是 8 字节槽 ⇒ 必须用 64 版不是 hw_snap）：
+//   b[0..3]  cpu temp/load/clock/pwr    b[4..8] gpu temp/load/memu/memt/pwr
+//   b[13] fps   b[14] fps_low   b[20] sys_pwr（cpu+gpu+45 底噪）
+//   b[22] 有效位掩码   b[23] 低8状态 + 中16序号 + 高8样本数
+int hw_ok = 0;
+int hw_tried = 0;
+
+// 取掩码第 k 位。⚠️ 位运算在本编译器上不可靠（m2_float 实测）⇒ 用无符号除法 + 取模拆位。
+int hw_bit(int mask, int k) {
+  uint_32 m = 0;
+  uint_32 d = 1;
+  int i = 0;
+  m = mask;
+  while (i < k) {
+    d = d * 2;
+    i = i + 1;
+  }
+  return (m / d) % 2;
+}
+
+// 采一次硬件快照；返回 1 = 桥可用并已填 b
+int hw_sample(int *b) {
+  int i = 0;
+  int rc = 0;
+  // ⚠️ 槽宽错位（2026-11-27 实测，比 stitch.fl 的记录更新）：HwBridge 按 **8 字节槽**写 24 个值，
+  //    而本版 FLINT 的 int b[N] 按 **4 字节步进** ⇒ 桥的第 k 个值落在 FLC 的 b[2k]。
+  //    三处独立印证：b[2]=13863（CPU 13.9%）、b[8]=38000（GPU 38°C）、b[20]=60000（整机 60W=cpu+gpu+45 底噪）。
+  if (hw_tried == 0) {
+    hw_tried = 1;
+    rc = hw_init();
+    if (rc >= 0) { hw_ok = 1; }
+  }
+  if (hw_ok == 0) { return 0; }
+  while (i < 48) {
+    b[i] = 0;
+    i = i + 1;
+  }
+  rc = hw_snap64(b);
+  if (rc < 0) { return 0; }
+  return 1;
+}
+
+// 简易十进制解析（参数用）；非数字返回 dflt
+int my_atoi(char *s, int dflt) {
+  int v = 0;
+  int i = 0;
+  int neg = 0;
+  if (s == 0) { return dflt; }
+  if (s[0] == 0) { return dflt; }
+  if (s[0] == 45) { neg = 1; i = 1; }
+  while (s[i] != 0) {
+    if (s[i] < 48) { return dflt; }
+    if (s[i] > 57) { return dflt; }
+    v = v * 10 + (s[i] - 48);
+    i = i + 1;
+  }
+  if (neg == 1) { return -v; }
+  return v;
+}
+
+int addint(struct Str *s, int v) {
+  std::str_addint(s, v);
+  return 0;
+}
+
+// ---- paths: derive everything from the exe location, never from a fixed drive ----
+// Released plugin must run from any install directory, so <plugin>\tmp is computed as
+// "<dir of this exe>\..\tmp". GetModuleFileNameA gives the exe path without relying on cwd.
+char g_tmp[600];
+
+int cat2(char *dst, char *a, char *b) {
+  int i = 0;
+  int j = 0;
+  while (a[i] != 0) { dst[i] = a[i]; i = i + 1; }
+  while (b[j] != 0) { dst[i] = b[j]; i = i + 1; j = j + 1; }
+  dst[i] = 0;
+  return i;
+}
+
+// 1 = ok; 0 = fall back to a cwd-relative path
+int setup_paths() {
+  char exe[600];
+  int n = 0;
+  int i = 0;
+  int k = 0;
+  n = GetModuleFileNameA(0, &exe[0], 560);
+  if (n <= 0) { return 0; }
+  i = n - 1;
+  while (i > 0) {
+    if (exe[i] == 92) { break; }
+    i = i - 1;
+  }
+  if (i <= 0) { return 0; }
+  exe[i + 1] = 0;
+  k = cat2(&g_tmp[0], &exe[0], "..\\tmp\\");
+  return k;
+}
+
+// ANSI (GBK on Chinese Windows) -> UTF-8.
+// Process32Next returns szExeFile as ANSI bytes. Writing those bytes into a UTF-8 JSON
+// document produces mojibake (measured: a launcher exe with a Chinese name showed up as
+// "DSH-???L ???.exe" while pure-ASCII names looked fine). Returns bytes written, 0 on failure.
+int ansi_to_utf8(int *dst, int cap, int *src) {
+  int wbuf[1024];
+  int n = 0;
+  int m = 0;
+  n = MultiByteToWideChar(0, 0, src, -1, &wbuf[0], 1024);
+  if (n <= 0) { return 0; }
+  m = WideCharToMultiByte(65001, 0, &wbuf[0], -1, dst, cap, 0, 0);
+  if (m <= 0) { return 0; }
+  return m - 1;
+}
+
+
+// ---- GPU dedicated VRAM via PDH (single-value path, cross-machine) ----
+// Why single-value: PdhGetFormattedCounterArray / PdhExpandWildcardPath crash with
+// ACCESS_VIOLATION on some Windows installs (reproduced outside FLC too), so the array
+// route is unusable there. PdhGetFormattedCounterValue is stable but needs a full
+// instance name, and a wildcard name silently yields 0 when several adapters exist.
+// => try candidates in order and KEEP THE FIRST ONE THAT ACTUALLY READS A VALUE.
+struct PDHV {
+  int status;
+  int pad;
+  double val;
+}
+int *g_gpuq;
+int *g_gpumem;
+int g_gpuck = 0;
+// GPU 利用率（2026-11-27 并入）：一条 \GPU Engine(*engtype_3D)\Utilization Percentage 的
+// 数组式读数一次拿全部实例的值求和（本机 100 项），不需要枚举实例名/句柄数组，
+// 也就不需要为这点活带一个 .NET 子进程（试过 10MB 的探针，已删）。
+int *g_ubuf;
+int g_usize = 0;
+int g_utillast = 0;
+int g_gpudbg = 0;
+int g_gpudbg2 = 0;
+int g_gpudbg3 = 0;
+char g_gpuconf[600];
+
+// 1 = this counter path reads a positive value right now; 0 = try the next one
+int gpu_try_path(char *path) {
+  int *hc;
+  int rc;
+  int t2 = 0;
+  struct PDHV v;
+  hc = 0;
+  rc = PdhAddEnglishCounterA(g_gpuq, path, 0, &hc);
+  if (rc != 0) { return 0; }
+  PdhCollectQueryData(g_gpuq);
+  Sleep(120);
+  PdhCollectQueryData(g_gpuq);
+  v.status = 0;
+  v.pad = 0;
+  v.val = 0.0;
+  rc = PdhGetFormattedCounterValue(hc, 0x200, &t2, &v);
+  if (rc != 0) { return 0; }
+  if (v.val <= 0.0) { return 0; }
+  g_gpumem = hc;
+  return 1;
+}
+
+int gpu_init() {
+  int rc = 0;
+  int n = 0;
+  int i = 0;
+  char pConf[700];
+  if (g_gpuck != 0) { return 1; }
+  setup_paths();
+  rc = PdhOpenQueryA(0, 0, &g_gpuq);
+  g_gpudbg = rc;
+  if (rc != 0) { return 0; }
+  // candidate 1: path discovered by the plugin (tmp\gpu-counter.txt)
+  cat2(&pConf[0], &g_tmp[0], "gpu-counter.txt");
+  n = std::file_read(&pConf[0], &g_gpuconf[0], 560);
+  if (n > 0) {
+    while (i < n) {
+      if (g_gpuconf[i] == 13) { g_gpuconf[i] = 0; break; }
+      if (g_gpuconf[i] == 10) { g_gpuconf[i] = 0; break; }
+      i = i + 1;
+    }
+    if (i >= n) { g_gpuconf[n] = 0; }
+    if (g_gpuconf[0] != 0) {
+      g_gpudbg3 = gpu_try_path(&g_gpuconf[0]);
+      if (g_gpudbg3 == 1) { g_gpuck = 1; return 1; }
+    }
+  }
+  // candidate 2: wildcard (works when the machine has exactly one adapter)
+  g_gpudbg2 = gpu_try_path("\\GPU Adapter Memory(*)\\Dedicated Usage");
+  if (g_gpudbg2 == 1) { g_gpuck = 1; return 1; }
+  // candidate 3: common adapter LUIDs (machine specific, last resort)
+  if (gpu_try_path("\\GPU Adapter Memory(luid_0x00000000_0x0000FAB2_phys_0)\\Dedicated Usage") == 1) { g_gpuck = 1; return 1; }
+  if (gpu_try_path("\\GPU Adapter Memory(luid_0x00000000_0x00012E1F_phys_0)\\Dedicated Usage") == 1) { g_gpuck = 1; return 1; }
+  return 0;
+}
+
+// MB; 0 = unavailable
+int gpu_mem_mb() {
+  struct PDHV v;
+  int t2 = 0;
+  int rc = 0;
+  if (g_gpuck == 0) { return 0; }
+  PdhCollectQueryData(g_gpuq);
+  v.status = 0;
+  v.pad = 0;
+  v.val = 0.0;
+  rc = PdhGetFormattedCounterValue(g_gpumem, 0x200, &t2, &v);
+  if (rc != 0) { return 0; }
+  return to_int(v.val / 1048576);
+}
+
+// GPU 利用率（整数百分比 = 所有 engtype_3D 引擎求和，口径同 typeperf / 任务管理器）。
+//
+// 为什么用**独立 query**：并进 perfcore 的第一版复用了引擎自己的 g_gpuq（那条 query 每轮
+// 都被 gpu_mem_mb collect 一次，且我加了「距上次 collect <300ms 就跳过」的条件），
+// 运行时在 PDH 调用处**阻塞挂死**（二分确认：不调用该函数则引擎正常出数）。
+// 换成「独立 open → add → collect → sleep → collect → close」，与已验证的独立探针
+// （apps\gpu_watch.fl）形态完全一致，稳。
+//
+// 数组式 PDH 三个坑（全部实测）：
+//   ① 第一步必须传 0 只收长度；传 &buf 会被当成缓冲区写 → ACCESS_VIOLATION
+//   ② 第二步传 buf **本身**，不能再加 &（多一层间接同样崩）
+//   ③ FLC 的指针按**字节**步进（abi_probe.fl 实测 int* +1 = 1 字节）：
+//      项固定 24 字节，union 的 double 在项内偏移 16（szName 8 + CStatus 4 + pad 4）
+int gpu_util_fresh() {
+  int *q2;
+  int *hc;
+  int rc = 0;
+  int size = 0;
+  int count = 0;
+  int i = 0;
+  int *p;
+  double *dp;
+  double v = 0.0;
+  double total = 0.0;
+  q2 = 0;
+  hc = 0;
+  rc = PdhOpenQueryA(0, 0, &q2);
+  if (rc != 0) { return 0; }
+  rc = PdhAddEnglishCounterA(q2, "\\GPU Engine(*engtype_3D)\\Utilization Percentage", 0, &hc);
+  if (rc != 0) { PdhCloseQuery(q2); return 0; }
+  PdhCollectQueryData(q2);
+  Sleep(120);
+  PdhCollectQueryData(q2);
+  size = 0;
+  count = 0;
+  rc = PdhGetFormattedCounterArrayA(hc, 0x200, &size, &count, 0);
+  if (size > 0 && count > 0) {
+    if (size > g_usize) {
+      g_ubuf = VirtualAlloc(0, size + 64, 0x3000, 4);
+      if (g_ubuf == 0) { PdhCloseQuery(q2); return 0; }
+      g_usize = size;
+    }
+    rc = PdhGetFormattedCounterArrayA(hc, 0x200, &size, &count, g_ubuf);
+    if (rc == 0) {
+      while (i < count) {
+        p = g_ubuf + i * 24 + 16;
+        dp = p;
+        v = dp[0];
+        if (v > 0.0 && v < 100000.0) { total = total + v; }
+        i = i + 1;
+      }
+    }
+  }
+  PdhCloseQuery(q2);
+  return to_int(total);
+}
+
+// 追加 JSON 字符串（做最小转义：双引号/反斜杠/控制字符 -> 下划线）
+int addjstr(struct Str *s, char *src, int maxc) {
+  int i = 0;
+  int c = 0;
+  std::str_addc(s, 34);
+  while (i < maxc) {
+    c = src[i];
+    if (c == 0) { break; }
+    if (c == 34 || c == 92 || c < 32) { c = 95; }
+    std::str_addc(s, c);
+    i = i + 1;
+  }
+  std::str_addc(s, 34);
+  return i;
+}
+
+// 采一轮：填 pids/ticks/ws/priv/hnd/thr/ppid/names，返回进程数
+int scan_all(int *pids, int *ticks, int *ws, int *priv, int *hnd, int *thr, int *ppid,
+             char *names, int namestep) {
+  struct PE32 pe;
+  struct PMC pm;
+  int n = 0;
+  int i = 0;
+  int k = 0;
+  int got = 0;
+  int *h = 0;
+
+  int *snap = CreateToolhelp32Snapshot(2, 0);
+  if (snap == 0) { return 0; }
+  pe.dwSize = sizeof(struct PE32);
+  got = Process32First(snap, &pe);
+  while (got != 0) {
+    if (n < MAXPROC) {
+      pids[n] = pe.pid;
+      ppid[n] = pe.ppid;
+      thr[n] = pe.cntThreads;
+      ticks[n] = 0;
+      ws[n] = 0;
+      priv[n] = 0;
+      hnd[n] = 0;
+      // name: ANSI -> UTF-8 (skip and fall back to raw bytes on failure)
+      k = ansi_to_utf8(&names[n * namestep], namestep, &pe.exe[0]);
+      if (k <= 0) {
+        k = 0;
+        while (k < namestep - 1) {
+          if (pe.exe[k] == 0) { break; }
+          names[n * namestep + k] = pe.exe[k];
+          k = k + 1;
+        }
+        names[n * namestep + k] = 0;
+      }
+
+      // 每进程指标：QUERY_LIMITED_INFORMATION 打不开的（系统进程/受保护）留 0
+      if (pe.pid > 0) {
+        h = OpenProcess(0x1000, 0, pe.pid);
+        if (h == 0) { h = OpenProcess(0x0400, 0, pe.pid); }
+        if (h != 0) {
+          int tk[2];
+          int tu[2];
+          int tc[2];
+          int te[2];
+          int hc = 0;
+          GetProcessTimes(h, &tc[0], &te[0], &tk[0], &tu[0]);
+          ticks[n] = tk[0] + tu[0];
+          if (GetProcessHandleCount(h, &hc) != 0) { hnd[n] = hc; }
+          pm.cb = sizeof(struct PMC);
+          if (GetProcessMemoryInfo(h, &pm, sizeof(struct PMC)) != 0) {
+            ws[n] = pm.wsLo / 1024;
+            priv[n] = pm.privLo / 1024;
+          }
+          CloseHandle(h);
+        }
+      }
+      n = n + 1;
+    }
+    got = Process32Next(snap, &pe);
+  }
+  CloseHandle(snap);
+  return n;
+}
+
+// 在上一轮里按 pid 找下标；找不到 -1
+int find_pid(int *pids, int n, int pid) {
+  int i = 0;
+  while (i < n) {
+    if (pids[i] == pid) { return i; }
+    i = i + 1;
+  }
+  return -1;
+}
+
+// 读一个整数文件（不存在/非法 -> dflt）
+int read_int_file(char *path, int dflt) {
+  char buf[32];
+  int got = std::file_read(path, &buf[0], 31);
+  if (got <= 0) { return dflt; }
+  buf[got] = 0;
+  return my_atoi(&buf[0], dflt);
+}
+
+int main() {
+  // 开关文件（FLC 的 main 不吃 argv —— 这是 m2_float 用惯的那条路）
+  //   <DIR>\watch.on     存在 => 持续采样并覆盖写 <DIR>\out\procs.json
+  //   <DIR>\interval.txt 采样间隔毫秒（默认 1000，最小 200）
+  //   <DIR>\rounds.txt   采多少轮后退出（默认 0 = 不限；自检用）
+  int watch = 0;
+  int interval = 1000;
+  int maxrounds = 0;
+  int i = 0;
+  int r = 0;
+  int n = 0;
+  int pn = 0;
+  int t0 = 0;
+  int t1 = 0;
+  int wall = 0;
+  int d = 0;
+  int cpu = 0;
+  int cpum = 0;
+  int selfpid = 0;
+  int selfcpu = 0;
+  int prev_ts = 0;
+  int dt = 0;
+  // 系统级：CPU 时间差分 + 内存/磁盘快照
+  struct FT ci;
+  struct FT ck;
+  struct FT cu;
+  struct FT pi0;
+  struct FT pk0;
+  struct FT pu0;
+  struct MEM mm;
+  int di = 0;
+  int dk = 0;
+  int du = 0;
+  int stot = 0;
+  uint_32 udi = 0;
+  uint_32 udk = 0;
+  uint_32 udu = 0;
+  uint_32 ustot = 0;
+  int cpupct = 0;
+  int memload = 0;
+  int memtotalmb = 0;
+  int memavailmb = 0;
+  int spc = 0;
+  int bps = 0;
+  int dfree = 0;
+  int dtot = 0;
+  int diskfreemb = 0;
+  int disktotmb = 0;
+  int cores2 = 1;
+  uint_32 loPhys = 0;
+  uint_32 loAvail = 0;
+  int hwb[48];
+  int hwl = 0;
+  int emit = 1;
+  int gpumem = 0;
+  int gputil = 0;
+  int g_now = 0;
+  char pSnap[700];
+  char pFlag[700];
+  char pInt[700];
+  char pRounds[700];
+
+  setup_paths();
+  cat2(&pSnap[0], &g_tmp[0], "process-snapshot.json");
+  cat2(&pFlag[0], &g_tmp[0], "resident-mode.flag");
+  cat2(&pInt[0], &g_tmp[0], "sample-interval-ms.txt");
+  cat2(&pRounds[0], &g_tmp[0], "stop-after-rounds.txt");
+  if (std::file_exists(&pFlag[0]) > 0) { watch = 1; }
+  interval = read_int_file(&pInt[0], 1000);
+  maxrounds = read_int_file(&pRounds[0], 0);
+  if (interval < 200) { interval = 200; }
+
+  // ---- 静态缓冲（512 进程上限）----
+  int cur_pid[512];
+  int cur_tick[512];
+  int cur_ws[512];
+  int cur_priv[512];
+  int cur_hnd[512];
+  int cur_thr[512];
+  int cur_ppid[512];
+  char cur_name[512 * 64];
+  int pre_pid[512];
+  int pre_tick[512];
+  char pre_name[512 * 40];
+
+  struct Str js;
+  js.p = 0;
+  js.len = 0;
+  js.cap = 0;
+  std::str_init(&js, 0);
+
+  selfpid = GetCurrentProcessId();
+  // 目录就先建好一次（幂等）
+  if (watch == 1) {
+    CreateDirectoryA(&g_tmp[0], 0);
+  }
+
+  pn = 0;
+  while (1) {
+    r = r + 1;
+    t0 = GetTickCount();
+    n = scan_all(&cur_pid[0], &cur_tick[0], &cur_ws[0], &cur_priv[0], &cur_hnd[0],
+                 &cur_thr[0], &cur_ppid[0], &cur_name[0], 64);
+    t1 = GetTickCount();
+    wall = t1 - t0;
+    if (wall < 1) { wall = 1; }
+    // 差分的分母是**跨轮间隔**（上一次扫描结束 -> 这一次扫描结束），不是单次扫描耗时；
+    // 用错分母会把 CPU% 放大到荒谬值（实测：100% 的进程读成 9999）
+    dt = t1 - prev_ts;
+    if (dt < 1) { dt = 1; }
+        selfcpu = 0;
+    // 一次性模式（插件按需 spawn）：第一轮没有基线 ⇒ 不输出，只记基线；等 400ms 再采一轮
+    emit = 1;
+    if (watch == 0 && pn == 0) { emit = 0; }
+
+    // ---- 系统级（纯 kernel32；口径照 apps\m2_float\hw.fl 的零依赖部分）----
+    GetSystemTimes(&ci, &ck, &cu);
+    // 低 32 位会绕回（16 核约 27 秒一轮）⇒ 用**无符号**减法自然取模，别用有符号差分
+    udi = ci.lo - pi0.lo;
+    udk = ck.lo - pk0.lo;
+    udu = cu.lo - pu0.lo;
+    // kernel 时间**包含** idle ⇒ 总量 = kernel + user，忙 = 总量 - idle
+    ustot = udk + udu;
+    cpupct = 0;
+    if (pn > 0 && ustot > 100) {
+      // 分步除：ustot*100 会到 1.6e10，32 位直乘必溢出（精度 ±1%，够看）
+      int per = ustot / 100;
+      if (per < 1) { per = 1; }
+      cpupct = 100 - (udi / per);
+      if (cpupct < 0) { cpupct = 0; }
+      if (cpupct > 100) { cpupct = 100; }
+    }
+    pi0.lo = ci.lo;
+    pk0.lo = ck.lo;
+    pu0.lo = cu.lo;
+
+    mm.f0 = 64;
+    GlobalMemoryStatusEx(&mm);
+    memload = mm.f1;
+    // 低位字节可以 > 2^31（16GB 机的 TotalPhys 低位就是 42 亿）⇒ 必须用无符号，
+    // 否则低位变负数、总量算成 12.0GB（实测踩过：12210 vs 真值 16307）
+    loPhys = mm.f2;
+    loAvail = mm.f4;
+    memtotalmb = mm.f3 * 4096 + loPhys / 1048576;
+    memavailmb = mm.f5 * 4096 + loAvail / 1048576;
+
+    GetDiskFreeSpaceA("C:\\", &spc, &bps, &dfree, &dtot);
+    // 分步除：dfree*spc*bps 能到 9e9，32 位直乘必溢出（误差 < 4MB，够看）
+    diskfreemb = (dfree / 1024) * ((spc * bps) / 1024);
+    disktotmb = (dtot / 1024) * ((spc * bps) / 1024);
+    gpu_init();
+    cores2 = GetActiveProcessorCount(0xFFFF);
+    if (cores2 < 1) { cores2 = 1; }
+
+    // ---- 硬件桥（温度/频率/功耗/FPS；不提权时 CPU 三项为 0，GPU 仍可用）----
+    hwl = hw_sample(&hwb[0]);
+    gpumem = gpu_mem_mb();
+    // GPU 利用率按**时间**控制（固定 5 秒一次），不按轮数：
+    // 跑 perf_trace 时 interval 会降到 250ms，若按轮数就是每 1.25s 花 120ms（~10% 单核）；
+    // 按时间则自耗与采样频率解耦（1000ms 与 250ms 都是每 5 秒 120ms）。
+    g_now = GetTickCount();
+    if (g_utillast == 0 || g_now - g_utillast > 5000) {
+      gputil = gpu_util_fresh();
+      g_utillast = GetTickCount();
+    }
+
+    // ---- 拼 JSON ----
+    std::str_clear(&js);
+    std::str_add(&js, "{\"ts\":");
+    addint(&js, t1);
+    std::str_add(&js, ",\"wall_ms\":");
+    addint(&js, dt);
+    std::str_add(&js, ",\"scan_ms\":");
+    addint(&js, wall);
+    std::str_add(&js, ",\"n\":");
+    addint(&js, n);
+    std::str_add(&js, ",\"self_pid\":");
+    addint(&js, selfpid);
+    // 系统级：全机 CPU%、核数、内存占用、C 盘容量
+    std::str_add(&js, ",\"sys\":{\"cpu\":");
+    addint(&js, cpupct);
+    std::str_add(&js, ",\"cores\":");
+    addint(&js, cores2);
+    std::str_add(&js, ",\"mem_load\":");
+    addint(&js, memload);
+    std::str_add(&js, ",\"mem_total_mb\":");
+    addint(&js, memtotalmb);
+    std::str_add(&js, ",\"mem_avail_mb\":");
+    addint(&js, memavailmb);
+    std::str_add(&js, ",\"disk_c_free_mb\":");
+    addint(&js, diskfreemb);
+    std::str_add(&js, ",\"disk_c_total_mb\":");
+    addint(&js, disktotmb);
+    std::str_add(&js, "}");
+    // 硬件桥（×1000 定点；mask 的每一位标明该字段有效；0 = 拿不到）
+    std::str_add(&js, ",\"hw\":{\"ok\":");
+    addint(&js, hwl);
+    std::str_add(&js, ",\"cpu_temp\":");
+    addint(&js, hwb[0]);
+    std::str_add(&js, ",\"cpu_load\":");
+    addint(&js, hwb[2]);
+    std::str_add(&js, ",\"cpu_clock\":");
+    addint(&js, hwb[4]);
+    std::str_add(&js, ",\"cpu_pwr\":");
+    addint(&js, hwb[6]);
+    std::str_add(&js, ",\"gpu_temp\":");
+    addint(&js, hwb[8]);
+    std::str_add(&js, ",\"gpu_load\":");
+    addint(&js, hwb[10]);
+    std::str_add(&js, ",\"gpu_mem_used\":");
+    addint(&js, hwb[12]);
+    std::str_add(&js, ",\"gpu_mem_total\":");
+    addint(&js, hwb[14]);
+    std::str_add(&js, ",\"gpu_pwr\":");
+    addint(&js, hwb[16]);
+    std::str_add(&js, ",\"fps\":");
+    addint(&js, hwb[26]);
+    std::str_add(&js, ",\"fps_low\":");
+    addint(&js, hwb[28]);
+    std::str_add(&js, ",\"sys_pwr\":");
+    addint(&js, hwb[40]);
+    std::str_add(&js, ",\"mask\":");
+    addint(&js, hwb[44]);
+    std::str_add(&js, ",\"st\":");
+    addint(&js, hwb[46]);
+    std::str_add(&js, ",\"gpu_mem_mb\":");
+    addint(&js, gpumem);
+    std::str_add(&js, ",\"gpu_util\":");
+    addint(&js, gputil);
+    std::str_add(&js, ",\"gpu_dbg\":[");
+    addint(&js, g_gpudbg);
+    std::str_addc(&js, 44);
+    addint(&js, g_gpudbg2);
+    std::str_addc(&js, 44);
+    addint(&js, g_gpudbg3);
+    std::str_addc(&js, 44);
+    addint(&js, g_gpuck);
+    std::str_addc(&js, 93);
+    std::str_add(&js, "}");
+    std::str_add(&js, ",\"list\":[");
+
+    i = 0;
+    while (i < n) {
+      if (i > 0) { std::str_addc(&js, 44); }
+      std::str_add(&js, "{\"pid\":");
+      addint(&js, cur_pid[i]);
+      std::str_add(&js, ",\"ppid\":");
+      addint(&js, cur_ppid[i]);
+      std::str_add(&js, ",\"cpu\":");
+      cpu = 0;
+      cpum = 0;
+      d = 0;      if (pn > 0) {
+        int k = find_pid(&pre_pid[0], pn, cur_pid[i]);
+        if (k >= 0) {
+          d = cur_tick[i] - pre_tick[k];
+          if (d > 0) {
+            // d 是 100ns；dt ms 内满核 = dt*10000；百分比 = d*100/(dt*10000) = d/(dt*100)
+            cpu = d / (dt * 100);
+            cpum = d * 10 / dt;
+            if (cpu > 1600) { cpu = 1600; }
+            if (cpum > 1600000) { cpum = 1600000; }
+          }
+        }
+      }
+      addint(&js, cpu);
+      std::str_add(&js, ",\"cpum\":");
+      addint(&js, cpum);
+      if (cur_pid[i] == selfpid) { selfcpu = cpu; }
+      std::str_add(&js, ",\"ws\":");
+      addint(&js, cur_ws[i]);
+      std::str_add(&js, ",\"priv\":");
+      addint(&js, cur_priv[i]);
+      std::str_add(&js, ",\"h\":");
+      addint(&js, cur_hnd[i]);
+      std::str_add(&js, ",\"th\":");
+      addint(&js, cur_thr[i]);
+      std::str_add(&js, ",\"name\":");
+      addjstr(&js, &cur_name[i * 64], 64);
+      std::str_addc(&js, 125);
+      i = i + 1;
+    }
+    std::str_add(&js, "],\"self_cpu\":");
+    addint(&js, selfcpu);
+    std::str_add(&js, ",\"round\":");
+    addint(&js, r);
+    std::str_add(&js, "}\n");
+
+    // ---- 出数 ----
+    if (emit == 0) { } else if (watch == 1) {
+      std::file_write(&pSnap[0], std::str_s(&js), std::str_len(&js));
+    } else {
+      print([std::str_s(&js)]);
+    }
+
+    // ---- 把本轮存成上一轮（只留 pid/ticks，差分只需要这两个）----
+    i = 0;
+    while (i < n) {
+      pre_pid[i] = cur_pid[i];
+      pre_tick[i] = cur_tick[i];
+      i = i + 1;
+    }
+    pn = n;
+    prev_ts = t1;
+
+    if (maxrounds > 0 && r >= maxrounds) { break; }
+    if (watch == 1) {
+      Sleep(interval);
+    } else {
+      if (emit == 0) { Sleep(400); } else { break; }
+    }
+  }
+  std::str_free(&js);
+  return 0;
+}
