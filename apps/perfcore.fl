@@ -221,6 +221,28 @@ int setup_paths() {
   return k;
 }
 
+// ───────────── 泄漏二分开关（2026-12-01）─────────────
+// 背景：perfcore 每轮稳定多 1~2 个句柄（handle-probe 显示是 Mutant + 一个未知类型成对增长），
+// 但把每个环节单独做成最小程序跑都不漏 —— 只能在真引擎里逐项关掉才能定位。
+// 开关文件放 tmp\ 下，存在即跳过对应环节；不设就是原行为。
+int g_noscan = 0;
+int g_nohw = 0;
+int g_nogpumem = 0;
+int g_nofile = 0;
+char g_flag[600];
+
+int check_flags() {
+  cat2(&g_flag[0], &g_tmp[0], "perfcore.no-scan.txt");
+  g_noscan = std::file_exists(&g_flag[0]);
+  cat2(&g_flag[0], &g_tmp[0], "perfcore.no-hw.txt");
+  g_nohw = std::file_exists(&g_flag[0]);
+  cat2(&g_flag[0], &g_tmp[0], "perfcore.no-gpumem.txt");
+  g_nogpumem = std::file_exists(&g_flag[0]);
+  cat2(&g_flag[0], &g_tmp[0], "perfcore.no-file.txt");
+  g_nofile = std::file_exists(&g_flag[0]);
+  return 0;
+}
+
 // ANSI (GBK on Chinese Windows) -> UTF-8.
 // Process32Next returns szExeFile as ANSI bytes. Writing those bytes into a UTF-8 JSON
 // document produces mojibake (measured: a launcher exe with a Chinese name showed up as
@@ -260,6 +282,7 @@ int g_utillast = 0;
 int g_gpudbg = 0;
 int g_gpudbg2 = 0;
 int g_gpudbg3 = 0;
+int g_gputried = 0;
 char g_gpuconf[600];
 
 // 1 = this counter path reads a positive value right now; 0 = try the next one
@@ -290,6 +313,13 @@ int gpu_init() {
   int i = 0;
   char pConf[700];
   if (g_gpuck != 0) { return 1; }
+  // ⚠️ 2026-12-01 泄漏根因：显存计数器在本机**永远初始化失败**（gpu_dbg=[0,0,0,0]，gpu_mem_mb 恒 0），
+  // 而 gpu_init() 在每轮主循环里都被调用一次 —— 每次都 PdhOpenQueryA 开一个新 query，五条候选路径
+  // 全失败后**直接 return 0，从不 PdhCloseQuery**。于是每轮泄漏一个 query（连带它的 Mutant 
+  // 与内核对象）：实测句柄 1.7 个/秒、Mutant 每分钟 +50，与 perfcore 整体的句柄斜率完全吻合。
+  // 修法两条：① 只尝试一次（失败就别每轮重来）；② 失败时把 query 关掉。
+  if (g_gputried != 0) { return 0; }
+  g_gputried = 1;
   setup_paths();
   rc = PdhOpenQueryA(0, 0, &g_gpuq);
   g_gpudbg = rc;
@@ -315,6 +345,9 @@ int gpu_init() {
   // candidate 3: common adapter LUIDs (machine specific, last resort)
   if (gpu_try_path("\\GPU Adapter Memory(luid_0x00000000_0x0000FAB2_phys_0)\\Dedicated Usage") == 1) { g_gpuck = 1; return 1; }
   if (gpu_try_path("\\GPU Adapter Memory(luid_0x00000000_0x00012E1F_phys_0)\\Dedicated Usage") == 1) { g_gpuck = 1; return 1; }
+  // 五条候选全失败：把 query 关掉再返回（否则每轮一个 query 泄漏，见函数头部注释）
+  PdhCloseQuery(g_gpuq);
+  g_gpuq = 0;
   return 0;
 }
 
@@ -406,6 +439,16 @@ int addjstr(struct Str *s, char *src, int maxc) {
   return i;
 }
 
+// SIZE_T 被拆成两个 int 槽读时，低 32 位会**按有符号解释**：
+// 进程内存一旦超过 2 GB，pm.wsLo / pm.privLo 就是负数（实测 python.exe 报 -789892 KB）。
+// 这里按无符号还原低 32 位，再用高位拼回 64 位（FLC 的 int 是 32 位，必须用 int_64 暂存）。返回 **KB**。
+int mem_kb(int lo, int hi) {
+  int_64 v = 0;
+  if (lo < 0) { v = lo + 4294967296; } else { v = lo; }
+  if (hi > 0) { v = hi * 4294967296 + v; }
+  return (int)(v / 1024);
+}
+
 // 采一轮：填 pids/ticks/ws/priv/hnd/thr/ppid/names，返回进程数
 int scan_all(int *pids, int *ticks, int *ws, int *priv, int *hnd, int *thr, int *ppid,
              char *names, int namestep) {
@@ -457,8 +500,8 @@ int scan_all(int *pids, int *ticks, int *ws, int *priv, int *hnd, int *thr, int 
           if (GetProcessHandleCount(h, &hc) != 0) { hnd[n] = hc; }
           pm.cb = sizeof(struct PMC);
           if (GetProcessMemoryInfo(h, &pm, sizeof(struct PMC)) != 0) {
-            ws[n] = pm.wsLo / 1024;
-            priv[n] = pm.privLo / 1024;
+            ws[n] = mem_kb(pm.wsLo, pm.wsHi);
+            priv[n] = mem_kb(pm.privLo, pm.privHi);
           }
           CloseHandle(h);
         }
@@ -588,11 +631,14 @@ int main() {
   }
 
   pn = 0;
+  check_flags();
   while (1) {
     r = r + 1;
     t0 = GetTickCount();
-    n = scan_all(&cur_pid[0], &cur_tick[0], &cur_ws[0], &cur_priv[0], &cur_hnd[0],
-                 &cur_thr[0], &cur_ppid[0], &cur_name[0], 64);
+    if (g_noscan == 0) {
+      n = scan_all(&cur_pid[0], &cur_tick[0], &cur_ws[0], &cur_priv[0], &cur_hnd[0],
+                   &cur_thr[0], &cur_ppid[0], &cur_name[0], 64);
+    } else { n = 0; }
     t1 = GetTickCount();
     wall = t1 - t0;
     if (wall < 1) { wall = 1; }
@@ -645,8 +691,8 @@ int main() {
     if (cores2 < 1) { cores2 = 1; }
 
     // ---- 硬件桥（温度/频率/功耗/FPS；不提权时 CPU 三项为 0，GPU 仍可用）----
-    hwl = hw_sample(&hwb[0]);
-    gpumem = gpu_mem_mb();
+    if (g_nohw == 0) { hwl = hw_sample(&hwb[0]); } else { hwl = 0; }
+    if (g_nogpumem == 0) { gpumem = gpu_mem_mb(); } else { gpumem = 0; }
     // GPU 利用率按**时间**控制（固定 5 秒一次），不按轮数：
     // 跑 perf_trace 时 interval 会降到 250ms，若按轮数就是每 1.25s 花 120ms（~10% 单核）；
     // 按时间则自耗与采样频率解耦（1000ms 与 250ms 都是每 5 秒 120ms）。
@@ -779,7 +825,7 @@ int main() {
 
     // ---- 出数 ----
     if (emit == 0) { } else if (watch == 1) {
-      std::file_write(&pSnap[0], std::str_s(&js), std::str_len(&js));
+      if (g_nofile == 0) { std::file_write(&pSnap[0], std::str_s(&js), std::str_len(&js)); }
     } else {
       print([std::str_s(&js)]);
     }
