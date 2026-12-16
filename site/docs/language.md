@@ -391,4 +391,4 @@ v0（2026-12-16，双端都有）：
 - import "路径.fl"; 按“相对当前文件目录 → lib\ → ..\lib\”查找并展开；import 名字; 等价于 import "名字.fl";。去重与环检测与 include 相同。
 - main 始终是全局入口，不进命名空间。
 - 例：math.fl 里写 module mymath; int add(int a, int b) { return a + b; } int twice(int x) { return add(x, x); }；使用方写 import math; 后调用 mymath::add(3, 4)。
-- 双端判据：	est\modules\ 的 6 个样例（限定调用、非限定调用、import 名字形式、跨模块 struct/全局/enum、未 import 必须编译失败），真 flint 与 boot 输出与退出码一致。
+- 双端判据：test\modules\ 下的样例 + test\run-tests.js 的 7 条模块断言（限定调用、非限定调用、import 名字形式、跨模块 struct/全局/enum、未 import 必须编译失败）；真 flint 与 boot 编译同一样例的输出与退出码一致。
