@@ -1,0 +1,276 @@
+module sea;
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+
+
+int SW = 480;
+int SH = 270;
+int HZ = 118;
+int TW_N = 12;
+int QS = 16384;
+int sstab[1024];
+int tw_cx[12];
+int tw_hw[12];
+int tw_ht[12];
+int tw_sd[12];
+
+int gh(int a, int b) {
+  int h = a * 73856093;
+  h = h ^ (b * 19349663);
+  h = h ^ (h >> 13);
+  h = h * 1274126177;
+  h = h ^ (h >> 16);
+  if (h < 0) { h = 0 - h; }
+  return h & 65535;
+}
+
+int sq(int a) {
+  return sstab[a & 1023];
+}
+
+int clv(int v) {
+  if (v < 0) { return 0; }
+  if (v > 255) { return 255; }
+  return v;
+}
+
+int pkb(int r, int g, int b) {
+  return (clv(r) * 65536) + (clv(g) * 256) + clv(b);
+}
+
+int sea_init() {
+  int i = 0;
+  while (i <= 512) {
+    int x = i * 32;
+    int v = (4 * x * (16384 - x)) / 16384;
+    sstab[i] = v;
+    if (i > 0 && i < 512) { sstab[1024 - i] = 0 - v; }
+    i = i + 1;
+  }
+  i = 0;
+  while (i < TW_N) {
+    int h = gh(i * 37 + 11, i * 91 + 7) % 97;
+    tw_cx[i] = 26 + i * 38 + (h % 9);
+    tw_hw[i] = 5 + (h % 4) * 2;
+    tw_ht[i] = 18 + (h * 3) % 62;
+    tw_sd[i] = h;
+    i = i + 1;
+  }
+  return 0;
+}
+
+int tower_col(int x, int k, int y, int t, int *pr, int *pg, int *pb) {
+  int cx = tw_cx[k];
+  int hw = tw_hw[k];
+  int ht = tw_ht[k];
+  int dx = x - cx;
+  int adx = dx;
+  if (adx < 0) { adx = 0 - adx; }
+  if (adx > hw) { return 0; }
+  int hh = ht;
+  if (adx < hw - 4) { hh = ht + (hw - 4 - adx) * 3; }
+  if (y <= HZ - hh) { return 0; }
+  int up = HZ - y;
+  int fog = (255 * hh - 230 * up) / hh;
+  if (fog < 0) { fog = 0; }
+  if (fog > 150) { fog = 150; }
+  if (fog > 0) {
+    int r = 14 + (246 * fog) / 255;
+    int g = 18 + (150 * fog) / 255;
+    int b = 34 + (100 * fog) / 255;
+    *pr = r; *pg = g; *pb = b;
+  } else {
+    *pr = 12; *pg = 15; *pb = 30;
+  }
+  int body = 0;
+  if (adx <= hw - 2 && adx >= 2 && up < ht - 4) { body = 1; }
+  if (body == 1) {
+    int wx = (adx + k) % 4;
+    int wy = up % 5;
+    if (wx < 2 && wy < 2) {
+      int hv = gh(x * 13 + k * 7, y * 17 + tw_sd[k]) % 100;
+      int fl = 0;
+      if (hv < 9) { fl = 1; }
+      int lit = 100;
+      if (fl == 1) { lit = 22; }
+      int wr = (lit * 5) / 6;
+      int wg = (lit * 4) / 6;
+      int wb = (lit * 2) / 6;
+      if (fog > 60) { wr = wr + (fog * 2) / 3; wg = wg + fog / 2; wb = wb + fog / 3; }
+      *pr = wr; *pg = wg; *pb = wb;
+    }
+  }
+  if (adx <= 1 && up == hh - 1) {
+    int blink = (t / 24 + k) & 1;
+    if (blink == 0) { *pr = 255; *pg = 120; *pb = 90; }
+  }
+  return 1;
+}
+
+int add_px(int *fb, int x, int y, int ar, int ag, int ab) {
+  if (x < 0 || x >= SW || y < 0 || y >= SH) { return 0; }
+  int p = fb[y * SW + x];
+  int r = (p >> 16) & 255;
+  int g = (p >> 8) & 255;
+  int b = p & 255;
+  fb[y * SW + x] = pkb(r + ar, g + ag, b + ab);
+  return 0;
+}
+
+int fx_pass(int *fb, int ms) {
+  int i = 0;
+  while (i < 24) {
+    int h = gh(i * 911 + 3, 17);
+    int sx0 = 16 + (h % 448);
+    int spd = 6 + (h % 14);
+    int rise = 40 + (h % 70);
+    int ph = (ms * spd / 100 + h * 13) % 1000;
+    int yy = HZ + 24 - (ph * rise) / 1000;
+    int tw = 500 + (sq(h + ms / 3) * 250) / 16384;
+    int bsc = h % 3;
+    int cr = 120; int cg = 190; int cb = 255;
+    if (bsc == 1) { cr = 255; cg = 190; cb = 120; }
+    if (bsc == 2) { cr = 190; cg = 255; cb = 200; }
+    int dx = 0;
+    while (dx < 7) {
+      int dy = 0;
+      while (dy < 7) {
+        int ox = dx - 3;
+        int oy = dy - 3;
+        int d2 = ox * ox + oy * oy;
+        if (d2 <= 9) {
+          int bb = (10 - d2) * tw / 20;
+          add_px(fb, sx0 + ox, yy + oy, (cr * bb) / 1000, (cg * bb) / 1000, (cb * bb) / 1000);
+        }
+        dy = dy + 1;
+      }
+      dx = dx + 1;
+    }
+    i = i + 1;
+  }
+  int k = ms % 5000;
+  if (k < 380) {
+    int st = 0;
+    while (st < 28) {
+      int ax = 70 + st * 4 + (k * 3) / 10;
+      int ay = 18 + st * 2 + (k / 6);
+      int br = (380 - k) * 220 / 380;
+      int fade = (28 - st) * 100 / 28;
+      int b2 = br * fade / 100;
+      add_px(fb, ax, ay, b2, b2, (b2 * 80) / 100);
+      st = st + 1;
+    }
+  }
+  return 0;
+}
+
+int sea_frame(int *fb, int ms) {
+  int *fbuf = fb;
+  int t = ms / 17;
+  int sx = 306;
+  int sy = HZ - 22;
+  int y = 0;
+  while (y < SH) {
+    int x = 0;
+    if (y < HZ) {
+      int ay = HZ - y;
+      int ts = (ay * 1000) / HZ;
+      int t2 = (ts * ts) / 1000;
+      int br = 250 - (238 * t2) / 1000;
+      int bg = 150 - (134 * t2) / 1000;
+      int bb = 96 - (34 * t2) / 1000;
+      int yrow = y;
+      while (x < SW) {
+        int r = br;
+        int g = bg;
+        int b = bb;
+        int na = sq(x * 3 + t + y) + sq(y * 5 + x + t * 2);
+        int n01 = (na + 32768) / 4;
+        int nb = (n01 * n01) / 16384;
+        r = r + (nb * 26) / 16384;
+        g = g + (nb * 16) / 16384;
+        b = b + (nb * 52) / 16384;
+        if (y < HZ - 14) {
+          int sv = gh(x, y);
+          if (sv < 1400) {
+            int tw = 600 + (sq(x * 7 + y * 13 + t) * 300) / 16384;
+            int a = (150 * tw) / 1000;
+            r = r + a; g = g + a; b = b + a;
+          }
+        }
+        int ddx = x - sx;
+        int ddy = y - sy;
+        int dd = ddx * ddx + ddy * ddy;
+        if (dd < 80) {
+          r = 255; g = 238; b = 200;
+        } else {
+          int gl = 52000 / (dd + 520);
+          r = r + gl;
+          g = g + (gl * 64) / 100;
+          b = b + (gl * 26) / 100;
+        }
+        if (y > HZ - 92) {
+          int k = 0;
+          while (k < TW_N) {
+            int tr = 0; int tg = 0; int tb = 0;
+            int hit = tower_col(x, k, y, t, &tr, &tg, &tb);
+            if (hit == 1) { r = tr; g = tg; b = tb; }
+            k = k + 1;
+          }
+        }
+        fbuf[yrow * SW + x] = pkb(r, g, b);
+        x = x + 1;
+      }
+    } else {
+      int dy = y - HZ + 1;
+      int d = 30000 / dy;
+      int wf = (dy * 1000) / (SH - HZ);
+      int br = 48 - (36 * wf) / 1000;
+      int bg = 104 - (72 * wf) / 1000;
+      int bb = 126 - (74 * wf) / 1000;
+      int yrow = y;
+      while (x < SW) {
+        int u = ((x - 240) * d) / 480;
+        int a1 = (u * 14 + d * 6 + t * 3) & 1023;
+        int a2 = (u * 5 - d * 9 + t * 2 + 311) & 1023;
+        int wv = (sq(a1) + sq(a2)) / 2;
+        int lum = 900 + (wv * 30) / 16384;
+        int r = (br * lum) / 1000;
+        int g = (bg * lum) / 1000;
+        int b = (bb * lum) / 1000;
+        int xw = x - sx + (wv * 40) / 16384 + (sq(dy * 3 + t) * 6) / 16384;
+        int gd = 600000 / (xw * xw + 500 + dy * dy * 4);
+        if (gd > 240) { gd = 240; }
+        r = r + gd;
+        g = g + (gd * 70) / 100;
+        b = b + (gd * 30) / 100;
+        if (wv > 10000) {
+          int cr = (wv - 10000) * 26 / 16384;
+          r = r + cr; g = g + cr; b = b + cr;
+        }
+        if (dy < 10) {
+          int fg = (10 - dy);
+          r = r + (fg * 24) / 10;
+          g = g + (fg * 12) / 10;
+          b = b + (fg * 6) / 10;
+        }
+        int k = 0;
+        while (k < TW_N) {
+          int cx = tw_cx[k];
+          int hw = tw_hw[k];
+          int adx = x - cx;
+          if (adx < 0) { adx = 0 - adx; }
+          if (adx <= hw && dy < tw_ht[k] / 2) {
+            r = (r * 68) / 100;
+            g = (g * 68) / 100;
+            b = (b * 68) / 100;
+          }
+          k = k + 1;
+        }
+        fbuf[yrow * SW + x] = pkb(r, g, b);
+        x = x + 1;
+      }
+    }
+    y = y + 1;
+  }
+  return 0;
+}

@@ -1,0 +1,246 @@
+import "scene.fl";
+import "sound.fl";
+
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+api kernel32 ptr GetModuleHandleA(int);
+api kernel32 ptr GetCommandLineA();
+api kernel32 int GetTickCount();
+api kernel32 int ExitProcess(int);
+api kernel32 int Sleep(int);
+api kernel32 ptr CreateFileA(int, int, int, int, int, int, int);
+api kernel32 int WriteFile(int, int, int, int, int);
+api kernel32 int CloseHandle(int);
+api user32 int RegisterClassA(int);
+api user32 ptr CreateWindowExA(int, int, int, int, int, int, int, int, int, int, int, int);
+api user32 int ShowWindow(int, int);
+api user32 int PeekMessageA(int, int, int, int, int);
+api user32 int TranslateMessage(int);
+api user32 int DispatchMessageA(int);
+api user32 int DefWindowProcA(int, int, int, int);
+api user32 ptr LoadCursorA(int, int);
+api user32 ptr GetDC(int);
+api user32 int ReleaseDC(int, int);
+api user32 int GetAsyncKeyState(int);
+api gdi32 ptr CreateFontA(int, int, int, int, int, int, int, int, int, int, int, int, int, int);
+api gdi32 ptr SelectObject(int, int);
+api gdi32 int SetBkMode(int, int);
+api gdi32 int SetTextColor(int, int);
+api gdi32 int TextOutA(int, int, int, int, int);
+api gdi32 int StretchDIBits(int, int, int, int, int, int, int, int, int, int, int, int, int);
+
+struct WNDCLASS { int style; int *fn; int cb1; int cb2; int *inst; int *icon; int *cur; int *brush; int *menu; int *cls; }
+struct MSG { int *hwnd; int message; int *wparam; int *lparam; int time; int px; int py; }
+
+int *g_fb;
+char *g_bmi;
+int *g_hwnd;
+int *g_font_big;
+int *g_font_sml;
+
+int slen(char *s) {
+  int i = 0;
+  while (s[i] != 0) { i = i + 1; }
+  return i;
+}
+
+int findstr(char *s, char *pat) {
+  int i = 0;
+  while (s[i] != 0) {
+    int j = 0;
+    int ok = 1;
+    while (pat[j] != 0) {
+      if (s[i + j] != pat[j]) { ok = 0; }
+      j = j + 1;
+    }
+    if (ok == 1) { return i; }
+    i = i + 1;
+  }
+  return 0 - 1;
+}
+
+int put32b(char *p, int off, int v) {
+  p[off] = v & 255;
+  p[off + 1] = (v >> 8) & 255;
+  p[off + 2] = (v >> 16) & 255;
+  p[off + 3] = (v >> 24) & 255;
+  return 0;
+}
+
+int fmt_int(char *o, int v) {
+  char tmp[12];
+  int n = 0;
+  if (v == 0) { o[0] = '0'; o[1] = 0; return 1; }
+  if (v < 0) { o[0] = '-'; fmt_int(o + 1, 0 - v); return slen(o); }
+  while (v > 0) {
+    tmp[n] = '0' + v % 10;
+    n = n + 1;
+    v = v / 10;
+  }
+  int i = 0;
+  while (i < n) {
+    o[i] = tmp[n - 1 - i];
+    i = i + 1;
+  }
+  o[n] = 0;
+  return n;
+}
+
+int make_bmi() {
+  char *p = VirtualAlloc(0, 64, 0x3000, 4);
+  if (p == 0) { return 1; }
+  int i = 0;
+  while (i < 64) { p[i] = 0; i = i + 1; }
+  p[0] = 40;
+  p[4] = 224;
+  p[5] = 1;
+  p[8] = 242;
+  p[9] = 254;
+  p[10] = 255;
+  p[11] = 255;
+  p[12] = 1;
+  p[14] = 32;
+  g_bmi = p;
+  return 0;
+}
+
+int save_bmp(char *path) {
+  int w = 480;
+  int h = 270;
+  int *fh = CreateFileA(path, 0x40000000, 0, 0, 2, 0x80, 0);
+  if (fh == 0) { return 1; }
+  char *hdr = VirtualAlloc(0, 128, 0x3000, 4);
+  int i = 0;
+  while (i < 64) { hdr[i] = 0; i = i + 1; }
+  hdr[0] = 'B';
+  hdr[1] = 'M';
+  put32b(hdr, 2, 54 + w * h * 4);
+  put32b(hdr, 10, 54);
+  put32b(hdr, 14, 40);
+  put32b(hdr, 18, w);
+  put32b(hdr, 22, 0 - h);
+  hdr[26] = 1;
+  hdr[28] = 32;
+  put32b(hdr, 34, w * h * 4);
+  int wr = 0;
+  WriteFile(fh, hdr, 54, &wr, 0);
+  WriteFile(fh, g_fb, w * h * 4, &wr, 0);
+  CloseHandle(fh);
+  return 0;
+}
+
+int wndproc(int *hwnd, int msg, int *wp, int *lp) {
+  if (msg == 0x0010) { ExitProcess(0); return 0; }
+  if (msg == 0x0100) {
+    if (wp % 65536 == 27) { ExitProcess(0); }
+  }
+  return DefWindowProcA(hwnd, msg, wp, lp);
+}
+
+int make_window() {
+  struct WNDCLASS wc;
+  wc.style = 0;
+  wc.fn = &wndproc;
+  wc.cb1 = 0;
+  wc.cb2 = 0;
+  wc.inst = GetModuleHandleA(0);
+  wc.icon = 0;
+  wc.cur = LoadCursorA(0, 32512);
+  wc.brush = 0;
+  wc.menu = 0;
+  wc.cls = "FLINTMIST";
+  if (RegisterClassA(&wc) == 0) { return 1; }
+  g_hwnd = CreateWindowExA(0, wc.cls, "FLINT - MIST SEA", 0x90000000, 60, 40, 960, 540, 0, 0, 0, 0);
+  if (g_hwnd == 0) { return 2; }
+  ShowWindow(g_hwnd, 1);
+  return 0;
+}
+
+int draw_overlay(int *dc, int fps) {
+  SelectObject(dc, g_font_big);
+  SetBkMode(dc, 1);
+  SetTextColor(dc, 0xEAF2FF);
+  TextOutA(dc, 40, 26, "F L I N T", 9);
+  SelectObject(dc, g_font_sml);
+  SetTextColor(dc, 0xFFD9A0);
+  TextOutA(dc, 42, 96, "MIST SEA / A FIXED-POINT INTRO", slen("MIST SEA / A FIXED-POINT INTRO"));
+  SetTextColor(dc, 0x8FD3FF);
+  TextOutA(dc, 42, 116, "SELF-HOSTING COMPILER / ZERO ASSETS", slen("SELF-HOSTING COMPILER / ZERO ASSETS"));
+  char num[16];
+  fmt_int(num, fps);
+  char buf[32];
+  buf[0] = 'F';
+  buf[1] = 'P';
+  buf[2] = 'S';
+  buf[3] = ' ';
+  int n = slen(num);
+  int i = 0;
+  while (i < n) { buf[4 + i] = num[i]; i = i + 1; }
+  buf[4 + n] = 0;
+  SetTextColor(dc, 0xBFE8FF);
+  TextOutA(dc, 42, 152, buf, 4 + n);
+  return 0;
+}
+
+int main() {
+  char *cmd = GetCommandLineA();
+  g_fb = VirtualAlloc(0, 480 * 270 * 4, 0x3000, 4);
+  if (g_fb == 0) { return 1; }
+  if (make_bmi() != 0) { return 1; }
+  sea::sea_init();
+  int ap = findstr(cmd, "-shot");
+  if (ap >= 0) {
+    int pp = ap + 5;
+    while (cmd[pp] == ' ' || cmd[pp] == '\t') { pp = pp + 1; }
+    char path[256];
+    int k = 0;
+    if (cmd[pp] == '"') {
+      pp = pp + 1;
+      while (cmd[pp] != 0 && cmd[pp] != '"' && k < 255) { path[k] = cmd[pp]; k = k + 1; pp = pp + 1; }
+    } else {
+      while (cmd[pp] != 0 && cmd[pp] != ' ' && cmd[pp] != '\t' && k < 255) { path[k] = cmd[pp]; k = k + 1; pp = pp + 1; }
+    }
+    path[k] = 0;
+    sea::sea_frame(g_fb, 4321);
+    sea::fx_pass(g_fb, 4321);
+    save_bmp(path);
+    return 0;
+  }
+  if (make_window() != 0) { return 2; }
+  snd::snd_init();
+  g_font_big = CreateFontA(0 - 46, 0, 0, 0, 700, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI");
+  g_font_sml = CreateFontA(0 - 15, 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, "Consolas");
+  int t0 = GetTickCount();
+  int frames = 0;
+  int fps = 0;
+  int fs_t = t0;
+  int q = 0;
+  while (q == 0) {
+    if ((GetAsyncKeyState(0x1B) & 32768) != 0) { q = 1; }
+    struct MSG m;
+    while (PeekMessageA(&m, 0, 0, 0, 1) != 0) {
+      if (m.message == 0x0012) { q = 1; }
+      TranslateMessage(&m);
+      DispatchMessageA(&m);
+    }
+    int ms = GetTickCount() - t0;
+    sea::sea_frame(g_fb, ms);
+    sea::fx_pass(g_fb, ms);
+    snd::snd_update();
+    int *dc = GetDC(g_hwnd);
+    if (dc != 0) {
+      StretchDIBits(dc, 0, 0, 960, 540, 0, 0, 480, 270, g_fb, g_bmi, 0, 0x00CC0020);
+      draw_overlay(dc, fps);
+      ReleaseDC(g_hwnd, dc);
+    }
+    frames = frames + 1;
+    int now = GetTickCount();
+    if (now - fs_t >= 500) {
+      fps = (frames * 1000) / (now - fs_t);
+      frames = 0;
+      fs_t = now;
+    }
+    int el = GetTickCount() - (t0 + ms);
+    if (el < 33) { Sleep(33 - el); }
+  }
+  return 0;
+}

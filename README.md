@@ -19,15 +19,29 @@ AI 开始写越来越多的代码以后，语言该长什么样？FLINT 想回�
 
 - **编译器 `hlc`**：`tokenize → parse → codegen → pe` 全自产，产出单文件、零依赖的 exe
 - **自举 `boot\`**：用本语言写的第二套实现，与 C 版 `hlc` 由差分门按行为对账
-- **标准库 `lib\`**：源码级 `.fl` 模块，`include` 即用——字符串、编码、网络、HTTP、图像、音频、游戏、GUI……
+- **标准库 `lib\`**：源码级 `.fl` 库，`include` 即用；语言级 `module` / `import` / `名字::符号` 命名空间 v0 已在 C 版与自举版同时可用——字符串、编码、网络、HTTP、图像、音频、游戏、GUI……
 - **FLGUI**：立即模式 GUI，窗口与控件全部自绘
 - **迷雾海**：塔 / 位域 / 位图 / 门审，一套让改动可验证的机制
+
+## 代表作：《雾海 · MIST SEA》
+
+![MIST SEA](site/public/mistsea.png)
+
+一个由 FLINT 编译出的单文件 Windows demo：约 36 KB、零外部资源、不背 C 运行时。480×270 纯整数固定点软渲染后拉伸上屏——程序化星空、雾中塔城剪影与窗灯、海面波光与落日反光、上升的光点、流星；同时用 `waveOut` 输出程序合成的芯片音乐（方波贝斯 / 三角波琶音 / 正弦铺底 / 底鼓 / 噪声镲）。源码只有三个文件：`main.fl`（窗口与主循环）、`scene.fl`（场景渲染）、`sound.fl`（音频合成）。
+
+```powershell
+.\hlc.exe apps\mistsea\main.fl -o apps\mistsea\mistsea.exe
+.\apps\mistsea\mistsea.exe              # ESC 退出
+.\apps\mistsea\mistsea.exe -shot out.bmp  # 离线出一帧
+```
+
+场景模块 `scene.fl` 在 C 版 `hlc` 与自举版 `boot\b1_emit.exe` 下编译出的帧校验和一致（`probe.fl` 返回 110）；`sound.fl` 用了 `int_64` 音频句柄，只由真 flint 端编译。
 
 ## 还没做
 
 - 只有 Windows x64；没有跨平台
 - 没有泛型、没有并发（线程）
-- 没有模块系统与包管理（`include` 直接拼源码）
+- 包管理还没有；模块系统 v0 已有（`module` 声明 + `import` 展开 + `名字::符号` 限定访问，C 版 hlc 与自举版 boot 行为一致）
 - 安全系统正在落地：默认安全、胖切片、`defer`、代际句柄……
 
 ## 快速开始
