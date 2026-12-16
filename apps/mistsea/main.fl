@@ -38,6 +38,217 @@ char *g_bmi;
 int *g_hwnd;
 int *g_font_big;
 int *g_font_sml;
+int *g_wh;
+char g_hdr[2048];
+int g_hc;
+char *g_flip;
+int g_aoff[8192];
+int g_asize[8192];
+int g_atype[8192];
+
+int h8(int v) { g_hdr[g_hc] = v & 255; g_hc = g_hc + 1; return 0; }
+int h2(int v) { h8(v); h8(v >> 8); return 0; }
+int h4(int v) { h8(v); h8(v >> 8); h8(v >> 16); h8(v >> 24); return 0; }
+int hstr(char *s) { int i = 0; while (s[i] != 0) { h8(s[i]); i = i + 1; } return 0; }
+int hp4(int pos, int v) {
+  g_hdr[pos] = v & 255;
+  g_hdr[pos + 1] = (v >> 8) & 255;
+  g_hdr[pos + 2] = (v >> 16) & 255;
+  g_hdr[pos + 3] = (v >> 24) & 255;
+  return 0;
+}
+
+int avi_hdr(int frames) {
+  int fs = 320 * 180 * 4;
+  int fps = 60;
+  int asamp = 22050;
+  int abps = asamp * 2;
+  int totalA = frames * 735;
+  int movisz = 4 + frames * (16 + fs) + totalA;
+  int idxsz = frames * 32;
+  g_hc = 0;
+  hstr("RIFF");
+  int p_riff = g_hc;
+  h4(0);
+  hstr("AVI ");
+  hstr("LIST");
+  int p_hdrl = g_hc;
+  h4(0);
+  hstr("hdrl");
+  hstr("avih");
+  h4(56);
+  h4(16667);
+  h4(fs * fps + abps);
+  h4(0);
+  h4(0x10);
+  h4(frames);
+  h4(0);
+  h4(2);
+  h4(fs);
+  h4(320);
+  h4(180);
+  h4(0);
+  h4(0);
+  h4(0);
+  h4(0);
+  hstr("LIST");
+  int p_s1 = g_hc;
+  h4(0);
+  hstr("strl");
+  hstr("strh");
+  h4(56);
+  hstr("vids");
+  hstr("DIB ");
+  h4(0);
+  h2(0);
+  h2(0);
+  h4(0);
+  h4(1);
+  h4(fps);
+  h4(0);
+  h4(frames);
+  h4(fs);
+  h4(0 - 1);
+  h4(0);
+  h2(0);
+  h2(0);
+  h2(320);
+  h2(180);
+  hstr("strf");
+  h4(40);
+  h4(40);
+  h4(320);
+  h4(180);
+  h2(1);
+  h2(32);
+  h4(0);
+  h4(fs);
+  h4(0);
+  h4(0);
+  h4(0);
+  h4(0);
+  hp4(p_s1, g_hc - (p_s1 + 4));
+  hstr("LIST");
+  int p_s2 = g_hc;
+  h4(0);
+  hstr("strl");
+  hstr("strh");
+  h4(56);
+  hstr("auds");
+  h4(0);
+  h4(0);
+  h2(0);
+  h2(0);
+  h4(0);
+  h4(2);
+  h4(abps);
+  h4(0);
+  h4(frames * asamp / fps);
+  h4(4096);
+  h4(0 - 1);
+  h4(2);
+  h2(0);
+  h2(0);
+  h2(0);
+  h2(0);
+  hstr("strf");
+  h4(18);
+  h2(1);
+  h2(1);
+  h4(asamp);
+  h4(abps);
+  h2(2);
+  h2(16);
+  h2(0);
+  hp4(p_s2, g_hc - (p_s2 + 4));
+  hp4(p_hdrl, g_hc - (p_hdrl + 4));
+  int total = g_hc + 8 + movisz + 8 + idxsz;
+  hp4(p_riff, total - 8);
+  return 0;
+}
+
+int rec_frames(char *path, int frames) {
+  int fs = 320 * 180 * 4;
+  int totalA = frames * 735;
+  int movisz = 4 + frames * (16 + fs) + totalA;
+  int idxsz = frames * 32;
+  g_wh = CreateFileA(path, 0x40000000, 0, 0, 2, 0x80, 0);
+  if (g_wh == 0) { return 1; }
+  avi_hdr(frames);
+  int wr = 0;
+  WriteFile(g_wh, g_hdr, g_hc, &wr, 0);
+  char *mhdr = VirtualAlloc(0, 64, 0x3000, 4);
+  g_flip = VirtualAlloc(0, fs, 0x3000, 4);
+  int *abuf = VirtualAlloc(0, 4096, 0x3000, 4);
+  if (mhdr == 0 || g_flip == 0 || abuf == 0) { return 1; }
+  mhdr[0] = 'L'; mhdr[1] = 'I'; mhdr[2] = 'S'; mhdr[3] = 'T';
+  put32b(mhdr, 4, movisz);
+  mhdr[8] = 'm'; mhdr[9] = 'o'; mhdr[10] = 'v'; mhdr[11] = 'i';
+  WriteFile(g_wh, mhdr, 12, &wr, 0);
+  char *fbc = g_fb;
+  char *ch8 = mhdr + 16;
+  snd::snd_reset();
+  int mpos = 0;
+  int an = 0;
+  int i = 0;
+  while (i < frames) {
+    int ms = (i * 1000) / 60;
+    sea::sea_frame(g_fb, ms);
+    sea::fx_pass(g_fb, ms);
+    int r = 0;
+    while (r < 180) {
+      int sr = 179 - r;
+      int k = 0;
+      while (k < 1280) { g_flip[r * 1280 + k] = fbc[sr * 1280 + k]; k = k + 1; }
+      r = r + 1;
+    }
+    ch8[0] = '0'; ch8[1] = '0'; ch8[2] = 'd'; ch8[3] = 'b';
+    put32b(ch8, 4, fs);
+    WriteFile(g_wh, ch8, 8, &wr, 0);
+    g_aoff[an] = mpos + 4;
+    g_asize[an] = fs;
+    g_atype[an] = 0;
+    an = an + 1;
+    mpos = mpos + 8;
+    WriteFile(g_wh, g_flip, fs, &wr, 0);
+    mpos = mpos + fs;
+    int ns = ((i + 1) * 22050) / 60 - (i * 22050) / 60;
+    snd::snd_mix(abuf, ns);
+    ch8[0] = '0'; ch8[1] = '1'; ch8[2] = 'w'; ch8[3] = 'b';
+    put32b(ch8, 4, ns * 2);
+    WriteFile(g_wh, ch8, 8, &wr, 0);
+    g_aoff[an] = mpos + 4;
+    g_asize[an] = ns * 2;
+    g_atype[an] = 1;
+    an = an + 1;
+    mpos = mpos + 8;
+    WriteFile(g_wh, abuf, ns * 2, &wr, 0);
+    mpos = mpos + ns * 2;
+    i = i + 1;
+  }
+  char *idxb = VirtualAlloc(0, idxsz + 16, 0x3000, 4);
+  int j = 0;
+  while (j < an) {
+    char *e = idxb + j * 16;
+    int fl = 0;
+    if (g_atype[j] == 0) {
+      e[0] = '0'; e[1] = '0'; e[2] = 'd'; e[3] = 'b';
+      fl = 16;
+    } else {
+      e[0] = '0'; e[1] = '1'; e[2] = 'w'; e[3] = 'b';
+    }
+    put32b(e, 4, fl);
+    put32b(e, 8, g_aoff[j]);
+    put32b(e, 12, g_asize[j]);
+    j = j + 1;
+  }
+  ch8[0] = 'i'; ch8[1] = 'd'; ch8[2] = 'x'; ch8[3] = '1';
+  put32b(ch8, 4, idxsz);
+  WriteFile(g_wh, ch8, 8, &wr, 0);
+  WriteFile(g_wh, idxb, idxsz, &wr, 0);
+  CloseHandle(g_wh);
+  return 0;
+}
 
 int slen(char *s) {
   int i = 0;
@@ -205,6 +416,30 @@ int main() {
     sea::sea_frame(g_fb, 4321);
     sea::fx_pass(g_fb, 4321);
     save_bmp(path);
+    return 0;
+  }
+  int ap2 = findstr(cmd, "-rec");
+  if (ap2 >= 0) {
+    int pp2 = ap2 + 4;
+    while (cmd[pp2] == ' ' || cmd[pp2] == '\t') { pp2 = pp2 + 1; }
+    char path2[256];
+    int k2 = 0;
+    if (cmd[pp2] == '"') {
+      pp2 = pp2 + 1;
+      while (cmd[pp2] != 0 && cmd[pp2] != '"' && k2 < 255) { path2[k2] = cmd[pp2]; k2 = k2 + 1; pp2 = pp2 + 1; }
+      if (cmd[pp2] == '"') { pp2 = pp2 + 1; }
+    } else {
+      while (cmd[pp2] != 0 && cmd[pp2] != ' ' && cmd[pp2] != '\t' && k2 < 255) { path2[k2] = cmd[pp2]; k2 = k2 + 1; pp2 = pp2 + 1; }
+    }
+    path2[k2] = 0;
+    while (cmd[pp2] == ' ' || cmd[pp2] == '\t') { pp2 = pp2 + 1; }
+    int nf = 0;
+    int hasd = 0;
+    while (cmd[pp2] >= '0' && cmd[pp2] <= '9') { nf = nf * 10 + (cmd[pp2] - '0'); pp2 = pp2 + 1; hasd = 1; }
+    if (hasd == 0) { nf = 240; }
+    if (nf < 1) { nf = 240; }
+    if (nf > 2000) { nf = 2000; }
+    rec_frames(path2, nf);
     return 0;
   }
   if (make_window() != 0) { return 2; }

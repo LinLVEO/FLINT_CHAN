@@ -201,9 +201,7 @@ int snd_update() {
   return 0;
 }
 
-int snd_init() {
-  if (g_ok == 1) { return 1; }
-  if (waveOutGetNumDevs() <= 0) { return 0; }
+int snd_tables() {
   rt[0] = 1000; rt[1] = 1059; rt[2] = 1122; rt[3] = 1189;
   rt[4] = 1260; rt[5] = 1335; rt[6] = 1414; rt[7] = 1498;
   rt[8] = 1587; rt[9] = 1682; rt[10] = 1782; rt[11] = 1888;
@@ -215,6 +213,27 @@ int snd_init() {
     if (i > 0 && i < 512) { stab[1024 - i] = 0 - v; }
     i = i + 1;
   }
+  return 0;
+}
+
+int snd_reset() {
+  g_st = 0;
+  g_sp = 0;
+  g_rnd = 22222;
+  g_bph = 0;
+  g_aph = 0;
+  g_p1 = 0;
+  g_p2 = 0;
+  g_kph = 0;
+  snd_tables();
+  return 0;
+}
+
+int snd_init() {
+  if (g_ok == 1) { return 1; }
+  if (waveOutGetNumDevs() <= 0) { return 0; }
+  snd_tables();
+  int i = 0;
   sfmt = VirtualAlloc(0, 32, 0x3000, 4);
   int *ph = VirtualAlloc(0, 16, 0x3000, 4);
   if (sfmt == 0) { return 0; }
