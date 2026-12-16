@@ -1,12 +1,12 @@
-# probe-ide-wrap-hl.ps1 - soft wrap must keep the comment colour on continuation rows.
-#
-# Regression for the reported bug: "触发视觉换行后，注释的高亮会失效".
-# The sandbox file's line 1 is a long `// ...` comment that wraps into 2-3 display rows;
-# line 2 is plain code. Assertion: the SECOND display row of that comment carries the
-# comment colour (#6A9955) - before the fix it was painted as default code text (#CCCCCC).
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP.
-# ASCII only on purpose.
+                                                                                      
+ 
+                                                      
+                                                                                        
+                                                                                     
+                                                                                          
+ 
+                                           
+                        
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 120,
@@ -23,7 +23,7 @@ $Sand = Join-Path $Root 'tmp\ide-wrap-hl'
 $SrcDir = Join-Path $Sand 'apps\studio_native'
 $SrcFile = Join-Path $SrcDir 'main.fl'
 
-# long comment (wraps), then two code lines
+                                           
 $Comment = '// ' + ('wrap comment padding text that is long enough to break into several display rows ' * 2)
 $Body = $Comment + "`n" + 'int main() { return 0; }' + "`n" + 'int second = 2;' + "`n"
 
@@ -52,15 +52,15 @@ try {
     Write-Check 'STATE' $st.Raw
     if ($st.NRows -le $st.LineCount) { throw "PROBE_SKIP:no wrap happened (nrows={0} nlines={1}); window too wide" -f $st.NRows, $st.LineCount }
 
-    # row geometry: text starts at y = 34+6 = 40, line height = size+3 (default 14 -> 17)
+                                                                                         
     $lh = 20
-    $row1 = 66      # title 34 + menu bar 26 + 6
+    $row1 = 66                                  
     $row2 = 66 + $lh
     $c_com = 0x6A9955
     $row1Green = $img.CountNear(268, ($row1 - 3), ($W - 20), ($row1 + $lh - 2), $c_com, 40)
     $row2Green = $img.CountNear(268, ($row2 - 3), ($W - 20), ($row2 + $lh - 2), $c_com, 40)
     $row2All = (Get-InkStats $img 268 ($row2 - 3) ($W - 20) ($row2 + $lh - 2) 70).Count
-    # the wrapped row must be comment-coloured: green ink dominates, plain text would be ~0 green
+                                                                                                 
     $ok = ($row1Green -gt 40 -and $row2Green -gt 40 -and $row2Green -ge ($row2All * 0.5))
     Write-Check 'WRAPHL' ("row1_green_px={0} row2_green_px={1} row2_all_ink={2} (need row2 green >= half of its ink)" -f `
             $row1Green, $row2Green, $row2All)

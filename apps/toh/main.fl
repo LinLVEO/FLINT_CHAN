@@ -1,0 +1,452 @@
+                                                          
+  
+                                                          
+                                      
+                                                         
+  
+      
+                   
+                                 
+                                      
+                            
+                          
+                                            
+                   
+                   
+  
+                                                  
+
+include "../../lib/waudio.fl"
+include "world.fl"
+include "fx.fl"
+include "hero.fl"
+include "moves.fl"
+include "mobs.fl"
+include "hud.fl"
+
+int g_tick = 0;
+int g_paused = 0;
+int g_mode = 0;                                  
+int g_debug_hud = 1;
+int g_shot_cd = 0;
+int g_shot_n = 0;
+int g_frames_drawn = 0;
+int g_logic_steps = 0;
+int g_slowest_ms = 0;
+int g_sum_ms = 0;
+
+                              
+
+                                       
+int read_input() {
+    int in = 0;
+    if (key_down(37) == 1) { in = in | 1; }
+    if (key_down(65) == 1) { in = in | 1; }
+    if (key_down(39) == 1) { in = in | 2; }
+    if (key_down(68) == 1) { in = in | 2; }
+    if (key_down(32) == 1) { in = in | 4; }
+    if (key_down(87) == 1) { in = in | 4; }
+    if (key_down(38) == 1) { in = in | 4; }
+    if (key_down(74) == 1) { in = in | 8; }
+    if (key_down(75) == 1) { in = in | 16; }
+    if (key_down(16) == 1) { in = in | 16; }
+    return in;
+}
+
+                                                     
+int game_tick(int input) {
+    g_tick = g_tick + 1;
+
+    if (g_mode == 1) {                   
+        fx_tick();
+        return 0;
+    }
+    if (g_mode == 2) {                   
+        fx_tick();
+        if (rnd_n(6) == 0) {
+            fx_burst(h_x + 12 + rnd_n(60) - 30, h_y - rnd_n(40), 3, 0x00F2C14E);
+        }
+        return 0;
+    }
+
+                                
+    if (g_hitstop > 0) {
+        g_hitstop = g_hitstop - 1;
+        return 0;
+    }
+
+    hero_tick(input);
+    int hits = mobs_check_hit();
+    if (hits > 0) {
+        g_hitstop = 4;
+        g_shake = 7;
+        fx_burst(h_x + 12 + h_face * 20, h_y + 16, 7, 0x00F2C14E);
+    }
+    mobs_tick();
+    fx_tick();
+    camera_update();
+
+    if (g_shake > 0) { g_shake = g_shake - 1; }
+    if (g_flash_white > 0) { g_flash_white = g_flash_white - 4; }
+
+                
+    if (h_st == ST_DEAD) {
+        if (h_hp <= 0) {
+            if (h_y >= g_world_h - 40) { g_mode = 1; }
+            if (h_t > 90) { g_mode = 1; }
+        }
+    }
+    if (g_boss_dead == 1) { g_mode = 2; }
+    return 0;
+}
+
+                                         
+int game_draw() {
+    if (fb_begin() == 0) { return 0; }
+
+    int sx = 0;
+    int sy = 0;
+    if (g_shake > 0) {
+        sx = rnd_n(g_shake + 1) - g_shake / 2;
+        sy = rnd_n(g_shake + 1) - g_shake / 2;
+    }
+    int camx = g_camx + sx;
+    int camy = g_camy + sy;
+
+    world_draw_bg(camx, camy);
+    world_draw_tiles(camx, camy);
+
+    mobs_draw(camx, camy);
+
+           
+    if (h_on_ground == 1) {
+        fb_rect(h_x + 3 - camx, h_y + 32 - camy, h_x + 21 - camx, h_y + 34 - camy, C_SHADOW);
+    }
+
+           
+    if (h_st == ST_DASH) {
+        fx_dash_ghost(camx, camy, h_x, h_y, h_face);
+    }
+
+                     
+    int tint = 0;
+    if (h_inv > 0) {
+        if ((g_tick / 3) % 2 == 0) { tint = 140; }
+    }
+    int flip = 0;
+    if (h_face == -1) { flip = 1; }
+    art_blit(h_x - camx, h_y - camy, g_art_hero, 24, 32, h_anim, flip, tint);
+
+         
+    if (h_st == ST_ATK1) {
+        int prog = (h_t - ATK_HIT_FROM) * 100 / (ATK_HIT_TO - ATK_HIT_FROM + 6);
+        fx_slash(camx, camy, h_x + 12, h_y + 16, prog, h_face);
+    }
+    if (h_st == ST_ATK2) {
+        int prog = (h_t - ATK_HIT_FROM) * 100 / (ATK_HIT_TO - ATK_HIT_FROM + 8);
+        fx_slash(camx, camy, h_x + 12, h_y + 14, 100 - prog, h_face);
+    }
+
+    fx_draw(camx, camy);
+    hud_draw();
+
+              
+    if (g_mode == 1) {
+        fb_rect(0, 70, SCR_W, 96, 0x00100812);
+                                    
+        fb_rect(148, 76, 172, 96, 0x00484A58);
+        fb_rect(150, 74, 170, 76, 0x00484A58);
+        fb_rect(159, 80, 161, 92, 0x001C1E26);
+        fb_rect(154, 84, 166, 86, 0x001C1E26);
+        fb_rect(148, 76, 172, 77, 0x00D8304A);
+    }
+    if (g_mode == 2) {
+        fb_rect(0, 70, SCR_W, 96, 0x00100812);
+                           
+        fb_rect(150, 86, 170, 92, 0x00E8A33C);
+        fb_rect(150, 78, 154, 86, 0x00E8A33C);
+        fb_rect(158, 76, 162, 86, 0x00E8A33C);
+        fb_rect(166, 78, 170, 86, 0x00E8A33C);
+        fb_rect(150, 84, 154, 86, 0x00B02B2B);
+        fb_rect(158, 84, 162, 86, 0x00B02B2B);
+        fb_rect(166, 84, 170, 86, 0x00B02B2B);
+    }
+
+              
+    if (key_down(123) == 1) {
+        if (g_shot_cd == 0) {
+            g_shot_cd = 20;
+            g_shot_n = g_shot_n + 1;
+            if (g_shot_n == 1) { fb_save_bmp("tmp\\toh\\shot_a.bmp"); }
+            if (g_shot_n == 2) { fb_save_bmp("tmp\\toh\\shot_b.bmp"); }
+            if (g_shot_n == 3) { fb_save_bmp("tmp\\toh\\shot_c.bmp"); }
+            if (g_shot_n == 4) { fb_save_bmp("tmp\\toh\\shot_d.bmp"); }
+            if (g_shot_n == 5) { fb_save_bmp("tmp\\toh\\shot_e.bmp"); }
+            if (g_shot_n == 6) { fb_save_bmp("tmp\\toh\\shot_f.bmp"); }
+        }
+    }
+    if (g_shot_cd > 0) { g_shot_cd = g_shot_cd - 1; }
+
+    fb_end();
+    g_frames_drawn = g_frames_drawn + 1;
+    return 0;
+}
+
+int reset_game() {
+    mobs_init();
+    hero_spawn();
+    camera_snap();
+    g_mode = 0;
+    g_tick = 0;
+    g_hitstop = 0;
+    g_shake = 0;
+    return 0;
+}
+
+                                                                    
+                                            
+                                              
+  
+                                                                
+                                      
+int auto_wanted() {
+    int_64 h = CreateFileA("tmp\\toh\\auto.flag", 0x80000000, 1, 0, 3, 0x80, 0);
+    if (h == -1) { return 0; }
+    CloseHandle((int)h);
+    return 1;
+}
+
+                                  
+int bench_wanted() {
+    int_64 h = CreateFileA("tmp\\toh\\bench.flag", 0x80000000, 1, 0, 3, 0x80, 0);
+    if (h == -1) { return 0; }
+    CloseHandle((int)h);
+    return 1;
+}
+
+int run_bench() {
+    int f = 0;
+    int_64 logic_us = 0;
+    int_64 draw_us = 0;
+    int_64 paint_us = 0;                                         
+    timer_init();
+
+                         
+    g_skip_present = 1;
+    f = 0;
+    int_64 p0 = qpc_now();
+    while (f < 900) {
+        int_64 a = qpc_now();
+        game_tick(auto_input(f));
+        int_64 b = qpc_now();
+        game_draw();
+        int_64 c = qpc_now();
+        logic_us = logic_us + (b - a) * 1000000 / g_freq;
+        paint_us = paint_us + (c - b) * 1000000 / g_freq;
+        d3d_poll();
+        f = f + 1;
+    }
+    int_64 p1 = qpc_now();
+    int paint_total = (int)(p1 - p0);
+
+                                                              
+    g_skip_present = 0;
+    f = 0;
+    int_64 d0 = qpc_now();
+    while (f < 600) {
+        int_64 a = qpc_now();
+        game_tick(auto_input(f));
+        int_64 b = qpc_now();
+        game_draw();
+        int_64 c = qpc_now();
+        draw_us = draw_us + (c - b) * 1000000 / g_freq;
+        d3d_poll();
+        f = f + 1;
+    }
+    int_64 d1 = qpc_now();
+
+    int lg = (int)logic_us;
+    int pt = (int)paint_us;
+    int dr = (int)draw_us;
+    int wall_paint = (int)((int_64)paint_total * 1000000 / g_freq);
+    int wall_present = (int)((d1 - d0) * 1000000 / g_freq);
+    print(["BENCH"], 1);
+    print(["  A) 900 frames, paint only (no Present)"], 1);
+    print(["     logic_us=", lg, " (", lg / 900, " us/frame)"], 1);
+    print(["     paint_us=", pt, " (", pt / 900, " us/frame)"], 1);
+    print(["     wall_us=", wall_paint, " -> ", 900000000 / wall_paint, " fps if this were all"], 1);
+    print(["  B) 600 frames, paint + Present(vsync off)"], 1);
+    print(["     draw_us=", dr, " (", dr / 600, " us/frame)"], 1);
+    print(["     wall_us=", wall_present, " -> ", 600000000 / wall_present, " fps"], 1);
+    print(["  kills=", h_kills, " dmg=", h_dmg_dealt, " boss_dead=", g_boss_dead], 1);
+    return 42;
+}
+
+                      
+                                    
+                                  
+int auto_input(int f) {
+    int in = 2;
+    if (h_on_ground == 1) {
+                      
+        if (solid_px(h_x + 26, h_y + 22) == 1) { in = in | 4; }
+                        
+        int fx = h_x + 30;
+        int fy = h_y + 36;
+        if (solid_px(fx, fy) == 0) {
+            if (platform_px(fx, fy) == 0) { in = in | 4; }
+        }
+    }
+                                              
+    int i = sp_next(&g_mobs, 0);
+    int near = 0;
+    while (i >= 0) {
+        if (iabs(mob_x_at(i) - h_x) < 44) {
+            if (iabs(mob_y_at(i) - h_y) < 40) { near = 1; }
+        }
+        i = sp_next(&g_mobs, i + 1);
+    }
+    if (near == 1) { in = in | 8; }
+                                                   
+    int bi = sp_next(&g_mobs, 0);
+    while (bi >= 0) {
+        if (mob_kind_at(bi) == 4) {
+            if (h_x > mob_x_at(bi) + 24) { in = 1; in = in | 8; }
+        }
+        bi = sp_next(&g_mobs, bi + 1);
+    }
+    if ((f % 260) > 246) { in = in | 16; }
+    return in;
+}
+
+int auto_save(int n) {
+    if (n == 1) { fb_save_bmp("tmp\\toh\\auto1.bmp"); }
+    if (n == 2) { fb_save_bmp("tmp\\toh\\auto2.bmp"); }
+    if (n == 3) { fb_save_bmp("tmp\\toh\\auto3.bmp"); }
+    if (n == 4) { fb_save_bmp("tmp\\toh\\auto4.bmp"); }
+    if (n == 5) { fb_save_bmp("tmp\\toh\\auto5.bmp"); }
+    if (n == 6) { fb_save_bmp("tmp\\toh\\auto6.bmp"); }
+    return 1;
+}
+
+int run_auto() {
+    int marks[6];
+    marks[0] = 4; marks[1] = 150; marks[2] = 400; marks[3] = 700; marks[4] = 1000; marks[5] = 1400;
+    int mi = 0;
+    int f = 0;
+    while (f < 3000) {
+        print(["f=", f, " st=", h_st, " hx=", h_x, " hy=", h_y], 1);
+        game_tick(auto_input(f));
+        f = f + 1;
+        if (mi < 6) {
+            if (f == marks[mi]) {
+                game_draw();
+                auto_save(mi + 1);
+                print(["auto shot ", mi + 1, " tick=", f, " hx=", h_x, " hy=", h_y,
+                       " hp=", h_hp, " st=", h_st, " kills=", h_kills, " dmg=", h_dmg_dealt, " mobs=", g_mob_alive_count], 1);
+                mi = mi + 1;
+            }
+        }
+    }
+    game_draw();
+    fb_save_bmp("tmp\\toh\\auto_final.bmp");
+    print(["auto end: tick=", f, " hx=", h_x, " hp=", h_hp, " kills=", h_kills,
+           " dmg=", h_dmg_dealt, " mobs_left=", g_mob_alive_count, " mode=", g_mode,
+           " falls=", h_falls, " boss_dead=", g_boss_dead, " sfx=", wa_plays()], 1);
+    return 42;
+}
+
+int main() {
+    pal_init();
+    hud_init();
+    fx_init();
+
+    int interval = 1;
+    if (bench_wanted() == 1) { interval = 0; }
+    int rc = d3d_init(WIN_W, WIN_H, SCR_W, SCR_H, interval, 1);
+    if (rc != 0) {
+        print(["d3d_init failed rc=", rc], 1);
+        return 1;
+    }
+    if (art_init() == 0) { print(["art_init failed"], 1); return 2; }
+    if (world_init() == 0) { print(["world_init failed"], 1); return 3; }
+
+    int mv_ok = moves_load("assets\\toh_moves.txt");
+    print(["moves table loaded = ", mv_ok, "  atk1 total=", ATK1_FRAMES,
+           " window ", ATK_HIT_FROM, "..", ATK_HIT_TO, " box ", ATK1_BW, "x", ATK1_BH,
+           " dmg ", ATK1_DMG], 1);
+
+    reset_game();
+    timer_init();
+
+                                                     
+    int audio_ok = 0;
+    if (bench_wanted() == 0) {
+        if (auto_wanted() == 0) {
+            audio_ok = wa_init();
+            print(["audio: ", audio_ok], 1);
+        }
+    }
+
+    print(["toh: map ", g_mapw, "x", g_maph, " tiles, mobs=", mob_count()], 1);
+
+    if (bench_wanted() == 1) { return run_bench(); }
+    if (auto_wanted() == 1) {
+        return run_auto();
+    }
+
+    int running = 1;
+    int f1_prev = 0;
+    while (running == 1) {
+        int us = timer_step();
+        g_acc_us = g_acc_us + us;
+        if (g_acc_us > 120000) { g_acc_us = 120000; }
+        int steps = 0;
+        while (g_acc_us >= 16667) {
+            if (steps < 5) {
+                game_tick(read_input());
+                g_logic_steps = g_logic_steps + 1;
+                steps = steps + 1;
+            }
+            g_acc_us = g_acc_us - 16667;
+        }
+        g_sum_ms = g_sum_ms + g_frame_ms;
+        if (g_frame_ms > g_slowest_ms) { g_slowest_ms = g_frame_ms; }
+
+        game_draw();
+        if (audio_ok == 1) { wa_update(); }
+
+                    
+        if (key_down(112) == 1) {
+            if (f1_prev == 0) { g_debug_hud = 1 - g_debug_hud; }
+            f1_prev = 1;
+        } else {
+            f1_prev = 0;
+        }
+               
+        if (key_down(82) == 1) { reset_game(); }
+
+        if (d3d_poll() == 0) { running = 0; }
+    }
+
+    if (audio_ok == 1) { wa_close(); }
+    print(["sfx_plays=", wa_plays(), " frames=", g_frames_drawn, " logic=", g_logic_steps,
+           " avg_ms=", g_sum_ms / (g_frames_drawn + 1), " worst_ms=", g_slowest_ms], 1);
+    print(["kills=", h_kills, " dmg=", h_dmg_dealt, " hp=", h_hp, " mode=", g_mode], 1);
+    return 42;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

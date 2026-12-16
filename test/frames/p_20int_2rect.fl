@@ -1,4 +1,4 @@
-// p_20int_2rect.fl — frame probe: 20 int + 2 struct RECT
+                                                         
 struct RECT { int l; int t; int r; int b; }
 
 int main() {

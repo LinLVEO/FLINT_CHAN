@@ -1,16 +1,16 @@
-# flgui-ai.ps1 -- FLGUI AI observability kit (ASCII only, no BOM needed).
-#
-# Why: an agent cannot see the screen. This script is the "eyes" part of the toolkit; the
-# in-app part lives in lib\flgui_ai.fl (ai.ev / ai.state / ai.fb).
-#
-# Usage:
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\flgui-ai.ps1 -Shot  -Process chip8_win
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\flgui-ai.ps1 -Log   -Dir apps\chip8 -Tail 20
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\flgui-ai.ps1 -Clean -Dir apps\chip8
-#
-# -Shot captures the *visible window rect* from the screen (works for layered/ULW windows, where
-# a DIB dump does not: measured 2026-10-25 -- the app draws through the render pipeline and the
-# in-memory surface comes back all-zero). Output: <dir>\shot.png (or -Out).
+                                                                         
+ 
+                                                                                         
+                                                                  
+ 
+        
+                                                                                                    
+                                                                                                          
+                                                                                                 
+ 
+                                                                                                
+                                                                                               
+                                                                           
 
 param(
     [switch]$Shot,

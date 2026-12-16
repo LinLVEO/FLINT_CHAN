@@ -1,7 +1,7 @@
-﻿# winpixel-diff.ps1 -- compare two winpixel.ps1 snapshots (render-layer criterion for FLGUI M3 dogfood).
-# Reports: differing pixel count / ratio / bbox / top colour transitions / per-row distribution.
-# ASCII only on purpose (a .ps1 with non-ASCII needs a UTF-8 BOM; see the memory rule).
-# Usage: powershell -File winpixel-diff.ps1 -A <before> -B <after>
+﻿                                                                                                        
+                                                                                                
+                                                                                       
+                                                                  
 param(
   [Parameter(Mandatory=$true)][string]$A,
   [Parameter(Mandatory=$true)][string]$B,

@@ -1,0 +1,327 @@
+                                           
+  
+                            
+                                         
+                                                          
+                                             
+  
+                                     
+                                                   
+  
+                                                                              
+                      
+                             
+                        
+  
+                                              
+                                       
+
+include "fmath_lib.fl"
+
+struct VPath {
+  int n;
+  double x[512];
+  double y[512];
+}
+
+struct VMat {
+  double a;                        
+  double b;                        
+  double c;
+  double d;
+  double e;
+  double f;
+}
+
+int VG_BEZ_STEPS = 12;
+
+                                                                        
+
+int vg_begin(struct VPath *p, double x, double y) {
+  p->n = 0;
+  p->x[0] = x;
+  p->y[0] = y;
+  p->n = 1;
+  return 1;
+}
+
+int vg_line(struct VPath *p, double x, double y) {
+  if (p->n >= 512) { return 0; }
+  p->x[p->n] = x;
+  p->y[p->n] = y;
+  p->n = p->n + 1;
+  return 1;
+}
+
+                                                       
+int vg_quad(struct VPath *p, double cx, double cy, double x, double y) {
+  if (p->n < 1) { return 0; }
+  double x0 = p->x[p->n - 1];
+  double y0 = p->y[p->n - 1];
+  int steps = VG_BEZ_STEPS;
+  int i = 1;
+  while (i <= steps) {
+    double t = (double)i / (double)steps;
+    double mt = 1.0 - t;
+    double bx = (mt * mt * x0) + (2.0 * mt * t * cx) + (t * t * x);
+    double by = (mt * mt * y0) + (2.0 * mt * t * cy) + (t * t * y);
+    vg_line(p, bx, by);
+    i = i + 1;
+  }
+  return 1;
+}
+
+                      
+int vg_cubic(struct VPath *p, double c1x, double c1y,
+             double c2x, double c2y, double x, double y) {
+  if (p->n < 1) { return 0; }
+  double x0 = p->x[p->n - 1];
+  double y0 = p->y[p->n - 1];
+  int steps = VG_BEZ_STEPS;
+  int i = 1;
+  while (i <= steps) {
+    double t = (double)i / (double)steps;
+    double mt = 1.0 - t;
+    double a = mt * mt * mt;
+    double b = 3.0 * mt * mt * t;
+    double c = 3.0 * mt * t * t;
+    double d = t * t * t;
+    double bx = (a * x0) + (b * c1x) + (c * c2x) + (d * x);
+    double by = (a * y0) + (b * c1y) + (c * c2y) + (d * y);
+    vg_line(p, bx, by);
+    i = i + 1;
+  }
+  return 1;
+}
+
+                                                                             
+
+int vg_mat_identity(struct VMat *m) {
+  m->a = 1.0; m->b = 0.0; m->c = 0.0;
+  m->d = 1.0; m->e = 0.0; m->f = 0.0;
+  return 1;
+}
+
+int vg_mat_set(struct VMat *m, double a, double b, double c,
+               double d, double e, double f) {
+  m->a = a; m->b = b; m->c = c;
+  m->d = d; m->e = e; m->f = f;
+  return 1;
+}
+
+                     
+int vg_path_xform(struct VPath *p, struct VMat *m) {
+  int i = 0;
+  while (i < p->n) {
+    double x = p->x[i];
+    double y = p->y[i];
+    p->x[i] = (m->a * x) + (m->c * y) + m->e;
+    p->y[i] = (m->b * x) + (m->d * y) + m->f;
+    i = i + 1;
+  }
+  return p->n;
+}
+
+                                                                        
+
+                                           
+            
+int vg_fill(int *fb, int w, int h, struct VPath *p, int col) {
+  if (p->n < 3) { return 0; }
+
+  double ymin = p->y[0];
+  double ymax = p->y[0];
+  int i = 1;
+  while (i < p->n) {
+    if (p->y[i] < ymin) { ymin = p->y[i]; }
+    if (p->y[i] > ymax) { ymax = p->y[i]; }
+    i = i + 1;
+  }
+
+  int y0 = (int)ymin;
+  int y1 = (int)ymax + 1;
+  if (y0 < 0) { y0 = 0; }
+  if (y1 > h) { y1 = h; }
+  if (y0 >= y1) { return 0; }
+
+  double xs[512];
+  int np = p->n;
+  int total = 0;
+  int y = y0;
+  while (y < y1) {
+    double sy = (double)y + 0.5;                 
+    int m = 0;
+    int e = 0;
+    while (e < np) {
+      int e2 = e + 1;
+      if (e2 >= np) { e2 = 0; }               
+      double ay = p->y[e];
+      double by = p->y[e2];
+                                               
+      if ((ay <= sy && by > sy) || (by <= sy && ay > sy)) {
+        double ax = p->x[e];
+        double bx = p->x[e2];
+        double t = (sy - ay) / (by - ay);
+        if (m < 512) {
+          xs[m] = ax + ((bx - ax) * t);
+          m = m + 1;
+        }
+      }
+      e = e + 1;
+    }
+    if (m >= 2) {
+                                   
+      int k = 1;
+      while (k < m) {
+        int j = k;
+        while (j > 0) {
+          if (xs[j - 1] <= xs[j]) { break; }
+          double tmp = xs[j - 1];
+          xs[j - 1] = xs[j];
+          xs[j] = tmp;
+          j = j - 1;
+        }
+        k = k + 1;
+      }
+               
+      k = 0;
+      while (k + 1 < m) {
+        int xa = (int)(xs[k] + 0.5);
+        int xb = (int)(xs[k + 1] + 0.5);
+        if (xa < 0) { xa = 0; }
+        if (xb > w) { xb = w; }
+        int x = xa;
+        while (x < xb) {
+          fb[(y * w) + x] = col;
+          total = total + 1;
+          x = x + 1;
+        }
+        k = k + 2;
+      }
+    }
+    y = y + 1;
+  }
+  return total;
+}
+
+                               
+int VG_COV[2048];
+
+                                             
+                                                    
+  
+                 
+                                                
+                                             
+  
+                                          
+                                                 
+int vg_fill_aa(int *fb, int w, int h, struct VPath *p, int rgb, int sub) {
+  if (p->n < 3) { return 0; }
+  if (sub < 1) { sub = 1; }
+  if (sub > 8) { sub = 8; }
+  int lim = w;
+  if (lim > 2048) { lim = 2048; }
+
+  double ymin = p->y[0];
+  double ymax = p->y[0];
+  int i = 1;
+  while (i < p->n) {
+    if (p->y[i] < ymin) { ymin = p->y[i]; }
+    if (p->y[i] > ymax) { ymax = p->y[i]; }
+    i = i + 1;
+  }
+  int y0 = (int)ymin;
+  int y1 = (int)ymax + 1;
+  if (y0 < 0) { y0 = 0; }
+  if (y1 > h) { y1 = h; }
+  if (y0 >= y1) { return 0; }
+
+  double xs[512];
+  int np = p->n;
+  int total = 0;
+  int y = y0;
+  while (y < y1) {
+    int c = 0;
+    while (c < lim) { VG_COV[c] = 0; c = c + 1; }
+
+    int k = 0;
+    while (k < sub) {
+      double sy = (double)y + (((double)k + 0.5) / (double)sub);
+      int m = 0;
+      int e = 0;
+      while (e < np) {
+        int e2 = e + 1;
+        if (e2 >= np) { e2 = 0; }
+        double ay = p->y[e];
+        double by = p->y[e2];
+        if ((ay <= sy && by > sy) || (by <= sy && ay > sy)) {
+          double ax = p->x[e];
+          double bx = p->x[e2];
+          double t = (sy - ay) / (by - ay);
+          if (m < 512) {
+            xs[m] = ax + ((bx - ax) * t);
+            m = m + 1;
+          }
+        }
+        e = e + 1;
+      }
+      if (m >= 2) {
+        int s = 1;
+        while (s < m) {
+          int j = s;
+          while (j > 0) {
+            if (xs[j - 1] <= xs[j]) { break; }
+            double tmp = xs[j - 1];
+            xs[j - 1] = xs[j];
+            xs[j] = tmp;
+            j = j - 1;
+          }
+          s = s + 1;
+        }
+        int s2 = 0;
+        while (s2 + 1 < m) {
+          int xa = (int)(xs[s2] + 0.5);
+          int xb = (int)(xs[s2 + 1] + 0.5);
+          if (xa < 0) { xa = 0; }
+          if (xb > lim) { xb = lim; }
+          int x = xa;
+          while (x < xb) {
+            VG_COV[x] = VG_COV[x] + 1;
+            x = x + 1;
+          }
+          s2 = s2 + 2;
+        }
+      }
+      k = k + 1;
+    }
+
+    int x = 0;
+    while (x < w) {
+      int n = VG_COV[x];
+      if (n > 0) {
+        int a = n * 255 / sub;
+        if (a > 255) { a = 255; }
+        fb[(y * w) + x] = (a << 24) | (rgb & 0xFFFFFF);
+        total = total + 1;
+      }
+      x = x + 1;
+    }
+    y = y + 1;
+  }
+  return total;
+}
+
+                                        
+double vg_area(struct VPath *p) {  if (p->n < 3) { return 0.0; }
+  double s = 0.0;
+  int i = 0;
+  while (i < p->n) {
+    int j = i + 1;
+    if (j >= p->n) { j = 0; }
+    s = s + ((p->x[i] * p->y[j]) - (p->x[j] * p->y[i]));
+    i = i + 1;
+  }
+  if (s < 0.0) { s = 0.0 - s; }
+  return s * 0.5;
+}

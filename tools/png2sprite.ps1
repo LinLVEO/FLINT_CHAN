@@ -1,13 +1,13 @@
-# png2sprite.ps1 -- PNG -> sprite ASCII grid (palette index per pixel)
-#
-# Usage:
-#   pwsh -File tools\png2sprite.ps1 -Path art\hero.png [-Frames 3] [-Out sprites\hero.txt]
-#
-# - Frames: how many frames are laid out horizontally in the PNG (default 1).
-#   Each frame is W/Frames pixels wide. Frames are separated by a blank line
-#   in the output (that is what tools\sprite2fl.js expects).
-# - alpha < 128 -> '.' (transparent); otherwise nearest of the 6 palette colors (1..6).
-# - output: ASCII '0'..'6' + '.' per pixel, CRLF, no trailing newline.
+                                                                      
+ 
+        
+                                                                                          
+ 
+                                                                             
+                                                                            
+                                                            
+                                                                                       
+                                                                      
 param(
   [Parameter(Mandatory=$true)][string]$Path,
   [string]$Out = "",

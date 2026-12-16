@@ -1,9 +1,9 @@
-// apps\paintshop.fl -- FLC 原生像素画板 v5（清晰设置页 + 不崩的尺寸应用）
-//
-// 运行：hlc run apps\paintshop.fl
-// 画布页：左键画/右键擦；方向键移光标、空格画、C 擦；点色块选色；顶栏拖动窗口；
-//         右下角拖动改窗口；点右上方块进设置。
-// 设置页：Canvas W / H 用 -/+ 改，APPLY 生效（只改画布，窗口由右下角拖），BACK 返回，S 存 cfg。
+                                                      
+  
+                               
+                                           
+                             
+                                                                   
 include "../lib/flgui_win32.fl"
 include "../lib/gfx.fl"
 include "../lib/io_lib.fl"
@@ -13,6 +13,7 @@ api user32 int MoveWindow(int, int, int, int, int, int);
 api gdi32 int TextOutA(int, int, int, int, int);
 api gdi32 int SetTextColor(int, int);
 api gdi32 int SetBkMode(int, int);
+api kernel32 int Sleep(int);
 
 int canvas_set(int *cv, int w, int h, int x, int y, int v) {
   if (x < 0) { return 0; }
@@ -155,7 +156,7 @@ int main() {
       step = 2;
       v = gui_win_input(&g, &in);
 
-      // 暂时关掉右下角 resize（先确认基础不崩，再逐项加回）
+                                      
       if (in.pressed != 0) { gui_win_drag_begin(&dr, &g, in.my); }
       v = gui_win_drag_frame(&dr);
 
@@ -250,7 +251,7 @@ int main() {
         gfx_clear(&b, 0x00101820);
         gfx_rect(&b, 0, 0, cw, 24, 0x00202830);
         TextOutA(sf.dc, 10, 7, "SETTINGS", 8);
-        // W 行
+              
         TextOutA(sf.dc, 16, 52, "Canvas W:", 9);
         gfx_rect(&b, 16, 80, 46, 108, 0x00304050);
         TextOutA(sf.dc, 28, 88, "-", 1);
@@ -259,7 +260,7 @@ int main() {
         TextOutA(sf.dc, 64, 88, s, std::strlen(s));
         gfx_rect(&b, 126, 80, 156, 108, 0x00304050);
         TextOutA(sf.dc, 138, 88, "+", 1);
-        // H 行
+              
         TextOutA(sf.dc, 16, 128, "Canvas H:", 9);
         gfx_rect(&b, 16, 156, 46, 184, 0x00304050);
         TextOutA(sf.dc, 28, 164, "-", 1);
@@ -268,7 +269,7 @@ int main() {
         TextOutA(sf.dc, 64, 164, s, std::strlen(s));
         gfx_rect(&b, 126, 156, 156, 184, 0x00304050);
         TextOutA(sf.dc, 138, 164, "+", 1);
-        // APPLY / BACK
+                       
         gfx_rect(&b, 16, 210, 126, 240, 0x002F9E44);
         TextOutA(sf.dc, 40, 218, "APPLY", 5);
         gfx_rect(&b, 140, 210, 250, 240, 0x002A3440);
@@ -310,8 +311,14 @@ int main() {
       }
 
       step = 6;
+      logb[0] = 48 + page; logb[1] = 54;
+      std::file_write("paint.log", logb, 2);
       gfx_present(&sf);
-      gui_win_frame_wait(&c);
+      logb[1] = 55;
+      std::file_write("paint.log", logb, 2);
+      Sleep(16);
+      logb[1] = 56;
+      std::file_write("paint.log", logb, 2);
     }
   }
   return 0;

@@ -1,28 +1,28 @@
-# probe-ide-wrap.ps1 - FLINT Studio soft-wrap probe.
-#
-# Sandbox: tmp\ide-wrap (used as the app's WORKING DIRECTORY; the IDE opens
-# apps\studio_native\main.fl and writes ai.state / studio.cfg relative to cwd).
-# The exe itself is always the repo-root build (apps\studio_native\studio_win.exe):
-# the sandbox also carries an older copy of the exe, which would silently test a
-# stale binary.
-#
-# What it measures (all from PrintWindow screenshots + the ai.state oracle):
-#   1. wrap ON  : visual row 1 ink reaches x >= 900 (line fills the width)
-#                 visual row 2 is the continuation (ink starts at x 260..300, > 150 px)
-#   2. wrap ON  : the line-number gutter only labels source row 1 - visual rows 2 and 3
-#                 have (almost) no gutter ink
-#   3. wrap ON  : ai.state nrows > nlines
-#   4. Alt+Z    : wrap OFF -> nrows == nlines and visual row 2 gets source line 2
-#                 (its line number appears in the gutter); Alt+Z again restores wrap.
-#
-# NOTE on the original acceptance text ("wrap off -> row 2 ink < 50 px"): the
-# sandbox's source line 2 is a long Chinese comment, so with wrap OFF row 2 is
-# line 2 and legitimately carries ~3000 ink pixels. The discriminating evidence
-# that the continuation row is gone is nrows == nlines plus the line-number
-# glyph (which wrap ON does not draw) appearing on visual row 2.
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP (missing precondition / env contention).
-# ASCII only on purpose (avoid BOM / codepage traps).
+                                                    
+ 
+                                                                           
+                                                                               
+                                                                                   
+                                                                                
+               
+ 
+                                                                            
+                                                                          
+                                                                                       
+                                                                                       
+                                             
+                                         
+                                                                                 
+                                                                                     
+ 
+                                                                             
+                                                                              
+                                                                               
+                                                                           
+                                                                
+ 
+                                                                                   
+                                                     
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 120,
@@ -37,9 +37,9 @@ $code = 1
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 $Sand = Join-Path $Root 'tmp\ide-wrap'
 $LH = 20
-$TOP = 66      # title 34 + menu bar 26 + 6
+$TOP = 66                                  
 $TXT_X0 = 268
-$TXT_X1 = 984          # stop before the scrollbar strip (its hover color is bright)
+$TXT_X1 = 984                                                                       
 $GUT_X0 = 220
 $GUT_X1 = 266
 
@@ -56,7 +56,7 @@ try {
     if ($l1 -lt 150) { throw "PROBE_SKIP:sandbox line 1 is only $l1 bytes (not a wrap case)" }
     Write-Check 'SANDBOX' ("{0} bytes={1} line1={2}B line2={3}B" -f $src, $bytes.Length, $l1, $l2)
 
-    # A stale studio.cfg (wrap=0 from an aborted earlier run) would poison the run.
+                                                                                   
     New-Item -ItemType Directory -Force (Join-Path $Sand 'tmp') | Out-Null
     Remove-Item (Join-Path $Sand 'ai.state') -ErrorAction SilentlyContinue
     Remove-Item (Join-Path $Sand 'studio.cfg') -ErrorAction SilentlyContinue
@@ -75,7 +75,7 @@ try {
     Write-Check 'GEOMETRY' ("{0}x{1} lh={2} first_row_y={3} text_x={4}..{5} gutter_x={6}..{7}" -f $W, $H, $LH, $TOP, $TXT_X0, $TXT_X1, $GUT_X0, $GUT_X1)
     [void](Save-Shot $img $Root 'ide-wrap-0-on')
 
-    # ai.state may not exist for the first frames of a fresh sandbox: poll for it.
+                                                                                  
     $stOn = $null
     for ($i = 0; $i -lt 30; $i++) {
         $stOn = Read-StudioState $Sand
@@ -86,7 +86,7 @@ try {
     Write-Check 'STATE_ON' $stOn.Raw
     Assert-Deadline $sw $TimeoutSec 'state-on'
 
-    # ---- wrap ON: row 1 fills the width, row 2 is the continuation ----
+                                                                         
     $r1 = Get-InkStats $img $TXT_X0 $TOP $TXT_X1 ($TOP + $LH) 70
     $r2 = Get-InkStats $img $TXT_X0 ($TOP + $LH) $TXT_X1 ($TOP + 2 * $LH) 70
     $g2 = Get-InkStats $img $GUT_X0 ($TOP + $LH) $GUT_X1 ($TOP + 2 * $LH) 70
@@ -98,7 +98,7 @@ try {
     Write-Check 'WRAP_ON' ("row1_ink={0} row1_maxx={1} (need>=900) | row2_ink={2} row2_minx={3} (need 260..300, >150) | gutter2={4} gutter3={5} (need<=5) | nrows={6} nlines={7} (need nrows>nlines)" -f `
             $r1.Count, $r1.MaxX, $r2.Count, $r2.MinX, $g2.Count, $g3.Count, $stOn.NRows, $stOn.LineCount)
 
-    # ---- Alt+Z: wrap OFF ----
+                               
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:keyboard focus was stolen by a concurrent agent' }
     [Ide]::KeyEx(0x5A, $false, $false, $true)
     $stOff = $null
@@ -121,7 +121,7 @@ try {
             $stOff.NRows, $stOff.LineCount, $r2off.Count, $g2off.Count, $greenOff)
     Assert-Deadline $sw $TimeoutSec 'wrap-off'
 
-    # ---- Alt+Z again: wrap back ON ----
+                                         
     [Ide]::KeyEx(0x5A, $false, $false, $true)
     $stOn2 = $null
     for ($i = 0; $i -lt 40; $i++) {

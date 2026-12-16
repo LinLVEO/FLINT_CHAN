@@ -1,0 +1,86 @@
+                                                                         
+  
+                                                                              
+                                                                                
+                                                               
+
+api kernel32 int GetModuleFileNameA(int, int, int);
+api kernel32 int SetCurrentDirectoryA(int);
+
+int path_boot() {
+  char buf[260];
+  int i = 0;
+  int last = -1;
+  int n = 0;
+
+  n = GetModuleFileNameA(0, buf, 259);
+  if (n <= 0) { return 0; }
+  buf[n] = 0;
+  while (i < n) {
+    if (buf[i] == 92) { last = i; }                 
+    i = i + 1;
+  }
+  if (last <= 0) { return 0; }
+  buf[last] = 0;
+  SetCurrentDirectoryA(buf);
+  return 1;
+}
+
+                                                                     
+int num_put(char *b, int i, int v) {
+  char tmp[12];
+  int n = 0;
+  int j = 0;
+
+  if (v < 0) {
+    b[i] = 45;                                
+    i = i + 1;
+    v = 0 - v;
+  }
+  if (v == 0) {
+    b[i] = 48;
+    return i + 1;
+  }
+  while (v > 0) {
+    tmp[n] = 48 + (v % 10);
+    v = v / 10;
+    n = n + 1;
+  }
+  j = n - 1;
+  while (j >= 0) {
+    b[i] = tmp[j];
+    i = i + 1;
+    j = j - 1;
+  }
+  return i;
+}
+
+                                                                           
+                                                                         
+int num_get(char *b, int *pi, int len) {
+  int i = 0;
+  int v = 0;
+  int neg = 0;
+
+  i = *pi;
+  while (i < len) {
+    if (b[i] == 45) { neg = 1; i = i + 1; break; }
+    if (b[i] >= 48) { if (b[i] <= 57) { break; } }
+    i = i + 1;
+  }
+  while (i < len) {
+    if (b[i] >= 48) {
+      if (b[i] <= 57) {
+        v = v * 10 + (b[i] - 48);
+      } else {
+        break;
+      }
+    } else {
+      break;
+    }
+    i = i + 1;
+  }
+  *pi = i;
+  if (neg == 1) { return 0 - v; }
+  return v;
+}

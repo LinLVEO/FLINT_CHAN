@@ -1,57 +1,40 @@
-# 编译产物
 flint.exe
 hlc.exe
 flint_*.exe
-# `hlc build` 的默认产物目录（v1.10.5 起的约定；产物可重建，不入库）
 build/
 
-# 手工实验残留 / 临时目录
 tmp/
 test/tmp/
 editor/tmp/
 
-# FLINT Studio 编译临时文件（写在被打开文件同目录）
 .studio_*.fl
 .studio_*.exe
 
-# FLINT Studio 的用户配置 / 会话状态（studio.cfg：字体字号工作区 + 上次文件/光标/滚动/窗口几何；
-# 2026-10-27 起 IDE 正常退出会写它。这是**本机用户数据**，不是源码，任何目录下都不入库）
 studio.cfg
 
-# samples 里手工编译的残留 exe（测试产物只写 test/tmp 且自清理）
 test/samples/*.exe
 
-# 学习轨道实验目录的编译产物（test/learn/ 只留 .fl 样本）
 test/learn/*.exe
 
-# boot 自举样本编译产物（B2b：boot <a.fl> → 同目录 a.exe）
 boot/*.exe
 boot/samples/*.exe
 
-# apps 编译产物（v1.0.3 多文件应用）
 apps/**/*.exe
-# examples 的编译产物（README 第一个示例随手编出来的，别提交）
 examples/**/*.exe
-# B2i 自举闭环临时副本（verify.ps1 生成）
 boot/self*.fl
 
-# 缝合产物（AOT 编出来的原生 DLL，体积大且可重建：重建步骤见 FLINT明细.md §4.8）
 apps/**/*.dll
 libcs/**/out/
 libcs/**/bin/
 libcs/**/obj/
 libcs/**/*.exe
-# 本地回退留底（*.bak-<时间戳>）
 *.bak-*
 
-# 实验/调试输出残留（2026-09-19 收干净；这些是跑出来的日志，不是源码/样本）
 apps/**/*.pmdebug.txt
 libcs/**/*.log
 
-# 错误记录工具的现场日志（本机数据，不入库；2026-10-20）
 errors/
 
-# 诊断库/工具的构建产物与现场报告（源码入库，产物不入库；2026-10-20）
 diag/**/*.dll
 diag/**/*.exe
 diag/test/fltdiag/
@@ -60,54 +43,40 @@ debugger/*.exe
 
 !apps/studio_native/studio_text.dll
 
-# ---- 运行时产物 / 现场垃圾（2026-10-31 仓库卫生刀）----
-# 背景：根目录曾堆 19 个 *.bak（4.1 MB）、ai.state（23 MB）、chip8 与 Studio 的截图/状态。
-# 规矩：**跑出来的东西不入库**；源码、样本、ROM、已入库的门证据日志照旧入库。
 
-# FLINT 程序的调试通道（写它的 = lib\flgui_ai.fl、apps\studio_native\studio_win.fl；
-# 读它的 = tools\flgui-ai.ps1 与 IDE 探针，而探针都在自己的 tmp\ 沙箱里读 ⇒
-# 仓库里出现的就是跑完没清的现场，删掉不影响任何探针）
 ai.state
 ai.ev
 ai.fb
 
-# 根目录随手落的日志（paint.log / minwin.log 就是实例）。故意**不用**全局 *.log：
-# bench\*.log、libcs\hwbridge\*.log、tmp\m9\*.log 是已入库的证据件，
-# 全局规则会让以后新增的证据件被静默忽略 —— "别误伤"在这里就是"只收根目录"。
 /*.log
 
-# chip8 运行时产物（帧缓冲 / 截图 / 按键与状态日志；roms\*.ch8 与 *.fl 源码照旧入库）
 apps/chip8/*.png
 apps/chip8/*.bmp
 apps/chip8/*.log
 apps/chip8/*.state
 apps/chip8/ai.*
 
-# FLINT Studio 编译临时件：实际落盘名是 `_studio_edit.fl`（下划线），老规则却写成 `.studio_*`
-# ⇒ 一直没生效（2026-10-31 实测 apps\studio_native\ 与 lib\ 各留一份）。下划线版本也收。
 _studio_edit.fl
 _studio_edit.log
 _studio_run.log
 
-# Studio 的手工调试现场（dbg/dump/一次性截图）。shot.png..shot9.png 里有已入库的，
-# 所以按名字收、不写 apps/studio_native/*.png。
 apps/studio_native/dbg*.txt
 apps/studio_native/o.txt
 apps/studio_native/o2.txt
 apps/studio_native/win.txt
 apps/studio_native/shot-live.png
 
-# paintshop 的用户配置（本机数据，同 studio.cfg 口径：不入库、也不删；
-# paint.log 归上面的 /*.log）
 paintshop.cfg
 
-# archive\rt\：可重生成的 Studio 调试现场（dbg*.txt / 一次性截图 / 临时 .fl），只留 README。
-# 留底是为了「不删」，不是为了入库 —— 这些内容换个日期就能重跑出来。
 archive/rt/*
 !archive/rt/README.md
 
-# ---- 视频成片（2026-11-04 所有者口径：**以后不传视频了，太大**）----
-# 视频是长期项目，但 mp4 不入库、不上传；成片只在本地 art\ 留存，
-# 仓库里只留脚本/文案/记录（见 notes\视频记录.md）。
 art/*.mp4
 art/*.gif
+
+apps/tov/save.dat
+
+hlc-*.exe
+test/facts/*.exe
+libcs/**/*.dll
+__pycache__/

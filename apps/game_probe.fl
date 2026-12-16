@@ -1,8 +1,8 @@
-// apps\game_probe.fl -- NERO ·《虚妄之塔》M1~M7 汇合灰盒：滚屏 + 精灵 + 刚体 + 攻击 + 敌人
-//
-// 运行：hlc run apps\game_probe.fl
-// 操作：←/→ 走，空格跳（地面时），J 攻击（三段连击），关窗退出。
-// 判据：建窗/加载各步返回 90..99 的错误码；正常关窗退 0。
+                                                                      
+  
+                                
+                                     
+                                    
 include "../lib/flgui_win32.fl"
 include "../lib/gfx.fl"
 include "../lib/grid.fl"
@@ -75,7 +75,7 @@ int main() {
   if (combo_start(&combo) == 0) { return 99; }
   if (hitfx_start(&fx, 0, 0, 0) == 0) { return 100; }
 
-  // 读档（没有存档就按默认开局；坏档一律忽略，不崩）
+                             
   sv[0] = 0; sv[1] = 0; sv[2] = 0; sv[3] = 0;
   n = std::file_read("game_probe.sav", sbuf, 64);
   if (n > 0) {
@@ -92,7 +92,7 @@ int main() {
     if (run == 1) {
       hero.vx = 0;
       moving = 0;
-      // A/D 左右、W 跳、S 加速下落
+                          
       if ((GetAsyncKeyState(0x41) & 0x8000) != 0) {
         hero.vx = -3 * 65536;
         face = 0;
@@ -113,7 +113,7 @@ int main() {
         if (hero.vy < 6 * 65536) { hero.vy = 6 * 65536; }
       }
       if ((GetAsyncKeyState(0x4A) & 0x8000) != 0) { combo_press(&combo); }
-      // ESC：按下沿存档（位置 + 敌人位置）
+                             
       if ((GetAsyncKeyState(0x1B) & 0x8000) != 0) {
         if (esc_prev == 0) {
           sv[0] = hero.x;

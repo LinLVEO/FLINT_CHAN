@@ -1,13 +1,13 @@
-// vec1.fl -- lib\vec_lib.fl (generic vector, route V1) self-check.
-// Registered in test\run-tests.js: 10-item bitmask = 1023.
-//   bit0 int round trip            bit1 len == 3 after three pushes
-//   bit2 element 0 survived growth bit3 element 2 value
-//   bit4 double bit-exact          bit5 pointer round trip (MEM_TOP_DOWN, > 4GB)
-//   bit6 get(len) == 0             bit7 get(-1) == 0
-//   bit8 len == 5                  bit9 int slot byte audit (8 bytes must be clean)
-// Growth is forced: vec_new(1) then three pushes -> capacity 1 -> 2 -> 4, so the
-// handle MOVES twice and the old elements must be carried over byte-exactly.
-// slot4（2026-11-05）：本地 int 只占 4 字节 ⇒ 装进 8 字节槽的源实体必须用 int_64。
+                                                                   
+                                                           
+                                                                    
+                                                        
+                                                                                 
+                                                     
+                                                                                    
+                                                                                 
+                                                                             
+                                                             
 include "vec_lib.fl"
 api kernel32 ptr VirtualAlloc(int, int, int, int);
 
@@ -22,7 +22,7 @@ int main() {
   char *p0 = std::vec_get(v, 0);
   std::memcpy(&back, p0, 8);
   if (back == a) { r = r | 1; }
-  // -12345 = 0xFFFFCFC7 sign-extended -> little endian bytes C7 CF FF FF FF FF FF FF
+                                                                                     
   if (p0[0] == 199) { r = r | 512; }
   if (p0[7] == 255) { r = r | 512; }
 

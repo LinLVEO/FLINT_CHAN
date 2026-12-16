@@ -1,0 +1,42 @@
+                                                                     
+                                                                        
+                                                                    
+                                                        
+api pdh int PdhOpenQueryA(int, int, int);
+api pdh int PdhAddEnglishCounterA(int, int, int, int);
+api pdh int PdhCollectQueryData(int);
+api pdh int PdhGetFormattedCounterValue(int, int, int, int);
+api pdh int PdhCloseQuery(int);
+api kernel32 int Sleep(int);
+
+struct PDHV {
+  int status;
+  int pad;
+  double val;
+}
+
+int main() {
+  int *q;
+  int *hc;
+  int rc = 0;
+  int i = 0;
+  int t2 = 0;
+  struct PDHV v;
+  q = 0;
+  hc = 0;
+  rc = PdhOpenQueryA(0, 0, &q);
+  if (rc != 0) { return -1; }
+  rc = PdhAddEnglishCounterA(q, "\\GPU Adapter Memory(*)\\Dedicated Usage", 0, &hc);
+  if (rc != 0) { PdhCloseQuery(q); return -2; }
+  while (i < 180) {
+    PdhCollectQueryData(q);
+    v.status = 0;
+    v.pad = 0;
+    v.val = 0.0;
+    rc = PdhGetFormattedCounterValue(hc, 0x200, &t2, &v);
+    Sleep(500);
+    i = i + 1;
+  }
+  PdhCloseQuery(q);
+  return rc;
+}

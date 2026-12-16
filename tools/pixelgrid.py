@@ -1,9 +1,9 @@
-# pixelgrid.py -- 检测 AI "伪像素画"的原始像素格尺寸，按格重采样
-#
-# 思路：AI 生成的像素风图其实是"逻辑像素被放大 N 倍"的色块画。
-# 找出格宽 W，然后每格取中心/众数，就能无损还原成 W 分之一的干净像素图。
-#
-# 用法：python tools\pixelgrid.py <图> [--box x0,y0,x1,y1] [--out tmp\art]
+                                            
+ 
+                                    
+                                        
+ 
+                                                                      
 
 import sys
 import os
@@ -62,12 +62,12 @@ def main():
     if box:
         x0, y0, x1, y1 = box
         rgb = rgb[y0:y1, x0:x1]
-    ex = edges(rgb, axis=1)   # 列方向（x 变化）-> 竖边在哪些 x
+    ex = edges(rgb, axis=1)                        
     ey = edges(rgb, axis=0)
     sx, px = period_score(ex)
     sy, py = period_score(ey)
     print("x 周期: %d (score %.3f)   y 周期: %d (score %.3f)" % (px, sx, py, sy))
-    # 打印前 40 个强峰，看是否等距
+                      
     def peaks(e, thr):
         m = e.mean() + e.std() * thr
         out = []

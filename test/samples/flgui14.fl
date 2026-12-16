@@ -1,44 +1,44 @@
-// flgui14.fl — FLGUI M4n（2026-09-28，卡 T-20260928-031004）：**UI 美术第 2 批**的无头契约
-//   不建真窗：控件全走"合成输入喂 gui_begin"；命令表逐字段对账（形状是渲染端的事 ⇒ 这里能钉的正是
-//   "命令流零改动"与"新 API 的组合语义"）。真窗像素那半在 `tmp\artprobe\art-probe.fl`（24 位）。
-//
-// 本刀四组判据（每组都钉"改前会红"的那个数）：
-//   ① **两个新字段**：深色默认 = 0/0（不调预设有 app 零扰动）；蓝白预设 = `theme_check 255` /
-//      `theme_focus #2563EB`（且**等于** `theme_box` —— 与"焦点圈复用 theme_box"那条老口径对齐）。
-//   ② **形状全在渲染端 ⇒ 命令流一个字节不动**：同一份控件代码在
-//      `theme_check 0/255`、`theme_radius 0/4`、`theme_focus 0/非0` 三种变更下，命令表**逐字段**
-//      （kind/x/y/w/h/toff/tlen/col/a ± 条数）完全相同；且 `POOLSUM` 也不动（新开关不进状态池）。
-//   ③ **`gui_radio` 的命令流形状 + 组语义**：未选 = `kind 8`（圆环）+ `kind 5`；选中 = `kind 8` +
-//      `kind 9`（内实心点）+ `kind 5` —— **零新 kind**；圆环/圆点带形状通道（`gui_cmd_col`），标签不带。
-//      组语义（本刀定的口径，见 lib\FLGUI.md §3）：**组名相同 ⇒ 互斥**；组名不同 ⇒ 各自独立；
-//      选中态住**状态池**（自己 k=0、本组选中者 k=3）⇒ 跨帧存活、`gui_init` 清。
-//   ④ **间距栅格入口**（`gui_space_grid`）：`pad 6 / spacing 4` 归到 n 的倍数；**默认值一个字节不动**
-//      （不调它 / n<=0 ⇒ 原样）。
-// 位掩码 25 位，全亮 = 33554431 → return 42。
-//   bit 1  深色默认 `theme_check == 0` ｜ bit 2  深色默认 `theme_focus == 0`
-//   bit 3  蓝白预设 `theme_check == 255` ｜ bit 4  蓝白预设 `theme_focus == #2563EB` 且 == `theme_box`
-//   bit 5  `theme_check` 0/255：命令表逐字段相同 ｜ bit 6  `theme_radius` 0/4：相同
-//   bit 7  `theme_focus` 0/非0：相同 ｜ bit 8  三种变更下 POOLSUM 都不动
-//   bit 9  未选单选钮的命令形状（1×8 + 1×5、无 9）
-//   bit 10 选中单选钮的命令形状（1×8 + 1×9 + 1×5）
-//   bit 11 圆环矩形 = `box_w×box_w`、垂直居中、贴控件左端；标签 x = `box_w + spacing`
-//   bit 12 圆点矩形：居中且更小（= `box_w/2`）
-//   bit 13 圆环/圆点带形状通道（`col` 非 0 且两者相同）、标签 `col == 0`
-//   bit 14 状态池：点中 "ra" 后池里 a=1 / b=0
-//   bit 15 跨帧存活：帧 N 点中 ⇒ 帧 N+1（无输入）仍返回 1
-//   bit 16 同组互斥：点第二个 ⇒ 第一个变 0、第二个 1
-//   bit 17 返回值与状态池一致（`gui_pool_get("rb") == 返回值`）
-//   bit 18 不同组互不干扰：`gui_radio_g("g1")` 与 `gui_radio_g("g2")` 可同时选中
-//   bit 19 显式同名组互斥：`gui_radio_g("g1")` 两个标签互斥
-//   bit 20 组名空间与控件名空间分开：默认组的 "x" 与组名 "x" 不互相顶掉
-//   bit 21 再点已选中的钮 ⇒ **保持选中**（单选钮不是勾选框，不来回切）
-//   bit 22 `gui_space_snap`：6→8(n4) / 4→4(n4) / 4→8(n8) / 0→0 / 6→6(n0)
-//   bit 23 `gui_space_grid(c,4)`：pad 6→8、spacing 4→4
-//   bit 24 `gui_space_grid(c,8)`：pad 6→8、spacing 4→8
-//   bit 25 `gui_space_grid(c,0)` / 负值：不动；且**新 ctx 仍是 pad 6 / spacing 4**（默认值未改）
+                                                                             
+                                                           
+                                                                       
+  
+                          
+                                                                     
+                                                                                
+                                       
+                                                                                  
+                                                                          
+                                                                               
+                                                                               
+                                                                
+                                                         
+                                                                              
+                          
+                                      
+                                                                    
+                                                                                             
+                                                                       
+                                                            
+                                     
+                                       
+                                                                    
+                                   
+                                                     
+                                     
+                                         
+                                    
+                                                  
+                                                                   
+                                              
+                                               
+                                             
+                                                                        
+                                                     
+                                                     
+                                                                                
 include "flgui_widgets.fl"
 
-// 命令表快照（每帧重建 ⇒ 必须抄下来再比）—— 大容量载体一律全局数组
+                                      
 int f14_sk[256];
 int f14_sx[256];
 int f14_sy[256];
@@ -68,7 +68,7 @@ int f14_snap() {
   return f14_sn;
 }
 
-// 逐字段比（条数也要同）
+              
 int f14_same() {
   int i = 0;
   if (gui_cmd_n != f14_sn) { return 0; }
@@ -87,7 +87,7 @@ int f14_same() {
   return 1;
 }
 
-// 命令表里第 n 条（0 = 第一条）指定 kind 的矩形/颜色（找不到 = 全部置 0）
+                                                
 int f14_hx = 0; int f14_hy = 0; int f14_hw = 0; int f14_hh = 0; int f14_hc = 0;
 int f14_kind_at(int kind, int nth) {
   int i = 0;
@@ -123,8 +123,8 @@ int f14_in(struct GuiInput *in) {
   return 0;
 }
 
-// 一组"控件动物园"：勾选框两态 + 滑块 + 进度条 + 只读文本域 + 可编辑文本域（焦点）+ 单选钮两个
-//   —— 用来做"新开关不改命令流"的逐字段比对（覆盖面要够宽，否则比的是空表）
+                                                         
+                                           
 int f14_ga = 0;
 int f14_ra = 0;
 int f14_rb = 0;
@@ -147,7 +147,7 @@ int f14_zoo(struct GuiCtx *c) {
   return 0;
 }
 
-// 只画一个单选钮（命令形状专用：表里就只有它那一组命令，好逐条判）
+                                   
 int f14_one_radio(struct GuiCtx *c, char *s) {
   struct GuiRect r;
   r.x = 10; r.y = 10; r.w = 80; r.h = 14;
@@ -162,7 +162,7 @@ int f14_grp_radio(struct GuiCtx *c, char *g, char *s) {
   return gui_radio_g(c, g, s);
 }
 
-// 一帧：喂输入 → 画 zoo → 关帧
+                      
 int f14_frame(struct GuiCtx *c, struct GuiInput *in) {
   gui_begin(c, in);
   f14_zoo(c);
@@ -194,7 +194,7 @@ int main() {
   c.lay_h = 200;
   f14_in(&in);
 
-  // ============ 一、两个新字段：深色默认 + 蓝白预设（bit 1~4）============
+                                                          
   v1 = c.theme_check;
   v2 = c.theme_focus;
   print(["ART14 def check=", v1, " focus=", v2, "\n"]);
@@ -209,20 +209,20 @@ int main() {
   if (v1 == 255) { res = res | 4; }
   if (v2 == 0x00EB6325) { if (v2 == v3) { res = res | 8; } }
 
-  // ============ 二、"形状全在渲染端" ⇒ 三个开关都不动命令流（bit 5~8）============
-  // ⚠️ 先造出"表里有内容"的稳态：勾选框点成选中（kind 9 进来）、可编辑文本域点进焦点（kind 15 光标条进来）
-  //   —— 否则"三个开关不改命令流"比的是空表 / 缺 kind 的表，那是**假绿**。
+                                                               
+                                                                  
+                                                  
   gui_theme_default(&c);
   f14_in(&in);
   in.mx = 20; in.my = 16; in.down = 1; in.pressed = 1;
-  f14_frame(&c, &in);                                  // 勾选框：按下
+  f14_frame(&c, &in);                                           
   in.pressed = 0; in.down = 0; in.released = 1;
-  f14_frame(&c, &in);                                  // 勾选框：抬起 ⇒ 选中
+  f14_frame(&c, &in);                                                
   in.mx = 20; in.my = 100; in.down = 1; in.pressed = 1; in.released = 0;
-  f14_frame(&c, &in);                                  // 可编辑文本域：按下 ⇒ 聚焦
+  f14_frame(&c, &in);                                                   
   in.pressed = 0; in.down = 0; in.released = 1;
-  f14_frame(&c, &in);                                  // 抬起（焦点保留）
-  f14_in(&in);                                         // 之后四帧一律"无输入"（稳态）
+  f14_frame(&c, &in);                                             
+  f14_in(&in);                                                           
   f14_frame(&c, &in);
   f14_snap();
   ps0 = gui_pool_sum();
@@ -257,8 +257,8 @@ int main() {
   if (same_focus == 1) { res = res | 64; }
   if (pool_same == 1) { res = res | 128; }
 
-  // ============ 三、gui_radio 的命令流形状（bit 9~13）============
-  // 未选：只画一个没点过的单选钮（名字没出现过 ⇒ 本组没选过任何人）
+                                                          
+                                      
   f14_in(&in);
   gui_begin(&c, &in);
   f14_one_radio(&c, "shp-un");
@@ -269,7 +269,7 @@ int main() {
   print(["ART14 radio un kind8=", un8, " kind9=", un9, " kind5=", un5, "\n"]);
   if (un8 == 1) { if (un9 == 0) { if (un5 == 1) { res = res | 256; } } }
 
-  // 选中：点一次（按下 + 抬起两帧）⇒ 圆环 + 实心点 + 标签
+                                     
   in.mx = 20; in.my = 16; in.down = 1; in.pressed = 1;
   gui_begin(&c, &in);
   f14_one_radio(&c, "shp-se");
@@ -284,7 +284,7 @@ int main() {
   print(["ART14 radio sel on=", v1, " kind8=", se8, " kind9=", se9, " kind5=", se5, "\n"]);
   if (v1 == 1) { if (se8 == 1) { if (se9 == 1) { if (se5 == 1) { res = res | 512; } } } }
 
-  // 圆环 / 圆点 / 标签的矩形与形状通道（期望值全部从 ctx 字段现算）
+                                          
   f14_kind_at(8, 0);
   ringx = f14_hx; ringy = f14_hy; ringw = f14_hw; ringh = f14_hh; ringc = f14_hc;
   f14_kind_at(9, 0);
@@ -299,14 +299,14 @@ int main() {
   if (dotw == n) { if (doth == n) { if (dotx == 10 + (c.box_w - n) / 2) { if (doty == 10 + (14 - c.box_w) / 2 + (c.box_w - n) / 2) { res = res | 2048; } } } }
   if (ringc != 0) { if (dotc != 0) { if (lblc == 0) { if (ringc == dotc) { res = res | 4096; } } } }
 
-  // ============ 四、gui_radio 组语义 + 状态池（bit 14~20）============
-  // 帧 1~2：点 "ra"；帧 3：无输入 ⇒ 跨帧仍选中；帧 4~5：点 "rb" ⇒ 互斥
+                                                              
+                                                   
   f14_in(&in);
   in.mx = 20; in.my = 120; in.down = 1; in.pressed = 1;
   f14_frame(&c, &in);
   in.pressed = 0; in.released = 1; in.down = 0;
   f14_frame(&c, &in);
-  ra = f14_ra;                                        // 点中的是 "ra"（(20,120) 落在 ra 的矩形里）
+  ra = f14_ra;                                                                         
   in.released = 0;
   f14_frame(&c, &in);
   ra2 = f14_ra;
@@ -314,24 +314,24 @@ int main() {
   if (ra == 1) { if (rb == 0) { res = res | 8192; } }
   print(["ART14 radio clickA a=", ra, " b=", rb, " pool_a=", gui_pool_get(gui_id("ra")),
          " pool_b=", gui_pool_get(gui_id("rb")), " again=", ra2, "\n"]);
-  if (ra2 == 1) { res = res | 16384; }                // 跨帧存活：无输入那一帧 ra 仍返回 1
+  if (ra2 == 1) { res = res | 16384; }                                       
 
   in.mx = 20; in.my = 140; in.down = 1; in.pressed = 1;
   f14_frame(&c, &in);
   in.pressed = 0; in.released = 1; in.down = 0;
   f14_frame(&c, &in);
   in.released = 0;
-  v3 = gui_pool_get(gui_id("ra"));                     // 点击那一帧：画在**前面**的 ra 还读到旧组值
+  v3 = gui_pool_get(gui_id("ra"));                                                 
   v4 = gui_pool_get(gui_id("rb"));
-  f14_frame(&c, &in);                                  // 再走一帧（无输入）⇒ 互斥对**所有**钮生效
+  f14_frame(&c, &in);                                                            
   v1 = gui_pool_get(gui_id("ra"));
   v2 = gui_pool_get(gui_id("rb"));
   print(["ART14 radio clickB same_frame a=", v3, " b=", v4, " next_frame a=", v1, " b=", v2,
          " rb_ret=", f14_rb, "\n"]);
-  if (v1 == 0) { if (v2 == 1) { res = res | 32768; } }   // 同组互斥（池里的值也一致）
-  if (v2 == f14_rb) { res = res | 65536; }               // 返回值与池一致（选中者 1）
+  if (v1 == 0) { if (v2 == 1) { res = res | 32768; } }                   
+  if (v2 == f14_rb) { res = res | 65536; }                                
 
-  // 再点一次已选中的 "rb" ⇒ 保持选中（不来回切）
+                               
   in.pressed = 1; in.down = 1; in.released = 0;
   f14_frame(&c, &in);
   in.pressed = 0; in.released = 1; in.down = 0;
@@ -341,7 +341,7 @@ int main() {
   if (v1 == 1) { res = res | 1048576; }
   in.released = 0;
 
-  // 不同组：各自独立
+             
   gui_init(&c);
   c.lay_w = 200; c.lay_h = 200;
   f14_in(&in);
@@ -358,7 +358,7 @@ int main() {
   print(["ART14 radio groups g1x=", g1, " g2y=", g2, " g1x_after=", g3, "\n"]);
   if (g1 == 1) { if (g2 == 1) { if (g3 == 1) { res = res | 131072; } } }
 
-  // 显式同名组互斥
+            
   in.mx = 20; in.my = 16; in.down = 1; in.pressed = 1;
   gui_begin(&c, &in); f14_grp_radio(&c, "g1", "z"); gui_end(&c);
   in.pressed = 0; in.released = 1; in.down = 0;
@@ -367,17 +367,17 @@ int main() {
   print(["ART14 radio samegroup g1z=", g4, " g1x=", g3, "\n"]);
   if (g4 == 1) { if (g3 == 0) { res = res | 262144; } }
 
-  // 组名空间与控件名空间分开：默认组的 "x" 与组名 "x" 不互相顶掉
+                                        
   gui_init(&c);
   c.lay_w = 200; c.lay_h = 200;
   f14_in(&in);
   in.mx = 20; in.my = 16; in.down = 1; in.pressed = 1;
-  gui_begin(&c, &in); gui_radio(&c, "x"); gui_end(&c);          // 默认组（组名 ""）里的标签 "x"
+  gui_begin(&c, &in); gui_radio(&c, "x"); gui_end(&c);                               
   in.pressed = 0; in.released = 1; in.down = 0;
   gui_begin(&c, &in); gui_radio(&c, "x"); gui_end(&c);
   in.released = 0;
   in.pressed = 1; in.down = 1;
-  gui_begin(&c, &in); f14_grp_radio(&c, "x", "y"); gui_end(&c);  // 组名 "x" 里的标签 "y"
+  gui_begin(&c, &in); f14_grp_radio(&c, "x", "y"); gui_end(&c);                    
   in.pressed = 0; in.released = 1; in.down = 0;
   gui_begin(&c, &in);
   px = gui_radio(&c, "x");
@@ -387,7 +387,7 @@ int main() {
   print(["ART14 radio namespaces defx=", px, " grpx_y=", py, "\n"]);
   if (px == 1) { if (py == 1) { res = res | 524288; } }
 
-  // ============ 五、间距栅格入口（bit 21~24）============
+                                                 
   v1 = gui_space_snap(6, 4);
   v2 = gui_space_snap(4, 4);
   v3 = gui_space_snap(4, 8);
@@ -411,7 +411,7 @@ int main() {
   v1 = c.pad; v2 = c.spacing;
   gui_space_grid(&c, 0 - 3);
   v3 = c.pad; v4 = c.spacing;
-  gui_init(&c0);                                 // 另一个全新 ctx：默认值必须还是 6 / 4
+  gui_init(&c0);                                                           
   print(["ART14 grid n=0 pad=", v1, " spacing=", v2, " neg=", v3, ",", v4,
          " fresh=", c0.pad, ",", c0.spacing, "\n"]);
   if (v1 == 6) { if (v2 == 4) { if (v3 == 6) { if (v4 == 4) { if (c0.pad == 6) { if (c0.spacing == 4) { res = res | 16777216; } } } } } }

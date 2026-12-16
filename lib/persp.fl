@@ -1,0 +1,463 @@
+                                     
+  
+                                                  
+                      
+                      
+                                                                             
+                            
+                                                                                             
+                                                                                             
+                                                                                 
+                                                                                   
+  
+                       
+                                                                                
+                                                                                
+                                                                            
+                                                                      
+  
+                                                                  
+                                      
+                                                                              
+                                                                                  
+                                                                                  
+                                         
+  
+                                                                    
+                                                                      
+                                                                              
+                                                                                
+  
+                                                                              
+                                                      
+                                                                                
+                                        
+
+include "fmath_lib.fl"
+include "gfx.fl"
+
+struct P3Cam {
+  double x;
+  double y;
+  double z;
+  double yaw;
+  double pitch;
+  double focal;
+  int cx;
+  int cy;
+}
+
+struct P3World {
+  struct GfxBuf *b;
+  struct P3Cam cam;
+  int n;
+  int kind[96];
+  int ix[96];
+  int iy[96];
+  int iz[96];
+  int iw[96];
+  int ih[96];
+  int i2x[96];
+  int i2y[96];
+  int col[96];
+  int ord[96];
+}
+
+double P3_PI = 3.14159265358979323846;
+double P3_NEAR = 0.5;
+int P3_CAP = 96;
+
+                                                                          
+
+                                                                          
+int p3_cam(struct P3Cam *c, double px, double py, double pz,
+           double yaw_deg, double pitch_deg, double fov_deg, int cx, int cy) {
+  double half = fov_deg * 0.5 * P3_PI / 180.0;
+  double sh = fm_sin(half);
+  double ch = fm_cos(half);
+  c->x = px;
+  c->y = py;
+  c->z = pz;
+  c->yaw = yaw_deg * P3_PI / 180.0;
+  c->pitch = pitch_deg * P3_PI / 180.0;
+  if (ch < 0.0001) { return 0; }
+  c->focal = (double)cx / (sh / ch);                            
+  c->cx = cx;
+  c->cy = cy;
+  return 1;
+}
+
+                                                                            
+                                                                
+                                                                    
+int p3_orbit(struct P3Cam *c, double tx, double ty, double tz,
+             double radius, double angle_deg, double height,
+             double fov_deg, int cx, int cy) {
+  double a = angle_deg * P3_PI / 180.0;
+  double px = tx + radius * fm_sin(a);
+  double pz = tz + radius * fm_cos(a);
+  double yaw_deg = angle_deg + 180.0;                            
+  while (yaw_deg >= 360.0) { yaw_deg = yaw_deg - 360.0; }
+  while (yaw_deg < 0.0) { yaw_deg = yaw_deg + 360.0; }
+  double dist = radius;
+  if (dist < 0.0001) { return 0; }
+  double pitch_deg = 0.0;
+  pitch_deg = (0.0 - height) / dist * 57.29577951308232;
+  return p3_cam(c, px, ty + height, pz, yaw_deg, pitch_deg, fov_deg, cx, cy);
+}
+
+                                                                           
+
+                                                                              
+int p3_project(struct P3Cam *c, double wx, double wy, double wz,
+               int *ox, int *oy, int *oiz, double *ok) {
+  double dx = wx - c->x;
+  double dy = wy - c->y;
+  double dz = wz - c->z;
+  double cyw = fm_cos(c->yaw);
+  double syw = fm_sin(c->yaw);
+  double cp = fm_cos(c->pitch);
+  double sp = fm_sin(c->pitch);
+  double x1 = (dx * cyw) - (dz * syw);
+  double z1 = (dx * syw) + (dz * cyw);
+  double y2 = (dy * cp) - (z1 * sp);
+  double z2 = (dy * sp) + (z1 * cp);
+  if (z2 < P3_NEAR) { return 0; }
+  double px = x1 * c->focal / z2;
+  double py = y2 * c->focal / z2;
+                                                                               
+                                                                                 
+  if (px > 2000.0) { px = 2000.0; }
+  if (px < 0.0 - 2000.0) { px = 0.0 - 2000.0; }
+  if (py > 2000.0) { py = 2000.0; }
+  if (py < 0.0 - 2000.0) { py = 0.0 - 2000.0; }
+  *ox = c->cx + (int)px;
+  *oy = c->cy - (int)py;
+  *oiz = (int)(65536.0 / z2);
+  *ok = c->focal / z2;                                                  
+  return 1;
+}
+
+                                                                             
+                                                                              
+                                            
+int p3_project_f(struct P3Cam *c, double wx, double wy, double wz,
+                 double *ox, double *oy, double *odepth) {
+  double dx = wx - c->x;
+  double dy = wy - c->y;
+  double dz = wz - c->z;
+  double cyw = fm_cos(c->yaw);
+  double syw = fm_sin(c->yaw);
+  double cp = fm_cos(c->pitch);
+  double sp = fm_sin(c->pitch);
+  double x1 = (dx * cyw) - (dz * syw);
+  double z1 = (dx * syw) + (dz * cyw);
+  double y2 = (dy * cp) - (z1 * sp);
+  double z2 = (dy * sp) + (z1 * cp);
+  if (z2 < P3_NEAR) { return 0; }
+  *ox = (double)c->cx + (x1 * c->focal / z2);
+  *oy = (double)c->cy - (y2 * c->focal / z2);
+  *odepth = z2;
+  return 1;
+}
+
+                                                                         
+
+int p3_begin(struct P3World *w, struct P3Cam *c, struct GfxBuf *b) {
+  w->b = b;
+  w->n = 0;
+                                                                            
+  w->cam.x = c->x;
+  w->cam.y = c->y;
+  w->cam.z = c->z;
+  w->cam.yaw = c->yaw;
+  w->cam.pitch = c->pitch;
+  w->cam.focal = c->focal;
+  w->cam.cx = c->cx;
+  w->cam.cy = c->cy;
+  return 1;
+}
+
+                                                                        
+                                                                              
+int p3_spot(struct P3World *w, double x, double y, double z,
+            double ww, double wh, int col) {
+  if (w->n >= P3_CAP) { return 0; }
+  int sx = 0;
+  int sy = 0;
+  int iz = 0;
+  double k = 0.0;
+  if (p3_project(&w->cam, x, y, z, &sx, &sy, &iz, &k) == 0) { return 0; }
+  int hw = (int)((k * ww * 0.5) + 0.5);
+  int hh = (int)((k * wh * 0.5) + 0.5);
+  if (hw < 1) { hw = 1; }
+  if (hh < 1) { hh = 1; }
+  int i = w->n;
+  w->kind[i] = 0;
+  w->ix[i] = sx;
+  w->iy[i] = sy;
+  w->iz[i] = iz;
+  w->iw[i] = hw;
+  w->ih[i] = hh;
+  w->i2x[i] = 0;
+  w->i2y[i] = 0;
+  w->col[i] = col;
+  w->n = i + 1;
+  return 1;
+}
+
+                                                                             
+                                                                              
+int p3_upright(struct P3World *w, double x, double y, double z,
+               double ww, double wh, int col) {
+  if (w->n >= P3_CAP) { return 0; }
+  int sx = 0;
+  int sy = 0;
+  int iz = 0;
+  double k = 0.0;
+  if (p3_project(&w->cam, x, y, z, &sx, &sy, &iz, &k) == 0) { return 0; }
+  int hw = (int)((k * ww * 0.5) + 0.5);
+  int hh = (int)((k * wh) + 0.5);
+  if (hw < 1) { hw = 1; }
+  if (hh < 1) { hh = 1; }
+  int i = w->n;
+  w->kind[i] = 1;
+  w->ix[i] = sx;
+  w->iy[i] = sy;
+  w->iz[i] = iz;
+  w->iw[i] = hw;
+  w->ih[i] = hh;
+  w->i2x[i] = 0;
+  w->i2y[i] = 0;
+  w->col[i] = col;
+  w->n = i + 1;
+  return 1;
+}
+
+                                                                               
+                                                                  
+int p3_line(struct P3World *w, double x0, double y0, double z0,
+            double x1, double y1, double z1, int col) {
+  if (w->n >= P3_CAP) { return 0; }
+  int ax = 0;
+  int ay = 0;
+  int az = 0;
+  double ka = 0.0;
+  int bx = 0;
+  int by = 0;
+  int bz = 0;
+  double kb = 0.0;
+  if (p3_project(&w->cam, x0, y0, z0, &ax, &ay, &az, &ka) == 0) { return 0; }
+  if (p3_project(&w->cam, x1, y1, z1, &bx, &by, &bz, &kb) == 0) { return 0; }
+  int i = w->n;
+  w->kind[i] = 2;
+  w->ix[i] = ax;
+  w->iy[i] = ay;
+  w->iz[i] = (az + bz) / 2;
+  w->iw[i] = 0;
+  w->ih[i] = 0;
+  w->i2x[i] = bx;
+  w->i2y[i] = by;
+  w->col[i] = col;
+  w->n = i + 1;
+  return 1;
+}
+
+                                                                           
+                                                                            
+  
+                                                                               
+                                                                               
+                                                                                
+                                                                                 
+int p3_bgline(struct P3World *w, double x0, double y0, double z0,
+              double x1, double y1, double z1, int col) {
+  if (w->n >= P3_CAP) { return 0; }
+  int ax = 0;
+  int ay = 0;
+  int az = 0;
+  double ka = 0.0;
+  int bx = 0;
+  int by = 0;
+  int bz = 0;
+  double kb = 0.0;
+  if (p3_project(&w->cam, x0, y0, z0, &ax, &ay, &az, &ka) == 0) { return 0; }
+  if (p3_project(&w->cam, x1, y1, z1, &bx, &by, &bz, &kb) == 0) { return 0; }
+  int i = w->n;
+  w->kind[i] = 3;
+  w->ix[i] = ax;
+  w->iy[i] = ay;
+  w->iz[i] = 0;
+  w->iw[i] = 0;
+  w->ih[i] = 0;
+  w->i2x[i] = bx;
+  w->i2y[i] = by;
+  w->col[i] = col;
+  w->n = i + 1;
+  return 1;
+}
+
+int p3_grid(struct P3World *w, double y, double ox, double oz,
+            int nx, int nz, double cell, int col) {
+  int i = 0;
+  double x0 = ox;
+  double x1 = ox + ((double)nx * cell);
+  double z0 = oz;
+  double z1 = oz + ((double)nz * cell);
+  while (i <= nx) {
+    double x = ox + ((double)i * cell);
+    p3_bgline(w, x, y, z0, x, y, z1, col);
+    i = i + 1;
+  }
+  i = 0;
+  while (i <= nz) {
+    double z = oz + ((double)i * cell);
+    p3_bgline(w, x0, y, z, x1, y, z, col);
+    i = i + 1;
+  }
+  return w->n;
+}
+
+                                                                            
+
+                                                                   
+int p3_mix(int a, int b, int t) {
+  if (t < 0) { t = 0; }
+  if (t > 256) { t = 256; }
+  int ar = (a >> 16) & 255;
+  int ag = (a >> 8) & 255;
+  int ab = a & 255;
+  int br = (b >> 16) & 255;
+  int bg = (b >> 8) & 255;
+  int bb = b & 255;
+  int r = ((ar * (256 - t)) + (br * t)) / 256;
+  int g = ((ag * (256 - t)) + (bg * t)) / 256;
+  int bl = ((ab * (256 - t)) + (bb * t)) / 256;
+  return (r << 16) | (g << 8) | bl;
+}
+
+                                          
+                               
+  
+                                 
+                                 
+  
+                                                     
+                                                                              
+                                                                      
+                                                                                
+                      
+                                                                             
+  
+                                         
+                                    
+int p3_crescent(struct P3World *w, double cx, double cy, double cz,
+                double radius, double a0_deg, double a1_deg, int n,
+                double thick, int core, int tail, int plane) {
+  if (n < 2) { return 0; }
+  if (radius <= 0.0) { return 0; }
+  int i = 0;
+  while (i <= n) {
+    double t = (double)i / (double)n;
+    double a = a0_deg + ((a1_deg - a0_deg) * t);
+    double rad = a * P3_PI / 180.0;
+    double ca = fm_cos(rad);
+    double sa = fm_sin(rad);
+    double px = cx;
+    double py = cy;
+    double pz = cz;
+    if (plane == 0) {
+      px = cx + (radius * ca);
+      py = cy + (radius * sa);
+    } else {
+      px = cx + (radius * ca);
+      pz = cz + (radius * sa);
+    }
+    double k = (t - 0.5) * 2.0;                                                
+    if (k < 0.0) { k = 0.0 - k; }
+    double wid = thick * (1.0 - (k * k));
+    int c = p3_mix(core, tail, (int)(k * 220.0));
+    p3_spot(w, px, py, pz, wid, wid, c);
+    i = i + 1;
+  }
+  return w->n;
+}
+
+int p3_draw_rect(struct P3World *w, int x, int y, int hw, int hh, int col) {
+  return gfx_rect(w->b, x - hw, y - hh, x + hw, y + hh, col);
+}
+
+int p3_draw_line(struct P3World *w, int x0, int y0, int x1, int y1, int col) {
+  int dx = x1 - x0;
+  int dy = y1 - y0;
+  int sx = 1;
+  int sy = 1;
+  if (dx < 0) { dx = 0 - dx; sx = 0 - 1; }
+  if (dy < 0) { dy = 0 - dy; sy = 0 - 1; }
+  int err = dx - dy;
+  int n = 0;
+  while (n < 4096) {
+    gfx_px(w->b, x0, y0, col);
+    if (x0 == x1 && y0 == y1) { break; }
+    int e2 = err * 2;
+    if (e2 > (0 - dy)) { err = err - dy; x0 = x0 + sx; }
+    if (e2 < dx) { err = err + dx; y0 = y0 + sy; }
+    n = n + 1;
+  }
+  return n;
+}
+
+                                                                             
+                                                                       
+                               
+  
+                                                                                
+                                                                   
+int p3_end(struct P3World *w) {
+  int i = 0;
+  while (i < w->n) {
+    w->ord[i] = i;
+    i = i + 1;
+  }
+  i = 1;
+  while (i < w->n) {
+    int j = i;
+    while (j > 0) {
+      int a = w->ord[j - 1];
+      int b = w->ord[j];
+      if (w->iz[a] <= w->iz[b]) { break; }
+      w->ord[j - 1] = b;
+      w->ord[j] = a;
+      j = j - 1;
+    }
+    i = i + 1;
+  }
+  if (w->b == 0) { return w->n; }
+
+                                                                      
+  i = 0;
+  while (i < w->n) {
+    if (w->kind[i] == 3) {
+      p3_draw_line(w, w->ix[i], w->iy[i], w->i2x[i], w->i2y[i], w->col[i]);
+    }
+    i = i + 1;
+  }
+
+                                         
+  i = 0;
+  while (i < w->n) {
+    int k = w->ord[i];
+    if (w->kind[k] == 3) { i = i + 1; continue; }
+    if (w->kind[k] == 0) {
+      p3_draw_rect(w, w->ix[k], w->iy[k], w->iw[k], w->ih[k], w->col[k]);
+    } else if (w->kind[k] == 1) {
+                                                          
+      gfx_rect(w->b, w->ix[k] - w->iw[k], w->iy[k] - w->ih[k],
+               w->ix[k] + w->iw[k], w->iy[k], w->col[k]);
+    } else {
+      p3_draw_line(w, w->ix[k], w->iy[k], w->i2x[k], w->i2y[k], w->col[k]);
+    }
+    i = i + 1;
+  }
+  return w->n;
+}

@@ -1,6 +1,6 @@
-// studio_server.fl — FLINT Studio 原生服务端（骨架）
-// 目标：与 Node 版 editor\server.js 的 HTTP 面等价（/api/health、/api/events 先落地）
-// 编译：E:\FLINT-lab\hlc.exe apps\studio_native\main.fl -o apps\studio_native\studio_server.exe
+                                            
+                                                                       
+                                                                                             
 
 api ws2_32 int WSAStartup(int, int);
 api ws2_32 int WSACleanup();
@@ -29,54 +29,54 @@ api kernel32 int FindNextFileA(ptr, int);
 api kernel32 int FindClose(ptr);
 include "../../lib/io_lib.fl"
 
-// —— 全局状态（v1.10.0 起支持 int 标量/数组全局；本项目就靠它跨请求）——
-int g_listen;              // 监听 socket
-int g_cl[8];               // 客户端 socket（0 = 空闲）
-int g_cst[8];              // 0=空闲 1=读请求中 2=SSE 长连接 3=待关闭
-int g_clen[8];             // 已收请求字节数
-int g_cap = 4096;          // 每客户端缓冲上限
-char g_buf[32768];         // 8 个客户端的请求缓冲（拼在一起，按 slot 偏移）
+                                               
+int g_listen;                          
+int g_cl[8];                                    
+int g_cst[8];                                            
+int g_clen[8];                       
+int g_cap = 4096;                     
+char g_buf[32768];                                       
 int g_port = 8899;
-int g_served = 0;          // 已办请求数（自证用）
-int g_started = 0;         // 启动时刻 ms
-char g_capjson[16384];     // interface\capabilities.json 原文
+int g_served = 0;                       
+int g_started = 0;                   
+char g_capjson[16384];                                      
 int g_caplen = 0;
-char g_state[4096];        // /api/editor/state 的镜像体
+char g_state[4096];                                 
 int g_statel = 0;
 int g_rev = 0;
-// —— job 表（run 端点）：8 个槽，id = "j<N>" ——
-char g_jobids[128];        // 8 × 16 字节
+                                       
+char g_jobids[128];                    
 int g_joblen[8];
 int g_jobcode[8];
 int g_jobms[8];
 int g_jobn = 0;
-char *g_jobout;            // 8 × 4096 输出缓冲（启动时分配）
-int g_line = 0;            // 最近一次诊断的行/列
+char *g_jobout;                                   
+int g_line = 0;                         
 int g_col = 0;
-char g_diagmsg[512];       // 最近一次诊断的原文（给 /api/diagnostics 回放）
+char g_diagmsg[512];                                          
 int g_diagmsgl = 0;
 int g_hasdiag = 0;
 char g_fix[256];
 int g_fixl = 0;
-char g_cmd[1024];          // 子进程命令行（CreateProcess 会就地改写，必须是可写缓冲）
-char g_mode[16];          // native / headless
+char g_cmd[1024];                                                
+char g_mode[16];                              
 char g_tmpath[600];
-char g_ws[260];            // 工作区根（绝对路径）
-char g_path[512];          // 解出来的相对路径
-char g_abs[600];           // 拼出来的绝对路径
-// ⚠️ 大缓冲用**指针全局 + VirtualAlloc**，别写成全局数组：全局数组会原样进 .data，
-//    130KB+64KB 的缓冲会把产物从 75KB 撑到 278KB（FLINT 的卖点是极小产物，这里不能破）。
-char *g_tmp;               // 读文件缓冲（启动时分配）
-char *g_out;               // 响应体缓冲（启动时分配）
-char *g_ins;               // edit 的新文本缓冲
-char *g_edit;              // edit 的拼接结果缓冲
-int g_dbg = 0;             // 调试：只打印前若干轮 select 结果
+char g_ws[260];                         
+char g_path[512];                     
+char g_abs[600];                      
+                                                         
+                                                              
+char *g_tmp;                              
+char *g_out;                              
+char *g_ins;                             
+char *g_edit;                             
+int g_dbg = 0;                                    
 
-// —— fd_set 手工构造 ——
-// ⚠️ 必须建在 **char** 缓冲上：FLINT 的局部 int 数组是 8 字节槽（a[i]=*(a+i*8)），
-//   而 Windows 的 fd_set 是 { u_int fd_count; SOCKET fd_array[64]; } = 4 字节计数 + 8 字节步进。
-//   早先版本用 int fs[130] 装 → 句柄写到字节 8/12 而不是 4/8 → select 永远看不到就绪句柄
-//   （监听 socket 明明 LISTENING，curl 却超时）。本文件所有「原生结构体」一律走 char + 字节偏移。
+                    
+                                                               
+                                                                                     
+                                                                 
+                                                                   
 int w32(char *b, int off, int v) {
   b[off] = v - (v / 256) * 256;
   b[off + 1] = (v / 256) - (v / 65536) * 256;
@@ -85,8 +85,8 @@ int w32(char *b, int off, int v) {
   return 0;
 }
 
-// ⚠️ char 在 FLINT 里是**有符号** 1 字节 ⇒ 必须 &255 按无符号读，否则句柄低字节 >127 会变负数
-//   （实测症状：select 明明就绪，fs_has 却永远不匹配 → accept/recv 从不发生、curl 超时）
+                                                                   
+                                                                
 int r32(char *b, int off) {
   int v = 0;
   v = (b[off] & 255) + (b[off + 1] & 255) * 256 + (b[off + 2] & 255) * 65536 + (b[off + 3] & 255) * 16777216;
@@ -101,13 +101,13 @@ int fs_init(char *fs) {
 int fs_add(char *fs, int sk) {
   int n = r32(fs, 0);
   if (n >= 64) { return 0; }
-  w32(fs, 4 + n * 8, sk);        // 句柄低 32 位
-  w32(fs, 8 + n * 8, 0);         // 高 32 位（句柄都是小整数）
+  w32(fs, 4 + n * 8, sk);                   
+  w32(fs, 8 + n * 8, 0);                           
   w32(fs, 0, n + 1);
   return 0;
 }
 
-// select 返回后：fd_set 里只剩就绪句柄 —— 逐个比对
+                                    
 int fs_has(char *fs, int sk) {
   int n = r32(fs, 0);
   int i = 0;
@@ -118,7 +118,7 @@ int fs_has(char *fs, int sk) {
   return 0;
 }
 
-// —— 文本工具 ——
+             
 int ap(char *d, int p, char *s) {
   int i = 0;
   while (s[i] != 0) { d[p] = s[i]; p = p + 1; i = i + 1; }
@@ -137,7 +137,7 @@ int apnum(char *d, int p, int v) {
   return p;
 }
 
-// 在 [off, off+len) 里找子串 s；找不到 -1
+                                 
 int find_sub(char *b, int off, int len, char *s) {
   int sl = 0;
   int i = 0;
@@ -153,7 +153,7 @@ int find_sub(char *b, int off, int len, char *s) {
   return -1;
 }
 
-// 路径是否以 prefix 开头
+                  
 int path_is(char *b, int off, int len, char *prefix) {
   int pl = 0;
   int i = 0;
@@ -163,9 +163,9 @@ int path_is(char *b, int off, int len, char *prefix) {
     if (b[off + i] != prefix[i]) { return 0; }
     i = i + 1;
   }
-  // 边界：前缀之后只能是结尾 / '?' / '/' / ' ' —— 否则 `/api/file` 会把 `/api/files` 整条吃掉
-  //   （实测症状：/api/files 返回 E-PATH，因为走了 /api/file 的 path 分支）
-  // 前缀以 '/' 结尾时（如 /api/jobs/）后面本来就接参数，不再要求边界字符
+                                                                          
+                                                           
+                                               
   if (prefix[pl - 1] != 47) {
     if (pl < len) {
       if (b[off + pl] != 63 && b[off + pl] != 47 && b[off + pl] != 32) { return 0; }
@@ -174,7 +174,7 @@ int path_is(char *b, int off, int len, char *prefix) {
   return 1;
 }
 
-// —— HTTP 响应 ——
+                
 int send_plain(int sk, char *status, char *ctype, char *body, int blen) {
   char h[512];
   int hl = 0;
@@ -195,7 +195,7 @@ include "compile_routes.fl"
 include "fs_routes.fl"
 include "search_routes.fl"
 
-// 取 JSON 里 "key": 123 的整数值（找不到返回 -1）
+                                     
 int json_num(char *b, int off, int len, char *key) {
   int k = find_sub(b, off, len, key);
   int i = 0;
@@ -214,7 +214,7 @@ int json_num(char *b, int off, int len, char *key) {
   return v;
 }
 
-// —— 头字段解析：找 "Key: 123" 里的整数（找不到 -1）——
+                                       
 int hdr_int(char *b, int off, int len, char *key) {
   int k = find_sub(b, off, len, key);
   int i = 0;
@@ -222,7 +222,7 @@ int hdr_int(char *b, int off, int len, char *key) {
   int got = 0;
   if (k < 0) { return -1; }
   i = k + 1;
-  // 跳过 key 本身与 ": "
+                    
   while (i < off + len && b[i] != ':') { i = i + 1; }
   i = i + 1;
   while (i < off + len) {
@@ -234,7 +234,7 @@ int hdr_int(char *b, int off, int len, char *key) {
   return v;
 }
 
-// 把一个 slot 的请求缓冲按路由处理；返回 2 = SSE 长连接，3 = 已回复可关闭，0 = 数据还不够
+                                                          
 int handle_req(int slot) {
   char *b = g_buf;
   int off = slot * g_cap;
@@ -260,7 +260,7 @@ int handle_req(int slot) {
   int keep = 0;
   int o = 0;
 
-  // 请求行：<METHOD> <PATH> HTTP/1.x
+                                 
   ps = off;
   while (ps < off + len && b[ps] != ' ') { ps = ps + 1; }
   ps = ps + 1;
@@ -271,7 +271,7 @@ int handle_req(int slot) {
   hs = find_sub(b, off, len, "\r\n\r\n");
   if (hs < 0) { return 0; }
   bstart = hs + 4;
-  // HTTP 头名大小写不敏感（实测：Node fetch 发的是小写 content-length，只匹配标准写法会读成 -1 → 体丢掉）
+                                                                          
   clen = hdr_int(b, off, len, "Content-Length:");
   if (clen < 0) { clen = hdr_int(b, off, len, "content-length:"); }
 
@@ -303,7 +303,7 @@ int handle_req(int slot) {
 
   if (path_is(b, ps, plen, "/api/capabilities")) {
     if (g_caplen <= 0) { bl = ap(g_out, 0, "{\"ok\":false,\"code\":\"E-CAPFILE\"}"); send_plain(g_cl[slot], "500 Internal Server Error", "application/json", g_out, bl); return 3; }
-    // 原文件是 {"version":1,...}（顶层对象）⇒ 掐掉首个 '{' 后拼 "{\"ok\":true,"（11 字节）
+                                                                       
     k = ap(body, 0, "{\"ok\":true,");
     {
       char h[256];
@@ -320,9 +320,9 @@ int handle_req(int slot) {
   }
 
   if (path_is(b, ps, plen, "/api/editor/state")) {
-    if (b[off] == 'P') {                       // POST：存镜像
+    if (b[off] == 'P') {                                  
       if (clen < 0) { clen = 0; }
-      if (bstart + clen > len) { return 0; }   // 体还没收全
+      if (bstart + clen > len) { return 0; }           
       if (clen > 4000) { clen = 4000; }
       i = 0;
       while (i < clen) { g_state[i] = b[bstart + i]; i = i + 1; }
@@ -335,7 +335,7 @@ int handle_req(int slot) {
       g_served = g_served + 1;
       return 3;
     }
-    // GET：把存的字段原样回吐（契约只查 tabs/cursor/selection 的字段值）
+                                                     
     bl = ap(body, bl, "{\"ok\":true,\"revision\":");
     bl = apnum(body, bl, g_rev);
     bl = ap(body, bl, ",\"mirror\":");
@@ -398,9 +398,9 @@ int handle_req(int slot) {
 
   if (path_is(b, ps, plen, "/api/save")) {
     if (clen < 0) { clen = 0; }
-    // ⚠️ bstart 是**缓冲区绝对偏移**（slot N 的起点是 N*4096），而 len 是本连接的字节数。
-    //   拿两者直接比是错的：只有 slot 0（off=0）会碰巧正确 —— 实测症状是"SSE 一占住 slot 0，
-    //   后续请求全部 socket hang up"。终点一律用 off + len。
+                                                                 
+                                                                 
+                                                
     if (bstart + clen > off + len) { clen = (off + len) - bstart; }
     if (clen < 0) { clen = 0; }
     r = json_str(b, bstart, clen, "\"path\"", g_path, 500);
@@ -448,9 +448,9 @@ int handle_req(int slot) {
 
   if (path_is(b, ps, plen, "/api/editor/edit")) {
     if (clen < 0) { clen = 0; }
-    // ⚠️ bstart 是**缓冲区绝对偏移**（slot N 的起点是 N*4096），而 len 是本连接的字节数。
-    //   拿两者直接比是错的：只有 slot 0（off=0）会碰巧正确 —— 实测症状是"SSE 一占住 slot 0，
-    //   后续请求全部 socket hang up"。终点一律用 off + len。
+                                                                 
+                                                                 
+                                                
     if (bstart + clen > off + len) { clen = (off + len) - bstart; }
     if (clen < 0) { clen = 0; }
     r = json_str(b, bstart, clen, "\"path\"", g_path, 500);
@@ -475,7 +475,7 @@ int handle_req(int slot) {
       send_plain(g_cl[slot], "400 Bad Request", "application/json", g_out, bl);
       return 3;
     }
-    // 脏文件保护：状态镜像里该 path 标了 dirty 且请求没带 force
+                                             
     if (find_sub(b, bstart, clen, "\"force\"") < 0) {
       if (g_statel > 0 && find_sub(g_state, 0, g_statel, g_path) >= 0) {
         if (find_sub(g_state, 0, g_statel, "\"dirty\":true") >= 0) {
@@ -509,9 +509,9 @@ int handle_req(int slot) {
   if (path_is(b, ps, plen, "/api/compile")) {
     print(["[compile] hs=", hs, " bstart=", bstart, " clen=", clen, " len=", len, "\n"]);
     if (clen < 0) { clen = 0; }
-    // ⚠️ bstart 是**缓冲区绝对偏移**（slot N 的起点是 N*4096），而 len 是本连接的字节数。
-    //   拿两者直接比是错的：只有 slot 0（off=0）会碰巧正确 —— 实测症状是"SSE 一占住 slot 0，
-    //   后续请求全部 socket hang up"。终点一律用 off + len。
+                                                                 
+                                                                 
+                                                
     if (bstart + clen > off + len) { clen = (off + len) - bstart; }
     if (clen < 0) { clen = 0; }
     r = json_str(b, bstart, clen, "\"src\"", g_tmp, 65000);
@@ -527,7 +527,7 @@ int handle_req(int slot) {
     ws_join(g_abs, "tmp\\studio_compile.fl");
     std::file_write(g_abs, g_tmp, r);
     ws_join(g_abs, "tmp\\studio_compile.exe");
-    // 命令行：hlc.exe <src> -o <exe> > <log> 2>&1
+                                              
     {
       int p = 0;
       p = ap(g_cmd, 0, "cmd.exe /c \"\"");
@@ -550,8 +550,8 @@ int handle_req(int slot) {
     ws_join(g_abs, "tmp\\studio_compile.log");
     fn = std::file_read(g_abs, g_tmp, 65000);
     if (fn < 0) { fn = 0; }
-    // 编译成功时顺手把程序跑一次，输出并入 stdout（Node 版 /api/compile 就是这个语义：
-    //   好程序用例断言的是**程序自己**打印的 "hi 5"，不是编译器那行 ✅）
+                                                            
+                                               
     if (rr == 0 && fn < 60000) {
       int p2 = 0;
       p2 = ap(g_cmd, 0, "cmd.exe /c \"\"");
@@ -613,7 +613,7 @@ int handle_req(int slot) {
     bl = ap(g_out, bl, "}");
     send_plain(g_cl[slot], "200 OK", "application/json", g_out, bl);
     g_served = g_served + 1;
-    // 不保留时清掉产物（含 -debug 的旁文件）
+                              
     if (keep == 0) {
       ws_join(g_abs, "tmp\\studio_compile.exe");
       DeleteFileA(g_abs);
@@ -622,7 +622,7 @@ int handle_req(int slot) {
       ws_join(g_abs, "tmp\\studio_compile.exe.tsv");
       DeleteFileA(g_abs);
     }
-    // SSE：compileFinished
+                          
     {
       char ev[128];
       int e = 0;
@@ -673,7 +673,7 @@ int handle_req(int slot) {
     }
     if (find_sub(b, ps, plen, "regex=1") >= 0) { rx = 1; }
     if (rx != 0) { rx_parse(qbuf, qn); }
-    // 先写数组头，让 search_dir 直接往里追加条目，最后再补 count（顺序反了会把数字写进数组里）
+                                                            
     g_outn = 0;
     g_outn = ap(g_out, g_outn, "{\"ok\":true,\"matches\":[");
     o = 0;
@@ -708,9 +708,9 @@ int handle_req(int slot) {
     int cn = 0;
     int cli = 0;
     if (clen < 0) { clen = 0; }
-    // ⚠️ bstart 是**缓冲区绝对偏移**（slot N 的起点是 N*4096），而 len 是本连接的字节数。
-    //   拿两者直接比是错的：只有 slot 0（off=0）会碰巧正确 —— 实测症状是"SSE 一占住 slot 0，
-    //   后续请求全部 socket hang up"。终点一律用 off + len。
+                                                                 
+                                                                 
+                                                
     if (bstart + clen > off + len) { clen = (off + len) - bstart; }
     if (clen < 0) { clen = 0; }
     cn = json_str(b, bstart, clen, "\"cmd\"", cbuf, 60);
@@ -719,7 +719,7 @@ int handle_req(int slot) {
       send_plain(g_cl[slot], "400 Bad Request", "application/json", g_out, bl);
       return 3;
     }
-    // 白名单：未知命令一律 E-CMD（与 Node 版同口径：不会把任意字符串转发给 UI）
+                                                   
     if (seq(cbuf, "goto") == 0) {
       if (seq(cbuf, "open") == 0) {
         if (seq(cbuf, "save") == 0) {
@@ -748,9 +748,9 @@ int handle_req(int slot) {
   }
   if (path_is(b, ps, plen, "/api/run")) {
     if (clen < 0) { clen = 0; }
-    // ⚠️ bstart 是**缓冲区绝对偏移**（slot N 的起点是 N*4096），而 len 是本连接的字节数。
-    //   拿两者直接比是错的：只有 slot 0（off=0）会碰巧正确 —— 实测症状是"SSE 一占住 slot 0，
-    //   后续请求全部 socket hang up"。终点一律用 off + len。
+                                                                 
+                                                                 
+                                                
     if (bstart + clen > off + len) { clen = (off + len) - bstart; }
     if (clen < 0) { clen = 0; }
     r = json_str(b, bstart, clen, "\"path\"", g_path, 500);
@@ -759,7 +759,7 @@ int handle_req(int slot) {
       send_plain(g_cl[slot], "400 Bad Request", "application/json", g_out, bl);
       return 3;
     }
-    // 只允许 .exe（与 Node 版同口径）
+                            
     if (has_ext(g_path, ".exe") == 0) {
       if (has_ext(g_path, ".EXE") == 0) {
         bl = ap(g_out, 0, "{\"ok\":false,\"code\":\"E-NOTEXE\"}");
@@ -787,10 +787,10 @@ int handle_req(int slot) {
       fn = std::file_read(g_abs, g_jobout + jn * 4000, 3900);
       if (fn < 0) { fn = 0; }
       g_joblen[jn] = fn;
-      // id = "j<N>"
+                    
       {
         int q = jn * 16;
-        g_jobids[q] = 106; q = q + 1;                     // 'j'
+        g_jobids[q] = 106; q = q + 1;                           
         g_jobids[q] = 49 + (jn % 10); q = q + 1;
         g_jobids[q] = 0;
       }
@@ -855,15 +855,15 @@ int main() {
   int tick = 0;
   int k = 0;
 
-  // 预读接口契约文件（只读一次，之后每个 /api/capabilities 直接回吐）
+                                               
   i = 0;
   while (i < 16384) { g_capjson[i] = 0; i = i + 1; }
-  // 路径三级回退：CWD 是仓库根 / 是 apps\studio_native / 都不是（IDE 从任意目录启动）
+                                                              
   g_caplen = std::file_read("interface\\capabilities.json", g_capjson, 16000);
   if (g_caplen <= 0) { g_caplen = std::file_read("..\\..\\interface\\capabilities.json", g_capjson, 16000); }
   if (g_caplen <= 0) { g_caplen = std::file_read("E:\\FLINT-lab\\interface\\capabilities.json", g_capjson, 16000); }
   if (g_caplen > 0) {
-    // 跳过开头的空白与首个 '{'（响应要拼自己的 {"ok":true, ...}）
+                                               
     k = 0;
     while (k < g_caplen && (g_capjson[k] == ' ' || g_capjson[k] == 10 || g_capjson[k] == 13 || g_capjson[k] == 9 || g_capjson[k] == 123)) { k = k + 1; }
     i = 0;
@@ -893,7 +893,7 @@ int main() {
   r = listen(sk, 8);
   if (r != 0) { print(["listen fail ", r, "\n"]); closesocket(sk); return 4; }
 
-  // 监听 socket 设非阻塞：FIONBIO(0x8004667E) + 1
+                                           
   w32(tv, 0, 1);
   ioctlsocket(sk, 0x8004667E, tv);
   w32(tv, 0, 0);
@@ -905,14 +905,14 @@ int main() {
   g_jobout = VirtualAlloc(0, 32768, 0x3000, 4);
   if (g_tmp == 0 || g_out == 0) { print(["alloc fail\n"]); return 9; }
 
-  // 模式：命令行里出现 --headless 就不提供 UI（Node 版同款语义）
+                                             
   {
     char *cl = GetCommandLineA();
     ap(g_mode, 0, "native");
     if (find_sub(cl, 0, sl(cl), "--headless") >= 0) { ap(g_mode, 0, "headless"); }
   }
 
-  // 工作区 = 启动时的当前目录（IDE 从仓库根或任意目录启动都能用）
+                                       
   GetCurrentDirectoryA(250, g_ws);
   if (sl(g_ws) <= 0) { g_ws[0] = ':'; g_ws[1] = 92; g_ws[2] = 0; }
 
@@ -923,10 +923,10 @@ int main() {
   i = 0;
   while (i < 8) { g_cl[i] = 0; g_cst[i] = 0; g_clen[i] = 0; i = i + 1; }
 
-  // 跑 12 秒（测试窗口；接 IDE 主循环后改成跟随窗口生命周期）
+                                      
   while (GetTickCount() - g_started < 12000) {
-    // 轮询式多路复用：监听/客户端全部非阻塞，accept 返回 -1 就是"没有新连接"。
-    // （select 在本项目里未跑通：WSAENOTSOCK/10038 —— 见 tmp\sel_probe.fl，先绕开不阻塞 IDE 进度）
+                                                  
+                                                                              
     cl = accept(g_listen, 0, 0);
     if (cl > 0) {
       slot = 0;
@@ -937,7 +937,7 @@ int main() {
         g_cst[slot] = 1;
         g_clen[slot] = 0;
         w32(tv, 0, 1);
-        ioctlsocket(cl, 0x8004667E, tv);   // 客户端也非阻塞
+        ioctlsocket(cl, 0x8004667E, tv);             
         w32(tv, 0, 0);
       } else {
         closesocket(cl);
@@ -958,10 +958,10 @@ int main() {
           }
         } else {
           if (n < 0) {
-            // -1 = 非阻塞下"暂时没数据"：连接还活着，**不能**收摊（收了会把正常连接砍掉）
+                                                          
           } else {
-            // n == 0 = 对端真的关掉了：SSE 连接也必须一起释放，否则 8 个 slot 会被泄漏光
-            //   （实测症状：契约测试跑到第 12 个请求时新连接被立刻关闭 → fetch 报 other side closed）
+                                                               
+                                                                           
             print(["[close] slot=", i, " cst=", g_cst[i], "\n"]);
             closesocket(g_cl[i]);
             g_cl[i] = 0; g_cst[i] = 0; g_clen[i] = 0;
@@ -973,7 +973,7 @@ int main() {
     Sleep(1);
   }
 
-  // 收尾
+       
   i = 0;
   while (i < 8) {
     if (g_cst[i] != 0) { closesocket(g_cl[i]); }

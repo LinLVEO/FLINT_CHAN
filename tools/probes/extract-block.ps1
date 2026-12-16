@@ -1,16 +1,16 @@
-# extract-block.ps1 - the safe way to cut a block out of studio_win.fl into its own function.
-#
-# Why this exists: three extractions failed because the block's tail brace belonged to an OUTER
-# wrapper (`if (g_seton == 0) { ... }`) - a plain "cut from marker A to marker B" then leaves the
-# file with unbalanced braces and the compiler points somewhere useless. This script refuses to
-# write unless the slice is brace-balanced by itself.
-#
-# Usage:
-#   pwsh tools\probes\extract-block.ps1 -Fn handle_foo -Params "struct GuiInput *in" `
-#        -StartPat '^    // —— 滚轮' -EndPat '^    // —— 下一次' -Call '    handle_foo(&in);'
-#
-#   -EndPat is the regex of the line AFTER the block (exclusive).
-#   -DryRun prints the slice and the brace check without touching the file.
+                                                                                             
+ 
+                                                                                               
+                                                                                                 
+                                                                                               
+                                                     
+ 
+        
+                                                                                      
+                                                                                        
+ 
+                                                                 
+                                                                           
 param(
     [string]$Path = 'E:\FLINT-lab\apps\studio_native\studio_win.fl',
     [Parameter(Mandatory = $true)][string]$Fn,
@@ -26,7 +26,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $nl = "`r`n"
 
-# 去掉字符串与行注释后再数花括号（够用：本仓的字符串里没有 `{`，注释里偶尔有）
+                                          
 function Strip-Noise([string]$s) {
     $s = [regex]::Replace($s, '"[^"]*"', '""')
     $s = [regex]::Replace($s, '//.*$', '')
@@ -48,7 +48,7 @@ if ($end -lt 0) { throw "end anchor missing: $EndPat" }
 $n = $end - $start + 1
 if ($n -lt $MinLines -or $n -gt $MaxLines) { throw ("block size {0} outside {1}..{2}" -f $n, $MinLines, $MaxLines) }
 
-# 1) 直接切：花括号必须自平衡
+                 
 $slice = $lines[$start..$end]
 $delta = 0
 $lastNonEmpty = $end
@@ -56,8 +56,8 @@ for ($i = $start; $i -le $end; $i++) { $delta += (Brace-Delta $lines[$i]) }
 while ($lastNonEmpty -gt $start -and $lines[$lastNonEmpty].Trim() -eq '') { $lastNonEmpty-- }
 if ($lastNonEmpty -ne $end) { $slice = $lines[$start..$lastNonEmpty] }
 
-# 2) 自愈：delta > 0 说明块自己还没闭合（尾巴在后面），往后补到 delta 归零；
-#    delta < 0 说明切多了（把外层的收尾捎进来了），从尾部往前退到 delta 归零。
+                                                 
+                                                  
 $guard = 0
 while ($delta -gt 0) {
     $lastNonEmpty++
@@ -77,7 +77,7 @@ $slice = $lines[$start..$lastNonEmpty]
 if ($delta -ne 0) { throw ("slice still unbalanced (delta {0})" -f $delta) }
 
 $body = ([string]::Join($nl, $slice)) -replace '\bin\.', 'in->'
-# &sf 是 main 的画布指针：函数里要收 struct Surf *s 并改写成 s。漏了会编译报"未声明 sf"。
+                                                              
 if ($body -match '&sf') {
     if ($Params -notmatch 'struct Surf \*s') { throw 'slice uses &sf -> add "struct Surf *s" as the FIRST param and pass &sf in -Call' }
     $body = $body.Replace('&sf', 's')

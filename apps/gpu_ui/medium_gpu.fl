@@ -1,0 +1,558 @@
+include "../replicas/common.fl"
+include "../../lib/flgui_gpu_native.fl"
+
+int g_mp[32];
+
+char *mp_title(int i) {
+  if (i == 0) { return "Redbone"; }
+  if (i == 1) { return "Instant Crush"; }
+  if (i == 2) { return "The Less I Know"; }
+  return "Midnight City";
+}
+
+char *mp_artist(int i) {
+  if (i == 0) { return "Childish Gambino"; }
+  if (i == 1) { return "Daft Punk"; }
+  if (i == 2) { return "Tame Impala"; }
+  return "M83";
+}
+
+int mp_total(int i) {
+  if (i == 0) { return 207; }
+  if (i == 1) { return 337; }
+  if (i == 2) { return 216; }
+  return 243;
+}
+
+int mp_c0(int i) {
+  if (i == 0) { return rp_rgb(255, 184, 107); }
+  if (i == 1) { return rp_rgb(129, 140, 248); }
+  if (i == 2) { return rp_rgb(52, 211, 153); }
+  return rp_rgb(244, 114, 182);
+}
+
+int mp_c1(int i) {
+  if (i == 0) { return rp_rgb(255, 77, 141); }
+  if (i == 1) { return rp_rgb(236, 72, 153); }
+  if (i == 2) { return rp_rgb(45, 212, 191); }
+  return rp_rgb(168, 85, 247);
+}
+
+int mp_fmt(char *buf, int sec) {
+  int m = sec / 60;
+  int s = sec % 60;
+  int i = 0;
+  if (m >= 10) { buf[i] = 48 + m / 10; i = i + 1; }
+  buf[i] = 48 + m % 10; i = i + 1;
+  buf[i] = 58; i = i + 1;
+  buf[i] = 48 + s / 10; i = i + 1;
+  buf[i] = 48 + s % 10; i = i + 1;
+  buf[i] = 0;
+  return 0;
+}
+
+int mp_row_rect(int i, struct GuiRect *r) {
+  r->x = 568; r->y = 140 + i * 118; r->w = 524; r->h = 102;
+  return 0;
+}
+
+int mp_card(struct GuiCtx *c, struct GuiRect *r, int c0, int c1) {
+  struct GuiRect hl;
+  hl.x = r->x - 4; hl.y = r->y - 4; hl.w = r->w; hl.h = r->h;
+  rp_box(c, &hl, 2);
+  rp_box(c, r, 1);
+  return 0;
+}
+
+int mp_play_icon(struct GuiCtx *c, int cx, int cy, int col) {
+  struct GuiLine l;
+  l.x0 = cx - 6; l.y0 = cy - 10; l.x1 = cx - 6; l.y1 = cy + 10;
+  rp_line(c, &l, col, 3);
+  l.x0 = cx - 6; l.y0 = cy + 10; l.x1 = cx + 10; l.y1 = cy;
+  rp_line(c, &l, col, 3);
+  l.x0 = cx + 10; l.y0 = cy; l.x1 = cx - 6; l.y1 = cy - 10;
+  rp_line(c, &l, col, 3);
+  return 0;
+}
+
+int mp_pause_icon(struct GuiCtx *c, int cx, int cy, int col) {
+  struct GuiLine l;
+  l.x0 = cx - 6; l.y0 = cy - 10; l.x1 = cx - 6; l.y1 = cy + 10;
+  rp_line(c, &l, col, 4);
+  l.x0 = cx + 6; l.y0 = cy - 10; l.x1 = cx + 6; l.y1 = cy + 10;
+  rp_line(c, &l, col, 4);
+  return 0;
+}
+
+int mp_prev_icon(struct GuiCtx *c, int cx, int cy, int col) {
+  struct GuiLine l;
+  l.x0 = cx - 10; l.y0 = cy - 9; l.x1 = cx - 10; l.y1 = cy + 9;
+  rp_line(c, &l, col, 3);
+  l.x0 = cx + 8; l.y0 = cy - 9; l.x1 = cx + 8; l.y1 = cy + 9;
+  rp_line(c, &l, col, 3);
+  l.x0 = cx + 8; l.y0 = cy + 9; l.x1 = cx - 7; l.y1 = cy;
+  rp_line(c, &l, col, 3);
+  l.x0 = cx - 7; l.y0 = cy; l.x1 = cx + 8; l.y1 = cy - 9;
+  rp_line(c, &l, col, 3);
+  return 0;
+}
+
+int mp_next_icon(struct GuiCtx *c, int cx, int cy, int col) {
+  struct GuiLine l;
+  l.x0 = cx + 10; l.y0 = cy - 9; l.x1 = cx + 10; l.y1 = cy + 9;
+  rp_line(c, &l, col, 3);
+  l.x0 = cx - 8; l.y0 = cy - 9; l.x1 = cx - 8; l.y1 = cy + 9;
+  rp_line(c, &l, col, 3);
+  l.x0 = cx - 8; l.y0 = cy + 9; l.x1 = cx + 7; l.y1 = cy;
+  rp_line(c, &l, col, 3);
+  l.x0 = cx + 7; l.y0 = cy; l.x1 = cx - 8; l.y1 = cy - 9;
+  rp_line(c, &l, col, 3);
+  return 0;
+}
+
+int mp_shuffle_icon(struct GuiCtx *c, int cx, int cy, int col) {
+  struct GuiLine l;
+  l.x0 = cx - 10; l.y0 = cy - 7; l.x1 = cx + 10; l.y1 = cy + 7;
+  rp_line(c, &l, col, 2);
+  l.x0 = cx + 10; l.y0 = cy + 7; l.x1 = cx + 5; l.y1 = cy + 7;
+  rp_line(c, &l, col, 2);
+  l.x0 = cx + 10; l.y0 = cy + 7; l.x1 = cx + 10; l.y1 = cy + 2;
+  rp_line(c, &l, col, 2);
+  l.x0 = cx - 10; l.y0 = cy + 7; l.x1 = cx + 10; l.y1 = cy - 7;
+  rp_line(c, &l, col, 2);
+  l.x0 = cx + 10; l.y0 = cy - 7; l.x1 = cx + 5; l.y1 = cy - 7;
+  rp_line(c, &l, col, 2);
+  l.x0 = cx + 10; l.y0 = cy - 7; l.x1 = cx + 10; l.y1 = cy - 2;
+  rp_line(c, &l, col, 2);
+  return 0;
+}
+
+int mp_repeat_icon(struct GuiCtx *c, int cx, int cy, int col) {
+  struct GuiLine l;
+  l.x0 = cx - 10; l.y0 = cy - 7; l.x1 = cx + 7; l.y1 = cy - 7;
+  rp_line(c, &l, col, 2);
+  l.x0 = cx + 7; l.y0 = cy - 7; l.x1 = cx + 3; l.y1 = cy - 11;
+  rp_line(c, &l, col, 2);
+  l.x0 = cx + 7; l.y0 = cy - 7; l.x1 = cx + 3; l.y1 = cy - 3;
+  rp_line(c, &l, col, 2);
+  l.x0 = cx + 10; l.y0 = cy + 7; l.x1 = cx - 7; l.y1 = cy + 7;
+  rp_line(c, &l, col, 2);
+  l.x0 = cx - 7; l.y0 = cy + 7; l.x1 = cx - 3; l.y1 = cy + 11;
+  rp_line(c, &l, col, 2);
+  l.x0 = cx - 7; l.y0 = cy + 7; l.x1 = cx - 3; l.y1 = cy + 3;
+  rp_line(c, &l, col, 2);
+  return 0;
+}
+
+int mp_fill2(struct GuiCtx *c, struct GuiRect *r, int color, int alpha) {
+  struct RpPaint p;
+  p.x = r->x; p.y = r->y; p.w = r->w; p.h = r->h;
+  p.c0 = color; p.c1 = color; p.c2 = color;
+  p.a0 = alpha; p.a1 = alpha; p.mode = 1; p.dir = 1; p.kind = 2;
+  rp_paint(c, &p);
+  return 0;
+}
+
+int mp_theme(struct GuiCtx *c) {
+  c->fx_aa = 1;
+  c->fx_shadow_blur = 18;
+  c->fx_shadow_dx = 8;
+  c->fx_shadow_dy = 8;
+  c->fx_shadow_spread = 2;
+  c->fx_shadow_color = rp_rgb(150, 168, 194);
+  c->fx_shadow_strength = 170;
+  c->fx_blur_radius = 12;
+  c->theme_radius = 8;
+  c->theme_shadow = 0;
+  c->theme_box = rp_rgb(38, 46, 64);
+  c->theme_border = rp_rgb(226, 232, 243);
+  c->theme_text = rp_rgb(38, 46, 64);
+  c->theme_bg = rp_rgb(214, 223, 236);
+  c->theme_panel = rp_rgb(231, 238, 247);
+  c->theme_btn = rp_rgb(250, 252, 255);
+  c->theme_btn_hot = rp_rgb(255, 122, 89);
+  return 0;
+}
+
+int mp_draw(struct GuiCtx *c) {
+  struct RpPaint p;
+  struct GuiRect r;
+  struct GuiRect card;
+  struct GuiRect rcard;
+  struct GuiRect cv;
+  struct GuiRect pr;
+  struct GuiRect prh;
+  struct GuiRect vr;
+  struct GuiRect vrh;
+  struct GuiRect bshf;
+  struct GuiRect bprev;
+  struct GuiRect bplay;
+  struct GuiRect bnext;
+  struct GuiRect brep;
+  struct GuiRect row;
+  struct GuiRect th;
+  struct GuiRect hl;
+  struct GuiRect ck;
+  struct RpText t;
+  struct GuiLine l;
+  struct GuiXform xf;
+  struct GuiRect clip;
+  char buf[16];
+  int last = 0;
+  int delta = 0;
+  int total = 0;
+  int cur = 0;
+  int i = 0;
+  int fillw = 0;
+  int kx = 0;
+  int k = 0;
+  int cx = 0;
+  int cy = 0;
+  int col = 0;
+  int kbd = 0;
+
+  last = g_mp[3];
+  if (last == 0) { last = c->ms; }
+  delta = c->ms - last;
+  if (delta < 0) { delta = 0; }
+  if (delta > 100) { delta = 100; }
+  g_mp[3] = c->ms;
+  cur = g_mp[6];
+  total = mp_total(cur) * 1000;
+
+  if (g_mp[0] == 1 && g_mp[2] == 0) {
+    g_mp[1] = g_mp[1] + delta;
+    if (g_mp[1] >= total) {
+      if (g_mp[9] == 1) { g_mp[1] = 0; }
+      else {
+        g_mp[6] = g_mp[6] + 1;
+        if (g_mp[6] > 3) { g_mp[6] = 0; }
+        g_mp[1] = 0;
+      }
+    }
+  }
+  if (g_mp[0] == 1) {
+    g_mp[7] = g_mp[7] + delta * 45 / 1000;
+    if (g_mp[7] >= 360) { g_mp[7] = g_mp[7] - 360; }
+  }
+  cur = g_mp[6];
+  total = mp_total(cur) * 1000;
+
+  card.x = 60; card.y = 30; card.w = 450; card.h = 700;
+  rcard.x = 540; rcard.y = 30; rcard.w = 580; rcard.h = 700;
+  cv.x = card.x + 75; cv.y = card.y + 76; cv.w = 300; cv.h = 300;
+  pr.x = card.x + 45; pr.y = card.y + 490; pr.w = 360; pr.h = 6;
+  prh.x = pr.x; prh.y = pr.y - 12; prh.w = pr.w; prh.h = 32;
+  vr.x = card.x + 92; vr.y = card.y + 648; vr.w = 312; vr.h = 6;
+  vrh.x = vr.x; vrh.y = vr.y - 12; vrh.w = vr.w; vrh.h = 32;
+  bshf.x = card.x + 48; bshf.y = card.y + 537; bshf.w = 44; bshf.h = 44;
+  bprev.x = card.x + 118; bprev.y = card.y + 531; bprev.w = 56; bprev.h = 56;
+  bplay.x = card.x + 186; bplay.y = card.y + 520; bplay.w = 78; bplay.h = 78;
+  bnext.x = card.x + 276; bnext.y = card.y + 531; bnext.w = 56; bnext.h = 56;
+  brep.x = card.x + 358; brep.y = card.y + 537; brep.w = 44; brep.h = 44;
+
+  i = 0;
+  while (i < 4) {
+    mp_row_rect(i, &row);
+    if (rp_clicked(c, &row) == 1) {
+      if (g_mp[6] != i) { g_mp[6] = i; g_mp[1] = 0; }
+      g_mp[0] = 1;
+    }
+    i = i + 1;
+  }
+  if (rp_clicked(c, &bplay) == 1) { g_mp[0] = 1 - g_mp[0]; }
+  if (rp_clicked(c, &bprev) == 1) {
+    g_mp[6] = g_mp[6] - 1; if (g_mp[6] < 0) { g_mp[6] = 3; }
+    g_mp[1] = 0; g_mp[0] = 1;
+  }
+  if (rp_clicked(c, &bnext) == 1) {
+    g_mp[6] = g_mp[6] + 1; if (g_mp[6] > 3) { g_mp[6] = 0; }
+    g_mp[1] = 0; g_mp[0] = 1;
+  }
+  if (rp_clicked(c, &bshf) == 1) { g_mp[8] = 1 - g_mp[8]; }
+  if (rp_clicked(c, &brep) == 1) { g_mp[9] = 1 - g_mp[9]; }
+  if (c->pressed == 1 && rp_hover(c, &prh) == 1) { g_mp[2] = 1; }
+  if (g_mp[2] == 1) {
+    if (c->down == 0) { g_mp[2] = 0; }
+    else {
+      kx = c->mx;
+      if (kx < pr.x) { kx = pr.x; }
+      if (kx > pr.x + pr.w) { kx = pr.x + pr.w; }
+      g_mp[1] = (kx - pr.x) * mp_total(g_mp[6]) * 1000 / pr.w;
+    }
+  }
+  if (c->pressed == 1 && rp_hover(c, &vrh) == 1) { g_mp[5] = 1; }
+  if (g_mp[5] == 1) {
+    if (c->down == 0) { g_mp[5] = 0; }
+    else {
+      kx = c->mx;
+      if (kx < vr.x) { kx = vr.x; }
+      if (kx > vr.x + vr.w) { kx = vr.x + vr.w; }
+      g_mp[4] = (kx - vr.x) * 100 / vr.w;
+    }
+  }
+  cur = g_mp[6];
+  total = mp_total(cur) * 1000;
+
+  mp_card(c, &card, rp_rgb(236, 242, 249), rp_rgb(212, 222, 237));
+  mp_card(c, &rcard, rp_rgb(236, 242, 249), rp_rgb(212, 222, 237));
+
+  p.x = cv.x; p.y = cv.y; p.w = cv.w; p.h = cv.h;
+  p.c0 = rp_rgb(255, 186, 120); p.c1 = rp_rgb(124, 58, 237); p.c2 = rp_rgb(255, 77, 141);
+  p.a0 = 0; p.a1 = 0; p.mode = 2; p.dir = 2; p.kind = 2;
+  rp_paint(c, &p);
+
+  clip = cv;
+  xf.tx = 0; xf.ty = 0; xf.sx = 256; xf.sy = 256; xf.rot = g_mp[7];
+  gui_fx_xform_begin(c, &xf, &clip);
+  cx = cv.x + 150; cy = cv.y + 150;
+  rp_disc(c, cx - 95, cy - 95, 190);
+  rp_ring(c, cx - 72, cy - 72, 144);
+  rp_ring(c, cx - 48, cy - 48, 96);
+  r.x = cx - 34; r.y = cy - 34; r.w = 68; r.h = 68;
+  rp_gradh(c, &r, rp_rgb(255, 196, 128), rp_rgb(255, 77, 141));
+  r.x = cx + 26; r.y = cy - 5; r.w = 10; r.h = 10;
+  rp_fill(c, &r, rp_rgb(255, 245, 230), 2);
+  gui_fx_xform_end(c);
+
+  if (g_mp[0] == 0) {
+    struct RpPaint po;
+    po.x = cv.x; po.y = cv.y; po.w = cv.w; po.h = cv.h;
+    po.c0 = rp_rgb(20, 24, 36); po.c1 = rp_rgb(20, 24, 36); po.c2 = po.c0;
+    po.a0 = 110; po.a1 = 110; po.mode = 1; po.dir = 1; po.kind = 2;
+    rp_paint(c, &po);
+    rp_disc(c, cv.x + 118, cv.y + 118, 64);
+    mp_play_icon(c, cv.x + 150, cv.y + 150, rp_rgb(255, 255, 255));
+  }
+
+  rp_disc(c, bshf.x, bshf.y, bshf.w);
+  rp_disc(c, bprev.x, bprev.y, bprev.w);
+  rp_disc(c, bplay.x, bplay.y, bplay.w);
+  rp_disc(c, bnext.x, bnext.y, bnext.w);
+  rp_disc(c, brep.x, brep.y, brep.w);
+
+  r.x = pr.x; r.y = pr.y; r.w = pr.w; r.h = pr.h;
+  rp_fill(c, &r, rp_rgb(188, 200, 218), 2);
+  fillw = 0;
+  if (total > 0) { fillw = g_mp[1] * pr.w / total; }
+  if (fillw < 0) { fillw = 0; }
+  if (fillw > pr.w) { fillw = pr.w; }
+  if (fillw > 0) {
+    r.w = fillw;
+    rp_gradh(c, &r, rp_rgb(255, 122, 89), rp_rgb(255, 77, 109));
+  }
+  kx = pr.x + fillw - 9;
+  if (kx < pr.x - 6) { kx = pr.x - 6; }
+  if (kx > pr.x + pr.w - 12) { kx = pr.x + pr.w - 12; }
+  rp_disc(c, kx, pr.y - 6, 18);
+
+  r.x = vr.x; r.y = vr.y; r.w = vr.w; r.h = vr.h;
+  rp_fill(c, &r, rp_rgb(188, 200, 218), 2);
+  fillw = g_mp[4] * vr.w / 100;
+  if (fillw < 0) { fillw = 0; }
+  if (fillw > vr.w) { fillw = vr.w; }
+  if (fillw > 0) {
+    r.w = fillw;
+    rp_gradh(c, &r, rp_rgb(129, 140, 248), rp_rgb(99, 102, 241));
+  }
+  kx = vr.x + fillw - 8;
+  if (kx < vr.x - 6) { kx = vr.x - 6; }
+  if (kx > vr.x + vr.w - 12) { kx = vr.x + vr.w - 12; }
+  rp_disc(c, kx, vr.y - 6, 16);
+
+  l.x0 = card.x + 45; l.y0 = card.y + 650; l.x1 = card.x + 45; l.y1 = card.y + 658;
+  rp_line(c, &l, rp_rgb(38, 46, 64), 3);
+  l.x0 = card.x + 51; l.y0 = card.y + 646; l.x1 = card.x + 51; l.y1 = card.y + 658;
+  rp_line(c, &l, rp_rgb(38, 46, 64), 3);
+  l.x0 = card.x + 57; l.y0 = card.y + 642; l.x1 = card.x + 57; l.y1 = card.y + 658;
+  rp_line(c, &l, rp_rgb(38, 46, 64), 3);
+
+  i = 0;
+  while (i < 4) {
+    mp_row_rect(i, &row);
+    if (g_mp[6] == i) {
+      mp_card(c, &row, rp_rgb(249, 252, 255), rp_rgb(226, 233, 244));
+      r.x = row.x; r.y = row.y + 13; r.w = 4; r.h = 76;
+      rp_gradv(c, &r, rp_rgb(255, 170, 90), rp_rgb(255, 77, 109));
+    } else {
+      if (rp_hover(c, &row) == 1) {
+        r.x = row.x; r.y = row.y; r.w = row.w; r.h = row.h;
+        mp_fill2(c, &r, rp_rgb(255, 255, 255), 80);
+      }
+    }
+    th.x = row.x + 18; th.y = row.y + 13; th.w = 76; th.h = 76;
+    rp_gradh(c, &th, mp_c0(i), mp_c1(i));
+    i = i + 1;
+  }
+
+  gui_font_push(c, 0);
+  t.x = card.x + 225; t.y = card.y + 392; t.color = rp_rgb(38, 46, 64);
+  rp_text(c, mp_title(g_mp[6]), &t);
+  t.x = rcard.x + 36; t.y = rcard.y + 32; t.color = rp_rgb(38, 46, 64);
+  rp_text(c, "Up Next", &t);
+  t.x = bplay.x + 39; t.y = bplay.y + 21; t.color = rp_rgb(255, 255, 255);
+  if (g_mp[0] == 1) { rp_text_c(c, "||", &t, 8); }
+  else { rp_text_c(c, ">", &t, 9); }
+  t.x = bprev.x + 28; t.y = bprev.y + 10; t.color = rp_rgb(255, 255, 255);
+  rp_text_c(c, "|<", &t, 7);
+  t.x = bnext.x + 28; t.y = bnext.y + 10; t.color = rp_rgb(255, 255, 255);
+  rp_text_c(c, ">|", &t, 7);
+  if (g_mp[0] == 0) {
+    t.x = cv.x + 150; t.y = cv.y + 131; t.color = rp_rgb(255, 255, 255);
+    rp_text_c(c, ">", &t, 10);
+  }
+  gui_font_pop(c);
+
+  gui_font_push(c, 1);
+  t.x = card.x + 45; t.y = card.y + 434; t.color = rp_rgb(107, 118, 138);
+  rp_text(c, mp_artist(g_mp[6]), &t);
+  t.x = card.x + 32; t.y = card.y + 20; t.color = rp_rgb(38, 46, 64);
+  rp_text(c, "<", &t);
+  i = 0;
+  while (i < 4) {
+    mp_row_rect(i, &row);
+    t.x = row.x + 112; t.y = row.y + 22; t.color = rp_rgb(38, 46, 64);
+    rp_text(c, mp_title(i), &t);
+    i = i + 1;
+  }
+  gui_font_pop(c);
+
+  gui_font_push(c, 2);
+  t.x = card.x + 225; t.y = card.y + 27; t.color = rp_rgb(107, 118, 138);
+  rp_text_c(c, "NOW PLAYING", &t, 6);
+  t.x = rcard.x + 36; t.y = rcard.y + 72; t.color = rp_rgb(107, 118, 138);
+  rp_text(c, "4 tracks / soft focus mix", &t);
+
+  mp_fmt(buf, g_mp[1] / 1000);
+  t.x = pr.x; t.y = pr.y + 14; t.color = rp_rgb(107, 118, 138);
+  rp_text(c, buf, &t);
+  mp_fmt(buf, mp_total(g_mp[6]));
+  t.x = pr.x + pr.w - 24; t.y = pr.y + 14; t.color = rp_rgb(107, 118, 138);
+  rp_text(c, buf, &t);
+
+  t.x = card.x + 68; t.y = card.y + 637; t.color = rp_rgb(107, 118, 138);
+  rp_text(c, "VOL", &t);
+  t.x = card.x + 225; t.y = card.y + 678; t.color = rp_rgb(107, 118, 138);
+  rp_text_c(c, "LYRICS", &t, 6);
+  t.x = bshf.x + 22; t.y = bshf.y + 14; t.color = rp_rgb(255, 255, 255);
+  if (g_mp[8] == 1) { t.color = rp_rgb(255, 122, 89); }
+  rp_text_c(c, "SHF", &t, 6);
+  t.x = brep.x + 22; t.y = brep.y + 14; t.color = rp_rgb(255, 255, 255);
+  if (g_mp[9] == 1) { t.color = rp_rgb(255, 122, 89); }
+  rp_text_c(c, "RPT", &t, 6);
+
+  i = 0;
+  while (i < 4) {
+    mp_row_rect(i, &row);
+    t.x = row.x + 112; t.y = row.y + 51; t.color = rp_rgb(107, 118, 138);
+    rp_text(c, mp_artist(i), &t);
+    mp_fmt(buf, mp_total(i));
+    t.x = row.x + row.w - 24; t.y = row.y + 24; t.color = rp_rgb(107, 118, 138);
+    rp_text(c, buf, &t);
+    i = i + 1;
+  }
+
+  t.x = 60; t.y = 738; t.color = rp_rgb(107, 118, 138);
+  rp_text(c, "SOFT UI STUDY / 02", &t);
+  t.x = 1060; t.y = 738; t.color = rp_rgb(107, 118, 138);
+  rp_text(c, "SEGUE / 4 TRACKS", &t);
+  gui_font_pop(c);
+  return 0;
+}
+
+int main() {
+  struct GuiCtx c;
+  struct GuiInput in;
+  struct GuiWin g;
+  struct Surf sf;
+  int *hf = 0;
+  int *h0 = 0;
+  int *h1 = 0;
+  int *h2 = 0;
+  int frames = 0;
+  int auto_close = 0;
+  int bench = 0;
+  int b0 = 0;
+  int bn = 0;
+  int a = 0;
+  int rc = 0;
+  int_64 qfreq = 10000000;
+  int_64 t0 = 0;
+  int_64 t1 = 0;
+  int span_us = 0;
+
+  g_mp[0] = 1;
+  g_mp[1] = 84000;
+  g_mp[2] = 0;
+  g_mp[3] = 0;
+  g_mp[4] = 72;
+  g_mp[5] = 0;
+  g_mp[6] = 0;
+  g_mp[7] = 30;
+  g_mp[8] = 0;
+  g_mp[9] = 1;
+  gui_init(&c);
+
+  if (rp_has("headless") == 1) {
+    c.lay_w = 1180; c.lay_h = 760;
+    in.mx = 0; in.my = 0; in.down = 0; in.pressed = 0; in.released = 0; in.wheel = 0; in.key = 0; in.ms = 5000;
+    gui_begin(&c, &in);
+    mp_theme(&c);
+    mp_draw(&c);
+    gui_end(&c);
+    print(["HEADLESS cmdn=", gui_cmd_n, " over=", gui_cmd_over, " err=", c.err, "\n"]);
+    if (gui_cmd_over == 0 && c.err == 0) { return 42; }
+    return 1;
+  }
+
+  auto_close = rp_has("autoclose");
+  bench = rp_has("bench");
+  c.lay_w = 1180; c.lay_h = 760;
+  g.cls = "FLINT_REP_SOFTUI_GPU";
+  g.x = 80; g.y = 60; g.w = 1180; g.h = 760; g.alpha = 255;
+  if (!gui_win_make_gpu(&g)) { return 90; }
+  if (!gui_win_surf(&sf, &g, 8)) { return 91; }
+  hf = rp_get_font(15, 400, "Segoe UI");
+  h0 = rp_get_font(28, 700, "Segoe UI");
+  h1 = rp_get_font(15, 600, "Segoe UI");
+  h2 = rp_get_font(12, 400, "Segoe UI");
+  sf.ft0 = h0; sf.ft1 = h1; sf.ft2 = h2;
+  a = ui_font_adv(hf);
+  if (a > 0) { gui_char_adv = a; }
+  rc = gui_gpu_start(&g, &sf);
+  print(["GPUINIT rc=", rc, "\n"]);
+  if (rc != 0) { return 93; }
+  if (bench == 1 || rp_has("fast") == 1) { gui_frame_set(&c, 0); QueryPerformanceFrequency(&qfreq); }
+  gui_win_dpi_apply(&c);
+  c.lay_w = 1180; c.lay_h = 760;
+
+  while (1) {
+    if (gui_win_pump(&g, &in) == 0) { return 0; }
+    gui_win_input(&g, &in);
+    if (in.key == 27) { return 0; }
+    gui_begin(&c, &in);
+    c.lay_w = 1180; c.lay_h = 760;
+    mp_theme(&c);
+    mp_draw(&c);
+    gui_end(&c);
+    rc = gui_gpu_render(&sf, &c, hf);
+    if (rc != 0) { print(["GPUFRAME rc=", rc, "\n"]); return 94; }
+    gui_win_frame_wait(&c);
+    frames = frames + 1;
+    if (bench == 1) {
+      bn = bn + 1;
+      if (bn == 1) { QueryPerformanceCounter(&t0); }
+      if (bn == 1201) {
+        QueryPerformanceCounter(&t1);
+        span_us = (int)((t1 - t0) * 1000000 / qfreq);
+        print(["GPUBENCH frames=1200 us=", span_us, " us_per_frame=", span_us / 1200, "\n"]);
+        return 0;
+      }
+    }
+    if (auto_close == 1 && frames >= 600) { return 0; }
+  }
+  return 0;
+}
+
+
+

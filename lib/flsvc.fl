@@ -1,0 +1,782 @@
+                                             
+  
+                                              
+                                       
+  
+               
+                                                                            
+                                                
+                            
+                                                       
+  
+                                 
+                                                          
+
+include "io_lib.fl"
+
+api msvcrt int system(ptr);
+
+                                   
+int svc_len(char *s) {
+  int n = 0;
+  while (s[n] != 0) { n = n + 1; }
+  return n;
+}
+
+                                         
+int svc_open(char *path, char *buf, int cap) {
+  return std::file_read(path, buf, cap);
+}
+
+                                   
+int svc_save(char *path, char *buf, int len) {
+  return std::file_write(path, buf, len);
+}
+
+                                                            
+                                          
+int svc_build(char *hlc, char *src, char *log) {
+  char *cmd = str(["cmd /c ", hlc, " ", src, " > ", log, " 2>&1"]);
+  return system(cmd);
+}
+
+                                              
+int svc_u8(char c) {
+  int v = c;
+  if (v < 0) { v = v + 256; }
+  return v;
+}
+
+                                 
+                                                                      
+int svc_line_of(char *s) {
+  int i = 0;
+  while (s[i] != 0) {
+    int c0 = svc_u8(s[i]);
+    int c1 = svc_u8(s[i + 1]);
+    int c2 = svc_u8(s[i + 2]);
+    int skip = 0;
+    if (c0 == 0xE7 && c1 == 0xAC && c2 == 0xAC) { skip = 3; }              
+    else if (c0 == 0xB5 && c1 == 0xDA) { skip = 2; }                     
+    if (skip > 0) {
+      int j = i + skip;
+      int v = 0;
+      int got = 0;
+      while (s[j] == 32) { j = j + 1; }                                 
+      while (s[j] >= 48 && s[j] <= 57) { v = v * 10 + (s[j] - 48); j = j + 1; got = 1; }
+      if (got == 1) { return v; }
+      i = j;
+      continue;
+    }
+    i = i + 1;
+  }
+  return -1;
+}
+
+                                
+int svc_first_err_line(char *logbuf, int len) {
+  int i = 0;
+  while (i < len) {
+    int ln = svc_line_of(logbuf + i);
+    if (ln > 0) { return ln; }
+             
+    while (i < len && logbuf[i] != 10) { i = i + 1; }
+    if (i < len) { i = i + 1; }
+  }
+  return -1;
+}
+
+                                                                               
+                                             
+                                                                               
+                                                     
+                                               
+                                                          
+                            
+  
+                     
+                                                         
+                                                             
+                                                                                                 
+                                                          
+                                                   
+                                              
+  
+               
+                               
+                                          
+                                                                 
+                                                                               
+
+                 
+int svc_ident_ch(int c) {
+  if (c >= 97) { if (c <= 122) { return 1; } }           
+  if (c >= 65) { if (c <= 90) { return 1; } }            
+  if (c >= 48) { if (c <= 57) { return 1; } }            
+  if (c == 95) { return 1; }                           
+  return 0;
+}
+
+int svc_skip_sp(char *s, int i) {
+  while (1) {
+    if (s[i] == 32) { i = i + 1; continue; }
+    if (s[i] == 9) { i = i + 1; continue; }
+    break;
+  }
+  return i;
+}
+
+                                  
+int svc_word_at(char *s, int at, char *w) {
+  int i = 0;
+  while (w[i] != 0) {
+    if (s[at + i] != w[i]) { return 0; }
+    i = i + 1;
+  }
+  return 1;
+}
+
+                                                      
+int svc_word_is(char *s, int at, char *w) {
+  int n = 0;
+  if (svc_word_at(s, at, w) == 0) { return 0; }
+  while (w[n] != 0) { n = n + 1; }
+  if (svc_ident_ch(svc_u8(s[at + n])) == 1) { return 0; }
+  return 1;
+}
+
+                                  
+int svc_read_ident(char *s, int i, char *out, int cap) {
+  int n = 0;
+  while (svc_ident_ch(svc_u8(s[i])) == 1) {
+    if (n + 1 < cap) { out[n] = s[i]; n = n + 1; }
+    i = i + 1;
+  }
+  out[n] = 0;
+  return i;
+}
+
+                                           
+                                                                 
+                                
+int svc_skip_type(char *s, int at) {
+  int p = 0;
+  if (svc_word_is(s, at, "int_64") == 1) { p = at + 6; }
+  else if (svc_word_is(s, at, "uint_64") == 1) { p = at + 7; }
+  else if (svc_word_is(s, at, "double") == 1) { p = at + 6; }
+  else if (svc_word_is(s, at, "int") == 1) { p = at + 3; }
+  else if (svc_word_is(s, at, "char") == 1) { p = at + 4; }
+  else if (svc_word_is(s, at, "ptr") == 1) { p = at + 3; }
+  else { return 0; }
+  p = svc_skip_sp(s, p);
+  while (s[p] == 42) {                            
+    p = p + 1;
+    p = svc_skip_sp(s, p);
+  }
+  return p;
+}
+
+                          
+                                                                
+                                                 
+                                                   
+int svc_sym_line(char *s, char *out, int cap) {
+  int i = 0;
+  int ind = 0;
+  int p = 0;
+  int q = 0;
+  out[0] = 0;
+  while (s[i] == 32 || s[i] == 9) { i = i + 1; ind = ind + 1; }
+  if (s[i] == 0) { return 0; }
+  if (s[i] == 47) { return 0; }                      
+  if (s[i] == 35) { return 0; }                  
+  if (s[i] == 125) { return 0; }                     
+                                                              
+  if (svc_word_is(s, i, "api") == 1) {
+    p = svc_skip_sp(s, i + 3);
+    q = svc_skip_type(s, p);
+    if (q == 0) {
+                                                                 
+      p = svc_read_ident(s, p, out, cap);
+      p = svc_skip_sp(s, p);
+      q = svc_skip_type(s, p);
+      if (q == 0) { return 0; }
+    }
+    svc_read_ident(s, q, out, cap);
+    if (out[0] == 0) { return 0; }
+    return 4;
+  }
+                                                           
+  if (svc_word_is(s, i, "struct") == 1) {
+    p = svc_skip_sp(s, i + 6);
+    p = svc_read_ident(s, p, out, cap);
+    if (out[0] == 0) { return 0; }
+    p = svc_skip_sp(s, p);
+    if (s[p] == 123) { return 2; }               
+    out[0] = 0;
+    return 0;
+  }
+  p = svc_skip_type(s, i);
+  if (p == 0) { return 0; }
+  q = svc_read_ident(s, p, out, cap);
+  if (out[0] == 0) { return 0; }
+  q = svc_skip_sp(s, q);
+  if (s[q] == 40) { return 1; }                       
+  if (ind == 0) { return 3; }                                  
+  out[0] = 0;
+  return 0;
+}
+
+                                          
+int svc_sym_count(char *buf) {
+  int i = 0;
+  int n = 0;
+  int p = 0;
+  char name[80];
+  while (buf[i] != 0) {
+    p = i;
+    while (buf[p] != 0 && buf[p] != 10) { p = p + 1; }
+                                                   
+                                        
+    if (svc_sym_line(&buf[i], &name[0], 80) > 0) { n = n + 1; }
+    i = p;
+    if (buf[i] == 10) { i = i + 1; }
+  }
+  return n;
+}
+
+                                                   
+int svc_sym_at(char *buf, int nth, char *out, int cap, int *kind) {
+  int i = 0;
+  int k = 0;
+  int p = 0;
+  int cur = 0;
+  while (buf[i] != 0) {
+    p = i;
+    while (buf[p] != 0 && buf[p] != 10) { p = p + 1; }
+    k = svc_sym_line(&buf[i], out, cap);
+    if (k > 0) {
+      if (cur == nth) { if (kind != 0) { *kind = k; } return 1; }
+      cur = cur + 1;
+    }
+    i = p;
+    if (buf[i] == 10) { i = i + 1; }
+  }
+  out[0] = 0;
+  if (kind != 0) { *kind = 0; }
+  return 0;
+}
+
+                                
+int svc_sym_line_of(char *buf, char *name) {
+  int i = 0;
+  int ln = 1;
+  int p = 0;
+  char nm[80];
+  while (buf[i] != 0) {
+    p = i;
+    while (buf[p] != 0 && buf[p] != 10) { p = p + 1; }
+    if (svc_sym_line(&buf[i], &nm[0], 80) > 0) {
+      if (svc_word_at(&nm[0], 0, name) == 1) {
+        int n1 = 0; int n2 = 0;
+        while (nm[n1] != 0) { n1 = n1 + 1; }
+        while (name[n2] != 0) { n2 = n2 + 1; }
+        if (n1 == n2) { return ln; }
+      }
+    }
+          
+    i = p;
+    if (buf[i] == 10) { ln = ln + 1; i = i + 1; }
+  }
+  return -1;
+}
+
+                          
+                                                 
+int svc_at(char *s, int at, char *needle) {
+  int i = 0;
+  while (needle[i] != 0) {
+    if (s[at + i] != needle[i]) { return 0; }
+    i = i + 1;
+  }
+  return 1;
+}
+
+                         
+int svc_find_line(char *buf, char *needle) {
+  int i = 0;
+  int ln = 1;
+  while (buf[i] != 0) {
+    if (buf[i] == 10) { ln = ln + 1; }
+    else if (svc_at(buf, i, needle) == 1) { return ln; }
+    i = i + 1;
+  }
+  return -1;
+}
+
+                                 
+int svc_count(char *buf, char *needle) {
+  int i = 0;
+  int n = 0;
+  int w = 0;
+  while (needle[w] != 0) { w = w + 1; }
+  if (w == 0) { return 0; }
+  while (buf[i] != 0) {
+    if (svc_at(buf, i, needle) == 1) { n = n + 1; i = i + w; }
+    else { i = i + 1; }
+  }
+  return n;
+}
+
+                                                 
+int svc_find_all(char *buf, char *needle, int *out, int cap) {
+  int i = 0;
+  int ln = 1;
+  int n = 0;
+  int w = 0;
+  while (needle[w] != 0) { w = w + 1; }
+  if (w == 0) { return 0; }
+  while (buf[i] != 0) {
+    if (buf[i] == 10) { ln = ln + 1; i = i + 1; continue; }
+    if (svc_at(buf, i, needle) == 1) {
+      if (n < cap) { out[n] = ln; }
+      n = n + 1;
+      i = i + w;
+      continue;
+    }
+    i = i + 1;
+  }
+  return n;
+}
+
+                            
+                          
+                                             
+               
+          
+                                  
+              
+                                                               
+int svc_num_after_di(char *s, int nth) {
+  int i = 0;
+  int seen = 0;
+  while (s[i] != 0) {
+    int c0 = svc_u8(s[i]);
+    int c1 = svc_u8(s[i + 1]);
+    int c2 = svc_u8(s[i + 2]);
+    int skip = 0;
+    if (c0 == 0xE7 && c1 == 0xAC && c2 == 0xAC) { skip = 3; }              
+    else if (c0 == 0xB5 && c1 == 0xDA) { skip = 2; }                     
+    if (skip > 0) {
+      int j = i + skip;
+      int v = 0;
+      int got = 0;
+      while (s[j] == 32) { j = j + 1; }
+      while (s[j] >= 48 && s[j] <= 57) { v = v * 10 + (s[j] - 48); j = j + 1; got = 1; }
+      if (got == 1) {
+        seen = seen + 1;
+        if (seen == nth) { return v; }
+        i = j;
+        continue;
+      }
+      i = j;
+      continue;
+    }
+    i = i + 1;
+  }
+  return -1;
+}
+
+int svc_err_col(char *log) { return svc_num_after_di(log, 2); }
+
+                                               
+int svc_err_code(char *log, char *out, int cap) {
+  int i = 0;
+  int n = 0;
+  int p = 0;
+  out[0] = 0;
+  while (log[i] != 0) {
+    if (log[i] == 91 && log[i + 1] == 69 && log[i + 2] == 45) {           
+      p = i + 1;
+      while (log[p] != 0 && log[p] != 93) {                              
+        if (n + 1 < cap) { out[n] = log[p]; n = n + 1; }
+        p = p + 1;
+      }
+      out[n] = 0;
+      return 1;
+    }
+    i = i + 1;
+  }
+  return 0;
+}
+
+                                 
+                                                    
+                                                
+int svc_line_at(char *buf, int pos) {
+  int i = 0;
+  int ln = 1;
+  while (i < pos && buf[i] != 0) {
+    if (buf[i] == 10) { ln = ln + 1; }
+    i = i + 1;
+  }
+  return ln;
+}
+
+int svc_col_at(char *buf, int pos) {
+  int i = 0;
+  int col = 1;
+  while (i < pos && buf[i] != 0) {
+    if (buf[i] == 10) { col = 1; } else { col = col + 1; }
+    i = i + 1;
+  }
+  return col;
+}
+
+                                
+          
+                                 
+             
+                                                                            
+                                                                  
+                                                         
+int svc_tsv_row(char *buf, int at) {
+                                     
+  if (buf[at] == 0) { return 0; }
+  if (buf[at] == 10) { return 0; }
+  if (buf[at] == 35) { return 0; }                       
+  if (svc_word_at(buf, at, "src_file") == 1) { return 0; }
+  return 1;
+}
+
+int svc_tsv_rows(char *buf) {
+  int i = 0;
+  int n = 0;
+  int p = 0;
+  while (buf[i] != 0) {
+    p = i;
+    while (buf[p] != 0 && buf[p] != 10) { p = p + 1; }
+    if (svc_tsv_row(buf, i) == 1) { n = n + 1; }
+    i = p;
+    if (buf[i] == 10) { i = i + 1; }
+  }
+  return n;
+}
+
+                                     
+int svc_col_start(char *buf, int line_at, int col) {
+  int p = line_at;
+  int c = 0;
+  while (buf[p] != 0 && buf[p] != 10) {
+    if (c == col) { return p; }
+    if (buf[p] == 9) { c = c + 1; }
+    p = p + 1;
+  }
+  return -1;
+}
+
+int svc_read_dec(char *s, int i) {
+  int v = 0;
+  while (s[i] >= 48 && s[i] <= 57) { v = v * 10 + (s[i] - 48); i = i + 1; }
+  return v;
+}
+
+int_64 svc_hex64(char *s, int i) {
+  int_64 v = 0;
+  int p = i;
+  if (s[p] == 48) {
+    if (s[p + 1] == 120 || s[p + 1] == 88) { p = p + 2; }                 
+  }
+  while (1) {
+    int c = svc_u8(s[p]);
+    int d = 0;
+    if (c >= 48 && c <= 57) { d = c - 48; }
+    else if (c >= 97 && c <= 102) { d = c - 97 + 10; }
+    else if (c >= 65 && c <= 70) { d = c - 65 + 10; }
+    else { break; }
+    v = v * 16 + d;
+    p = p + 1;
+  }
+  return v;
+}
+
+                                          
+int_64 svc_tsv_va(char *buf, int src_line) {
+  int i = 0;
+  int p = 0;
+  int c = 0;
+  while (buf[i] != 0) {
+    p = i;
+    while (buf[p] != 0 && buf[p] != 10) { p = p + 1; }
+    if (svc_tsv_row(buf, i) == 1) {
+      c = svc_col_start(buf, i, 1);                             
+      if (c > 0) {
+        if (svc_read_dec(buf, c) == src_line) {
+          c = svc_col_start(buf, i, 4);                   
+          if (c > 0) { return svc_hex64(buf, c); }
+        }
+      }
+    }
+    i = p;
+    if (buf[i] == 10) { i = i + 1; }
+  }
+  return 0;
+}
+
+                                  
+                                              
+                                                               
+int svc_dbg_funcs(char *buf) {
+  return svc_count(buf, "\"name\":");
+}
+
+int svc_dbg_frame_size(char *buf) {
+  int i = 0;
+  int p = 0;
+  int v = 0;
+  int got = 0;
+  while (buf[i] != 0) {
+    if (buf[i] == 34 && svc_word_at(buf, i + 1, "size") == 1) {                
+      p = i + 5;                                     
+      while (buf[p] != 0 && buf[p] != 58) { p = p + 1; }                  
+      p = svc_skip_sp(buf, p + 1);
+      v = 0;
+      got = 0;
+      while (buf[p] >= 48 && buf[p] <= 57) { v = v * 10 + (buf[p] - 48); p = p + 1; got = 1; }
+      if (got == 1) { return v; }
+    }
+    i = i + 1;
+  }
+  return -1;
+}
+
+                           
+                                                           
+                                                 
+                                                                   
+                                         
+                                                        
+int svc_hex_out(int_64 v, char *out, int cap) {
+  char tmp[24];
+  int n = 0;
+  int i = 0;
+  int_64 x = v;
+  if (cap < 5) { return -1; }
+  if (x < 0) { x = 0 - x; }
+  if (x == 0) { tmp[0] = 48; n = 1; }
+  while (x > 0) {
+    int d = (int) (x % 16);
+    x = x / 16;
+    if (d < 10) { tmp[n] = 48 + d; } else { tmp[n] = 55 + d; }
+    n = n + 1;
+    if (n >= 20) { break; }
+  }
+  out[0] = 48;
+  out[1] = 120;                            
+  i = 0;
+  while (i < n) { out[2 + i] = tmp[n - 1 - i]; i = i + 1; }
+  out[2 + n] = 0;
+  return 2 + n;
+}
+
+                         
+int svc_dec_out(int v, char *out, int cap) {
+  char tmp[16];
+  int n = 0;
+  int i = 0;
+  int x = v;
+  if (cap < 2) { return -1; }
+  if (x < 0) { x = 0 - x; }
+  if (x == 0) { tmp[0] = 48; n = 1; }
+  while (x > 0) {
+    tmp[n] = 48 + (x % 10);
+    x = x / 10;
+    n = n + 1;
+    if (n >= 12) { break; }
+  }
+  i = 0;
+  if (v < 0) {
+    if (n + 2 > cap) { return -1; }
+    out[0] = 45;                             
+    i = 1;
+  }
+  while (n > 0) {
+    out[i] = tmp[n - 1];
+    n = n - 1;
+    i = i + 1;
+  }
+  out[i] = 0;
+  return i;
+}
+
+                                     
+                                                               
+                                              
+api kernel32 int GetFileAttributesA(ptr);
+
+                                                       
+int svc_join(char *dst, int cap, char *a, char *b) {
+  int i = 0;
+  int n = 0;
+  while (a[i] != 0) {
+    if (i + 2 >= cap) { return -1; }
+    dst[i] = a[i];
+    i = i + 1;
+  }
+  if (i > 0) {
+    if (dst[i - 1] != 47) {
+      dst[i] = 47;
+      i = i + 1;
+    }
+  }
+  n = 0;
+  while (b[n] != 0) {
+    if (i + n + 2 >= cap) { return -1; }
+    dst[i + n] = b[n];
+    n = n + 1;
+  }
+  dst[i + n] = 0;
+  return i + n;
+}
+
+int svc_is_dir(char *path) {
+  int a = GetFileAttributesA(path);
+  if (a == -1) { return 0; }
+  if ((a & 16) != 0) { return 1; }
+  return 0;
+}
+
+                               
+                                                                 
+                                                     
+int svc_is_src(char *name) {
+  int n = 0;
+  while (name[n] != 0) { n = n + 1; }
+  if (n < 3) { return 0; }
+  if (name[n - 2] == 46) {                          
+    if (name[n - 1] == 99) { return 1; }
+    if (name[n - 1] == 104) { return 1; }
+    return 0;
+  }
+  if (n < 4) { return 0; }
+  if (name[n - 3] != 46) { return 0; }
+  if (name[n - 2] != 102) { return 0; }
+  if (name[n - 1] != 108) { return 0; }
+  return 1;
+}
+
+                     
+int svc_u8len(int c) {
+  if (c < 192) { return 1; }
+  if (c < 224) { return 2; }
+  if (c < 240) { return 3; }
+  return 4;
+}
+
+                                         
+int svc_eq(char *a, char *b) {
+  int i = 0;
+  while (a[i] != 0) {
+    if (a[i] != b[i]) { return 0; }
+    i = i + 1;
+  }
+  if (b[i] != 0) { return 0; }
+  return 1;
+}
+
+                      
+int svc_base(char *path, char *out, int cap) {
+  int i = 0;
+  int last = 0;
+  int k = 0;
+  while (path[i] != 0) {
+    if (path[i] == 47) { last = i + 1; }
+    if (path[i] == 92) { last = i + 1; }
+    i = i + 1;
+  }
+  i = last;
+  k = 0;
+  while (path[i] != 0) {
+    if (k + 2 >= cap) { break; }
+    out[k] = path[i];
+    k = k + 1;
+    i = i + 1;
+  }
+  out[k] = 0;
+  return k;
+}
+
+                             
+                                                          
+                                                              
+api kernel32 ptr GetStdHandle(int);
+api kernel32 int WriteFile(int, int, int, int, int);
+
+int svc_out(char *s) {
+  int *h = 0;
+  int w = 0;
+  int n = 0;
+  if (s == 0) { return 0; }
+  while (s[n] != 0) { n = n + 1; }
+  if (n == 0) { return 0; }
+  h = GetStdHandle(-11);
+  if (h == 0) { return 0; }
+  if (WriteFile(h, s, n, &w, 0) == 0) { return 0; }
+  return w;
+}
+
+                                                      
+int svc_line_text(char *buf, int ln, char *out, int cap) {
+  int i = 0;
+  int cur = 1;
+  int k = 0;
+  out[0] = 0;
+  if (ln < 1) { return -1; }
+  while (cur < ln) {
+    if (buf[i] == 0) { return -1; }
+    if (buf[i] == 10) { cur = cur + 1; }
+    i = i + 1;
+  }
+  while (buf[i] != 0 && buf[i] != 10) {
+    if (k + 1 >= cap) { break; }
+    out[k] = buf[i];
+    k = k + 1;
+    i = i + 1;
+  }
+  out[k] = 0;
+  return k;
+}
+
+                                                                
+                                        
+int svc_tsv_at(char *buf, int idx, int *src_line, int_64 *va, int *nbytes, int *off_in_text) {
+  int i = 0;
+  int n = 0;
+  int c = 0;
+  while (buf[i] != 0) {
+    if (svc_tsv_row(buf, i) == 1) {
+      if (n == idx) {
+        c = svc_col_start(buf, i, 1);                       
+        if (c > 0) { *src_line = svc_read_dec(buf, c); }
+        c = svc_col_start(buf, i, 3);                          
+        if (c > 0) { *off_in_text = (int) svc_hex64(buf, c); }
+        c = svc_col_start(buf, i, 4);                 
+        if (c > 0) { *va = svc_hex64(buf, c); }
+        c = svc_col_start(buf, i, 6);                       
+        if (c > 0) { *nbytes = (int) svc_hex64(buf, c); }
+        return 1;
+      }
+      n = n + 1;
+    }
+    while (buf[i] != 0 && buf[i] != 10) { i = i + 1; }
+    if (buf[i] == 10) { i = i + 1; }
+  }
+  return 0;
+}
+
+                                  
+                                                                          
+int svc_build_dbg(char *hlc, char *src, char *exe, char *log) {
+  char *cmd = str(["cmd /c ", hlc, " -debug ", src, " -o ", exe, " > ", log, " 2>&1"]);
+  return system(cmd);
+}

@@ -1,16 +1,16 @@
-# build.ps1 -- the "filecount" example in ONE command: compile + run + assert.
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File examples\filecount\build.ps1
-#
-# What is asserted, all from raw bytes:
-#   a) exit code == line count (mod 256);
-#   b) stdout is byte-identical to "in=<path> bytes=<n> lines=<m> out=<path>" (the numbers are
-#      recomputed HERE by walking the input file's bytes -- the program's own print is not used
-#      as the expectation);
-#   c) the produced copy is byte-identical to the input file.
-#
-# The input is copied into tmp\ first, so the example directory only ever holds source files.
-# ASCII-only on purpose: no BOM needed, nothing for PowerShell 5.1 to mis-decode.
+                                                                              
+ 
+                                                                                    
+ 
+                                       
+                                         
+                                                                                              
+                                                                                               
+                           
+                                                             
+ 
+                                                                                             
+                                                                                 
 $ErrorActionPreference = 'Stop'
 
 $name    = 'filecount'
@@ -37,13 +37,13 @@ function Test-BytesEqual([byte[]]$a, [byte[]]$b) {
   return $true
 }
 
-# ---- 1) compile --------------------------------------------------------------------------
+                                                                                            
 & $flint $src -o $exe
 if ($LASTEXITCODE -ne 0) { Write-Host "FAIL: hlc.exe exit=$LASTEXITCODE"; exit 1 }
 if (-not (Test-Path $exe)) { Write-Host "FAIL: no $exe produced"; exit 1 }
 Write-Host ("[{0}] compiled: {1} bytes" -f $name, (Get-Item $exe).Length)
 
-# ---- 2) the referee reads the input bytes itself ----------------------------------------
+                                                                                           
 $inBytes = [System.IO.File]::ReadAllBytes($inSrc)
 $wantBytes = $inBytes.Length
 $wantLines = 0
@@ -51,7 +51,7 @@ foreach ($b in $inBytes) { if ($b -eq 10) { $wantLines++ } }
 if ($wantBytes -gt 0 -and $inBytes[$wantBytes - 1] -ne 10) { $wantLines++ }
 $wantCode = $wantLines % 256
 
-# ---- 3) run it on a copy that lives in tmp\ ---------------------------------------------
+                                                                                           
 New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
 Copy-Item -LiteralPath $inSrc -Destination $inFile -Force
 if (Test-Path $copyFile) { Remove-Item -LiteralPath $copyFile -Force }
@@ -71,7 +71,7 @@ Write-Host ("[{0}] expected  : {1}" -f $name, ([System.Text.Encoding]::ASCII.Get
 if ($code -ne $wantCode) { Write-Host "FAIL: exit code $code != $wantCode"; exit 1 }
 if (-not $sameOut)       { Write-Host "FAIL: stdout does not match the referee's line"; exit 1 }
 
-# ---- 4) the copy must be byte-identical --------------------------------------------------
+                                                                                            
 if (-not (Test-Path $copyFile)) { Write-Host "FAIL: no copy written at $copyFile"; exit 1 }
 $copyBytes = [System.IO.File]::ReadAllBytes($copyFile)
 $same = Test-BytesEqual $inBytes $copyBytes

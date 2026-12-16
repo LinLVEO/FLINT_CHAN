@@ -1,4 +1,4 @@
-// p_int.fl — frame probe: plain int locals
+                                           
 int main() {
   int a = 1;
   int b = 2;

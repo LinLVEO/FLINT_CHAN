@@ -1,10 +1,10 @@
-// vec_big.fl -- lib\vec_lib.fl growth stress. Registered in test\run-tests.js as 42.
-// Pushes 1000 elements starting from capacity 1 (1 -> 2 -> 4 -> ... -> 1024, nine moves),
-// then reads every element back and compares. Catches a growth bug that only appears after
-// several moves (copying too few bytes, losing the tail, stale capacity slot).
-// The leak side (200000 new/push/free cycles, flat working set) is a scratch probe:
-// tmp\vectest\vec_leak.fl -- not in the regression because it needs ~4 s of wall clock.
-// slot4（2026-11-05）：本地 int 只占 4 字节 ⇒ 8 字节槽的源/目标都用 int_64。
+                                                                                     
+                                                                                          
+                                                                                           
+                                                                               
+                                                                                    
+                                                                                        
+                                                          
 include "vec_lib.fl"
 
 int main() {

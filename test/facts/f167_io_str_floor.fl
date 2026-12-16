@@ -1,0 +1,400 @@
+// f167 2026-12-14
+// scope: lib/str_lib.fl:7,14,27,42,50,59,78 lib/io_lib.fl:7,8,9,10,11,12,16,27,39,49,64,67,85,94,103,113,121,129
+include "../../lib/io_lib.fl"
+include "../../lib/str_lib.fl"
+
+api kernel32 int GetEnvironmentVariableA(ptr, ptr, int);
+api kernel32 int DeleteFileA(ptr);
+
+char g_b[600000];
+int g_n = 0;
+int g_reads = 0;
+int g_l = 0;
+int g_h = 0;
+
+int f167_len(char *s) {
+  int i = 0;
+  while (s[i] != 0) { i = i + 1; }
+  return i;
+}
+
+int f167_find(char *needle) {
+  int nl = f167_len(needle);
+  int i = 0;
+  int j = 0;
+  int ok = 1;
+  if (nl == 0) { return -1; }
+  while (i + nl <= g_n) {
+    j = 0;
+    ok = 1;
+    while (j < nl) {
+      if (g_b[i + j] != needle[j]) { ok = 0; j = nl; }
+      else { j = j + 1; }
+    }
+    if (ok == 1) { return i; }
+    i = i + 1;
+  }
+  return -1;
+}
+
+int f167_count(char *needle) {
+  int nl = f167_len(needle);
+  int i = 0;
+  int j = 0;
+  int ok = 1;
+  int c = 0;
+  if (nl == 0) { return 0; }
+  while (i + nl <= g_n) {
+    j = 0;
+    ok = 1;
+    while (j < nl) {
+      if (g_b[i + j] != needle[j]) { ok = 0; j = nl; }
+      else { j = j + 1; }
+    }
+    if (ok == 1) { c = c + 1; }
+    i = i + 1;
+  }
+  return c;
+}
+
+int f167_line(int pos) {
+  int i = 0;
+  int l = 1;
+  while (i < pos) {
+    if (g_b[i] == 10) { l = l + 1; }
+    i = i + 1;
+  }
+  return l;
+}
+
+int f167_hash(int pos) {
+  int st = pos;
+  int en = pos;
+  int h = (int)2166136261;
+  int b = 0;
+  while (st > 0 && g_b[st - 1] != 10) { st = st - 1; }
+  while (en < g_n && g_b[en] != 10) { en = en + 1; }
+  while (st < en) {
+    b = g_b[st];
+    if (b != 13) { h = (h ^ b) * 16777619; }
+    st = st + 1;
+  }
+  return h;
+}
+
+int f167_load(char *a, char *b) {
+  int n = std::file_read(a, g_b, 599000);
+  if (n < 0) { n = std::file_read(b, g_b, 599000); }
+  if (n < 0) { g_n = 0; return -1; }
+  g_n = n;
+  g_reads = g_reads + 1;
+  return n;
+}
+
+int f167_anchor(char *pat) {
+  int pos = f167_find(pat);
+  g_l = 0;
+  g_h = 0;
+  if (pos < 0) { return 0; }
+  if (f167_count(pat) != 1) { return 0; }
+  g_l = f167_line(pos);
+  g_h = f167_hash(pos);
+  return 1;
+}
+
+int f167_fill(char *b, int n, int c) {
+  int i = 0;
+  while (i < n) { b[i] = c; i = i + 1; }
+  return 0;
+}
+
+int f167_s1() {
+  char a[32];
+  char c[32];
+  int ok = 1;
+  if (std::strlen("") != 0) { ok = 0; }
+  if (std::strlen("abc") != 3) { ok = 0; }
+  if (std::strlen("a b") != 3) { ok = 0; }
+  if (std::streq("x", "x") != 1) { ok = 0; }
+  if (std::streq("x", "y") != 0) { ok = 0; }
+  if (std::streq("ab", "abc") != 0) { ok = 0; }
+  if (std::streq("abc", "ab") != 0) { ok = 0; }
+  if (std::streq("ab", "ab") != 1) { ok = 0; }
+  if (std::strcmp("ab", "ab") != 0) { ok = 0; }
+  if (std::strcmp("ab", "ac") != -1) { ok = 0; }
+  if (std::strcmp("b", "a") != 1) { ok = 0; }
+  if (std::strcmp("abc", "ab") != 1) { ok = 0; }
+  f167_fill(a, 16, 35);
+  if (std::strcpy(a, "hello") != 5) { ok = 0; }
+  if (a[0] != 'h') { ok = 0; }
+  if (a[4] != 'o') { ok = 0; }
+  if (a[5] != 0) { ok = 0; }
+  if (a[6] != 35) { ok = 0; }
+  f167_fill(c, 16, 35);
+  if (std::strcpy(c, "ab") != 2) { ok = 0; }
+  if (std::strcat(c, "cde") != 5) { ok = 0; }
+  if (c[0] != 'a') { ok = 0; }
+  if (c[4] != 'e') { ok = 0; }
+  if (c[5] != 0) { ok = 0; }
+  if (c[6] != 35) { ok = 0; }
+  if (std::strstr("hello", "ll") != 2) { ok = 0; }
+  if (std::strstr("hello", "z") != -1) { ok = 0; }
+  if (std::strstr("abc", "") != 0) { ok = 0; }
+  if (std::strstr("abc", "c") != 2) { ok = 0; }
+  if (std::strstr("abc", "abcd") != -1) { ok = 0; }
+  if (std::strpre("hello", "he") != 1) { ok = 0; }
+  if (std::strpre("hello", "x") != 0) { ok = 0; }
+  if (std::strpre("hello", "") != 1) { ok = 0; }
+  if (std::strpre("he", "hello") != 0) { ok = 0; }
+  return ok;
+}
+
+int f167_s4(char *p) {
+  char b[1024];
+  char d[4096];
+  int i = 0;
+  int ok = 1;
+  while (i < 777) {
+    b[i] = (i * 7 + 3) & 255;
+    i = i + 1;
+  }
+  if (std::file_write(p, b, 777) != 1) { ok = 0; }
+  if (std::file_exists(p) != 1) { ok = 0; }
+  if (std::file_size(p) != 777) { ok = 0; }
+  if (std::file_read(p, d, 4096) != 777) { ok = 0; }
+  i = 0;
+  while (i < 777) {
+    if (d[i] != b[i]) { ok = 0; }
+    i = i + 1;
+  }
+  if (std::file_write(p, b, 5) != 1) { ok = 0; }
+  if (std::file_size(p) != 5) { ok = 0; }
+  if (std::file_exists(p) != 1) { ok = 0; }
+  return ok;
+}
+
+int f167_s8(char *p) {
+  struct FileSt f;
+  char b[32];
+  char d[32];
+  int ok = 1;
+  f.h = 0;
+  if (std::open(&f, p, 1) != 1) { ok = 0; }
+  f167_fill(b, 16, 65);
+  b[0] = '0';
+  b[9] = '9';
+  if (std::write(&f, b, 10) != 10) { ok = 0; }
+  if (std::tell(&f) != 10) { ok = 0; }
+  if (std::close(&f) != 1) { ok = 0; }
+  if (f.h != 0) { ok = 0; }
+  if (std::close(&f) != 0) { ok = 0; }
+  if (std::file_size(p) != 10) { ok = 0; }
+  if (std::open(&f, p, 0) != 1) { ok = 0; }
+  if (std::eof(&f) != 0) { ok = 0; }
+  if (std::read(&f, d, 4) != 4) { ok = 0; }
+  if (d[0] != '0') { ok = 0; }
+  if (std::tell(&f) != 4) { ok = 0; }
+  if (std::eof(&f) != 0) { ok = 0; }
+  if (std::seek(&f, 0, 0) != 0) { ok = 0; }
+  if (std::seek(&f, 0, 2) != 10) { ok = 0; }
+  if (std::eof(&f) != 1) { ok = 0; }
+  if (std::read(&f, d, 4) != 0) { ok = 0; }
+  if (std::close(&f) != 1) { ok = 0; }
+  return ok;
+}
+
+int f167_s32(char *p) {
+  char b[16];
+  char d[64];
+  int ok = 1;
+  b[0] = 0;
+  b[1] = 65;
+  b[2] = 0;
+  b[3] = 255;
+  b[4] = 0;
+  f167_fill(d, 64, 90);
+  if (std::file_write(p, b, 5) != 1) { ok = 0; }
+  if (std::file_size(p) != 5) { ok = 0; }
+  if (std::file_read(p, d, 64) != 5) { ok = 0; }
+  if (d[0] != 0) { ok = 0; }
+  if (d[1] != 65) { ok = 0; }
+  if (d[2] != 0) { ok = 0; }
+  if (d[3] != 255) { ok = 0; }
+  if (d[4] != 0) { ok = 0; }
+  if (d[5] != 90) { ok = 0; }
+  if (std::file_read(p, d, 3) != 3) { ok = 0; }
+  if (std::file_read(p, d, 0) != 0) { ok = 0; }
+  return ok;
+}
+
+int f167_s64(char *pm) {
+  struct FileSt f;
+  char d[64];
+  int ok = 1;
+  f.h = 0;
+  f167_fill(d, 64, 65);
+  if (std::file_read(pm, d, 64) != -1) { ok = 0; }
+  if (std::file_size(pm) != -1) { ok = 0; }
+  if (std::file_exists(pm) != 0) { ok = 0; }
+  if (std::read(&f, d, 4) != -1) { ok = 0; }
+  if (std::write(&f, d, 4) != -1) { ok = 0; }
+  if (std::seek(&f, 0, 0) != -1) { ok = 0; }
+  if (std::tell(&f) != -1) { ok = 0; }
+  if (std::eof(&f) != -1) { ok = 0; }
+  if (std::close(&f) != 0) { ok = 0; }
+  return ok;
+}
+
+int f167_s128(char *p, char *pm) {
+  struct FileSt f;
+  char b[32];
+  char g[8];
+  char d[64];
+  char e[64];
+  int ok = 1;
+  int c1 = 0;
+  int c2 = 0;
+  int i = 0;
+  b[0] = 'a';
+  b[1] = 'b';
+  b[2] = 'c';
+  b[3] = 'd';
+  b[4] = 'e';
+  b[5] = 'f';
+  g[0] = 'e';
+  g[1] = 'f';
+  if (std::file_write(p, b, 6) != 1) { ok = 0; }
+  if (std::file_size(p) != 6) { ok = 0; }
+  c1 = std::file_read(p, d, 64);
+  if (c1 != 6) { ok = 0; }
+  f.h = 0;
+  if (std::open(&f, p, 0) != 1) { ok = 0; }
+  c2 = std::read(&f, e, 64);
+  if (std::close(&f) != 1) { ok = 0; }
+  if (c2 != c1) { ok = 0; }
+  i = 0;
+  while (i < 6) {
+    if (d[i] != e[i]) { ok = 0; }
+    i = i + 1;
+  }
+  if (std::file_write(p, b, 0) != 1) { ok = 0; }
+  if (std::file_size(p) != 0) { ok = 0; }
+  if (std::file_read(p, d, 64) != 0) { ok = 0; }
+  if (std::file_write(p, b, 4) != 1) { ok = 0; }
+  f.h = 0;
+  if (std::open(&f, p, 2) != 1) { ok = 0; }
+  if (std::write(&f, g, 2) != 2) { ok = 0; }
+  if (std::close(&f) != 1) { ok = 0; }
+  if (std::file_size(p) != 6) { ok = 0; }
+  if (std::file_read(p, d, 64) != 6) { ok = 0; }
+  i = 0;
+  while (i < 4) {
+    if (d[i] != b[i]) { ok = 0; }
+    i = i + 1;
+  }
+  if (d[4] != 'e') { ok = 0; }
+  if (d[5] != 'f') { ok = 0; }
+  if (DeleteFileA(p) == 0) { ok = 0; }
+  DeleteFileA(pm);
+  if (std::file_exists(p) != 0) { ok = 0; }
+  if (std::file_exists(pm) != 0) { ok = 0; }
+  return ok;
+}
+
+int main() {
+  char td[400];
+  char p[512];
+  char pm[512];
+  int n = 0;
+  int m = 0;
+  int r1 = 0;
+  int r2 = 0;
+  int r3 = 0;
+  int r4 = 0;
+  int r5 = 0;
+  int r6 = 0;
+  int r7 = 0;
+  int r8 = 0;
+  int sr_a = 0;
+  int sr_b = 0;
+  int sr_c = 0;
+  int io_a = 0;
+  int io_b = 0;
+  int io_c = 0;
+
+  n = GetEnvironmentVariableA("TEMP", td, 400);
+  if (n <= 0) { std::strcpy(td, "."); }
+  std::strcpy(p, td);
+  std::strcat(p, "/f167_floor_a.bin");
+  std::strcpy(pm, td);
+  std::strcat(pm, "/f167_floor_absent.bin");
+  DeleteFileA(p);
+  DeleteFileA(pm);
+
+  r1 = f167_s1();
+
+  r2 = 1;
+  if (f167_load("lib/str_lib.fl", "lib/str_lib.fl") < 0) { r2 = 0; }
+  else {
+    if (f167_count("int std::") != 7) { r2 = 0; }
+    if (f167_anchor("int std::strlen(char *s)") == 0) { r2 = 0; }
+    sr_a = g_l;
+    if (f167_anchor("int std::strcpy(char *dst, char *src)") == 0) { r2 = 0; }
+    sr_b = g_l;
+    if (f167_anchor("int std::strpre(char *s, char *prefix)") == 0) { r2 = 0; }
+    sr_c = g_l;
+    if (sr_a <= 0 || sr_b <= sr_a || sr_c <= sr_b) { r2 = 0; }
+    if (g_h == 0) { r2 = 0; }
+    if (f167_anchor("int std::strcat(char *dst, char *src)") == 0) { r2 = 0; }
+    if (f167_anchor("int std::strstr(char *s, char *needle)") == 0) { r2 = 0; }
+    if (f167_anchor("int std::streq(char *a, char *b)") == 0) { r2 = 0; }
+    if (f167_anchor("int std::strcmp(char *a, char *b)") == 0) { r2 = 0; }
+  }
+
+  r3 = f167_s4(p);
+  r4 = f167_s8(p);
+
+  r5 = 1;
+  if (f167_load("lib/io_lib.fl", "lib/io_lib.fl") < 0) { r5 = 0; }
+  else {
+    if (f167_count("int std::") != 11) { r5 = 0; }
+    if (f167_count("api kernel32 ") != 6) { r5 = 0; }
+    if (f167_count("struct FileSt { int *h; }") != 1) { r5 = 0; }
+    if (f167_anchor("int std::file_read(char *path, char *buf, int cap)") == 0) { r5 = 0; }
+    io_a = g_l;
+    if (f167_anchor("int std::file_write(char *path, char *buf, int len)") == 0) { r5 = 0; }
+    io_b = g_l;
+    if (f167_anchor("int std::open(struct FileSt *f, char *path, int mode)") == 0) { r5 = 0; }
+    io_c = g_l;
+    if (io_a <= 0 || io_b <= io_a || io_c <= io_b) { r5 = 0; }
+    if (f167_anchor("int std::file_exists(char *path)") == 0) { r5 = 0; }
+    if (f167_anchor("int std::file_size(char *path)") == 0) { r5 = 0; }
+    if (f167_anchor("int std::close(struct FileSt *f)") == 0) { r5 = 0; }
+    if (f167_anchor("int std::read(struct FileSt *f, char *buf, int len)") == 0) { r5 = 0; }
+    if (f167_anchor("int std::write(struct FileSt *f, char *buf, int len)") == 0) { r5 = 0; }
+    if (f167_anchor("int std::seek(struct FileSt *f, int off, int whence)") == 0) { r5 = 0; }
+    if (f167_anchor("int std::tell(struct FileSt *f)") == 0) { r5 = 0; }
+    if (f167_anchor("int std::eof(struct FileSt *f)") == 0) { r5 = 0; }
+  }
+
+  r6 = f167_s32(p);
+  r7 = f167_s64(pm);
+  r8 = f167_s128(p, pm);
+
+  if (r1 == 1) { m = m | 1; }
+  if (r2 == 1) { m = m | 2; }
+  if (r3 == 1) { m = m | 4; }
+  if (r4 == 1) { m = m | 8; }
+  if (r5 == 1) { m = m | 16; }
+  if (r6 == 1) { m = m | 32; }
+  if (r7 == 1) { m = m | 64; }
+  if (r8 == 1) { m = m | 128; }
+
+  print(["SCOPE lib/str_lib.fl#", sr_a, ":", g_h, "\n"]);
+  print(["CENSUS reads=", g_reads, " str_len=", sr_a, " str_cpy=", sr_b, " str_pre=", sr_c, "\n"]);
+  print(["CENSUS io_read=", io_a, " io_write=", io_b, " io_open=", io_c, " n=", n, "\n"]);
+  print(["SUB r1=", r1, " r2=", r2, " r3=", r3, " r4=", r4, " r5=", r5, " r6=", r6, " r7=", r7, " r8=", r8, "\n"]);
+  print(["f167 mask=", m, "\n"]);
+  if (m == 255) { return 42; }
+  return m;
+}

@@ -1,13 +1,13 @@
-# png2map.ps1 -- tile map PNG -> ASCII map grid (apps\*.txt for lib\mapload.fl)
-#
-# Usage:
-#   pwsh -File tools\png2map.ps1 -Path art\tower.png [-Tile 16] [-Out apps\tower.txt]
-#
-# Color -> tile char (sample = center pixel of each tile):
-#   alpha < 128 OR very dark  -> '.' (empty, tile 0)
-#   #E8663C (red, palette 5)  -> '1' (solid)
-#   #7FD8E8 (cyan, palette 4) -> '9' (one-way platform)
-#   any other opaque color    -> '1' (solid, fallback)
+                                                                               
+ 
+        
+                                                                                     
+ 
+                                                          
+                                                    
+                                            
+                                                       
+                                                      
 param(
   [Parameter(Mandatory=$true)][string]$Path,
   [string]$Out = "",
@@ -40,7 +40,7 @@ for ($ty = 0; $ty -lt $th; $ty++) {
       [void]$sb.Append('.')
       continue
     }
-    # very dark = empty (so a dark background reads as empty, not solid)
+                                                                        
     if (($c.R + $c.G + $c.B) -lt 60) {
       [void]$sb.Append('.')
       continue

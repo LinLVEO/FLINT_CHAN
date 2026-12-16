@@ -1,7 +1,7 @@
-// abi_probe.fl -- 测 FLINT_CHAN 的指针算术步进 / int 宽度 / int_64 数组（一次性实验）
-// 目的：gpu_probe.fl 读 PDH_FMT_COUNTERVALUE_ITEM 时需要对「第 i 项 + 项内偏移」做字节定位，
-//       而 FLC 的 int* 加法按几字节步进没有明文（候选记录只说过 int 数组元素 4 字节步进）。
-// 已知边界：int*/struct* 指针不能直接 print（E-LIM-9CEC），只能转 int_64 后打印。
+                                                                   
+                                                                       
+                                                            
+                                                             
 api kernel32 ptr VirtualAlloc(int, int, int, int);
 
 int main() {

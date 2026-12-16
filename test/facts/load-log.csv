@@ -1,0 +1,22 @@
+date,metric,value,unit,note
+2026-12-14,L1,2.78,s,facts-run f153_numlib -Compiler flint -ExpectExit 42 (repo)
+2026-12-14,L1,2.77,s,facts-run f154_memlib -Compiler flint -ExpectExit 42 (repo)
+2026-12-14,L1,3.07,s,facts-run f153_numlib in %TEMP% mirror
+2026-12-14,L2,75.45,s,node test/run-tests.js 1333 checks (before f154)
+2026-12-14,L2,73.60,s,node test/run-tests.js 1336 checks (inside verify-all regress step)
+2026-12-14,L2,1336,checks,run-tests pass count
+2026-12-14,L3,499.72,s,verify-all -SkipBuild total wall
+2026-12-14,L3,14,steps,steps executed (16 declared, [0] build skipped)
+2026-12-14,L3,134.90,s,diffgate alone (flint vs boot, 244 samples)
+2026-12-14,L3,127.30,s,wx alone (product invariants, 146 checks)
+2026-12-14,L4,147,probes,test/facts/*.fl
+2026-12-14,L4,128,towers,probes carrying mask + return 42
+2026-12-14,L4,73,libs,lib/*.fl
+2026-12-14,L4,24,libs,libs with no tower (fog list, ta-bu.ps1 C6)
+2026-12-14,L4,866,source_fl,.fl files excluding tmp/ and archive/
+2026-12-14,L4,1.54,ratio,source .fl : checks (866:1336)
+2026-12-14,L4,2,verified_towers,towers ever checked by mutation (f153, f154) = 1.4% of 147
+2026-12-14,L5,8,probes,test/facts at 2026-10-14
+2026-12-14,L5,79,probes,test/facts at 2026-10-31
+2026-12-14,L5,136,probes,test/facts at HEAD 2026-12-14
+2026-12-14,L5,1.4,probes_per_day,44 days 79 -> 136~147

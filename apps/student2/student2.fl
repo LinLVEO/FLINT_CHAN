@@ -1,19 +1,19 @@
-// student2.fl — 学生管理系统（FLINT 重写版 · 2026-10-17）
-//
-// 这份文件是"现在的 FLINT 长什么样"的样本，顺带演示新 ABI 的三个类型：
-//   · int      = 32 位值（4 字节元素，C 兼容）
-//   · int_32   = int 的显式别名（写出来自证"我就要 32 位"）
-//   · int_64   = 64 位有符号整数（学号、总分用它，演示 64 位字面量/运算/打印）
-//
-// 语言约束（写之前就得知道）：
-//   · 没有全局变量  → 所有状态挂在 struct Db 里，函数之间只传结构体指针
-//   · 没有结构体数组 → 用平行数组（ids/scores/noffs/nlens）+ 一块共享字符池存姓名
-//   · struct 字段不能是 char* → 池指针用 int* 承载，用的时候落到 char* 局部
-//   · 没有 switch    → if / else if 链
-//   · 没有 scanf     → 自己从 stdin 读一行（一次 ReadFile 可能读到多行，要自己缓冲）
-//
-// 编译：E:\FLINT-lab\hlc.exe apps\student2\student2.fl -o apps\student2\student2.exe
-// 运行：student2.exe（数据落在当前目录 students2.txt）
+                                               
+  
+                                            
+                                    
+                                            
+                                                     
+  
+                 
+                                               
+                                                          
+                                                        
+                                    
+                                                             
+  
+                                                                                  
+                                          
 
 include "io_lib.fl"
 include "num_lib.fl"
@@ -21,26 +21,26 @@ include "fmt_lib.fl"
 
 api kernel32 ptr GetStdHandle(int);
 
-// —— 一条学生记录（int_64 学号 / int_32 成绩 / 姓名字节存共享池）——
+                                                
 struct Rec { int_64 id; int_32 score; int noff; int nlen; }
 
-// —— 数据库：平行数组 + 姓名字符池 ——
+                         
 struct Db {
   int_64 *ids;
   int_32 *scores;
   int *noffs;
   int *nlens;
   int *pool;
-  int n;      // 当前条数
-  int cap;    // 名额
-  int used;   // 池已用字节
-  int pcap;   // 池容量
+  int n;             
+  int cap;         
+  int used;           
+  int pcap;         
 }
 
-// —— 输入缓冲：控制台一次一行；管道可能一次给多行 → 自己缓冲、逐行取 ——
+                                          
 struct In { int *buf; int len; int pos; int cap; }
 
-// 文本 → int_64（演示 64 位算术：v = v * 10 + 数字 全程 64 位）
+                                                 
 int_64 parse_i64(char *s) {
   int i = 0;
   while (s[i] == ' ' || s[i] == 9) { i = i + 1; }
@@ -52,7 +52,7 @@ int_64 parse_i64(char *s) {
   return v;
 }
 
-// int_64 → 十进制文本（追加到 buf 的 pos 位置，返回新位置）
+                                         
 int fmt_i64(char *buf, int pos, int_64 v) {
   char tmp[24];
   int i = 0;
@@ -71,9 +71,9 @@ int fmt_i64(char *buf, int pos, int_64 v) {
   return p;
 }
 
-// 读一行到 out（去掉 \r\n）；返回长度；-1 = 输入结束
+                                   
 int In_line(struct In *in, char *out, int cap) {
-  int *h = GetStdHandle(-10);              // STD_INPUT_HANDLE
+  int *h = GetStdHandle(-10);                                 
   if (h == 0) { return -1; }
   char *ib = in->buf;
   int o = 0;
@@ -95,7 +95,7 @@ int In_line(struct In *in, char *out, int cap) {
   }
 }
 
-// 按学号找下标；-1 = 没有
+                 
 int Db_find(struct Db *d, int_64 id) {
   int i = 0;
   while (i < d->n) {
@@ -105,7 +105,7 @@ int Db_find(struct Db *d, int_64 id) {
   return -1;
 }
 
-// 追加一条（姓名拷进池并补 0）；1 = 成功，0 = 名额满 / 池满
+                                      
 int Db_add(struct Db *d, struct Rec *r, char *name) {
   if (d->n >= d->cap) { return 0; }
   if (d->used + r->nlen + 1 > d->pcap) { return 0; }
@@ -123,7 +123,7 @@ int Db_add(struct Db *d, struct Rec *r, char *name) {
   return 1;
 }
 
-// 删除第 idx 条（数组左移；池不回收，演示够用）
+                            
 int Db_del(struct Db *d, int idx) {
   if (idx < 0 || idx >= d->n) { return 0; }
   int i = idx;
@@ -138,7 +138,7 @@ int Db_del(struct Db *d, int idx) {
   return 1;
 }
 
-// 列出全部
+       
 int Db_list(struct Db *d) {
   if (d->n == 0) { print(["（暂无学生）\n"]); return 0; }
   print(["学号\t成绩\t姓名\n"]);
@@ -153,7 +153,7 @@ int Db_list(struct Db *d) {
   return 0;
 }
 
-// 统计：人数 / 总分（int_64）/ 平均 / 最高 / 最低
+                                   
 int Db_stats(struct Db *d) {
   if (d->n == 0) { print(["（暂无学生）\n"]); return 0; }
   int_64 sum = 0;
@@ -171,7 +171,7 @@ int Db_stats(struct Db *d) {
   return 0;
 }
 
-// 保存：每行 "学号 成绩 姓名\n"
+                     
 int Db_save(struct Db *d, char *path) {
   char out[8192];
   int p = 0;
@@ -193,7 +193,7 @@ int Db_save(struct Db *d, char *path) {
   return 0;
 }
 
-// 读取：返回条数；-1 = 打不开
+                   
 int Db_load(struct Db *d, char *path) {
   char buf[8192];
   int n = std::file_read(path, buf, 8191);

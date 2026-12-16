@@ -1,4 +1,4 @@
-// t_ptr2.fl — B2i 指针下标自检：期望 42
+                               
 int main() {
   int a[4];
   int *p = a;

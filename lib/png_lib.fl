@@ -1,0 +1,220 @@
+                                                    
+  
+                                                                   
+                                                       
+                                          
+  
+      
+                         
+                                                                     
+  
+                                 
+                                                                 
+                                                                           
+                                                                
+  
+      
+                                                             
+                         
+                             
+
+api kernel32 ptr CreateFileA(int, int, int, int, int, int, int);
+api kernel32 int WriteFile(int, int, int, int, int);
+api kernel32 int CloseHandle(int);
+
+                               
+char png_blk[65536];                            
+int  png_blk_n = 0;              
+int  png_first = 1;                       
+int  png_ad_a = 1;                      
+int  png_ad_b = 0;                      
+int  png_total = 0;                    
+int *png_fh;                                                                   
+
+uint_64 png_crctab[256];                     
+int  png_tab_ready = 0;
+
+               
+int png_u8(char c) {
+  int v = c;
+  if (v < 0) { v = v + 256; }
+  return v;
+}
+
+           
+void png_be32(char *b, int pos, int v) {
+  b[pos + 0] = (v >> 24) & 255;
+  b[pos + 1] = (v >> 16) & 255;
+  b[pos + 2] = (v >> 8) & 255;
+  b[pos + 3] = v & 255;
+}
+
+                                           
+void png_mk_tab() {
+  uint_64 poly = ((uint_64)60856 << 16) | 33568;                           
+  int i = 0;
+  while (i < 256) {
+    uint_64 c = (uint_64)i;
+    int k = 0;
+    while (k < 8) {
+      if ((c & 1) != 0) {
+        c = (c >> 1) ^ poly;
+      } else {
+        c = c >> 1;
+      }
+      k = k + 1;
+    }
+    png_crctab[i] = c;
+    i = i + 1;
+  }
+  png_tab_ready = 1;
+}
+
+                                                      
+uint_64 png_crc32(uint_64 crc, char *buf, int len) {
+  if (png_tab_ready == 0) { png_mk_tab(); }
+  uint_64 x = crc;
+  int i = 0;
+  while (i < len) {
+    int b = png_u8(buf[i]);
+    x = (x >> 8) ^ png_crctab[((int)(x & 255) ^ b) & 255];
+    i = i + 1;
+  }
+  return x;
+}
+
+                   
+void png_adler(char *buf, int len) {
+  int i = 0;
+  while (i < len) {
+    png_ad_a = png_ad_a + png_u8(buf[i]);
+    if (png_ad_a >= 65521) { png_ad_a = png_ad_a - 65521; }
+    png_ad_b = png_ad_b + png_ad_a;
+    if (png_ad_b >= 65521) { png_ad_b = png_ad_b - 65521; }
+    i = i + 1;
+  }
+}
+
+      
+int png_write(char *buf, int len) {
+  int wrote = 0;
+  int ok = WriteFile(png_fh, buf, len, &wrote, 0);
+  if (ok == 0) { return 0; }
+  if (wrote != len) { return 0; }
+  png_total = png_total + len;
+  return 1;
+}
+
+char png_tmp[65540];                                                   
+
+                                                  
+int png_chunk(char *type, char *data, int len) {
+  char hdr[8];
+  png_be32(hdr, 0, len);
+  hdr[4] = type[0]; hdr[5] = type[1]; hdr[6] = type[2]; hdr[7] = type[3];
+  if (!png_write(hdr, 8)) { return 0; }
+  if (len > 0) { if (!png_write(data, len)) { return 0; } }
+  uint_64 crc = png_crc32(((uint_64)1 << 32) - 1, type, 4);
+  if (len > 0) { crc = png_crc32(crc, data, len); }
+  crc = crc ^ (((uint_64)1 << 32) - 1);
+  char cb[4];
+  cb[0] = (int)((crc >> 24) & 255);
+  cb[1] = (int)((crc >> 16) & 255);
+  cb[2] = (int)((crc >> 8) & 255);
+  cb[3] = (int)(crc & 255);
+  return png_write(cb, 4);
+}
+
+                                             
+int png_flush(int final) {
+  int n = png_blk_n;
+  int pos = 0;
+  if (png_first == 1) {
+    png_tmp[0] = 0x78;                              
+    png_tmp[1] = 0x01;                     
+    pos = 2;
+    png_first = 0;
+  }
+  png_tmp[pos + 0] = final;                                      
+  png_tmp[pos + 1] = n & 255;
+  png_tmp[pos + 2] = (n >> 8) & 255;
+  int inv = (~n) & 65535;
+  png_tmp[pos + 3] = inv & 255;
+  png_tmp[pos + 4] = (inv >> 8) & 255;
+  pos = pos + 5;
+  if (n > 0) {
+    int i = 0;
+    while (i < n) { png_tmp[pos + i] = png_blk[i]; i = i + 1; }
+    pos = pos + n;
+  }
+  if (final == 1) {
+    png_tmp[pos + 0] = (png_ad_b >> 8) & 255;
+    png_tmp[pos + 1] = png_ad_b & 255;
+    png_tmp[pos + 2] = (png_ad_a >> 8) & 255;
+    png_tmp[pos + 3] = png_ad_a & 255;
+    pos = pos + 4;
+  }
+  png_blk_n = 0;
+  return png_chunk("IDAT", png_tmp, pos);
+}
+
+                               
+int png_put(char c) {
+  if (png_blk_n >= 65535) {
+    if (!png_flush(0)) { return 0; }
+  }
+  png_blk[png_blk_n] = c;
+  png_blk_n = png_blk_n + 1;
+  png_ad_a = png_ad_a + png_u8(c);
+  if (png_ad_a >= 65521) { png_ad_a = png_ad_a - 65521; }
+  png_ad_b = png_ad_b + png_ad_a;
+  if (png_ad_b >= 65521) { png_ad_b = png_ad_b - 65521; }
+  return 1;
+}
+
+                                   
+int png_save(char *path, int *pix, int w, int h) {
+  if (w <= 0) { return 0; }
+  if (h <= 0) { return 0; }
+  if (w > 21844) { return 0; }
+  png_blk_n = 0;
+  png_first = 1;
+  png_ad_a = 1;
+  png_ad_b = 0;
+  png_total = 0;
+  if (png_tab_ready == 0) { png_mk_tab(); }
+
+  png_fh = CreateFileA(path, 0x40000000, 0, 0, 2, 0x80, 0);
+  if (png_fh == 0) { return 0; }
+
+       
+  char sig[8];
+  sig[0] = 137; sig[1] = 80; sig[2] = 78; sig[3] = 71;
+  sig[4] = 13; sig[5] = 10; sig[6] = 26; sig[7] = 10;
+  if (!png_write(sig, 8)) { CloseHandle(png_fh); return 0; }
+
+                                      
+  char ih[13];
+  png_be32(ih, 0, w);
+  png_be32(ih, 4, h);
+  ih[8] = 8; ih[9] = 2; ih[10] = 0; ih[11] = 0; ih[12] = 0;
+  if (!png_chunk("IHDR", ih, 13)) { CloseHandle(png_fh); return 0; }
+
+  int y = 0;
+  while (y < h) {
+    if (!png_put(0)) { CloseHandle(png_fh); return 0; }                 
+    int x = 0;
+    while (x < w) {
+      int v = pix[y * w + x];
+      if (!png_put((v >> 16) & 255)) { CloseHandle(png_fh); return 0; }
+      if (!png_put((v >> 8) & 255)) { CloseHandle(png_fh); return 0; }
+      if (!png_put(v & 255)) { CloseHandle(png_fh); return 0; }
+      x = x + 1;
+    }
+    y = y + 1;
+  }
+  if (!png_flush(1)) { CloseHandle(png_fh); return 0; }
+  if (!png_chunk("IEND", "", 0)) { CloseHandle(png_fh); return 0; }
+  CloseHandle(png_fh);
+  return 1;
+}

@@ -1,22 +1,22 @@
-# probe-ide-cjksize.ps1 - DirectWrite font table must survive settings cycling.
-#
-# User report: "设置那个中文字号换了一个轮回之后 程序就不显示文件文本了"
-#   (cycle 中文号 one full round -> the file text disappears, line numbers stay)
-#
-# Sandbox: tmp\ide-cjksize (the app's WORKING DIRECTORY) so studio.cfg / ai.state
-# stay inside the sandbox and the real user config is never touched.
-#
-# What it measures:
-#   1. BASE      the sandbox file renders: >=3 of the 6 syntax colours are on screen
-#   2. OPEN      F9 opens the settings card
-#   3. CYCLE     row 0->3 (中文号) then Right x8 = a full round back to 自动 (0);
-#                the persisted cjksize= must be 0 again (that IS the "轮回")
-#   4. AFTER     the text is still painted (>=3 colours, each >=60% of its baseline px)
-#                and the gutter still shows line numbers (GDI layer, always drawn)
-#   5. TYPE      typing still lands in the buffer after the cycling (ai.state srclen +1)
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP (missing precondition / env contention).
-# ASCII only on purpose (BOM / codepage traps).
+                                                                               
+ 
+                                             
+                                                                             
+ 
+                                                                                 
+                                                                    
+ 
+                   
+                                                                                    
+                                           
+                                                                            
+                                                                          
+                                                                                       
+                                                                                  
+                                                                                        
+ 
+                                                                                   
+                                               
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 180,
@@ -34,8 +34,8 @@ $SrcDir = Join-Path $Sand 'apps\studio_native'
 $SrcFile = Join-Path $SrcDir 'main.fl'
 $Cfg = Join-Path $Sand 'studio.cfg'
 
-# every syntax colour the renderer can emit, with a Chinese literal so the CJK
-# font is exercised too (the report is about 中文字号)
+                                                                              
+                                                  
 $Body = @(
     '// 注释 comment 中文',
     'int main() {',
@@ -63,8 +63,8 @@ function Read-Cfg([string]$Path) {
     return $h
 }
 
-# token pixel counts inside the text column only (x >= 268 excludes the gutter;
-# y < H-200 keeps the output panel out of the sample)
+                                                                               
+                                                     
 function Get-Tokens([Frame]$img) {
     $c = [ordered]@{}
     $x0 = 268; $x1 = $img.W - 30
@@ -88,8 +88,8 @@ try {
     if (-not (Test-Path $exe)) { throw "PROBE_SKIP:missing exe $exe" }
     New-Item -ItemType Directory -Force $SrcDir | Out-Null
     New-Item -ItemType Directory -Force (Join-Path $Sand 'tmp') | Out-Null
-    # UTF-8 (no BOM) so the Chinese literals survive: the point is to exercise the CJK
-    # font path (a previous probe wrote ASCII and silently turned 注释 into ??).
+                                                                                      
+                                                                              
     [System.IO.File]::WriteAllText($SrcFile, $Body + "`n", (New-Object System.Text.UTF8Encoding($false)))
     Remove-Item (Join-Path $Sand 'ai.state') -ErrorAction SilentlyContinue
     Remove-Item $Cfg -ErrorAction SilentlyContinue
@@ -113,9 +113,9 @@ try {
     if (-not $baseOk) { throw 'baseline already missing text (probe assumption broken)' }
     [void](Save-Shot $img0 $Root 'ide-cjksize-0-base')
 
-    # ---- open the settings card, walk to row 3 (中文号) ----
+                                                           
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:keyboard focus was stolen by a concurrent agent' }
-    Tap-Key 0x78 700                       # F9
+    Tap-Key 0x78 700                           
     $img1 = [Ide]::Grab($app.Hwnd)
     $cw = 520; $ch = 410
     $cx = [int](($W - $cw) / 2); $cy = [int](($H - $ch) / 2)
@@ -124,26 +124,26 @@ try {
     Write-Check 'OPEN' ("card_px={0} (need>20000)" -f $card1)
     if (-not $openOk) { throw 'settings card did not open on F9' }
 
-    for ($i = 0; $i -lt 3; $i++) { Tap-Key 0x28 220 }   # Down x3 -> 中文号
-    $selRow = $true                                # the panel highlights the active row; we assert via cfg instead
+    for ($i = 0; $i -lt 3; $i++) { Tap-Key 0x28 220 }                   
+    $selRow = $true                                                                                                
 
-    # ---- two full 轮回: 0 -> 12 -> ... -> 24 -> 0, twice (16 Right presses).
-    # 16 steps = 32 DirectWrite text formats requested; the old fixed 16-slot table died
-    # after 8 (a single round), so 16 also proves the table recycles instead of leaking.
+                                                                            
+                                                                                        
+                                                                                        
     $seen = New-Object System.Collections.Generic.List[string]
     for ($i = 0; $i -lt 16; $i++) {
-        Tap-Key 0x27 260                           # Right
+        Tap-Key 0x27 260                                  
         $c = Read-Cfg $Cfg
         if ($c.ContainsKey('cjksize')) { $seen.Add($c['cjksize']) } else { $seen.Add('(none)') }
     }
-    Tap-Key 0x1B 600                               # Esc closes the card
+    Tap-Key 0x1B 600                                                    
     $cEnd = Read-Cfg $Cfg
     $cjEnd = if ($cEnd.ContainsKey('cjksize')) { [int]$cEnd['cjksize'] } else { -1 }
     $cycleOk = ($cjEnd -eq 0)
     Write-Check 'CYCLE' ("cjksize trail={0} final={1} (need final 0 = two full rounds)" -f ($seen -join ','), $cjEnd)
     Assert-Deadline $sw $TimeoutSec 'cycle'
 
-    # ---- the text must still be there ----
+                                            
     Start-Sleep -Milliseconds 500
     $img2 = [Ide]::Grab($app.Hwnd)
     $t2 = Get-Tokens $img2
@@ -160,37 +160,37 @@ try {
     Write-Check 'GUTTER' ("dim_px={0} (need>=100; GDI layer - this is what survived the bug)" -f $gut)
     [void](Save-Shot $img2 $Root 'ide-cjksize-1-after')
 
-    # ---- editing still works after the cycling ----
-    #   ai.state is truncated+rewritten every frame, so a single read can catch it empty;
-    #   poll for the expected value instead of sampling once.
+                                                     
+                                                                                         
+                                                             
     $len0 = $null
     $stA = Wait-StudioStateWhere $Sand { param($s) $s.SrcLen -gt 0 } 4000
     if ($null -ne $stA) { $len0 = $stA.SrcLen }
     [void](Grab-Focus $app.Hwnd 10)
-    [Ide]::KeyDownSc($app.Hwnd, 0x5A, [Ide]::Scan(0x5A))   # 'Z'
+    [Ide]::KeyDownSc($app.Hwnd, 0x5A, [Ide]::Scan(0x5A))        
     $stB = Wait-StudioStateWhere $Sand { param($s) $s.SrcLen -gt $len0 } 4000
     $typeOk = ($null -ne $stA -and $null -ne $stB -and $stB.SrcLen -gt $len0)
     Write-Check 'TYPE' ("srclen {0} -> {1} (need greater)" -f $len0, $(if ($stB) { $stB.SrcLen } else { 'n/a' }))
     Assert-Deadline $sw $TimeoutSec 'type'
 
-    # ---- STRESS: >64 distinct (face, px) pairs, i.e. past the format table size ----
-    #  The table holds 64 slots; sweeps across faces/sizes ask for ~90 formats, so this
-    #  section is what proves the LRU-eviction path keeps text on screen (and that the
-    #  layout cache of an evicted id is dropped instead of drawing with a stale format).
-    Tap-Key 0x78 700                                # F9 reopens the card
-    for ($i = 0; $i -lt 3; $i++) { Tap-Key 0x26 200 }   # Up x3 -> row 0 (代码字体)
+                                                                                      
+                                                                                       
+                                                                                      
+                                                                                        
+    Tap-Key 0x78 700                                                     
+    for ($i = 0; $i -lt 3; $i++) { Tap-Key 0x26 200 }                          
     $fmtAsks = 0
     for ($s = 0; $s -lt 3; $s++) {
-        Tap-Key 0x27 200                            # Right: next code font
-        Tap-Key 0x28 200                            # Down: row 1 (字号)
+        Tap-Key 0x27 200                                                   
+        Tap-Key 0x28 200                                              
         for ($i = 0; $i -lt 16; $i++) {
-            if (($s % 2) -eq 0) { Tap-Key 0x27 190 } else { Tap-Key 0x25 190 }   # size sweep
+            if (($s % 2) -eq 0) { Tap-Key 0x27 190 } else { Tap-Key 0x25 190 }               
             $fmtAsks++
         }
         $c = Read-Cfg $Cfg
-        Tap-Key 0x26 200                            # Up: back to row 0
+        Tap-Key 0x26 200                                               
     }
-    Tap-Key 0x1B 700                                # Esc
+    Tap-Key 0x1B 700                                     
     Start-Sleep -Milliseconds 500
     $img3 = [Ide]::Grab($app.Hwnd)
     $t3 = Get-Tokens $img3

@@ -1,18 +1,18 @@
-# ai_ref2sprite.py -- AI 参考图（棋盘格背景 JPEG/PNG）-> 像素精灵网格
-#
-# 用途：把 AI 生成的角色/道具参考图（带棋盘格"透明"背景）转成
-#   32x32（或指定尺寸）的索引色像素图，交给 sprite2fl.js / sprite2fl2.js。
-#
-# 用法：
-#   python tools\ai_ref2sprite.py <图> --size 32 --name hero --fixed-pal
-#   python tools\ai_ref2sprite.py <图> --palette          # 只打印提取的调色板
-#   python tools\ai_ref2sprite.py <图> --box 65,544,512,1574   # 只取指定区域
-#
-# 流程：棋盘格背景检测(两色) -> 前景掩码 -> 列投影切角色 -> 众数降采样
-#       -> 每格取格内前景像素的众数索引 -> 写 ASCII 网格 + 放大预览 PNG
-#
-# --fixed-pal 用游戏固定 9 色板（与 lib\sprite.fl 的 sprite_pal_fill 对齐），
-# 否则从图里 k-means 提取 9 色。
+                                                     
+ 
+                                   
+                                                        
+ 
+     
+                                                                       
+                                                                    
+                                                                      
+ 
+                                           
+                                                  
+ 
+                                                               
+                       
 
 import sys
 import os
@@ -21,17 +21,17 @@ from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# 游戏固定调色板（索引 1..9），与 lib\sprite.fl:sprite_pal_fill 对齐
+                                                     
 FIXED_PAL = [
-    (0x0B, 0x0E, 0x1A),   # 1 深蓝黑：描边/头发
-    (0x1B, 0x23, 0x40),   # 2 深蓝：和服主色/阴影
-    (0xE8, 0xF0, 0xFF),   # 3 白：领口/袜/高光
-    (0x7F, 0xD8, 0xE8),   # 4 青：眼/魔法/冲击波
-    (0xE8, 0x66, 0x3C),   # 5 橙红：火焰/受伤
-    (0xF2, 0xC1, 0x4E),   # 6 金：刀镡/腰带
-    (0xF5, 0xD9, 0xB8),   # 7 肤色
-    (0x8E, 0x9A, 0xB0),   # 8 灰蓝：金属/阴影
-    (0xB0, 0x3A, 0x3A),   # 9 深红：绳/血
+    (0x0B, 0x0E, 0x1A),                
+    (0x1B, 0x23, 0x40),                 
+    (0xE8, 0xF0, 0xFF),                
+    (0x7F, 0xD8, 0xE8),                 
+    (0xE8, 0x66, 0x3C),               
+    (0xF2, 0xC1, 0x4E),              
+    (0xF5, 0xD9, 0xB8),         
+    (0x8E, 0x9A, 0xB0),               
+    (0xB0, 0x3A, 0x3A),             
 ]
 
 
@@ -43,7 +43,7 @@ def load_rgb(path):
         im = bg
     else:
         im = im.convert("RGB")
-    im = im.filter(ImageFilter.MedianFilter(3))   # 压掉 JPEG 棋盘格噪点
+    im = im.filter(ImageFilter.MedianFilter(3))                  
     return np.asarray(im).astype(np.int16)
 
 

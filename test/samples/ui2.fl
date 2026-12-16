@@ -1,6 +1,6 @@
-// ui2.fl — v0.8.2 自绘 UI 元素实证：背景 FillRect + 按钮矩形 + 命中测试函数
-// 链路：白底填充 → 灰按钮矩形 → 按钮文字；hit() 命中测试先做纯算术自测（不依赖窗口）
-// 回归友好：~80 帧（1.3s）自动退，退出码 7；判据 70=hit 断言失败
+                                                         
+                                                  
+                                           
 api kernel32 ptr GetModuleHandleA(int);
 api user32 int RegisterClassA(int);
 api user32 ptr CreateWindowExA(int, int, int, int, int, int, int, int, int, int, int, int);
@@ -18,14 +18,14 @@ api kernel32 void Sleep(int);
 
 struct WNDCLASS { int style; int *fn; int cb1; int cb2; int *inst; int *icon; int *cur; int *brush; int *menu; int *cls; }
 struct MSG { int *hwnd; int message; int *wparam; int *lparam; int time; int px; int py; }
-struct RECT { int l; int t; int r; int b; }   // 4×int = Win32 RECT（16B）
+struct RECT { int l; int t; int r; int b; }                             
 
 int wndproc(int *hwnd, int msg, int *wp, int *lp) {
-  if (msg == 0x0F) { ValidateRect(hwnd, 0); return 0; }  // WM_PAINT：吞掉防合成洪泛
+  if (msg == 0x0F) { ValidateRect(hwnd, 0); return 0; }                     
   return DefWindowProcA(hwnd, msg, wp, lp);
 }
 
-// 命中测试：点 (mx,my) 是否在矩形内（半开区间 [l,r)×[t,b)）；矩形指针传入（函数参数 ≤4）
+                                                          
 int hit_rect(int mx, int my, struct RECT *rc) {
   if (mx < rc->l) return 0;
   if (mx >= rc->r) return 0;
@@ -35,14 +35,14 @@ int hit_rect(int mx, int my, struct RECT *rc) {
 }
 
 int main() {
-  // —— hit_rect() 纯算术自测（无窗口也能验，回归防线）——
+                                       
   struct RECT t1; t1.l = 40; t1.t = 50; t1.r = 160; t1.b = 90;
-  if (hit_rect(50, 60, &t1) != 1) return 70;  // 内点
-  if (hit_rect(39, 60, &t1) != 0) return 71;  // 左外
-  if (hit_rect(160, 60, &t1) != 0) return 72; // 右边界（半开）
-  if (hit_rect(50, 49, &t1) != 0) return 73;  // 上外
-  if (hit_rect(50, 90, &t1) != 0) return 74;  // 下边界（半开）
-  // —— 窗口 + 自绘 UI ——
+  if (hit_rect(50, 60, &t1) != 1) return 70;       
+  if (hit_rect(39, 60, &t1) != 0) return 71;       
+  if (hit_rect(160, 60, &t1) != 0) return 72;           
+  if (hit_rect(50, 49, &t1) != 0) return 73;       
+  if (hit_rect(50, 90, &t1) != 0) return 74;            
+                     
   struct WNDCLASS wc;
   wc.style = 0;
   wc.fn = &wndproc;
@@ -61,17 +61,17 @@ int main() {
   struct RECT btn;    btn.l = 60;  btn.t = 60;  btn.r = 180; btn.b = 110;
   while (running) {
     while (PeekMessageA(&m, 0, 0, 0, 1) > 0) {
-      if (m.message == 0x10) running = 0;      // WM_CLOSE
+      if (m.message == 0x10) running = 0;                 
       if (running) DispatchMessageA(&m);
     }
     if (running) {
       int *dc = GetDC(h);
-      FillRect(dc, &client, GetStockObject(0));  // 白底（WHITE_BRUSH=0）
-      FillRect(dc, &btn, GetStockObject(2));     // 按钮灰（GRAY_BRUSH=2）
+      FillRect(dc, &client, GetStockObject(0));                      
+      FillRect(dc, &btn, GetStockObject(2));                         
       TextOutA(dc, 92, 78, "CLICK", 5);
       ReleaseDC(h, dc);
       frame++;
-      if (frame > 80) running = 0;              // 自动退（~1.3s）
+      if (frame > 80) running = 0;                           
       Sleep(16);
     }
   }

@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "updated": "2026-10-21",
+  "note": "官方编辑器 / 调试器的控制接口契约。implemented = 已在源码中且可用；required = 契约要求、尚未实现。人类读法见同目录两份 .md。",
+  "transport": {
+    "kind": "http+json",
+    "bind": "127.0.0.1",
+    "editorPort": 8899,
+    "debugPort": 8900,
+    "dap": "stdio"
+  },
+  "editor": [
+    {
+      "id": "E-01",
+      "method": "GET",
+      "path": "/api/health",
+      "status": "implemented",
+      "summary": "健康检查：flint 是否存在、当前工作区、lib 目录、mode(ui/headless)"
+    },
+    {
+      "id": "E-02",
+      "method": "GET",
+      "path": "/api/libs",
+      "status": "implemented",
+      "summary": "编译器旁 lib 的库清单"
+    },
+    {
+      "id": "E-03",
+      "method": "GET",
+      "path": "/api/workspace",
+      "status": "implemented",
+      "summary": "读工作区与最近目录"
+    },
+    {
+      "id": "E-04",
+      "method": "POST",
+      "path": "/api/workspace",
+      "status": "implemented",
+      "summary": "切工作区（相对路径按当前工作区解析）"
+    },
+    {
+      "id": "E-05",
+      "method": "GET",
+      "path": "/api/dirs",
+      "status": "implemented",
+      "summary": "目录选择器：只列子目录名 + parent + roots"
+    },
+    {
+      "id": "E-06",
+      "method": "GET",
+      "path": "/api/files",
+      "status": "implemented",
+      "summary": "工作区文件树（all=1 连非 .fl）"
+    },
+    {
+      "id": "E-07",
+      "method": "GET",
+      "path": "/api/file",
+      "status": "implemented",
+      "summary": "读文本文件（>1MB 或含 NUL 拒绝）"
+    },
+    {
+      "id": "E-08",
+      "method": "POST",
+      "path": "/api/save",
+      "status": "implemented",
+      "summary": "保存到工作区内（路径穿越防护）"
+    },
+    {
+      "id": "E-09",
+      "method": "POST",
+      "path": "/api/compile",
+      "status": "implemented",
+      "summary": "编译+运行+反汇编+错误定位；debug:true 加 -debug，keep:true 保留 exePath/mapPath/tsvPath"
+    },
+    {
+      "id": "R-E-01",
+      "method": "GET",
+      "path": "/api/capabilities",
+      "status": "implemented",
+      "summary": "GET /api/capabilities 读 interface\\\\capabilities.json"
+    },
+    {
+      "id": "R-E-02",
+      "method": "GET",
+      "path": "/api/editor/state",
+      "status": "implemented",
+      "summary": "状态镜像（客户端上报，服务器只做可读窗口）"
+    },
+    {
+      "id": "R-E-03",
+      "method": "POST",
+      "path": "/api/editor/command",
+      "status": "implemented",
+      "summary": "命令通道：open/goto/save/reload/close 由浏览器执行（服务器只转发）"
+    },
+    {
+      "id": "R-E-04",
+      "method": "POST",
+      "path": "/api/editor/edit",
+      "status": "implemented",
+      "summary": "v0：按 UTF-8 字节偏移改磁盘文件；脏文件要 force"
+    },
+    {
+      "id": "R-E-05",
+      "method": "POST",
+      "path": "/api/editor/undo",
+      "status": "deferred",
+      "summary": "不提供：AI 用 edit 反向改即可；GUI 的 Ctrl+Z 仍在客户端（决定 2026-10-21）"
+    },
+    {
+      "id": "R-E-06",
+      "method": "GET",
+      "path": "/api/diagnostics",
+      "status": "implemented",
+      "summary": "结构化诊断：severity/code/message/line/col/fix"
+    },
+    {
+      "id": "R-E-07",
+      "method": "POST",
+      "path": "/api/run",
+      "status": "implemented",
+      "summary": "运行（job 化）：jobId + /api/jobs/<id>；超时 taskkill 整棵进程树"
+    },
+    {
+      "id": "R-E-08",
+      "method": "GET",
+      "path": "/api/events",
+      "status": "implemented",
+      "summary": "SSE：compileFinished/bufferChanged/fileChanged"
+    },
+    {
+      "id": "R-E-09",
+      "method": "GET",
+      "path": "/api/search",
+      "status": "implemented",
+      "summary": "工作区文本搜索（字面量/正则，最多 200 条）"
+    }
+  ],
+  "debugger": [
+    {
+      "id": "R-D-01",
+      "method": "POST",
+      "path": "/api/debug/launch",
+      "status": "implemented",
+      "summary": "启动目标并接管：CreateProcessW(DEBUG_ONLY_THIS_PROCESS)，子进程 stdout/stderr 重定向到文件（不用管道：目标停住时管道会死锁）；stopOnEntry（缺省 true）停在 CREATE_PROCESS → reason=\"entry\"；返回 {sessionId,pid}"
+    },
+    {
+      "id": "R-D-02",
+      "method": "POST",
+      "path": "/api/debug/attach",
+      "status": "implemented",
+      "summary": "附加到已运行进程：DebugSetProcessKillOnExit(FALSE) → DebugActiveProcess(pid) → 从 CREATE_PROCESS 取 hProcess/hThread（NULL 时 OpenProcess/OpenThread）→ QueryFullProcessImageNameW 取 exe 路径并加载 <exe>.dbg.json/.tsv（找不到不致命：variables/stack 返回 available:false + reason:\"no debug info\"）→ DebugBreakProcess 停在可下断点的状态。响应 {sessionId,pid,mode:\"attach\"}。语义差异：attach 会话的 terminate = DebugActiveProcessStop（停止调试、**不杀目标**）；launch 会话的 terminate = 杀进程树。"
+    },
+    {
+      "id": "R-D-03",
+      "method": "GET",
+      "path": "/api/debug/state",
+      "status": "implemented",
+      "summary": "{running,pid,mode,detached,stopped:{reason,threadId,frameId,file,line,addr}}；running 时 stopped=null；mode 区分 launch/attach；含本轮会话的 exited 字段"
+    },
+    {
+      "id": "R-D-04",
+      "method": "POST",
+      "path": "/api/debug/terminate",
+      "status": "implemented",
+      "summary": "launch 会话：杀进程树（Job Object KILL_ON_JOB_CLOSE + TerminateJobObject）并回收 session；attach 会话：DebugActiveProcessStop 停止调试（先还原所有 0xCC 并放行最后事件），**目标继续运行、不杀**；两种会话仍会收到 EXIT_PROCESS → exited{exitCode}"
+    },
+    {
+      "id": "R-D-05",
+      "method": "POST",
+      "path": "/api/debug/breakpoints",
+      "status": "implemented",
+      "summary": "{file,line} 用 .tsv 解析（精确行优先，否则第一条 va ≥ 该行的记录）→ {id,resolvedAddr,verified}；找不到 verified:false 且不安装；{addr} 直下。写 0xCC：ReadProcessMemory 取原字节 → VirtualProtectEx(RWX) → WriteProcessMemory → 恢复原保护 → FlushInstructionCache（只改内存）"
+    },
+    {
+      "id": "R-D-06",
+      "method": "DELETE",
+      "path": "/api/debug/breakpoints/<id>",
+      "status": "implemented",
+      "summary": "删断点并把原字节写回（同样走 VirtualProtectEx 再恢复保护）；从断点停下时已临时还原的字节也一并处理"
+    },
+    {
+      "id": "R-D-07",
+      "method": "GET",
+      "path": "/api/debug/breakpoints",
+      "status": "implemented",
+      "summary": "断点清单 [{id,addr,file,line,verified,hits,enabled}]；hits 在 stopped.reason=\"breakpoint\" 且地址命中时自增"
+    },
+    {
+      "id": "R-D-08",
+      "method": "POST",
+      "path": "/api/debug/breakpoints/<id>/condition",
+      "status": "implemented",
+      "summary": "条件断点：{expr?, hitCount?} 装到已有断点（expr=null 清除）。expr 用 R-D-14 求值器在**命中时**求值；hitCount N（1 起）= 第 N 次命中才停。条件为假或未到次数 ⇒ 自动继续，且**先按现有 stepIn 恢复顺序**处理：内核 TF 单步跨过 int3、在 SINGLE_STEP 里重插 0xCC，再 continue（否则同一地址第二次命中不了）。假停不会暴露成 state/SSE 的 stopped；条件求值失败则停下并在 stopped.conditionError 里说明。"
+    },
+    {
+      "id": "R-D-09",
+      "method": "POST",
+      "path": "/api/debug/resume",
+      "status": "implemented",
+      "summary": "continue / stepIn / stepOver / stepOut，走一步就回到 stopped。stepIn = TF 单步；stepOver = 用 .tsv 的「下一条语句地址」下一次**性断点**（只靠 TF 会走进 call，所以不用）；stepOut = 在返回地址 [rbp+8] 下一次**性断点**；从断点恢复时先 TF 跨过 int3、在 SINGLE_STEP 里重插 0xCC 再继续"
+    },
+    {
+      "id": "R-D-10",
+      "method": "POST",
+      "path": "/api/debug/pause",
+      "status": "implemented",
+      "summary": "DebugBreakProcess 异步中断（死循环探测）；下一次首次断点停为 reason=\"pause\"，不误判成 entry/breakpoint"
+    },
+    {
+      "id": "R-D-11",
+      "method": "GET",
+      "path": "/api/debug/threads",
+      "status": "implemented",
+      "summary": "线程清单 [{threadId,name,stopped}]；本轮单线程（main），stopped 标在停止线程上"
+    },
+    {
+      "id": "R-D-12",
+      "method": "GET",
+      "path": "/api/debug/stack",
+      "status": "implemented",
+      "summary": "rbp 链回溯：ret=[rbp+8]、上一帧 rbp=[rbp]（本仓序言固定 push rbp; mov rbp,rsp），main 按 .dbg.json 判「无 caller」即停；上限 64；坏帧（未对齐/不可读/链不递增/返回地址不在任何函数内）标 truncated:true + truncatedReason；rip 落在序言内则只给当前帧并标 truncated"
+    },
+    {
+      "id": "R-D-13",
+      "method": "GET",
+      "path": "/api/debug/variables",
+      "status": "implemented",
+      "summary": "按 [rbp+slot] 读：int/int_32/uint_32 4 字节、int_64/uint_64/指针 8 字节、char/uint_8 1 字节、double 8 字节 IEEE754；aggregate（数组/结构体）只给 address、value=null；读失败或当前行 < 声明行 → available:false + reason（绝不填一个假 0）"
+    },
+    {
+      "id": "R-D-14",
+      "method": "POST",
+      "path": "/api/debug/evaluate",
+      "status": "implemented",
+      "summary": "只读表达式求值（同一内核读内存，不写目标）：字面量（十进制/十六进制整数、'c'、\"...\" 只用于与指针比较）、帧变量名（先 frameId 那帧、再其它帧）、一元 - ! ~ *（* 按指向类型宽度解引用）、二元 + - * / % << >> & | ^ == != < <= > >= && ||、括号、[]（元素宽度按 char/uint_8=1、int/uint_32=4、int_64/uint_64/指针=8、double=8）、三元 ?:；int 32 位有符号溢出回绕，除零/模零 E-EVAL，比较按类型符号性；指针/聚合给 address。**明确不支持** &（取地址）与 .field（.dbg.json 无字段表）→ E-EVAL；字符串不做拼接。错误统一 E-EVAL + 原因。"
+    },
+    {
+      "id": "R-D-15",
+      "method": "GET",
+      "path": "/api/debug/memory",
+      "status": "implemented",
+      "summary": "{bytes:\"hex\", ascii}，len ≤ 65536（超出 400）；addr 落在镜像内按链接期地址解释（自动加 ASLR 重定位 delta），栈/堆地址原样使用"
+    },
+    {
+      "id": "R-D-16",
+      "method": "GET",
+      "path": "/api/debug/registers",
+      "status": "implemented",
+      "summary": "{rax..r15,rip,rsp,rbp,eflags}；rip 落在镜像内时按链接期地址上报"
+    }
+  ],
+  "events": {
+    "editor": [
+      "bufferChanged",
+      "diagnosticsChanged",
+      "compileFinished",
+      "runFinished",
+      "workspaceChanged"
+    ],
+    "debugger": [
+      "stopped",
+      "output",
+      "exited",
+      "exception",
+      "module"
+    ]
+  },
+  "compilerPrereqs": [
+    {
+      "id": "D-1",
+      "status": "implemented",
+      "summary": "已实现（2026-10-21）：-debug 在 <输出>.exe 旁写 <输出>.dbg.json（version 1）的 functions[].vars[]——name/type/kind/slot/line；slot = -LVar.offset（数组/结构体给首槽），kind = local/param/aggregate，type 用 FLINT 写法（int/int_64/char*/uint_32/int[5]/struct 名）。与 DWARF 行表、TSV 同源（同一张 parse 变量表），不重新解析源码。判据 = test\\debug-verify.ps1 第 [8] 段：变量数+名字集与源码现算一致、槽位在帧内且不重复、类型白名单、两次编译 SHA256 相同（6 样本 × 9 条）"
+    },
+    {
+      "id": "D-2",
+      "status": "implemented",
+      "summary": "已实现（2026-10-21）：-debug 关掉 slotmap 寄存器驻留；-stats 寄存器槽 = 0；debug 门、run-tests、差分门全绿"
+    },
+    {
+      "id": "D-3",
+      "status": "implemented",
+      "summary": "已实现（2026-10-21）：同一份 <输出>.dbg.json 的 functions[].frame{size/pushBytes/retAddrOff/savedRegs/prologue/epilogue}——值取自发射现场（sub rsp 立即数、push 序列、序言/尾声字节位置），不反汇编产物。判据 = test\\debug-verify.ps1 第 [8] 段：objdump -h 核区间在 .text 内、objdump -d 核 frame.size = sub 立即数、savedRegs = 被调者保存 push 序列、pushBytes = 8×个数"
+    },
+    {
+      "id": "D-4",
+      "status": "implemented",
+      "summary": "已实现（2026-10-21）：断点 = 只改目标进程内存里的运行时副本。ReadProcessMemory 取原字节 → VirtualProtectEx(PAGE_EXECUTE_READWRITE) → WriteProcessMemory(0xCC) → VirtualProtectEx 恢复原保护 → FlushInstructionCache；删除断点写回原字节。**磁盘产物一字不改**（.text 仍 RX，wx 门的「产物节属性」口径不变；改写的是进程私有副本，copy-on-write），所以「wx 门要求产物 W^X」不能当作拒绝 D-4 的理由。判据 = debugger\\api-test.mjs：下断点后该地址读回 0xcc、删除后读回原字节、断点命中后 rip 被回退到 int3 地址。"
+    }
+  ],
+  "editorModes": [
+    "ui",
+    "headless"
+  ]
+}

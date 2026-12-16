@@ -1,43 +1,43 @@
-# drag-probe.ps1 -- real-mouse proof for M4m window dragging (card T-20260928-005959). ASCII only.
-#
-# What is proven here (all with REAL cursor movement + REAL left-button events; the window rect is
-# read straight from user32 by THIS script, not from the app's own dump -- an external judge):
-#   0. the window really sits at the round's start rect (moved there by MoveWindow before the round)
-#   1. drag by the top bar (client y < 24) is 1:1: the window origin moves by exactly the cursor delta
-#   2. a fast drag that leaves the window and releases there does NOT "stick" (no self-walk afterwards)
-#   3. a press OUTSIDE the top bar does not move the window at all (locked tier => displacement 0,0)
-#   4. double click on the top bar maximizes; another double click restores the old rect
-#      (M4m also makes the surface follow the window size: ULW pins the window to cw x ch every frame,
-#       so without that the maximize would be undone by the next frame -- see lib\flgui_win32.fl)
-#
-# WHY ROUNDS (added 2026-09-28 after an independent review caught a flaky restore):
-#   a single run is NOT a judgement for this feature. A maximized 1920x1080 layered surface costs
-#   ~2M pixels of alpha work per frame, so the app's frame period grows a lot; `gui_win_input` samples
-#   the physical button only ONCE PER FRAME, so a fast down/up can fall entirely inside one slow frame
-#   and that press/release edge is never seen. Two consequences used to be visible here:
-#     (a) the restore ran but a STALE drag token (origin recorded on the maximized window = 0,0) then
-#         dragged the restored window back to 0,0 -- size right, position wrong (library bug, fixed);
-#     (b) the second press was only sampled LATE -- a fixed sleep after the clicks read the window
-#         before the app got to the toggle at all (probe bug: this script now WAITS FOR THE STATE).
-#   => every round RESTARTS the app (clean library state), moves the window to its own start rect
-#      (different per round, so "it worked" cannot be a lucky legacy position) and re-runs all checks.
-#      Acceptance = ALL rounds green, never "it passed once".
-#
-# ASCII ONLY on purpose: a .ps1 with non-ASCII needs a UTF-8 BOM, and PowerShell 5.1 decodes a BOM-less
-# file as ANSI/GBK -- that mojibake ate a whole assignment line in the first version of this rewrite
-# ($X0 came out $null => the window was reset to x=0 and three checks failed for the wrong reason).
-# Same lesson as apps\flgui_demo\kb-probe.ps1 ("a probe that never ran was mistaken for a probe that
-# failed"): run the repo's file-discipline checker with -FixBom on any probe that keeps non-ASCII text.
-#
-# The app is a borderless TOPMOST WS_POPUP window (class "FLINTGAL"), safe to click with the left button.
-# Right button = quit, so this script never sends it.
+                                                                                                  
+ 
+                                                                                                  
+                                                                                              
+                                                                                                    
+                                                                                                      
+                                                                                                       
+                                                                                                    
+                                                                                        
+                                                                                                      
+                                                                                                 
+ 
+                                                                                   
+                                                                                                 
+                                                                                                      
+                                                                                                      
+                                                                                        
+                                                                                                     
+                                                                                                     
+                                                                                                  
+                                                                                                   
+                                                                                                 
+                                                                                                      
+                                                             
+ 
+                                                                                                       
+                                                                                                    
+                                                                                                   
+                                                                                                    
+                                                                                                       
+ 
+                                                                                                         
+                                                     
 param(
   [string]$Exe = "E:\FLINT-lab\apps\ui_gallery\ui_gallery.exe",
   [int]$Rounds = 5,
-  [int]$TopBar = 12,          # client y used for top-bar presses (must be < 24)
-  [int]$LockY  = 200,         # client y used for the "locked" press (must be >= 24)
-  [int]$WaitMs = 4000,        # max wait for an expected state (the app can be slow while maximized)
-  [string]$TraceDir = ""      # optional: capture the app's stdout per round (debug tracing)
+  [int]$TopBar = 12,                                                            
+  [int]$LockY  = 200,                                                               
+  [int]$WaitMs = 4000,                                                                              
+  [string]$TraceDir = ""                                                                    
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
@@ -64,8 +64,8 @@ function Check([string]$n, [bool]$ok, [string]$d) {
   if ($ok) { Write-Output ("  OK   {0} ({1})" -f $n, $d); $script:pass++ }
   else { Write-Output ("  FAIL {0} ({1})" -f $n, $d); $script:fail++ }
 }
-# wait until the window rect satisfies $Test, or give up after $WaitMs (NEVER a single fixed sleep:
-# the app's frame period while maximized can be several hundred ms, and the judgement must not race it)
+                                                                                                   
+                                                                                                       
 function Wait-Rect([IntPtr]$h, [scriptblock]$Test, [string]$Tag) {
   $sw = [Diagnostics.Stopwatch]::StartNew()
   while ($sw.Elapsed.TotalMilliseconds -lt $WaitMs) {
@@ -75,7 +75,7 @@ function Wait-Rect([IntPtr]$h, [scriptblock]$Test, [string]$Tag) {
   }
   return @{ rect = (Get-Rect $h); ms = -1 }
 }
-# one click: settle, press, hold long enough that a SLOW (maximized) frame still samples the edge, release
+                                                                                                          
 function Click([IntPtr]$h, [int]$x, [int]$y) {
   Move-To $x $y
   Start-Sleep -Milliseconds 60
@@ -103,13 +103,13 @@ for ($rd = 1; $rd -le $Rounds; $rd++) {
   $h = [Win32.Drag]::FindWindowA("FLINTGAL", $null)
   if ($h -eq [IntPtr]::Zero) { Stop-Process -Id $p.Id -Force; Write-Output "  FAIL window class FLINTGAL not found"; $fail++; continue }
 
-  # ---- 0. reset to this round's start rect (kills "lucky legacy position") ----
+                                                                                 
   [void][Win32.Drag]::MoveWindow($h, $StartX, $StartY, 420, 260, $true)
   $w = Wait-Rect $h { param($r) $r.L -eq $StartX -and $r.T -eq $StartY -and $r.W -eq 420 -and $r.H -eq 260 } 'reset'
   $r0 = $w.rect
   Check 'start rect reset by the probe' ($w.ms -ge 0) ("got {0},{1} {2}x{3} ; want {4},{5} 420x260 ({6})" -f $r0.L, $r0.T, $r0.W, $r0.H, $StartX, $StartY, $(if ($w.ms -ge 0) { "$($w.ms)ms" } else { "TIMEOUT>${WaitMs}ms" }))
 
-  # ---- 1. 1:1 drag by the top bar ----
+                                        
   Move-To ($r0.L + 100) ($r0.T + $TopBar)
   Start-Sleep -Milliseconds 150
   Btn $LDOWN
@@ -125,7 +125,7 @@ for ($rd = 1; $rd -le $Rounds; $rd++) {
   Check 'top bar drag moves the window 1:1' (($r1.L - $r0.L) -eq $dx -and ($r1.T - $r0.T) -eq $dy) ("moved {0},{1} ; expect {2},{3}" -f ($r1.L - $r0.L), ($r1.T - $r0.T), $dx, $dy)
   Check 'release does not move it further'  ($r2.L -eq $r1.L -and $r2.T -eq $r1.T)                ("after release {0},{1}" -f $r2.L, $r2.T)
 
-  # ---- 2. fast drag out of the window, release outside => no self-walk ----
+                                                                             
   $rA = Get-Rect $h
   Move-To ($rA.L + 100) ($rA.T + $TopBar)
   Start-Sleep -Milliseconds 150
@@ -141,7 +141,7 @@ for ($rd = 1; $rd -le $Rounds; $rd++) {
   Write-Output ("fast-drag-out: {0},{1} -> +500ms {2},{3} -> +1300ms {4},{5}" -f $rA.L, $rA.T, $rB.L, $rB.T, $rC.L, $rC.T)
   Check 'fast drag out + release does not self-walk' ($rB.L -eq $rC.L -and $rB.T -eq $rC.T) ("{0},{1} then {2},{3}" -f $rB.L, $rB.T, $rC.L, $rC.T)
 
-  # ---- 3. press OUTSIDE the top bar => locked (0,0) ----
+                                                          
   $rL0 = Get-Rect $h
   Move-To ($rL0.L + 60) ($rL0.T + $LockY)
   Start-Sleep -Milliseconds 150
@@ -155,7 +155,7 @@ for ($rd = 1; $rd -le $Rounds; $rd++) {
   Write-Output ("locked press (client y={0}): {1},{2} -> {3},{4}" -f $LockY, $rL0.L, $rL0.T, $rL1.L, $rL1.T)
   Check 'press outside the top bar does not move the window' ($rL1.L -eq $rL0.L -and $rL1.T -eq $rL0.T) ("moved {0},{1} ; expect 0,0" -f ($rL1.L - $rL0.L), ($rL1.T - $rL0.T))
 
-  # ---- 4. double click the top bar => maximize ; again => restore ----
+                                                                        
   $rD0 = Get-Rect $h
   Click $h ($rD0.L + 100) ($rD0.T + $TopBar)
   Click $h ($rD0.L + 100) ($rD0.T + $TopBar)
@@ -171,8 +171,8 @@ for ($rd = 1; $rd -le $Rounds; $rd++) {
   Write-Output ("double click 2: -> {0},{1} {2}x{3}  (want {4},{5} {6}x{7}) ({8})" -f $rD2.L, $rD2.T, $rD2.W, $rD2.H, $rD0.L, $rD0.T, $rD0.W, $rD0.H, $(if ($w.ms -ge 0) { "$($w.ms)ms" } else { "TIMEOUT>${WaitMs}ms" }))
   Check 'double click again restores the old rect' ($w.ms -ge 0) ("{0},{1} {2}x{3}" -f $rD2.L, $rD2.T, $rD2.W, $rD2.H)
 
-  # after the restore the window must STAY there (this is the stale-drag regression: the token left
-  # over from a press on the maximized window used to pull it straight back to 0,0)
+                                                                                                   
+                                                                                   
   Start-Sleep -Milliseconds 700
   $rD3 = Get-Rect $h
   Check 'restored rect is stable (no stale drag pulls it back)' ($rD3.L -eq $rD2.L -and $rD3.T -eq $rD2.T -and $rD3.W -eq $rD2.W -and $rD3.H -eq $rD2.H) ("{0},{1} {2}x{3} after +700ms" -f $rD3.L, $rD3.T, $rD3.W, $rD3.H)

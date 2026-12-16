@@ -1,4 +1,4 @@
-// ctrl4.fl — for 累加 1..100 = 5050
+                                  
 int main() {
   int sum = 0;
   int i;

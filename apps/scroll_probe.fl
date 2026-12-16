@@ -1,12 +1,12 @@
-// apps\scroll_probe.fl -- M1 滚屏：tile 地图 + camera + 左右键
-//
-// 运行：
-//   hlc run apps\scroll_probe.fl
-//   hlc build apps\scroll_probe.fl
-//
-// 判据（自动）：退出码 = 建窗阶段错误码（90/91/92），正常关窗退 0。
-// 手动看：左右方向键把画面滚到地图两端，边界处画面停住不越界。
-// 地图：32x17 tile（16x16 px，共 512x272），视口 480x270 => camera_x 0..32。
+                                                       
+  
+      
+                                 
+                                   
+  
+                                          
+                                 
+                                                                  
 include "../lib/flgui_win32.fl"
 include "../lib/mapload.fl"
 include "../lib/actor.fl"
@@ -19,7 +19,7 @@ int main() {
   struct GfxBuf b;
   struct Grid grid;
   struct GuiInput in;
-  int map[544];                 // 32x17 一维化：m[ty*32+tx]
+  int map[544];                                         
   int W = 480;
   int H = 270;
   int mapw = 32;
@@ -57,7 +57,7 @@ int main() {
   if (sprite_hero_load(buf) == 0) { return 95; }
   if (sprite_pal_fill(pal) != 7) { return 96; }
 
-  // —— 测速：300 帧纯渲染（不 sleep，不动 camera）——
+                                        
   t0 = GetTickCount();
   fc = 0;
   while (fc < 300) {
@@ -86,7 +86,7 @@ int main() {
 
       gfx_clear(&b, 0x000B0E1A);
       grid_draw(&b, &grid, cam_x, 0);
-      // 玩家：16x16 精灵（camera 滚动时它不动；站/走按状态机切帧）
+                                             
       sprite_blit(&b, W / 2 - 8, H - 64, buf, 16, 16, frame, pal, 7);
       gfx_present(&sf);
       gui_win_frame_wait(&c);

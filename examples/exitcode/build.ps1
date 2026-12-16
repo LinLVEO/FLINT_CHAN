@@ -1,12 +1,12 @@
-# build.ps1 -- the "exitcode" example in ONE command: compile + run + assert.
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File examples\exitcode\build.ps1
-#
-# The point of this example is that the RESULT IS THE EXIT CODE, so no output parsing is needed
-# to assert it. The expected code is recomputed here, in PowerShell, from the same words --
-# byte sum mod 256 -- and compared with the child process's real exit code AND with its stdout.
-#
-# ASCII-only on purpose: no BOM needed, nothing for PowerShell 5.1 to mis-decode.
+                                                                             
+ 
+                                                                                   
+ 
+                                                                                               
+                                                                                           
+                                                                                               
+ 
+                                                                                 
 $ErrorActionPreference = 'Stop'
 
 $name    = 'exitcode'
@@ -38,13 +38,13 @@ function Test-BytesEqual([byte[]]$a, [byte[]]$b) {
   return $true
 }
 
-# ---- 1) compile --------------------------------------------------------------------------
+                                                                                            
 & $flint $src -o $exe
 if ($LASTEXITCODE -ne 0) { Write-Host "FAIL: hlc.exe exit=$LASTEXITCODE"; exit 1 }
 if (-not (Test-Path $exe)) { Write-Host "FAIL: no $exe produced"; exit 1 }
 Write-Host ("[{0}] compiled: {1} bytes" -f $name, (Get-Item $exe).Length)
 
-# ---- 2) run it with several words; the referee recomputes the expected exit code ----------
+                                                                                             
 $bad = 0
 $cases = @(
   'flint',
@@ -66,7 +66,7 @@ foreach ($w in $cases) {
   if (-not $same)            { Write-Host "      FAIL: stdout != '$($w)' line"; $bad++ }
 }
 
-# ---- 3) no argument at all: usage line + exit 1 (a tool has to be usable wrongly, too) ----
+                                                                                             
 $r0 = Invoke-Capture $exe @()
 $t0 = [System.Text.Encoding]::ASCII.GetString($r0.Bytes)
 Write-Host ("[{0}] no arg -> exit={1} (want 1), stdout='{2}'" -f $name, $r0.Code, $t0.TrimEnd())

@@ -1,0 +1,98 @@
+                                                                                           
+                                                                                                     
+api kernel32 ptr CreateToolhelp32Snapshot(int, int);
+api kernel32 int Process32First(ptr, ptr);
+api kernel32 int Process32Next(ptr, ptr);
+api kernel32 ptr OpenProcess(int, int, int);
+api kernel32 int CloseHandle(int);
+api kernel32 int GetProcessTimes(ptr, ptr, ptr, ptr, ptr);
+api kernel32 int GetProcessHandleCount(ptr, ptr);
+api kernel32 int GetTickCount();
+api kernel32 int GetCurrentProcessId();
+api kernel32 int Sleep(int);
+api psapi int GetProcessMemoryInfo(ptr, ptr, int);
+
+                                                           
+struct PE32 {
+  int dwSize;
+  int cntUsage;
+  int pid;
+  int pad0;
+  int heapLo;
+  int heapHi;
+  int modId;
+  int cntThreads;
+  int ppid;
+  int priBase;
+  int flags;
+  char exe[260];
+}
+
+                                                                       
+struct PMC {
+  int cb;
+  int pageFaultCount;
+  int wsPeakLo;
+  int wsPeakHi;
+  int wsLo;
+  int wsHi;
+  int qPeakPagedLo;
+  int qPeakPagedHi;
+  int qPagedLo;
+  int qPagedHi;
+  int qPeakNonLo;
+  int qPeakNonHi;
+  int qNonLo;
+  int qNonHi;
+  int pfLo;
+  int pfHi;
+  int pfPeakLo;
+  int pfPeakHi;
+  int privLo;
+  int privHi;
+}
+
+int main() {
+  int pid = 0;
+  int *h = 0;
+  int ok = 0;
+  int hcount = 0;
+  int t0 = 0;
+  int t1 = 0;
+  int c0 = 0;
+  int c1 = 0;
+  int d = 0;
+  int tcreat[2];
+  int texit[2];
+  int tk[2];
+  int tu[2];
+  struct PMC pm;
+
+  print(["sizeof_PE32=", sizeof(struct PE32), " sizeof_PMC=", sizeof(struct PMC), "\n"]);
+
+  pid = GetCurrentProcessId();
+  h = OpenProcess(0x1000, 0, pid);
+  if (h == 0) { print(["open_failed\n"]); return 1; }
+
+  pm.cb = sizeof(struct PMC);
+  ok = GetProcessMemoryInfo(h, &pm, sizeof(struct PMC));
+  print(["mem_ok=", ok, " ws_kb=", pm.wsLo / 1024, " priv_kb=", pm.privLo / 1024, " pf=", pm.pageFaultCount, "\n"]);
+
+  ok = GetProcessHandleCount(h, &hcount);
+  print(["handles_ok=", ok, " n=", hcount, "\n"]);
+
+                          
+  GetProcessTimes(h, &tcreat[0], &texit[0], &tk[0], &tu[0]);
+  c0 = tk[0] + tu[0];
+  t0 = GetTickCount();
+  Sleep(200);
+  GetProcessTimes(h, &tcreat[0], &texit[0], &tk[0], &tu[0]);
+  c1 = tk[0] + tu[0];
+  t1 = GetTickCount();
+  d = c1 - c0;
+  print(["cpu_delta_100ns=", d, " wall_ms=", t1 - t0, "\n"]);
+  print(["cpu_pct_x100=", (d * 100 / 10000) / ((t1 - t0) + 1), "\n"]);
+
+  CloseHandle(h);
+  return 0;
+}

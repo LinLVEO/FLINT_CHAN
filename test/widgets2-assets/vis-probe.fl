@@ -1,0 +1,149 @@
+                                                                            
+                                                         
+                                                              
+             
+                                                                                        
+                                           
+                                                              
+                                  
+                                                                                
+                                                                 
+                                                              
+                                  
+                                               
+                                                        
+                                
+                                               
+                                                      
+                                                
+                        
+                                                              
+                                     
+                                                                          
+                                        
+                                                                     
+                                                           
+include "flgui_widgets2.fl"
+include "flgui_win32.fl"
+
+int vp_b = 0;
+int vp_g = 0;
+int vp_r = 0;
+
+                              
+int vp_read(struct Surf *s, int x, int y) {
+  char *px = s->bits;
+  int i = (y * s->bw + x) * 4;
+  vp_b = px[i] % 256;
+  vp_g = px[i + 1] % 256;
+  vp_r = px[i + 2] % 256;
+  return vp_b + vp_g * 256 + vp_r * 65536;
+}
+
+int main() {
+  struct GuiCtx c;
+  struct GuiInput in;
+  struct GuiWin g;
+  struct Surf sf;
+  int *hf;
+  int ws[3];
+  int rr = 0;
+  char buf[8];
+  int i = 0;
+  int pos = 0;
+  int want = 0;
+
+  gui_init(&c);
+  c.lay_w = 400;
+  c.lay_h = 300;
+  hf = gui_win_font_init(14);
+  gui_win_dpi_apply(&c);
+  ws[0] = 80;
+  ws[1] = 60;
+  ws[2] = 40;
+  i = 0;
+  while (i < 8) { buf[i] = 0; i = i + 1; }
+
+  g.cls = "FLINTW2VIS";
+  g.x = 80;
+  g.y = 80;
+  g.w = c.lay_w + c.pad * 2;
+  g.h = c.lay_h;
+  g.alpha = 255;
+  if (!gui_win_make(&g)) { return 90; }
+  if (!gui_win_surf(&sf, &g, 0)) { return 91; }
+
+                                                                          
+                                    
+                                                                      
+                                                                      
+                                                         
+  gui_win_pump(&g, &in);
+  gui_win_input(&g, &in);
+  in.mx = 100;
+  in.my = 380;
+  in.down = 1;
+  in.pressed = 1;
+  in.released = 0;
+  in.wheel = 0;
+  in.key = 0;
+  gui_begin(&c, &in);
+  gui_splitter(&c, "sp", 1, 200);
+  gui_table_head(&c, &ws[0], 3, 20);
+  gui_combo(&c, "cb", "选项A", 0);
+  pos = gui_textarea(&c, "ta", &buf[0], 0);
+  gui_end(&c);
+  gui_win_render(&sf, &c, hf);
+
+                                                               
+  vp_read(&sf, 8, 100);
+  print(["VIS 1 splitter x=8 y=100 rgb=", vp_r, ",", vp_g, ",", vp_b, " want=", 128, ",", 128, ",", 128, "\n"]);
+  if (vp_r == 128 && vp_g == 128 && vp_b == 128) { rr = rr | 1; }
+
+                                                                    
+  vp_read(&sf, 85, 320);
+  print(["VIS 2 thead-sep x=85 y=320 rgb=", vp_r, ",", vp_g, ",", vp_b, " want=", 128, ",", 128, ",", 128, "\n"]);
+  if (vp_r == 128 && vp_g == 128 && vp_b == 128) { rr = rr | 2; }
+
+                                                                      
+  vp_read(&sf, 80, 320);
+  print(["VIS 3 thead-base x=80 y=320 rgb=", vp_r, ",", vp_g, ",", vp_b, " want=", 32, ",", 32, ",", 32, "\n"]);
+  if (vp_r == 32 && vp_g == 32 && vp_b == 32) { rr = rr | 4; }
+
+                                                                           
+                                                                
+                                              
+                                                                       
+                                                          
+  vp_read(&sf, 392, 341);                                       
+  print(["VIS 4a tri-top-left x=392 y=341 rgb=", vp_r, ",", vp_g, ",", vp_b, " want=", 128, ",", 128, ",", 128, "\n"]);
+  if (vp_r == 128 && vp_g == 128 && vp_b == 128) { rr = rr | 8; }
+  vp_read(&sf, 399, 341);                                                         
+  print(["VIS 4b tri-top-right x=399 y=341 rgb=", vp_r, ",", vp_g, ",", vp_b, " want=", 128, ",", 128, ",", 128, "\n"]);
+  if (vp_r == 128 && vp_g == 128 && vp_b == 128) { rr = rr | 64; }
+  vp_read(&sf, 392, 343);                                               
+  print(["VIS 4c tri-mid-left-out x=392 y=343 rgb=", vp_r, ",", vp_g, ",", vp_b, " want=", 64, ",", 64, ",", 64, "\n"]);
+  if (vp_r == 64 && vp_g == 64 && vp_b == 64) { rr = rr | 128; }
+  vp_read(&sf, 395, 345);                                                      
+  print(["VIS 4d tri-bot x=395 y=345 rgb=", vp_r, ",", vp_g, ",", vp_b, " want=", 128, ",", 128, ",", 128, "\n"]);
+  if (vp_r == 128 && vp_g == 128 && vp_b == 128) { rr = rr | 256; }
+  vp_read(&sf, 399, 345);                                       
+  print(["VIS 4e tri-bot-right-out x=399 y=345 rgb=", vp_r, ",", vp_g, ",", vp_b, " want=", 64, ",", 64, ",", 64, "\n"]);
+  if (vp_r == 64 && vp_g == 64 && vp_b == 64) { rr = rr | 512; }
+
+                                                                    
+                                                                                           
+  vp_read(&sf, 38, 366);
+  want = 224;                                                                         
+  print(["VIS 5 caret x=38 y=366 rgb=", vp_r, ",", vp_g, ",", vp_b, " want=", want, ",", 160, ",", 96, "\n"]);
+  if (vp_r == 224 && vp_g == 160 && vp_b == 96) { rr = rr | 16; }
+
+                                                                       
+  vp_read(&sf, 200, 366);
+  print(["VIS 6 curline x=200 y=366 rgb=", vp_r, ",", vp_g, ",", vp_b, " want=", 80, ",", 80, ",", 80, "\n"]);
+  if (vp_r == 80 && vp_g == 80 && vp_b == 80) { rr = rr | 32; }
+
+  print(["VIS rr=", rr, " want=1023\n"]);
+  if (rr != 1023) { return rr; }
+  return 42;
+}

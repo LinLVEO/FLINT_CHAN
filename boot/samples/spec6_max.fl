@@ -1,5 +1,5 @@
-// spec6_max.fl -- max sid (127) AND max T (99999) at once: spec = 600000000+127*100000+99999 = 612799999
-// If spec_sid/spec_n used the old widths (sid at 1e6) this would decode sid=6127-600=??? and never reach S127 fields.
+                                                                                                         
+                                                                                                                      
 struct S0 { int a; }
 struct S1 { int a; }
 struct S2 { int a; }

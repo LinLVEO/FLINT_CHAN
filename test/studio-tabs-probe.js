@@ -1,9 +1,9 @@
-// studio-tabs-probe.js — 右栏「机器码 / 反汇编 / 编译信息」三个页签的 UI 回归（CDP 驱动无头 Edge）
-// 用法：node test\studio-tabs-probe.js   （默认打 127.0.0.1:8900；STUDIO_URL 可换）
-// 背景（2026-09-12 用户反馈）：
-//   「机械码太挤了」——实测 16 字节/行的 hex 串在 196px 的格子里被折成 2 行（行高 41px = 2×19.2）
-//   「反汇编显示不完整」——服务端没截断（1393 行全给了），但右栏只有 365px 宽 / 429px 高：一次只见 23 行 + 要横滚
-//   本探针钉住修复后的形态：8 字节/行不折行、不横滚、可折叠库速查、⤢ 放大、产物大小算式可见
+                                                                        
+                                                                         
+                       
+                                                                     
+                                                                          
+                                                   
 "use strict";
 const { spawn } = require("child_process");
 const path = require("path");
@@ -57,8 +57,8 @@ function makeClient(ws) {
   const udd = fs.mkdtempSync(path.join(os.tmpdir(), "tabsprobe-"));
   const child = spawn(EDGE, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${udd}`,
     "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--window-size=1440,900",
-    // ⚠️ 临时 profile 会冒出 edge://sync-confirmation-dialog/ 等"另一个 page 目标"抢走调试会话，
-    //    必须按 URL 认目标 + 关掉首次运行/同步/扩展，探针才确定。
+                                                                               
+                                           
     "--disable-sync", "--disable-extensions", "--disable-features=msEdgeSyncPromo", "--no-service-autorun",
     STUDIO], { stdio: "ignore" });
   let page = null;
@@ -66,11 +66,11 @@ function makeClient(ws) {
     await sleep(300);
     try {
       const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
-      // ⚠️ 必须按 URL 认目标：/json/list 第一条不一定是 Studio（实测见过别的 page 目标）
+                                                                 
       page = list.find((t) => t.type === "page" && t.webSocketDebuggerUrl
         && (t.url || "").startsWith(ORIGIN));
       if (page) break;
-    } catch { /* 等 */ }
+    } catch {         }
   }
   if (!page) { console.log("❌ 连不上 Edge CDP"); child.kill(); process.exit(1); }
   const ws = new WebSocket(page.webSocketDebuggerUrl);
@@ -106,7 +106,7 @@ function makeClient(ws) {
   }
   await compile(SRC);
 
-  // ---------- ① 机器码：8 字节/行、不折行、不横滚 ----------
+                                               
   await ev(`document.querySelector('.tab[data-tab="hex"]').click()`);
   await sleep(250);
   const hex = await ev(`(() => {
@@ -127,7 +127,7 @@ function makeClient(ws) {
   check("机器码有顶部交代（共几行）", hex.有提示 === true);
   check("有机器码行", hex.行数 > 10, hex.行数);
 
-  // ---------- ② 反汇编：内容完整、无横向滚、可折叠腾地方 ----------
+                                                 
   await ev(`document.querySelector('.tab[data-tab="dis"]').click()`);
   await sleep(250);
   const dis = await ev(`(() => {
@@ -143,7 +143,7 @@ function makeClient(ws) {
   check("反汇编有顶部交代（含放大提示）", dis.有提示 && /放大/.test(dis.提示文字), dis.提示文字);
 
   const wasCollapsed = await ev(`document.querySelector(".libs").classList.contains("collapsed")`);
-  if (wasCollapsed) { await ev(`document.querySelector("#libsHead").click()`); await sleep(200); }  // 先展开（localStorage 可能记着）
+  if (wasCollapsed) { await ev(`document.querySelector("#libsHead").click()`); await sleep(200); }                           
   const vis1 = await ev(`(() => { const b = document.querySelector("#tabDis"), p = document.querySelector("pre.dis");
     return Math.floor(b.clientHeight / parseFloat(getComputedStyle(p).lineHeight)); })()`);
   await ev(`document.querySelector("#libsHead").click()`);
@@ -154,7 +154,7 @@ function makeClient(ws) {
   check("库速查能折叠", vis2.collapsed === true);
   check("折叠后反汇编一次能看更多行", vis2.可见行 > vis1, { 折叠前: vis1, 折叠后: vis2.可见行 });
 
-  // ---------- ③ ⤢ 放大 ----------
+                                 
   await ev(`document.querySelector("#zoomBtn").click()`);
   await sleep(300);
   const zoom = await ev(`(() => {
@@ -171,7 +171,7 @@ function makeClient(ws) {
   await key("Escape", "Escape", 27);
   check("Esc 关闭放大层", (await ev(`document.querySelector("#zoomOverlay").classList.contains("hidden")`)) === true);
 
-  // ---------- ④ 编译信息：产物大小算式（回答"咋都是 1024 字节"）----------
+                                                        
   await compile(`int main() { return 42; }\n`);
   await ev(`document.querySelector('.tab[data-tab="log"]').click()`);
   await sleep(250);

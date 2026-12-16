@@ -1,6 +1,6 @@
-// slash3d.fl -- 3D 刀光原型：两道 3D 圆弧（竖劈 x-y / 横斩 x-z）-> 斜侧投影到 2D。
-// 世界坐标：x 右、y 下、z 深度。1 单位 = 1 像素。
-// 投影：sx = x - z*0.52, sy = y - z*0.34（斜侧视角，深度往右上偏）。
+                                                              
+                                 
+                                                    
 include "fx.fl"
 
 int s3_cos[37];
@@ -50,21 +50,21 @@ int s3_init() {
   return 1;
 }
 
-// 斜侧投影系数（2026-11-01 抽成函数常量：改这两处 = 全局改相机；原 52/34，现试 60/40）
+                                                          
 int s3_cam_x() { return 60; }
 int s3_cam_y() { return 40; }
 int s3_sx(int x, int z, int cam_x) { return x - z * s3_cam_x() / 100 - cam_x; }
 int s3_sy(int y, int z, int cam_y) { return y - z * s3_cam_y() / 100 - cam_y; }
 
-// 最近一次 s3_arc 的采样点（世界坐标 = 已加回 cam；2026-11-01，给粒子发射用）。
+                                                      
 int s3_px_x[128];
 int s3_px_y[128];
 int s3_px_n = 0;
-// 朝向镜像（2026-11-01）：1 = 以弧中心为轴左右翻转（左挥/右挥）。
+                                          
 int s3_flip = 0;
 int s3_set_flip(int f) { s3_flip = f; return 1; }
 
-// 3D 弧：plane 0 = x-y（竖劈），1 = x-z（横斩）；a0/a1 角度（度），n 采样数。
+                                                        
 int s3_arc(struct GfxBuf *b, int cx, int cy, int cz, int R, int a0, int a1, int n, int base, int alpha, int cam_x, int cam_y, int plane) {
   int i = 0;
   int a = 0;
@@ -117,8 +117,8 @@ int s3_arc(struct GfxBuf *b, int cx, int cy, int cz, int R, int a0, int a1, int 
     aa = alpha * (255 - ta * 255 / 400) / 255;
     if (aa < 0) { aa = 0; }
     col = fx_mixc(0x000B0E1A, base, aa);
-    // 月牙宽度渐变（2026-11-01 所有者口径"依旧月牙状并细长 / 末端尖一点"）：
-    // 二次方收尖 —— 中段保持 4px，越靠末端衰减越快，端点收成 1px。
+                                                  
+                                           
     w = 3 - ta * ta / 1000;
     if (w < 0) { w = 0; }
     gfx_rect(b, sx, sy, sx + 1 + w, sy + 1 + w, col);
@@ -132,8 +132,8 @@ int s3_arc(struct GfxBuf *b, int cx, int cy, int cz, int R, int a0, int a1, int 
   return 0;
 }
 
-// 从最近一次 s3_arc 的采样点向上发射 cnt 个粒子（2026-11-01）：
-// vy = -up（向上），vx 在 -1/0/1 间轮转；life 24 帧。配合 fx_update_rise = 飘向空中后消散。
+                                             
+                                                                      
 int s3_emit_arc(struct Particle *ps, int n, int cnt, int up) {
   int i = 0;
   int k = 0;

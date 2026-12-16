@@ -1,7 +1,7 @@
-# perf-frame.ps1 - how much CPU does one repaint cost? Two phases:
-#   IDLE  : 2s with no input (the app should skip painting entirely -> ~0 CPU)
-#   BURST : N discrete Down presses (each one moves the caret => 1 repaint)
-# Usage: pwsh -File tmp\perf-frame.ps1 -Tag before
+                                                                  
+                                                                              
+                                                                           
+                                                  
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [string]$Tag = 'current',
@@ -42,7 +42,7 @@ try {
     $p.Refresh()
     $cpu2 = $p.TotalProcessorTime.TotalMilliseconds
     for ($i = 0; $i -lt $Presses; $i++) {
-        [Ide]::Key(0x28, $false, $false)     # Down
+        [Ide]::Key(0x28, $false, $false)           
         Start-Sleep -Milliseconds 12
     }
     Start-Sleep -Milliseconds 400

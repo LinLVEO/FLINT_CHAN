@@ -1,5 +1,5 @@
-# icon-lab3.py - third pass: FLC mark = striker bar + spark (no flint slab), settings glyphs.
-# 8x supersample -> LANCZOS down, so the 16/24 px tiles show the real limit.
+                                                                                             
+                                                                            
 import os, math
 from PIL import Image, ImageDraw
 
@@ -61,7 +61,7 @@ def striker(d, tip, tail, w, bevel=True):
     dx, dy = x1 - x0, y1 - y0
     L = math.hypot(dx, dy)
     ux, uy = dx / L, dy / L
-    px, py = -uy, ux                       # perpendicular
+    px, py = -uy, ux                                      
     hw = w / 2
     body = [(x0 + px * hw, y0 + py * hw), (x1 + px * hw, y1 + py * hw),
             (x1 - px * hw, y1 - py * hw), (x0 - px * hw, y0 - py * hw)]
@@ -73,7 +73,7 @@ def striker(d, tip, tail, w, bevel=True):
         poly(d, [(x0 - px * hw, y0 - py * hw), (x1 - px * hw, y1 - py * hw),
                  (x1 - px * (hw - 0.3 * w), y1 - py * (hw - 0.3 * w)),
                  (x0 - px * (hw - 0.3 * w), y0 - py * (hw - 0.3 * w))], STEEL_D)
-    # beveled tip: a small bright triangle so the contact point looks sharp
+                                                                           
     tl = 0.55 * w
     tipx = [(x1 + px * hw, y1 + py * hw), (x1 + ux * tl, y1 + uy * tl), (x1 - px * hw, y1 - py * hw)]
     poly(d, tipx, STEEL)
@@ -110,23 +110,23 @@ def logo_l3():
     d.line([(s(p[0]), s(p[1])) for p in pts + [pts[0]]], fill=STEEL, width=s(3.4), joint="curve")
     star4(d, 30, 29, 12.0, 3.1, SPARK)
     star4(d, 30, 29, 5.4, 1.5, SPARK_HI)
-    poly(d, [(38, 41), (46, 41), (43, 49), (36, 47)], (92, 101, 118))   # flint shard in the corner
+    poly(d, [(38, 41), (46, 41), (43, 49), (36, 47)], (92, 101, 118))                              
     return im
 
 
 def logo_l4():
     """L4: F built from steel with the spark as its middle arm (wordmark-friendly)."""
     im = canvas(); d = ImageDraw.Draw(im)
-    d.rectangle([s(18), s(12), s(28), s(54)], fill=STEEL)      # stem
-    d.rectangle([s(18), s(12), s(45), s(20)], fill=STEEL)      # top arm
-    d.rectangle([s(18), s(32), s(40), s(40)], fill=STEEL)      # mid arm base
-    star4(d, 45, 36, 9.0, 2.4, SPARK)                          # mid arm tip = spark
+    d.rectangle([s(18), s(12), s(28), s(54)], fill=STEEL)            
+    d.rectangle([s(18), s(12), s(45), s(20)], fill=STEEL)               
+    d.rectangle([s(18), s(32), s(40), s(40)], fill=STEEL)                    
+    star4(d, 45, 36, 9.0, 2.4, SPARK)                                               
     star4(d, 45, 36, 4.0, 1.1, SPARK_HI)
     star4(d, 50, 14, 3.4, 1.0, SPARK)
     return im
 
 
-# ---------- settings ----------
+                                
 
 def set_gear_dot():
     im = Image.new("RGBA", (24 * S, 24 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)

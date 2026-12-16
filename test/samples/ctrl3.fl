@@ -1,4 +1,4 @@
-// ctrl3.fl — while 累加 1..10 = 55
+                                 
 int main() {
   int i = 1;
   int sum = 0;

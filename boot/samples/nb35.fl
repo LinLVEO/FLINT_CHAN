@@ -1,7 +1,7 @@
-// nb35.fl — 2026-09-27 负例：结构体字段**超过 128** 必须报错（上限 64 → 128 后重新钉住边界）
-//   与 test\边界探针.ps1 的 fields_129（真 flint 侧断言「结构体字段上限 128」）同源；
-//   真 flint 侧同样拒绝 ⇒ 也是双端口径一致的一条。
-//   （前一版 = 65 字段、钉旧上限 64；64 → 128 后 65 字段变成合法，故本样本同步抬到 129。）
+                                                                    
+                                                              
+                                 
+                                                             
 struct Big {
   int f1; int f2; int f3; int f4; int f5; int f6; int f7; int f8;
   int f9; int f10; int f11; int f12; int f13; int f14; int f15; int f16;

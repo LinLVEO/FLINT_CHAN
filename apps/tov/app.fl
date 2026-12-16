@@ -1,0 +1,37 @@
+                                                                           
+  
+                                                                             
+                                                                          
+                                                                           
+                                                                              
+                                                 
+
+int SC_TITLE = 0;
+int SC_PLAY = 1;
+int SC_SETTINGS = 2;
+
+int g_scene = 0;                        
+int g_scene_req = 0;                       
+int g_req = 0;                                               
+int g_quit = 0;                                     
+
+int app_goto(int s) {
+  g_scene_req = s;
+  g_req = 1;
+  return 1;
+}
+
+int app_quit() {
+  g_quit = 1;
+  return 1;
+}
+
+                                                                          
+int app_apply() {
+  if (g_quit == 1) { return g_scene; }
+  if (g_req == 1) {
+    g_scene = g_scene_req;
+    g_req = 0;
+  }
+  return g_scene;
+}

@@ -1,18 +1,18 @@
-# probe-ide-repeat.ps1 - FLINT Studio: holding an arrow key must keep moving (auto-repeat).
-#
-# Why: the editor polls GetAsyncKeyState and the old code only reacted to the 0->1 edge, so a
-# HELD arrow key moved the caret exactly once ("连续方向键没反应"). The fix synthesises repeats
-# (first press + one step every 45ms while held). This probe proves both directions:
-#   TAP    one tap of Right moves exactly ONE codepoint (no over-fire)
-#   HOLD-R holding Right ~700ms moves >= 5 codepoints
-#   HOLD-D holding Down ~700ms moves >= 5 display rows
-#   STOP   after the key is released it stops moving (delta stays put for 500ms)
-#
-# Hold is simulated with keybd_event down/up: the OS does NOT auto-repeat virtual keys pressed
-# this way, so every extra step can only come from the app's own repeat logic.
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP.
-# ASCII only on purpose (BOM / codepage traps).
+                                                                                           
+ 
+                                                                                             
+                                                                                       
+                                                                                    
+                                                                      
+                                                     
+                                                      
+                                                                                
+ 
+                                                                                              
+                                                                              
+ 
+                                           
+                                               
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 180,
@@ -67,7 +67,7 @@ try {
     if ($null -eq $st0) { throw 'ai.state has no ST line' }
     $cur0 = $st0.Cur; $line0 = $st0.Line
 
-    # ---- TAP: exactly one step ----
+                                     
     [Kb]::Down(0x27); Start-Sleep -Milliseconds 60; [Kb]::Up(0x27)
     Start-Sleep -Milliseconds 500
     $stT = Read-StudioState $Sand
@@ -75,14 +75,14 @@ try {
     Check 'TAP' ($tapD -eq 1) ("one tap -> cur {0} -> {1} (delta {2}, want 1)" -f $cur0, $stT.Cur, $tapD)
     $cur1 = $stT.Cur
 
-    # ---- HOLD-R: continuous ----
+                                  
     [Kb]::Hold(0x27, 700)
     Start-Sleep -Milliseconds 500
     $stR = Read-StudioState $Sand
     $holdR = $stR.Cur - $cur1
     Check 'HOLD-R' ($holdR -ge 5) ("hold Right 700ms -> cur {0} -> {1} (delta {2}, want >=5)" -f $cur1, $stR.Cur, $holdR)
 
-    # ---- HOLD-D: continuous rows ----
+                                       
     $lineBefore = $stR.Line
     [Kb]::Hold(0x28, 700)
     Start-Sleep -Milliseconds 500
@@ -90,7 +90,7 @@ try {
     $holdD = $stD.Line - $lineBefore
     Check 'HOLD-D' ($holdD -ge 5) ("hold Down 700ms -> line {0} -> {1} (delta {2}, want >=5)" -f $lineBefore, $stD.Line, $holdD)
 
-    # ---- STOP: released key must not keep moving ----
+                                                       
     $cur2 = $stD.Cur
     Start-Sleep -Milliseconds 600
     $stS = Read-StudioState $Sand

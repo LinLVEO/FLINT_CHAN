@@ -1,4 +1,4 @@
-// api3.fl — v0.8.1 窗口创建链实证（诊断版：失败返回 GetLastError 错误码）
+                                                      
 api user32 int CreateWindowExA(int, int, int, int, int, int, int, int, int, int, int, int);
 api user32 int ShowWindow(int, int);
 api user32 int PeekMessageA(int, int, int, int, int);

@@ -1,0 +1,60 @@
+// f143_m7_selfcall.fl — M7 ④ 自反调用融合（x = g(x + y)）的语义探针
+//   2026-12-05 立：`a = bc_inc(a + i)` 这种形态改走"就地 add"（老路 5 条 → 2 条），
+//   bench k3 因此从 1.30 降到 0.65 ns/轮。这条探针钉住**语义**，不钉产物形状。
+// 判据：8 位掩码全亮 → exit 42。
+int inc1(int x) { return x + 1; }
+int dec2(int x) { return x - 2; }
+int idn(int x) { return x; }
+
+int main() {
+    int mask = 0;
+
+    // ① 循环里的累加（bench k3 的原形态）
+    int a = 0;
+    int i = 0;
+    while (i < 10) {
+        a = inc1(a + i);
+        i = i + 1;
+    }
+    if (a != 55) { mask = mask | 1; }
+
+    // ② 恒等函数：x = idn(x) 必须保持原值
+    int b = 7;
+    b = idn(b);
+    if (b != 7) { mask = mask | 2; }
+
+    // ③ 减法函数：x = dec2(x)
+    int c = 10;
+    c = dec2(c);
+    if (c != 8) { mask = mask | 4; }
+
+    // ④ 实参是 x + 常量：x = inc1(x + 5)
+    int d = 1;
+    d = inc1(d + 5);
+    if (d != 7) { mask = mask | 8; }
+
+    // ⑤ 实参顺序不同（f + e，不是 e + f）：仍必须算对
+    int e = 2;
+    int f = 3;
+    e = inc1(f + e);
+    if (e != 6) { mask = mask | 16; }
+
+    // ⑥ 跨调用存活：x 在循环外累计，循环里只做 x = inc1(x)
+    int g = 0;
+    int k = 0;
+    while (k < 5) {
+        g = inc1(g);
+        k = k + 1;
+    }
+    if (g != 5) { mask = mask | 32; }
+
+    // ⑦ 目标不是寄存器槽也要对（取址 ⇒ 钉死内存，走老路）
+    int h = 3;
+    int *ph = &h;
+    h = inc1(h + 4);
+    if (h != 8) { mask = mask | 64; }
+    if (*ph != 8) { mask = mask | 128; }
+
+    if (mask != 0) { return mask; }
+    return 42;
+}

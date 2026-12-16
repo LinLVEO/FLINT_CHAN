@@ -1,8 +1,8 @@
-# mouse-test.ps1 -- drive apps\ui_gallery with REAL mouse input and check the app's text report.
-# Why: the regression sample proves the widget logic with scripted input; this proves the real
-# wiring (cursor -> window messages -> component). It moves the real cursor, so run it only
-# when nobody is using the PC.
-# ASCII only on purpose: a .ps1 containing non-ASCII needs a UTF-8 BOM (see memory rule).
+                                                                                                
+                                                                                              
+                                                                                           
+                              
+                                                                                         
 param(
   [string]$Exe  = "E:\FLINT-lab\apps\ui_gallery\ui_gallery.exe",
   [string]$Dump = "E:\FLINT-lab\tmp\row-probe\ui-gallery-dump.txt",
@@ -19,9 +19,9 @@ function Move-2([int]$x, [int]$y) {
 }
 function Click-2([int]$x, [int]$y) {
   Move-2 $x $y
-  [Win32.Mouse]::mouse_event(2, 0, 0, 0, 0)   # LEFTDOWN
+  [Win32.Mouse]::mouse_event(2, 0, 0, 0, 0)             
   Start-Sleep -Milliseconds 70
-  [Win32.Mouse]::mouse_event(4, 0, 0, 0, 0)   # LEFTUP
+  [Win32.Mouse]::mouse_event(4, 0, 0, 0, 0)           
   Start-Sleep -Milliseconds 220
 }
 function Read-Report {
@@ -38,12 +38,12 @@ $p = Start-Process -FilePath $Exe -WorkingDirectory (Split-Path $Exe) -PassThru
 Start-Sleep -Milliseconds 900
 if ($p.HasExited) { Write-Output ("FAIL: app exited early (code {0})" -f $p.ExitCode); exit 1 }
 
-# button center = client (92,56); checkbox center = client (22,100)
+                                                                   
 Click-2 ($WinX + 92) ($WinY + 56)
 Click-2 ($WinX + 92) ($WinY + 56)
 Click-2 ($WinX + 22) ($WinY + 100)
 
-# scrollbar drag: grab the thumb (track top 40, thumb ~38px) then pull down 74 px
+                                                                                 
 Move-2 ($WinX + 401) ($WinY + 46)
 [Win32.Mouse]::mouse_event(2, 0, 0, 0, 0)
 Start-Sleep -Milliseconds 90

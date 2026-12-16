@@ -1,5 +1,5 @@
-// numlib1.fl — num_lib 验证：to_text / from_text / to_hex / digit_count
-// 自洽设计：不依赖其他库，用 from_text 回读做往返断言
+                                                                     
+                                  
 include "../../lib/num_lib.fl"
 
 int main() {

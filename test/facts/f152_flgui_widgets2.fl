@@ -1,0 +1,222 @@
+// probe2 —— flgui_widgets2 第二批（分栏器 / 下拉框 / 多行文本域）的无头硬判据
+// 判据形态：**本文件自己 return 42**，只有全部硬断言成立才 42；否则返回累加的位掩码（= 哪一条挂了）。
+//   位 1 分栏无输入原样 ｜ 2 分栏拖 +50 ⇒ 250 ｜ 4 拖到负 ⇒ 夹到 60 ｜ 8 抬手停止 ｜
+//   16 反向分栏 200-50 ⇒ 150 ｜ 32 下拉点击返回 1 ｜ 64 下拉锚点写进池 ｜
+//   128 下拉浮层打开 ｜ 256 点中选项后浮层自动关闭 ｜
+//   512 文本域点进来聚焦 ｜ 1024 可打印字符插入 ｜ 2048 回车插入换行 ｜ 4096 退格删一字节 ｜ 8192 Esc 失焦
+//
+// 为什么用手算期望而不是"跟上次的输出比"：这是**新控件**，没有旧基线可锚 ——
+//   唯一独立裁判就是"我按 FLC 语义手算出来的数"，所以每个期望值都在注释里写出算式。
+include "flgui_widgets2.fl"
+
+int main() {
+  struct GuiCtx c;
+  struct GuiInput in;
+  char buf[128];
+  int pos = 0;
+  int v = 0;
+  int ok = 0;
+  int i = 0;
+  int n = 0;
+  int id = 0;
+
+  gui_init(&c);
+  c.lay_x = 0;
+  c.lay_y = 0;
+  c.lay_w = 400;
+  c.lay_h = 300;
+  // 局部数组不清零（flc-programming 坑表）⇒ 手动清
+  i = 0;
+  while (i < 128) { buf[i] = 0; i = i + 1; }
+
+  in.mx = 0;
+  in.my = 0;
+  in.down = 0;
+  in.pressed = 0;
+  in.released = 0;
+  in.wheel = 0;
+  in.key = 0;
+  in.ms = 1000;
+
+  // ---------- ① 分栏器：无输入 ⇒ 原样返回 ----------
+  gui_begin(&c, &in);
+  v = gui_splitter(&c, "sp1", 1, 200);
+  if (v != 200) { ok = ok + 1; }
+  gui_end(&c);
+
+  // ---------- ② 按下在分栏条上（布局首项 = (pad,pad) = (6,6)，条 = 5 宽 × 300 高）----------
+  in.mx = 8;
+  in.my = 100;
+  in.down = 1;
+  in.pressed = 1;
+  in.released = 0;
+  gui_begin(&c, &in);
+  v = gui_splitter(&c, "sp1", 1, 200);
+  if (v != 200) { ok = ok + 1; }
+  gui_end(&c);
+
+  // ---------- ③ 拖到 mx=58（delta = 58-8 = 50）⇒ 200+50 = 250 ----------
+  in.mx = 58;
+  in.pressed = 0;
+  gui_begin(&c, &in);
+  v = gui_splitter(&c, "sp1", 1, 200);
+  if (v != 250) { ok = ok + 2; }
+  gui_end(&c);
+
+  // ---------- ④ 拖到 mx=-292（delta = -300）⇒ 200-300 = -100 ⇒ 夹到 60 ----------
+  in.mx = -292;
+  gui_begin(&c, &in);
+  v = gui_splitter(&c, "sp1", 1, 200);
+  if (v != 60) { ok = ok + 4; }
+  gui_end(&c);
+
+  // ---------- ⑤ 抬手（down=0）⇒ 拖动结束、返回调用方给的 200 ----------
+  in.mx = 8;
+  in.down = 0;
+  in.released = 1;
+  gui_begin(&c, &in);
+  v = gui_splitter(&c, "sp1", 1, 200);
+  if (v != 200) { ok = ok + 8; }
+  gui_end(&c);
+
+  // ---------- ⑥ 反向分栏：按下 mx=8 ⇒ 拖到 58 ⇒ 200-50 = 150 ----------
+  in.mx = 8;
+  in.my = 100;
+  in.down = 1;
+  in.pressed = 1;
+  in.released = 0;
+  gui_begin(&c, &in);
+  v = gui_splitter_r(&c, "sp2", 1, 200);
+  gui_end(&c);
+  in.mx = 58;
+  in.pressed = 0;
+  gui_begin(&c, &in);
+  v = gui_splitter_r(&c, "sp2", 1, 200);
+  if (v != 150) { ok = ok + 16; }
+  gui_end(&c);
+  in.down = 0;
+  in.released = 1;
+  gui_begin(&c, &in);
+  gui_splitter_r(&c, "sp2", 1, 200);
+  gui_end(&c);
+
+  // ---------- ⑦ 下拉：按下 ----------
+  // combo 盒 = 布局首项 (6,6,400,btn_h)
+  id = gui_id("cmb");
+  in.mx = 20;
+  in.my = 10;
+  in.down = 1;
+  in.pressed = 1;
+  in.released = 0;
+  gui_begin(&c, &in);
+  v = gui_combo(&c, "cmb", "选项A", 0);
+  if (v != 0) { ok = ok + 32; }
+  gui_end(&c);
+  // ---------- ⑧ 松开 ⇒ clicked=1，锚点写池（宽=400, x=6, y=6+btn_h+2）----------
+  in.pressed = 0;
+  in.released = 1;
+  gui_begin(&c, &in);
+  v = gui_combo(&c, "cmb", "选项A", 0);
+  if (v != 1) { ok = ok + 32; }
+  gui_end(&c);
+  if (gui_pool_at(id, 1) != 400) { ok = ok + 64; }
+  if (gui_pool_at(id, 2) != 6) { ok = ok + 64; }
+
+  // ---------- ⑨ 浮层打开：gui_combo_open 返回 1 ----------
+  in.mx = 0;
+  in.my = 0;
+  in.down = 0;
+  in.pressed = 0;
+  in.released = 0;
+  gui_begin(&c, &in);
+  n = gui_combo_open(&c, "cmb", 3);
+  if (n != 1) { ok = ok + 128; }
+  gui_popup_item(&c, "选项A");
+  gui_popup_item(&c, "选项B");
+  gui_popup_item(&c, "选项C");
+  gui_popup_end(&c);
+  gui_end(&c);
+
+  // ---------- ⑩ 点中第二项 ⇒ 浮层自动关闭（池 k=0 归 0）----------
+  // 浮层内首个按钮 = (pop_x+pad, pop_y+pad, lay_w, btn_h)；第二项再往下 btn_h+spacing
+  in.mx = 20;
+  in.my = 28 + 6 + 20 + 4 + 10;
+  in.down = 1;
+  in.pressed = 1;
+  gui_begin(&c, &in);
+  gui_combo_open(&c, "cmb", 3);
+  gui_popup_item(&c, "选项A");
+  gui_popup_item(&c, "选项B");
+  gui_popup_item(&c, "选项C");
+  gui_popup_end(&c);
+  gui_end(&c);
+  in.pressed = 0;
+  in.down = 0;
+  in.released = 1;
+  gui_begin(&c, &in);
+  gui_combo_open(&c, "cmb", 3);
+  gui_popup_item(&c, "选项A");
+  gui_popup_item(&c, "选项B");
+  gui_popup_item(&c, "选项C");
+  gui_popup_end(&c);
+  gui_end(&c);
+  if (gui_pool_get(id) != 0) { ok = ok + 256; }
+
+  // ---------- ⑪ 文本域：点进来聚焦 ----------
+  in.mx = 100;
+  in.my = 40;
+  in.down = 1;
+  in.pressed = 1;
+  in.released = 0;
+  in.key = 0;
+  gui_begin(&c, &in);
+  pos = gui_textarea(&c, "ta1", &buf[0], 0);
+  gui_end(&c);
+  if (gui_pool_at(gui_id("ta1"), 0) != 1) { ok = ok + 512; }
+
+  // ---------- ⑫ 打 'A'（65）⇒ buf[0]=65, pos=1 ----------
+  in.pressed = 0;
+  in.down = 0;
+  in.released = 0;
+  in.key = 65;
+  gui_begin(&c, &in);
+  pos = gui_textarea(&c, "ta1", &buf[0], pos);
+  gui_end(&c);
+  if (buf[0] != 65) { ok = ok + 1024; }
+  if (pos != 1) { ok = ok + 1024; }
+
+  // ---------- ⑬ 回车（13）⇒ buf[1]=10, pos=2 ----------
+  in.key = 13;
+  gui_begin(&c, &in);
+  pos = gui_textarea(&c, "ta1", &buf[0], pos);
+  gui_end(&c);
+  if (buf[1] != 10) { ok = ok + 2048; }
+  if (pos != 2) { ok = ok + 2048; }
+
+  // ---------- ⑭ 打 'B'（66）⇒ buf[2]=66, pos=3 ----------
+  in.key = 66;
+  gui_begin(&c, &in);
+  pos = gui_textarea(&c, "ta1", &buf[0], pos);
+  gui_end(&c);
+  if (buf[2] != 66) { ok = ok + 1024; }
+  if (pos != 3) { ok = ok + 1024; }
+
+  // ---------- ⑮ 退格（8）⇒ buf[2]=0, pos=2 ----------
+  in.key = 8;
+  gui_begin(&c, &in);
+  pos = gui_textarea(&c, "ta1", &buf[0], pos);
+  gui_end(&c);
+  if (buf[2] != 0) { ok = ok + 4096; }
+  if (pos != 2) { ok = ok + 4096; }
+
+  // ---------- ⑯ Esc（27）⇒ 失焦（池 k=0 归 0），内容不动 ----------
+  in.key = 27;
+  gui_begin(&c, &in);
+  pos = gui_textarea(&c, "ta1", &buf[0], pos);
+  gui_end(&c);
+  if (gui_pool_at(gui_id("ta1"), 0) != 0) { ok = ok + 8192; }
+  if (buf[0] != 65) { ok = ok + 8192; }
+
+  if (ok != 0) { return ok; }
+  return 42;
+}

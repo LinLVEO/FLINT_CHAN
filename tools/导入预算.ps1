@@ -1,26 +1,26 @@
-﻿# 导入预算.ps1 — FLINT 产物的「导入表预算」体检（只读；加 API 之前先数账）
-#
-# 为什么有它（2026-10-12 · 可用性路线图 P1）：
-#   项目纪律写着「每加一批 API 前先 objdump -p <产物> 数条目」，但那是手工活；
-#   而 pe.c 的 MAX_IMPORTS=96 / MAX_GROUPS=8 曾是**硬上限** —— 顶爆时"最重的那个 app 先炸"。
-#   本脚本把这条纪律变成**可跑的仪器**，并把预算**从真值源读出来**（不写死）。
-#   ⚠️ 2026-10-24（容量第二批）：导入表改成**按实际用量分配**后，96/8 **不再是硬上限**，
-#      超出照样编得过 —— 本脚本因此是**记账/预警**仪器，不是"会不会编不过"的判据。
-#
-# 真值源 = src\pe.c 的 MAX_IMPORTS / MAX_GROUPS（同族纪律：守卫阈值必须与真值源同源）。
-#
-# ⚠️ 两条诚实边界（2026-10-12 首次实跑发现）：
-#   ① **不是所有 .exe 都是 FLINT 产物**（例：PresentMon.exe 是 Intel 的、hlc.exe 是 gcc 编的）
-#      ⇒ 判据 = objdump 报的「There is an import table in <.节>」：**.text = FLINT 家族**，
-#        其余（.idata / .rdata）算外来，**只列不计限**。
-#   ② **boot 产物与真 flint 的预算口径不同**（boot 侧 `cap_imps()=2048`；历史上实测 boot 产物 97 条 ——
-#      "boot 更宽"是纪律允许的方向）⇒ 对 ≥ 软预算的，本脚本报 `AT/OVER-BUDGET?`（**带问号 = 需人归因**）。
-#
-# 用法：
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\导入预算.ps1
-#   powershell ... -File tools\导入预算.ps1 -Exe apps\winpanel\winpanel.exe
-#   powershell ... -File tools\导入预算.ps1 -Json
-# 退出码：FLINT 家族全部在软预算内侧 = 0；超预算（需归因，**不是编译失败**）= 1；仪器自身出问题 = 2。
+﻿                                               
+ 
+                                
+                                                   
+                                                                          
+                                             
+                                                           
+                                                  
+ 
+                                                               
+ 
+                               
+                                                                            
+                                                                                
+                                          
+                                                                                
+                                                                           
+ 
+     
+                                                                      
+                                                                       
+                                             
+                                                              
 
 param(
   [string[]]$Exe = @(),
@@ -36,7 +36,7 @@ $root  = Split-Path $tools -Parent
 $objdump = 'E:\mingw64\bin\objdump.exe'
 if (-not (Test-Path -LiteralPath $objdump)) { Write-Host "!! 找不到 objdump: $objdump"; exit 2 }
 
-# ---- 真值源：从 src\pe.c 读上限 ----
+                              
 $peSrc = Join-Path $root 'src\pe.c'
 if (-not (Test-Path -LiteralPath $peSrc)) { Write-Host "!! 找不到编译器源: $peSrc"; exit 2 }
 $peText = Get-Content -LiteralPath $peSrc -Raw
@@ -46,7 +46,7 @@ if (-not $mImp.Success -or -not $mGrp.Success) { Write-Host '!! 没能从 pe.c �
 $maxImports = [int]$mImp.Groups[1].Value
 $maxGroups  = [int]$mGrp.Groups[1].Value
 
-# ---- 目标产物：显式给就用给的，否则扫 apps\*\*.exe ----
+                                         
 if ($Exe.Count -gt 0) {
   $targets = @()
   foreach ($p in $Exe) {
@@ -60,7 +60,7 @@ if ($Exe.Count -gt 0) {
 }
 if ($targets.Count -eq 0) { Write-Host '!! 没找到任何产物（apps 下没有 .exe？先编一个再来）'; exit 2 }
 
-# ---- 逐件数账 ----
+                
 $rows = @()
 $over = 0
 foreach ($f in $targets) {

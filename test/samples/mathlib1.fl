@@ -1,4 +1,4 @@
-// mathlib1.fl — math_lib 验证：abs / min / max / clamp / percent
+                                                              
 include "../../lib/math_lib.fl"
 
 int main() {

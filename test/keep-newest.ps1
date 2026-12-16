@@ -1,18 +1,18 @@
-﻿# keep-newest.ps1 -- move the OLDEST blocks of a marker-delimited list into an archive file, verbatim.
-# Why: PROGRESS.md "handover blocks" (keep newest 5) and 记忆.md update-log entries (keep newest 3)
-#   were hand-moved 7 times; every hand-move risked eating a line (see memory: new_string ate the anchor).
-# Safety rails: read/write with explicit UTF8 (no BOM -- .md files never carry one), byte-level backup
-#   next to the file, line endings preserved (LF stays LF), post-write read-back self checks:
-#     1) every non-empty moved line is present in the archive
-#     2) the kept head is line-for-line identical to the original head
-#     3) the marker count in the new main file == Keep
-# ASCII only on purpose (a .ps1 with non-ASCII needs a UTF-8 BOM -- see memory rule).
+﻿                                                                                                      
+                                                                                                 
+                                                                                                          
+                                                                                                      
+                                                                                             
+                                                             
+                                                                      
+                                                      
+                                                                                     
 param(
   [Parameter(Mandatory=$true)][string]$Path,
   [Parameter(Mandatory=$true)][string]$Archive,
-  [Parameter(Mandatory=$true)][string]$Pattern,   # regex matched at line start for each block
+  [Parameter(Mandatory=$true)][string]$Pattern,                                               
   [Parameter(Mandatory=$true)][int]$Keep,
-  [string]$Continuation = '^>|^$',   # how a line "keeps belonging" to the current block
+  [string]$Continuation = '^>|^$',                                                      
   [string]$Banner = "",
   [switch]$Apply
 )
@@ -32,8 +32,8 @@ Write-Output ("-- markers : {0}   (pattern ^{1})" -f $n, $Pattern)
 if ($n -le $Keep) { Write-Output ("-- nothing to do: markers {0} <= keep {1}" -f $n, $Keep); exit 0 }
 
 $firstMove = $idx[$Keep]
-# region end: start scanning AFTER the last block's own marker line (that line is the block's start,
-#   it never "extends" itself), then keep consuming continuation lines (blank / '>' prefixed).
+                                                                                                    
+                                                                                              
 $end = $lines.Count - 1
 for ($i = $idx[$n - 1] + 1; $i -lt $lines.Count; $i++) {
   $l = $lines[$i]
@@ -56,20 +56,20 @@ $bak = "$Path.bak-$stamp-thin"
 Copy-Item -LiteralPath $Path -Destination $bak -Force
 Write-Output ("-- backup  : {0}" -f $bak)
 
-# 1) append to the archive: banner + moved lines, verbatim
+                                                          
 $archRaw = ''
 if (Test-Path $Archive) { $archRaw = [IO.File]::ReadAllText($Archive, [Text.Encoding]::UTF8) }
 if ($archRaw -ne '' -and -not $archRaw.EndsWith($nl)) { $archRaw = $archRaw + $nl }
 [IO.File]::WriteAllText($Archive, $archRaw + $nl + $Banner + $nl + $nl + ($moved -join $nl) + $nl, $enc)
 
-# 2) rewrite the main file: head + blank + tail
+                                               
 $newHead = $head
 while ($newHead.Count -gt 0 -and $newHead[$newHead.Count - 1] -eq '') { $newHead = @($newHead[0..($newHead.Count - 2)]) }
 $newLines = @($newHead) + @('') + @($tail)
 while ($newLines.Count -gt 0 -and $newLines[$newLines.Count - 1] -eq '') { $newLines = @($newLines[0..($newLines.Count - 2)]) }
 [IO.File]::WriteAllText($Path, (($newLines -join $nl) + $nl), $enc)
 
-# 3) read-back self checks
+                          
 $fail = 0
 $archNow = [IO.File]::ReadAllText($Archive, [Text.Encoding]::UTF8)
 $archSet = New-Object 'System.Collections.Generic.HashSet[string]'

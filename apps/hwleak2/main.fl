@@ -1,0 +1,49 @@
+                                                    
+      
+                                                       
+                                                    
+                                                                 
+api kernel32 ptr CreateToolhelp32Snapshot(int, int);
+api kernel32 int Process32First(int, int);
+api kernel32 int Process32Next(int, int);
+api kernel32 int CloseHandle(int);
+api kernel32 int Sleep(int);
+
+struct PE32 {
+  int dwSize;
+  int cntUsage;
+  int pid;
+  int pad0;
+  int heapLo;
+  int heapHi;
+  int modId;
+  int cntThreads;
+  int ppid;
+  int priBase;
+  int flags;
+  char exe[260];
+}
+
+int main() {
+  struct PE32 pe;
+  int *snap = 0;
+  int got = 0;
+  int n = 0;
+  int i = 0;
+  while (i < 360) {
+    n = 0;
+    snap = CreateToolhelp32Snapshot(2, 0);
+    if (snap != 0) {
+      pe.dwSize = sizeof(struct PE32);
+      got = Process32First(snap, &pe);
+      while (got != 0) {
+        n = n + 1;
+        got = Process32Next(snap, &pe);
+      }
+      CloseHandle(snap);
+    }
+    Sleep(500);
+    i = i + 1;
+  }
+  return n;
+}

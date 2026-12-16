@@ -1,0 +1,880 @@
+                                                             
+                                                                                         
+                                                    
+
+                                         
+int gwb_fx_cov_rr(int x0, int y0, int x1, int y1, int r, int x, int y) {
+  int cov = 0;
+  int i = 0;
+  int j = 0;
+  int rr4 = 0;
+  if (r <= 0) { return 16; }
+  if (x >= x0 + r && x < x1 - r) {
+    if (y >= y0 && y < y1) { return 16; }
+  }
+  if (y >= y0 + r && y < y1 - r) {
+    if (x >= x0 && x < x1) { return 16; }
+  }
+  rr4 = 4 * r;
+  while (i < 4) {
+    j = 0;
+    while (j < 4) {
+      int px = 4 * x + 2 * i + 1;
+      int py = 4 * y + 2 * j + 1;
+      if (px >= 4 * x0 && px < 4 * x1 && py >= 4 * y0 && py < 4 * y1) {
+        int ins = 1;
+        if (px < 4 * x0 + rr4) {
+          if (py < 4 * y0 + rr4) {
+            int dx = 4 * x0 + rr4 - px; int dy = 4 * y0 + rr4 - py;
+            if (dx * dx + dy * dy > rr4 * rr4) { ins = 0; }
+          }
+          if (py > 4 * y1 - rr4) {
+            int dx = 4 * x0 + rr4 - px; int dy = py - (4 * y1 - rr4);
+            if (dx * dx + dy * dy > rr4 * rr4) { ins = 0; }
+          }
+        }
+        if (px > 4 * x1 - rr4) {
+          if (py < 4 * y0 + rr4) {
+            int dx = px - (4 * x1 - rr4); int dy = 4 * y0 + rr4 - py;
+            if (dx * dx + dy * dy > rr4 * rr4) { ins = 0; }
+          }
+          if (py > 4 * y1 - rr4) {
+            int dx = px - (4 * x1 - rr4); int dy = py - (4 * y1 - rr4);
+            if (dx * dx + dy * dy > rr4 * rr4) { ins = 0; }
+          }
+        }
+        if (ins == 1) { cov = cov + 1; }
+      }
+      j = j + 1;
+    }
+    i = i + 1;
+  }
+  return cov;
+}
+
+                                            
+int gwb_fx_cov_disc(int x0, int y0, int x1, int y1, int x, int y) {
+  int cov = 0;
+  int i = 0;
+  int j = 0;
+  int d = x1 - x0;
+  if (y1 - y0 < d) { d = y1 - y0; }
+  if (d <= 0) { return 0; }
+  if (x < x0 || y < y0 || x >= x1 || y >= y1) { return 0; }
+  int cx4 = 2 * (x0 + x1);
+  int cy4 = 2 * (y0 + y1);
+  int r4 = 2 * d;
+  while (i < 4) {
+    j = 0;
+    while (j < 4) {
+      int px = 4 * x + 2 * i + 1;
+      int py = 4 * y + 2 * j + 1;
+      int dx = px - cx4;
+      int dy = py - cy4;
+      if (dx * dx + dy * dy <= r4 * r4) { cov = cov + 1; }
+      j = j + 1;
+    }
+    i = i + 1;
+  }
+  return cov;
+}
+
+                         
+int gwb_isqrt(int n) {
+  int lo = 0;
+  int hi = 46340;
+  int ans = 0;
+  if (n <= 0) { return 0; }
+  while (lo <= hi) {
+    int mid = (lo + hi) / 2;
+    if (mid != 0 && mid <= n / mid) { ans = mid; lo = mid + 1; }
+    else { hi = mid - 1; }
+  }
+  return ans;
+}
+
+                                                         
+int gwb_aa_rrect(struct Surf *s, int x0, int y0, int x1, int y1, int r, int color, int a, int *brush) {
+  int bx0 = 0; int by0 = 0; int bx1 = 0; int by1 = 0;
+  int qx = 0; int qy = 0;
+  int x = 0; int y = 0;
+  if (a <= 0 || x1 <= x0 || y1 <= y0) { return 0; }
+  if (r < 0) { r = 0; }
+  if (r > (x1 - x0) / 2) { r = (x1 - x0) / 2; }
+  if (r > (y1 - y0) / 2) { r = (y1 - y0) / 2; }
+  if (r > 16) { r = 16; }
+  if (r <= 0) {
+    bx0 = x0; by0 = y0; bx1 = x1; by1 = y1;
+    gwb_clip_span(&bx0, &by0, &bx1, &by1);
+    return gwb_rect_fill(s, bx0, by0, bx1, by1, color, a, brush);
+  }
+  bx0 = x0 + r; by0 = y0; bx1 = x1 - r; by1 = y1;
+  gwb_clip_span(&bx0, &by0, &bx1, &by1);
+  gwb_rect_fill(s, bx0, by0, bx1, by1, color, a, brush);
+  bx0 = x0; by0 = y0 + r; bx1 = x0 + r; by1 = y1 - r;
+  gwb_clip_span(&bx0, &by0, &bx1, &by1);
+  gwb_rect_fill(s, bx0, by0, bx1, by1, color, a, brush);
+  bx0 = x1 - r; by0 = y0 + r; bx1 = x1; by1 = y1 - r;
+  gwb_clip_span(&bx0, &by0, &bx1, &by1);
+  gwb_rect_fill(s, bx0, by0, bx1, by1, color, a, brush);
+  qy = 0;
+  while (qy < r) {
+    qx = 0;
+    while (qx < r) {
+      int cov = gwb_fx_cov_rr(x0, y0, x1, y1, r, x0 + qx, y0 + qy);
+      if (cov > 0) { gwb_put(s, x0 + qx, y0 + qy, color, a * cov / 16); }
+      cov = gwb_fx_cov_rr(x0, y0, x1, y1, r, x1 - 1 - qx, y0 + qy);
+      if (cov > 0) { gwb_put(s, x1 - 1 - qx, y0 + qy, color, a * cov / 16); }
+      cov = gwb_fx_cov_rr(x0, y0, x1, y1, r, x0 + qx, y1 - 1 - qy);
+      if (cov > 0) { gwb_put(s, x0 + qx, y1 - 1 - qy, color, a * cov / 16); }
+      cov = gwb_fx_cov_rr(x0, y0, x1, y1, r, x1 - 1 - qx, y1 - 1 - qy);
+      if (cov > 0) { gwb_put(s, x1 - 1 - qx, y1 - 1 - qy, color, a * cov / 16); }
+      qx = qx + 1;
+    }
+    qy = qy + 1;
+  }
+  return 0;
+}
+
+                                   
+int gwb_aa_rrect_ring(struct Surf *s, int x0, int y0, int x1, int y1, int r, int th, int color, int a) {
+  int x = 0; int y = 0;
+  int qx = 0; int qy = 0;
+  if (a <= 0 || x1 <= x0 || y1 <= y0) { return 0; }
+  if (th < 1) { th = 1; }
+  if (r < 0) { r = 0; }
+  if (r > (x1 - x0) / 2) { r = (x1 - x0) / 2; }
+  if (r > (y1 - y0) / 2) { r = (y1 - y0) / 2; }
+  if (r > 16) { r = 16; }
+  if (r <= 0) {
+    x = x0; while (x < x1) { gwb_put(s, x, y0, color, a); gwb_put(s, x, y1 - 1, color, a); x = x + 1; }
+    y = y0; while (y < y1) { gwb_put(s, x0, y, color, a); gwb_put(s, x1 - 1, y, color, a); y = y + 1; }
+    return 0;
+  }
+  x = x0 + r;
+  while (x < x1 - r) {
+    gwb_put(s, x, y0, color, a);
+    gwb_put(s, x, y1 - 1, color, a);
+    x = x + 1;
+  }
+  y = y0 + r;
+  while (y < y1 - r) {
+    gwb_put(s, x0, y, color, a);
+    gwb_put(s, x1 - 1, y, color, a);
+    y = y + 1;
+  }
+  qy = 0;
+  while (qy < r) {
+    qx = 0;
+    while (qx < r) {
+      int xx = x0 + qx; int yy = y0 + qy;
+      int co = gwb_fx_cov_rr(x0, y0, x1, y1, r, xx, yy);
+      int ci = 0;
+      if (x1 - x0 > 2 * th && y1 - y0 > 2 * th) {
+        int r2 = r - th; if (r2 < 0) { r2 = 0; }
+        ci = gwb_fx_cov_rr(x0 + th, y0 + th, x1 - th, y1 - th, r2, xx, yy);
+      }
+      if (co > ci) { gwb_put(s, xx, yy, color, a * (co - ci) / 16); }
+      xx = x1 - 1 - qx; yy = y0 + qy;
+      co = gwb_fx_cov_rr(x0, y0, x1, y1, r, xx, yy);
+      ci = 0;
+      if (x1 - x0 > 2 * th && y1 - y0 > 2 * th) {
+        int r2 = r - th; if (r2 < 0) { r2 = 0; }
+        ci = gwb_fx_cov_rr(x0 + th, y0 + th, x1 - th, y1 - th, r2, xx, yy);
+      }
+      if (co > ci) { gwb_put(s, xx, yy, color, a * (co - ci) / 16); }
+      xx = x0 + qx; yy = y1 - 1 - qy;
+      co = gwb_fx_cov_rr(x0, y0, x1, y1, r, xx, yy);
+      ci = 0;
+      if (x1 - x0 > 2 * th && y1 - y0 > 2 * th) {
+        int r2 = r - th; if (r2 < 0) { r2 = 0; }
+        ci = gwb_fx_cov_rr(x0 + th, y0 + th, x1 - th, y1 - th, r2, xx, yy);
+      }
+      if (co > ci) { gwb_put(s, xx, yy, color, a * (co - ci) / 16); }
+      xx = x1 - 1 - qx; yy = y1 - 1 - qy;
+      co = gwb_fx_cov_rr(x0, y0, x1, y1, r, xx, yy);
+      ci = 0;
+      if (x1 - x0 > 2 * th && y1 - y0 > 2 * th) {
+        int r2 = r - th; if (r2 < 0) { r2 = 0; }
+        ci = gwb_fx_cov_rr(x0 + th, y0 + th, x1 - th, y1 - th, r2, xx, yy);
+      }
+      if (co > ci) { gwb_put(s, xx, yy, color, a * (co - ci) / 16); }
+      qx = qx + 1;
+    }
+    qy = qy + 1;
+  }
+  return 0;
+}
+        
+int gwb_aa_disc(struct Surf *s, int x0, int y0, int x1, int y1, int color, int a) {
+  int x = 0;
+  int y = 0;
+  if (a <= 0) { return 0; }
+  y = y0;
+  while (y < y1) {
+    x = x0;
+    while (x < x1) {
+      int cov = gwb_fx_cov_disc(x0, y0, x1, y1, x, y);
+      if (cov > 0) { gwb_put(s, x, y, color, a * cov / 16); }
+      x = x + 1;
+    }
+    y = y + 1;
+  }
+  return 0;
+}
+
+                   
+int gwb_aa_ring(struct Surf *s, int x0, int y0, int x1, int y1, int color, int a) {
+  int x = 0;
+  int y = 0;
+  if (a <= 0) { return 0; }
+  y = y0;
+  while (y < y1) {
+    x = x0;
+    while (x < x1) {
+      int co = gwb_fx_cov_disc(x0, y0, x1, y1, x, y);
+      int ci = 0;
+      if (x1 - x0 > 2 && y1 - y0 > 2) {
+        ci = gwb_fx_cov_disc(x0 + 1, y0 + 1, x1 - 1, y1 - 1, x, y);
+      }
+      if (co > ci) { gwb_put(s, x, y, color, a * (co - ci) / 16); }
+      x = x + 1;
+    }
+    y = y + 1;
+  }
+  return 0;
+}
+
+                                        
+int gwb_aa_line(struct Surf *s, int x0, int y0, int x1, int y1, int w, int color, int a) {
+  int minx = x0;
+  int maxx = x1;
+  int miny = y0;
+  int maxy = y1;
+  int pad = (w + 1) / 2 + 2;
+  int p0x = 4 * x0 + 2;
+  int p0y = 4 * y0 + 2;
+  int p1x = 4 * x1 + 2;
+  int p1y = 4 * y1 + 2;
+  int dx = p1x - p0x;
+  int dy = p1y - p0y;
+  int l2 = dx * dx + dy * dy;
+  int len = gwb_isqrt(l2);
+  int w4 = 2 * w;
+  int x = 0;
+  int y = 0;
+  if (a <= 0 || w <= 0) { return 0; }
+  if (minx > maxx) { int t = minx; minx = maxx; maxx = t; }
+  if (miny > maxy) { int t = miny; miny = maxy; maxy = t; }
+  minx = minx - pad; maxx = maxx + pad;
+  miny = miny - pad; maxy = maxy + pad;
+  if (minx < 0) { minx = 0; }
+  if (miny < 0) { miny = 0; }
+  if (maxx >= s->cw) { maxx = s->cw - 1; }
+  if (maxy >= s->ch) { maxy = s->ch - 1; }
+  y = miny;
+  while (y <= maxy) {
+    x = minx;
+    while (x <= maxx) {
+      int cov = 0;
+      int i = 0;
+      int j = 0;
+      while (i < 4) {
+        j = 0;
+        while (j < 4) {
+          int px = 4 * x + 2 * i + 1;
+          int py = 4 * y + 2 * j + 1;
+          int ins = 0;
+          if (l2 == 0) {
+            int ex = px - p0x; int ey = py - p0y;
+            if (ex * ex + ey * ey <= w4 * w4) { ins = 1; }
+          } else {
+            int num = (px - p0x) * dx + (py - p0y) * dy;
+            if (num <= 0) {
+              int ex = px - p0x; int ey = py - p0y;
+              if (ex * ex + ey * ey <= w4 * w4) { ins = 1; }
+            } else {
+              if (num >= l2) {
+                int ex = px - p1x; int ey = py - p1y;
+                if (ex * ex + ey * ey <= w4 * w4) { ins = 1; }
+              } else {
+                int cross = (px - p0x) * dy - (py - p0y) * dx;
+                if (cross < 0) { cross = -cross; }
+                if (cross <= w4 * len) { ins = 1; }
+              }
+            }
+          }
+          if (ins == 1) { cov = cov + 1; }
+          j = j + 1;
+        }
+        i = i + 1;
+      }
+      if (cov > 0) { gwb_put(s, x, y, color, a * cov / 16); }
+      x = x + 1;
+    }
+    y = y + 1;
+  }
+  return 0;
+}
+
+                                                             
+int gwb_aa_round_box(struct Surf *s, struct GuiCtx *c, int k, int i, int a, int *brush) {
+  int x0 = gui_cmd_x[i];
+  int y0 = gui_cmd_y[i];
+  int x1 = x0 + gui_cmd_w[i];
+  int y1 = y0 + gui_cmd_h[i];
+  int r = c->theme_radius;
+  int col = gui_win_color(c, k);
+  if (r > 8) { r = 8; }
+  gwb_aa_rrect(s, x0, y0, x1, y1, r, col, a, brush);
+  if (gwb_box_edge(k) == 1) {
+    gwb_aa_rrect_ring(s, x0, y0, x1, y1, r, 1, c->theme_border, a);
+  }
+  return 0;
+}
+
+                           
+int gwb_fx_lerpcol(int ca, int cb, int t) {
+  int ar = ca % 256; int ag = (ca / 256) % 256; int ab = (ca / 65536) % 256;
+  int br = cb % 256; int bgc = (cb / 256) % 256; int bb = (cb / 65536) % 256;
+  int r = ar + (br - ar) * t / 256;
+  int g = ag + (bgc - ag) * t / 256;
+  int b = ab + (bb - ab) * t / 256;
+  if (r < 0) { r = 0; } if (r > 255) { r = 255; }
+  if (g < 0) { g = 0; } if (g > 255) { g = 255; }
+  if (b < 0) { b = 0; } if (b > 255) { b = 255; }
+  return r + g * 256 + b * 65536;
+}
+
+                                                                        
+int gwb_grad_rect(struct Surf *s, struct GuiCtx *c, int i, int a) {
+  int mode = gui_cmd_fx[i * 8];
+  int dir = gui_cmd_fx[i * 8 + 1];
+  int c0 = gui_cmd_fx[i * 8 + 2];
+  int c1 = gui_cmd_fx[i * 8 + 3];
+  int c2 = gui_cmd_fx[i * 8 + 4];
+  int a0 = gui_cmd_fx[i * 8 + 5];
+  int a1 = gui_cmd_fx[i * 8 + 6];
+  int x0 = gui_cmd_x[i];
+  int y0 = gui_cmd_y[i];
+  int x1 = x0 + gui_cmd_w[i];
+  int y1 = y0 + gui_cmd_h[i];
+  int w = x1 - x0;
+  int h = y1 - y0;
+  int rr = 0;
+  int x = 0;
+  int y = 0;
+  int k = gui_cmd_kind[i];
+  if (a <= 0 || w <= 0 || h <= 0) { return 0; }
+  if (a0 == 0 && a1 == 0) { a0 = 255; a1 = 255; }
+  if (c->theme_radius > 0 && gwb_box_kind(k) == 1) {
+    rr = c->theme_radius;
+    if (rr > 8) { rr = 8; }
+    if (rr > w / 2) { rr = w / 2; }
+    if (rr > h / 2) { rr = h / 2; }
+  }
+  y = y0;
+  while (y < y1) {
+    x = x0;
+    while (x < x1) {
+      int t = 0;
+      int cov = 16;
+      int col = 0;
+      int al = 0;
+      if (rr > 0) { cov = gwb_fx_cov_rr(x0, y0, x1, y1, rr, x, y); }
+      if (cov > 0) {
+        if (mode == 3) {
+          int cx2 = x0 + x1;
+          int cy2 = y0 + y1;
+          int dx2 = 2 * x + 1 - cx2;
+          int dy2 = 2 * y + 1 - cy2;
+          int d2 = dx2 * dx2 + dy2 * dy2;
+          int rm2 = w * w + h * h;
+          t = d2 * 256 / rm2;
+        } else {
+          int dw = w - 1;
+          int dh = h - 1;
+          if (dw < 1) { dw = 1; }
+          if (dh < 1) { dh = 1; }
+          if (dir == 0) { t = (x - x0) * 256 / dw; }
+          else {
+            if (dir == 1) { t = (y - y0) * 256 / dh; }
+            else {
+              if (dir == 2) { t = ((x - x0) * 256 / dw + (y - y0) * 256 / dh) / 2; }
+              else { t = ((x1 - 1 - x) * 256 / dw + (y - y0) * 256 / dh) / 2; }
+            }
+          }
+        }
+        if (t < 0) { t = 0; } if (t > 256) { t = 256; }
+        if (mode == 2) {
+          if (t < 128) { col = gwb_fx_lerpcol(c0, c2, t * 2); }
+          else { col = gwb_fx_lerpcol(c2, c1, (t - 128) * 2); }
+        } else {
+          col = gwb_fx_lerpcol(c0, c1, t);
+        }
+        al = a0 + (a1 - a0) * t / 256;
+        al = al * a / 255 * cov / 16;
+        if (al > 0) { gwb_put(s, x, y, col, al); }
+      }
+      x = x + 1;
+    }
+    y = y + 1;
+  }
+  return 0;
+}
+
+                                    
+int gwb_rr_span(int x0, int y0, int x1, int y1, int r, int y, int *pl, int *pr) {
+  int dy = 0;
+  int sx = 0;
+  if (y < y0 || y >= y1 || x1 <= x0) { return 0; }
+  if (r < 0) { r = 0; }
+  if (r > (x1 - x0) / 2) { r = (x1 - x0) / 2; }
+  if (r > (y1 - y0) / 2) { r = (y1 - y0) / 2; }
+  if (y < y0 + r) { dy = y0 + r - y; }
+  if (y > y1 - 1 - r) { dy = y - (y1 - 1 - r); }
+  if (dy > 0) {
+    sx = gwb_isqrt(r * r - dy * dy);
+    *pl = x0 + r - sx;
+    *pr = x1 - r + sx;
+  } else {
+    *pl = x0; *pr = x1;
+  }
+  return 1;
+}
+
+                                          
+int gwb_shadow_band(struct Surf *s, int ox0, int oy0, int ox1, int oy1, int orad,
+                    int ix0, int iy0, int ix1, int iy1, int irad, int color, int al) {
+  int gx0 = 0; int gy0 = 0; int gx1 = 0; int gy1 = 0;
+  int y = 0;
+  int *br = 0;
+  int j = 0;
+  if (al <= 0 || ox1 <= ox0 || oy1 <= oy0) { return 0; }
+  gx0 = 0; gy0 = 0; gx1 = s->cw; gy1 = s->ch;
+  if (gwb_cln > 0) {
+    j = gwb_cln - 1;
+    gx0 = gwb_clx0[j]; gy0 = gwb_cly0[j]; gx1 = gwb_clx1[j]; gy1 = gwb_cly1[j];
+  }
+  br = GetStockObject(18);
+  y = oy0;
+  if (y < gy0) { y = gy0; }
+  while (y < oy1 && y < gy1) {
+    int ol = 0; int orr = 0;
+    if (gwb_rr_span(ox0, oy0, ox1, oy1, orad, y, &ol, &orr) == 1) {
+      int il = 0; int irr = 0;
+      int hin = 0;
+      if (ol < gx0) { ol = gx0; }
+      if (orr > gx1) { orr = gx1; }
+      hin = gwb_rr_span(ix0, iy0, ix1, iy1, irad, y, &il, &irr);
+      if (hin == 0) {
+        if (ol < orr) { gwb_rect_fill(s, ol, y, orr, y + 1, color, al, br); }
+      } else {
+        int a0 = ol; int a1 = orr;
+        if (il > a1) { il = a1; }
+        if (irr < a0) { irr = a0; }
+        if (il < a0) { il = a0; }
+        if (irr > a1) { irr = a1; }
+        if (ol < il) { gwb_rect_fill(s, ol, y, il, y + 1, color, al, br); }
+        if (irr < orr) { gwb_rect_fill(s, irr, y, orr, y + 1, color, al, br); }
+      }
+    }
+    y = y + 1;
+  }
+  return 0;
+}
+                                                             
+int gwb_soft_shadow(struct Surf *s, struct GuiCtx *c, int i, int a) {
+  int x0 = gui_cmd_x[i];
+  int y0 = gui_cmd_y[i];
+  int x1 = x0 + gui_cmd_w[i];
+  int y1 = y0 + gui_cmd_h[i];
+  int blur = c->fx_shadow_blur;
+  int dx = c->fx_shadow_dx;
+  int dy = c->fx_shadow_dy;
+  int spread = c->fx_shadow_spread;
+  int color = c->fx_shadow_color;
+  int strength = c->fx_shadow_strength;
+  int r = c->theme_radius;
+  int d = 0;
+  int al = 0;
+  int rr = 0;
+  int ri = 0;
+  int ex0 = 0; int ey0 = 0; int ex1 = 0; int ey1 = 0;
+  if (blur <= 0 || strength <= 0 || a <= 0) { return 0; }
+  if (blur > 24) { blur = 24; }
+  if (spread < 0) { spread = 0; } if (spread > 16) { spread = 16; }
+  if (r < 0) { r = 0; }
+  if (r > 8) { r = 8; }
+  if (r > (x1 - x0) / 2) { r = (x1 - x0) / 2; }
+  if (r > (y1 - y0) / 2) { r = (y1 - y0) / 2; }
+  ex0 = x0 - spread; ey0 = y0 - spread; ex1 = x1 + spread; ey1 = y1 + spread;
+                                     
+  al = strength * a / 255;
+  if (al > 255) { al = 255; }
+  rr = r + spread;
+  gwb_shadow_band(s, ex0 + dx, ey0 + dy, ex1 + dx, ey1 + dy, rr,
+                  x0, y0, x1, y1, r, color, al);
+  d = blur;
+  while (d > 0) {
+    al = strength * a / 255 * d / blur;
+    if (al > 255) { al = 255; }
+    rr = r + spread + d;
+    ri = r + spread + d - 1;
+    if (ri < 0) { ri = 0; }
+    gwb_shadow_band(s, ex0 - d + dx, ey0 - d + dy, ex1 + d + dx, ey1 + d + dy, rr,
+                    ex0 - d + 1 + dx, ey0 - d + 1 + dy, ex1 + d - 1 + dx, ey1 + d - 1 + dy,
+                    ri, color, al);
+    d = d - 1;
+  }
+  return 0;
+}
+                                           
+int gwb_blur_region(struct Surf *s, int x0, int y0, int x1, int y1, int r) {
+  int row[2048];
+  int col[2048];
+  char *px = s->bits;
+  int w = 0;
+  int h = 0;
+  int win = 0;
+  int x = 0;
+  int y = 0;
+  int i = 0;
+  int k = 0;
+  if (s->bits == 0 || r <= 0) { return 0; }
+  if (r > 24) { r = 24; }
+  if (x0 < 0) { x0 = 0; }
+  if (y0 < 0) { y0 = 0; }
+  if (x1 > s->cw) { x1 = s->cw; }
+  if (y1 > s->ch) { y1 = s->ch; }
+  w = x1 - x0; h = y1 - y0;
+  if (w <= 0 || h <= 0) { return 0; }
+  if (w > 2048) { w = 2048; x1 = x0 + w; }
+  if (h > 2048) { h = 2048; y1 = y0 + h; }
+  win = 2 * r + 1;
+       
+  y = y0;
+  while (y < y1) {
+    x = 0;
+    while (x < w) {
+      i = (y * s->bw + x0 + x) * 4;
+      row[x] = (px[i] % 256) + (px[i + 1] % 256) * 256 + (px[i + 2] % 256) * 65536;
+      x = x + 1;
+    }
+    {
+      int sb = 0; int sg = 0; int sr = 0;
+      k = -r;
+      while (k <= r) {
+        int xx = k;
+        int v = 0;
+        if (xx < 0) { xx = 0; }
+        if (xx >= w) { xx = w - 1; }
+        v = row[xx];
+        sb = sb + v % 256; sg = sg + (v / 256) % 256; sr = sr + (v / 65536) % 256;
+        k = k + 1;
+      }
+      x = 0;
+      while (x < w) {
+        int oi = x - r; int ni = x + r + 1; int vo = 0; int vn = 0;
+        i = (y * s->bw + x0 + x) * 4;
+        px[i] = sb / win; px[i + 1] = sg / win; px[i + 2] = sr / win;
+        if (oi < 0) { oi = 0; }
+        if (ni >= w) { ni = w - 1; }
+        vo = row[oi]; vn = row[ni];
+        sb = sb - vo % 256 + vn % 256;
+        sg = sg - (vo / 256) % 256 + (vn / 256) % 256;
+        sr = sr - (vo / 65536) % 256 + (vn / 65536) % 256;
+        x = x + 1;
+      }
+    }
+    y = y + 1;
+  }
+       
+  x = x0;
+  while (x < x1) {
+    y = 0;
+    while (y < h) {
+      i = ((y0 + y) * s->bw + x) * 4;
+      col[y] = (px[i] % 256) + (px[i + 1] % 256) * 256 + (px[i + 2] % 256) * 65536;
+      y = y + 1;
+    }
+    {
+      int sb = 0; int sg = 0; int sr = 0;
+      k = -r;
+      while (k <= r) {
+        int yy = k;
+        int v = 0;
+        if (yy < 0) { yy = 0; }
+        if (yy >= h) { yy = h - 1; }
+        v = col[yy];
+        sb = sb + v % 256; sg = sg + (v / 256) % 256; sr = sr + (v / 65536) % 256;
+        k = k + 1;
+      }
+      y = 0;
+      while (y < h) {
+        int oi = y - r; int ni = y + r + 1; int vo = 0; int vn = 0;
+        i = ((y0 + y) * s->bw + x) * 4;
+        px[i] = sb / win; px[i + 1] = sg / win; px[i + 2] = sr / win;
+        if (oi < 0) { oi = 0; }
+        if (ni >= h) { ni = h - 1; }
+        vo = col[oi]; vn = col[ni];
+        sb = sb - vo % 256 + vn % 256;
+        sg = sg - (vo / 256) % 256 + (vn / 256) % 256;
+        sr = sr - (vo / 65536) % 256 + (vn / 65536) % 256;
+        y = y + 1;
+      }
+    }
+    x = x + 1;
+  }
+  return 0;
+}
+
+                                        
+int gwb_xf_tx = 0;
+int gwb_xf_ty = 0;
+int gwb_xf_sx = 256;
+int gwb_xf_sy = 256;
+int gwb_xf_rot = 0;
+int gwb_xf_in = 0;
+
+                                         
+int gwb_norm_deg(int d) {
+  d = d % 360;
+  if (d < 0) { d = d + 360; }
+  return d;
+}
+int gwb_sin_q(int deg) {
+  int sign = 1;
+  int x = 0;
+  int x2 = 0;
+  int t3 = 0;
+  int t5 = 0;
+  int t7 = 0;
+  int s = 0;
+  deg = gwb_norm_deg(deg);
+  if (deg >= 180) { deg = deg - 180; sign = -1; }
+  if (deg > 90) { deg = 180 - deg; }
+  x = deg * 286;
+  x2 = (x * x) >> 14;
+  t3 = (x * x2) >> 14;
+  t5 = ((t3 >> 4) * (x2 >> 4)) >> 6;
+  t7 = ((t5 >> 4) * (x2 >> 4)) >> 6;
+  s = x - t3 / 6 + t5 / 120 - t7 / 5040;
+  return sign * s;
+}
+int gwb_cos_q(int deg) {
+  int x = 0;
+  int x2 = 0;
+  int t4 = 0;
+  int t6 = 0;
+  int s = 0;
+  deg = gwb_norm_deg(deg);
+  if (deg > 90 && deg < 270) { deg = deg; }
+  x = deg;
+  if (x > 180) { x = x - 180; }
+  if (x > 90) { x = 180 - x; }
+  {
+    int xx = x * 286;
+    int x2b = (xx * xx) >> 14;
+    int t4b = ((x2b >> 4) * (x2b >> 4)) >> 6;
+    int t6b = ((t4b >> 4) * (x2b >> 4)) >> 6;
+    s = 16384 - x2b / 2 + t4b / 24 - t6b / 720;
+    if (deg > 90 && deg < 270) { s = -s; }
+  }
+  return s;
+}
+
+                                                            
+int gwb_xform_run(struct Surf *s, struct GuiCtx *c, int *hf, int tier, int i, int j, struct Surf *lay) {
+  int bx0 = 0; int by0 = 0; int bx1 = 0; int by1 = 0;
+  int any = 0;
+  int k = 0;
+  int lx0 = 0; int ly0 = 0; int lx1 = 0; int ly1 = 0;
+  int cx4 = 0; int cy4 = 0;
+  int sinq = 0; int cosq = 0;
+  int X = 0; int Y = 0;
+  int cosl = 0; int sinl = 0;
+  char *mp = s->bits;
+  char *lp = lay->bits;
+  if (lay->bits == 0) { return 0; }
+  if (gwb_xf_in == 1) { return 0; }
+  if (gwb_xf_sx <= 0) { gwb_xf_sx = 256; }
+  if (gwb_xf_sy <= 0) { gwb_xf_sy = 256; }
+                                    
+  k = i + 1;
+  while (k < j) {
+    int fm = gui_cmd_fx[k * 8];
+    int kk = gui_cmd_kind[k];
+    if (kk < 20 && fm != 4 && fm != 5 && fm != 6 && fm != 7 && fm != 8) {
+      int ax0 = gui_cmd_x[k]; int ay0 = gui_cmd_y[k];
+      int ax1 = ax0 + gui_cmd_w[k]; int ay1 = ay0 + gui_cmd_h[k];
+      if (any == 0) { bx0 = ax0; by0 = ay0; bx1 = ax1; by1 = ay1; any = 1; }
+      else {
+        if (ax0 < bx0) { bx0 = ax0; }
+        if (ay0 < by0) { by0 = ay0; }
+        if (ax1 > bx1) { bx1 = ax1; }
+        if (ay1 > by1) { by1 = ay1; }
+      }
+    }
+    k = k + 1;
+  }
+  if (any == 0) { return 0; }
+  lx0 = gui_cmd_x[i]; ly0 = gui_cmd_y[i];
+  lx1 = lx0 + gui_cmd_w[i]; ly1 = ly0 + gui_cmd_h[i];
+  if (bx0 < lx0) { bx0 = lx0; }
+  if (by0 < ly0) { by0 = ly0; }
+  if (bx1 > lx1) { bx1 = lx1; }
+  if (by1 > ly1) { by1 = ly1; }
+  if (gwb_cln > 0) {
+    int q = gwb_cln - 1;
+    if (bx0 < gwb_clx0[q]) { bx0 = gwb_clx0[q]; }
+    if (by0 < gwb_cly0[q]) { by0 = gwb_cly0[q]; }
+    if (bx1 > gwb_clx1[q]) { bx1 = gwb_clx1[q]; }
+    if (by1 > gwb_cly1[q]) { by1 = gwb_cly1[q]; }
+  }
+  if (bx0 < 0) { bx0 = 0; }
+  if (by0 < 0) { by0 = 0; }
+  if (bx1 > s->cw) { bx1 = s->cw; }
+  if (by1 > s->ch) { by1 = s->ch; }
+  if (bx1 <= bx0 || by1 <= by0) { return 0; }
+  if (gwb_layer_fit(s, lay) == 0) { return 0; }
+  gwb_copy_to_layer(s, lay, bx0, by0, bx1, by1);
+                                      
+  {
+    int yy = by0;
+    while (yy < by1) {
+      int xx = bx0;
+      while (xx < bx1) {
+        lp[(yy * lay->bw + xx) * 4 + 3] = 0;
+        xx = xx + 1;
+      }
+      yy = yy + 1;
+    }
+  }
+  SaveDC(lay->dc);
+  k = 0;
+  while (k < gwb_cln) {
+    IntersectClipRect(lay->dc, gwb_clx0[k], gwb_cly0[k], gwb_clx1[k], gwb_cly1[k]);
+    k = k + 1;
+  }
+  IntersectClipRect(lay->dc, bx0, by0, bx1, by1);
+  lay->ft0 = s->ft0; lay->ft1 = s->ft1; lay->ft2 = s->ft2;
+  ui_font_use(lay->dc, hf);
+  SetBkMode(lay->dc, 1);
+  {
+    int cl_save = gwb_cln;
+    int a_save = gwb_layer_a;
+    int in_save = gwb_in_layer;
+    gwb_xf_in = 1;
+    gwb_in_layer = 1;
+    gwb_layer_a = 255;
+    gwb_render_range(lay, c, hf, tier, i + 1, j, lay);
+    gwb_in_layer = in_save;
+    gwb_layer_a = a_save;
+    gwb_cln = cl_save;
+    gwb_xf_in = 0;
+  }
+  RestoreDC(lay->dc, 0 - 1);
+                                       
+  {
+    int yy = by0;
+    while (yy < by1) {
+      int xx = bx0;
+      while (xx < bx1) {
+        int ip = (yy * s->bw + xx) * 4;
+        int il = (yy * lay->bw + xx) * 4;
+        if (lp[il] != mp[ip] || lp[il + 1] != mp[ip + 1] || lp[il + 2] != mp[ip + 2]) {
+          lp[il + 3] = 255;
+        } else {
+          lp[il + 3] = 0;
+        }
+        xx = xx + 1;
+      }
+      yy = yy + 1;
+    }
+  }
+  cx4 = 2 * (bx0 + bx1);
+  cy4 = 2 * (by0 + by1);
+  sinq = gwb_sin_q(gwb_xf_rot);
+  cosq = gwb_cos_q(gwb_xf_rot);
+                                               
+  {
+    int ox0 = 0; int oy0 = 0; int ox1 = 0; int oy1 = 0;
+    int corner = 0;
+    int minx = 0; int miny = 0; int maxx = 0; int maxy = 0;
+    while (corner < 4) {
+      int sx4 = 4 * bx0; int sy4 = 4 * by0;
+      if (corner == 1) { sx4 = 4 * bx1; }
+      if (corner == 2) { sy4 = 4 * by1; }
+      if (corner == 3) { sx4 = 4 * bx1; sy4 = 4 * by1; }
+      {
+        int vx = (sx4 - cx4) * gwb_xf_sx / 256;
+        int vy = (sy4 - cy4) * gwb_xf_sy / 256;
+        int tx4 = cx4 + (vx * cosq - vy * sinq) / 16384 + 4 * gwb_xf_tx;
+        int ty4 = cy4 + (vx * sinq + vy * cosq) / 16384 + 4 * gwb_xf_ty;
+        int px = tx4 / 4;
+        int py = ty4 / 4;
+        if (corner == 0) { minx = px; miny = py; maxx = px; maxy = py; }
+        else {
+          if (px < minx) { minx = px; }
+          if (py < miny) { miny = py; }
+          if (px > maxx) { maxx = px; }
+          if (py > maxy) { maxy = py; }
+        }
+      }
+      corner = corner + 1;
+    }
+    ox0 = minx; oy0 = miny; ox1 = maxx + 1; oy1 = maxy + 1;
+    if (ox0 < lx0) { ox0 = lx0; }
+    if (oy0 < ly0) { oy0 = ly0; }
+    if (ox1 > lx1) { ox1 = lx1; }
+    if (oy1 > ly1) { oy1 = ly1; }
+    if (gwb_cln > 0) {
+      int q = gwb_cln - 1;
+      if (ox0 < gwb_clx0[q]) { ox0 = gwb_clx0[q]; }
+      if (oy0 < gwb_cly0[q]) { oy0 = gwb_cly0[q]; }
+      if (ox1 > gwb_clx1[q]) { ox1 = gwb_clx1[q]; }
+      if (oy1 > gwb_cly1[q]) { oy1 = gwb_cly1[q]; }
+    }
+    if (ox0 < 0) { ox0 = 0; }
+    if (oy0 < 0) { oy0 = 0; }
+    if (ox1 > s->cw) { ox1 = s->cw; }
+    if (oy1 > s->ch) { oy1 = s->ch; }
+    Y = oy0;
+    while (Y < oy1) {
+      X = ox0;
+      while (X < ox1) {
+        int acc = 0; int accr = 0; int accg = 0; int accb = 0;
+        int si = 0;
+        while (si < 4) {
+          int ox4 = 4 * X + 2 * (si % 2) + 1;
+          int oy4 = 4 * Y + 2 * (si / 2) + 1;
+          int vx = ox4 - cx4 - 4 * gwb_xf_tx;
+          int vy = oy4 - cy4 - 4 * gwb_xf_ty;
+          int vxs = vx * 256 / gwb_xf_sx;
+          int vys = vy * 256 / gwb_xf_sy;
+          int sx4 = cx4 + (vxs * cosq + vys * sinq) / 16384;
+          int sy4 = cy4 + (-vxs * sinq + vys * cosq) / 16384;
+          if (sx4 >= 4 * bx0 && sx4 < 4 * bx1 && sy4 >= 4 * by0 && sy4 < 4 * by1) {
+            int il = ((sy4 / 4) * lay->bw + (sx4 / 4)) * 4;
+            if (lp[il + 3] != 0) {
+              acc = acc + 1;
+              accr = accr + lp[il + 2] % 256;
+              accg = accg + lp[il + 1] % 256;
+              accb = accb + lp[il] % 256;
+            }
+          }
+          si = si + 1;
+        }
+        if (acc > 0) {
+          int al = 255 * acc / 4;
+          int col = (accr / acc) + (accg / acc) * 256 + (accb / acc) * 65536;
+          gwb_put(s, X, Y, col, al);
+        }
+        X = X + 1;
+      }
+      Y = Y + 1;
+    }
+  }
+  return 0;
+}

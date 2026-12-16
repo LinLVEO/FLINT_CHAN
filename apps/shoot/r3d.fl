@@ -1,0 +1,1166 @@
+                                                                                                
+  
+                                                                      
+                                                             
+                                                             
+                                                                                                    
+  
+               
+                                      
+                                                 
+                                                                 
+                                                            
+include "math3.fl"
+
+struct Cam { double x; double y; double z; double yaw; double pitch; }
+
+int R3D_W = 480;
+int R3D_H = 270;
+double R3D_CX = 240.0;
+double R3D_CY = 135.0;
+double R3D_FOCAL = 240.0;
+
+                                                                        
+int g_tex[640192];                                                                           
+int g_texbase = 0;                                                                       
+int g_tier = 255;                                                                                
+int g_nomip = 0;
+int g_uoff = 0;                                                                 
+int g_voff = 0;
+int g_texmode = 0;                                      
+int g_fogr = 72; int g_fogg = 108; int g_fogb = 152;
+int g_fogamt = 0;                                                   
+int TU0 = 0; int TV0 = 0;
+int TU1 = 0; int TV1 = 0;
+int TU2 = 0; int TV2 = 0;
+
+                                                                               
+
+int r3d_sky(int y) {
+  int t = 0;
+  if (y < 0) { y = 0; }
+  if (y > 269) { y = 269; }
+  t = y * 255 / 269;
+  int r = 40 + t * 120 / 255;
+  int g = 70 + t * 140 / 255;
+  int b = 120 + t * 110 / 255;
+  return 0xFF000000 + (r << 16) + (g << 8) + b;
+}
+
+                                                                                           
+                                                                                            
+                                                                                              
+                                                                         
+int r3d_clear(int *fb, int *zb, int W, int H, double pitch) {
+  int y = 0;
+  int x = 0;
+  int i = 0;
+  int c = 0;
+  double hy = R3D_CY + R3D_FOCAL * m3_sin(pitch) / m3_cos(pitch);
+  while (y < H) {
+    if ((double)y > hy) { c = 0xFF345470; } else { c = r3d_sky(y); }
+    i = y * W;
+    x = 0;
+    while (x < W) {
+      fb[i] = c;
+      zb[i] = 0;
+      i = i + 1;
+      x = x + 1;
+    }
+    y = y + 1;
+  }
+  return H * W;
+}
+
+                                                                          
+
+                                                                                   
+int r3d_view_raw(struct Cam *c, double wx, double wy, double wz,
+                 double *ox, double *oy, double *oz) {
+  double dx = wx - c->x;
+  double dy = wy - c->y;
+  double dz = wz - c->z;
+  double cy = m3_cos(c->yaw);
+  double sy = m3_sin(c->yaw);
+  double cp = m3_cos(c->pitch);
+  double sp = m3_sin(c->pitch);
+  double x1 = dx * cy - dz * sy;
+  double z1 = dx * sy + dz * cy;
+  double y2 = dy * cp - z1 * sp;
+  double z2 = dy * sp + z1 * cp;
+  *ox = x1;
+  *oy = y2;
+  *oz = z2;
+  return 1;
+}
+
+                                                   
+int r3d_view(struct Cam *c, double wx, double wy, double wz,
+             double *ox, double *oy, double *oz) {
+  r3d_view_raw(c, wx, wy, wz, ox, oy, oz);
+  if (*oz < 0.50) { return 0; }
+  return 1;
+}
+
+                                
+int r3d_project(struct Cam *c, double wx, double wy, double wz,
+                int *sx, int *sy, int *iz) {
+  double cx = 0.0;
+  double cy = 0.0;
+  double cz = 0.0;
+  if (r3d_view(c, wx, wy, wz, &cx, &cy, &cz) == 0) { return 0; }
+  double px = cx * R3D_FOCAL / cz;
+  double py = cy * R3D_FOCAL / cz;
+                                                                                    
+                                                                                        
+  if (px > 3000.0) { px = 3000.0; }
+  if (px < -3000.0) { px = -3000.0; }
+  if (py > 3000.0) { py = 3000.0; }
+  if (py < -3000.0) { py = -3000.0; }
+  *sx = (int)(R3D_CX + px);
+  *sy = (int)(R3D_CY - py);
+  *iz = (int)(65536.0 / cz);
+  return 1;
+}
+
+                                                                          
+
+                                                              
+                                                                    
+int r3d_tri(int *fb, int *zb, int W, int H,
+            int ax, int ay, int ai,
+            int bx, int by, int bi,
+            int cx, int cy, int ci,
+            int color) {
+  int t = 0;
+  if (ay > by) { t = ax; ax = bx; bx = t; t = ay; ay = by; by = t; t = ai; ai = bi; bi = t; }
+  if (by > cy) { t = bx; bx = cx; cx = t; t = by; by = cy; cy = t; t = bi; bi = ci; ci = t; }
+  if (ay > by) { t = ax; ax = bx; bx = t; t = ay; ay = by; by = t; t = ai; ai = bi; bi = t; }
+
+  if (cy - ay <= 0) { return 0; }
+
+                                                                                             
+                                                                                            
+                                                                                              
+                                                                                                 
+                                                                                 
+
+  int ystart = ay;
+  if (ystart < 0) { ystart = 0; }
+  int yend = cy;
+  if (yend > H - 1) { yend = H - 1; }
+  if (ystart > yend) { return 0; }
+
+  int dy1 = by - ay;
+  int dy2 = cy - ay;
+  int dy3 = cy - by;
+
+  int dxl = 0;
+  int dil = 0;
+  int dxr = 0;
+  int dir = 0;
+  int xr = 0;
+  int ir = 0;
+  int xl = 0;
+  int il = 0;
+                                      
+  dxl = (int)(((int_64)(cx - ax) << 16) / dy2);
+  dil = (ci - ai) / dy2;
+
+                                                                                 
+                                                                                   
+                                                                                       
+  if (dy1 > 0) {
+    dxr = (int)(((int_64)(bx - ax) << 16) / dy1);
+    dir = (bi - ai) / dy1;
+    xr = (ax << 16) + dxr * (ystart - ay);
+    ir = ai + dir * (ystart - ay);
+  } else {
+    if (dy3 > 0) {
+      dxr = (int)(((int_64)(cx - bx) << 16) / dy3);
+      dir = (ci - bi) / dy3;
+    } else {
+      dxr = dxl;
+      dir = dil;
+    }
+    xr = (bx << 16) + dxr * (ystart - by);
+    ir = bi + dir * (ystart - by);
+  }
+
+  xl = (ax << 16) + dxl * (ystart - ay);
+  il = ai + dil * (ystart - ay);
+
+                                                                       
+  if (dy1 > 0 && dy3 > 0 && ystart > by) {
+    xr = (bx << 16) + (int)(((int_64)(cx - bx) << 16) / dy3) * (ystart - by);
+    ir = bi + ((ci - bi) / dy3) * (ystart - by);
+    dxr = (int)(((int_64)(cx - bx) << 16) / dy3);
+    dir = (ci - bi) / dy3;
+  }
+
+  int y = ystart;
+  int written = 0;
+  int x0 = 0;
+  int x1 = 0;
+  int l = 0;
+  int r = 0;
+  int izl = 0;
+  int izr = 0;
+  int iz = 0;
+  int diz = 0;
+  int idx = 0;
+  int x = 0;
+  while (y <= yend) {
+    if (y == by && dy3 > 0 && dy1 > 0) {
+      xr = bx << 16;
+      ir = bi;
+      dxr = (int)(((int_64)(cx - bx) << 16) / dy3);
+      dir = (ci - bi) / dy3;
+    }
+    l = xl;
+    r = xr;
+    izl = il;
+    izr = ir;
+    if (l > r) { t = l; l = r; r = t; t = izl; izl = izr; izr = t; }
+    x0 = l >> 16;
+    x1 = r >> 16;
+    if (x0 < 0) { x0 = 0; }
+    if (x1 > W - 1) { x1 = W - 1; }
+    if (x0 <= x1) {
+      iz = izl;
+      diz = 0;
+      if (x1 > x0) { diz = (izr - izl) / (x1 - x0); }
+      idx = y * W + x0;
+      x = x0;
+      while (x <= x1) {
+        if (iz > zb[idx]) {
+          zb[idx] = iz;
+          fb[idx] = color;
+          written = written + 1;
+        }
+        iz = iz + diz;
+        idx = idx + 1;
+        x = x + 1;
+      }
+    }
+    xl = xl + dxl;
+    xr = xr + dxr;
+    il = il + dil;
+    ir = ir + dir;
+    y = y + 1;
+  }
+  return written;
+}
+
+
+
+
+                                                                           
+                                                                                               
+                                                                                               
+                                                                                             
+                                                                                
+int r3d_tri_world(int *fb, int *zb, struct Cam *c,
+                  double ax, double ay, double az,
+                  double bx, double by, double bz,
+                  double gx, double gy, double gz, int color) {
+  double vx[4];
+  double vy[4];
+  double vz[4];
+  double ox[4];
+  double oy[4];
+  double oz[4];
+  int sx[4];
+  int sy[4];
+  int sz[4];
+  r3d_view_raw(c, ax, ay, az, &vx[0], &vy[0], &vz[0]);
+  r3d_view_raw(c, bx, by, bz, &vx[1], &vy[1], &vz[1]);
+  r3d_view_raw(c, gx, gy, gz, &vx[2], &vy[2], &vz[2]);
+  int n = 3;
+  int on = 0;
+  int i = 0;
+  while (i < n) {
+    int j = i + 1;
+    if (j == n) { j = 0; }
+    int ci = 0;
+    int cj = 0;
+    if (vz[i] >= 0.30) { ci = 1; }
+    if (vz[j] >= 0.30) { cj = 1; }
+    if (ci == 1) {
+      ox[on] = vx[i]; oy[on] = vy[i]; oz[on] = vz[i];
+      on = on + 1;
+    }
+    if (ci != cj) {
+      double t = (0.30 - vz[i]) / (vz[j] - vz[i]);
+      ox[on] = vx[i] + (vx[j] - vx[i]) * t;
+      oy[on] = vy[i] + (vy[j] - vy[i]) * t;
+      oz[on] = 0.30;
+      on = on + 1;
+    }
+    i = i + 1;
+  }
+  if (on < 3) { return 0; }
+  int k = 0;
+  while (k < on) {
+    double px = ox[k] * R3D_FOCAL / oz[k];
+    double py = oy[k] * R3D_FOCAL / oz[k];
+                                                                                          
+                                                                                               
+                                                                                     
+    if (px > 4000.0) { px = 4000.0; }
+    if (px < -4000.0) { px = -4000.0; }
+    if (py > 4000.0) { py = 4000.0; }
+    if (py < -4000.0) { py = -4000.0; }
+    sx[k] = (int)(R3D_CX + px);
+    sy[k] = (int)(R3D_CY - py);
+    sz[k] = (int)(65536.0 / oz[k]);
+    k = k + 1;
+  }
+  int w = 0;
+  w = w + r3d_tri(fb, zb, R3D_W, R3D_H, sx[0], sy[0], sz[0], sx[1], sy[1], sz[1], sx[2], sy[2], sz[2], color);
+  if (on == 4) {
+    w = w + r3d_tri(fb, zb, R3D_W, R3D_H, sx[0], sy[0], sz[0], sx[2], sy[2], sz[2], sx[3], sy[3], sz[3], color);
+  }
+  return w;
+}
+
+
+
+
+
+
+                                                                                   
+                                                                                       
+                                                                                          
+                                                                                       
+                                                                                        
+int r3d_tri_tex(int *fb, int *zb, int W, int H,
+                int ax, int ay, int ai,
+                int bx, int by, int bi,
+                int cx, int cy, int ci) {
+  int ua = TU0; int va = TV0;
+  int ub = TU1; int vb = TV1;
+  int uc = TU2; int vc = TV2;
+  int t = 0;
+  if (ay > by) { t = ax; ax = bx; bx = t; t = ay; ay = by; by = t; t = ai; ai = bi; bi = t;
+                 t = ua; ua = ub; ub = t; t = va; va = vb; vb = t; }
+  if (by > cy) { t = bx; bx = cx; cx = t; t = by; by = cy; cy = t; t = bi; bi = ci; ci = t;
+                 t = ub; ub = uc; uc = t; t = vb; vb = vc; vc = t; }
+  if (ay > by) { t = ax; ax = bx; bx = t; t = ay; ay = by; by = t; t = ai; ai = bi; bi = t;
+                 t = ua; ua = ub; ub = t; t = va; va = vb; vb = t; }
+
+  if (cy - ay <= 0) { return 0; }
+
+  int ystart = ay;
+  if (ystart < 0) { ystart = 0; }
+  int yend = cy;
+  if (yend > H - 1) { yend = H - 1; }
+  if (ystart > yend) { return 0; }
+
+  int dy1 = by - ay;
+  int dy2 = cy - ay;
+  int dy3 = cy - by;
+
+  int dxl = 0; int dil = 0; int dul = 0; int dvl = 0;
+  int dxr = 0; int dir = 0; int dur = 0; int dvr = 0;
+  int xl = 0; int il = 0; int ul = 0; int vl = 0;
+  int xr = 0; int ir = 0; int ur = 0; int vr = 0;
+
+  dxl = (int)(((int_64)(cx - ax) << 16) / dy2);
+  dil = (ci - ai) / dy2;
+  dul = (int)(((int_64)(uc - ua) << 16) / dy2);
+  dvl = (int)(((int_64)(vc - va) << 16) / dy2);
+
+  if (dy1 > 0) {
+    dxr = (int)(((int_64)(bx - ax) << 16) / dy1);
+    dir = (bi - ai) / dy1;
+    dur = (int)(((int_64)(ub - ua) << 16) / dy1);
+    dvr = (int)(((int_64)(vb - va) << 16) / dy1);
+    xr = (ax << 16) + dxr * (ystart - ay);
+    ir = ai + dir * (ystart - ay);
+    ur = (ua << 16) + dur * (ystart - ay);
+    vr = (va << 16) + dvr * (ystart - ay);
+  } else {
+    if (dy3 > 0) {
+      dxr = (int)(((int_64)(cx - bx) << 16) / dy3);
+      dir = (ci - bi) / dy3;
+      dur = (int)(((int_64)(uc - ub) << 16) / dy3);
+      dvr = (int)(((int_64)(vc - vb) << 16) / dy3);
+    } else {
+      dxr = dxl; dir = dil; dur = dul; dvr = dvl;
+    }
+    xr = (bx << 16) + dxr * (ystart - by);
+    ir = bi + dir * (ystart - by);
+    ur = (ub << 16) + dur * (ystart - by);
+    vr = (vb << 16) + dvr * (ystart - by);
+  }
+
+  xl = (ax << 16) + dxl * (ystart - ay);
+  il = ai + dil * (ystart - ay);
+  ul = (ua << 16) + dul * (ystart - ay);
+  vl = (va << 16) + dvl * (ystart - ay);
+
+  if (dy1 > 0 && dy3 > 0 && ystart > by) {
+    xr = (bx << 16) + (int)(((int_64)(cx - bx) << 16) / dy3) * (ystart - by);
+    ir = bi + ((ci - bi) / dy3) * (ystart - by);
+    ur = (ub << 16) + (int)(((int_64)(uc - ub) << 16) / dy3) * (ystart - by);
+    vr = (vb << 16) + (int)(((int_64)(vc - vb) << 16) / dy3) * (ystart - by);
+    dxr = (int)(((int_64)(cx - bx) << 16) / dy3);
+    dir = (ci - bi) / dy3;
+    dur = (int)(((int_64)(uc - ub) << 16) / dy3);
+    dvr = (int)(((int_64)(vc - vb) << 16) / dy3);
+  }
+
+  int y = ystart;
+  int written = 0;
+  int x0 = 0;
+  int x1 = 0;
+  int l = 0;
+  int r = 0;
+  int izl = 0;
+  int izr = 0;
+  int iz = 0;
+  int diz = 0;
+  int lu = 0;
+  int lv = 0;
+  int ru = 0;
+  int rv = 0;
+  int du = 0;
+  int dv = 0;
+  int uu = 0;
+  int vv = 0;
+  int idx = 0;
+  int x = 0;
+  int span = 0;
+  while (y <= yend) {
+    if (y == by && dy3 > 0 && dy1 > 0) {
+      xr = bx << 16;
+      ir = bi;
+      ur = ub << 16;
+      vr = vb << 16;
+      dxr = (int)(((int_64)(cx - bx) << 16) / dy3);
+      dir = (ci - bi) / dy3;
+      dur = (int)(((int_64)(uc - ub) << 16) / dy3);
+      dvr = (int)(((int_64)(vc - vb) << 16) / dy3);
+    }
+    l = xl; r = xr;
+    izl = il; izr = ir;
+    lu = ul; lv = vl;
+    ru = ur; rv = vr;
+    if (l > r) {
+      t = l; l = r; r = t;
+      t = izl; izl = izr; izr = t;
+      t = lu; lu = ru; ru = t;
+      t = lv; lv = rv; rv = t;
+    }
+    x0 = l >> 16;
+    x1 = r >> 16;
+    if (x0 < 0) { x0 = 0; }
+    if (x1 > W - 1) { x1 = W - 1; }
+    if (x0 <= x1) {
+      span = r - l;
+      iz = izl;
+      diz = 0;
+      du = 0;
+      dv = 0;
+      uu = lu;
+      vv = lv;
+      if (span > 0) {
+                                                                              
+        uu = lu + (int)(((int_64)(ru - lu) * ((x0 << 16) - l)) / span);
+        vv = lv + (int)(((int_64)(rv - lv) * ((x0 << 16) - l)) / span);
+        du = (int)(((int_64)(ru - lu)) / ((x1 - x0) + 1));
+        dv = (int)(((int_64)(rv - lv)) / ((x1 - x0) + 1));
+      }
+      idx = y * W + x0;
+      x = x0;
+      while (x <= x1) {
+        if (iz > zb[idx]) {
+          zb[idx] = iz;
+          int tc = g_tex[(g_texbase << 12) + ((((vv >> 16) & 63) << 6) + ((uu >> 16) & 63))];
+          if (g_fogamt > 0) {
+            int rr = (tc >> 16) & 255;
+            int gg = (tc >> 8) & 255;
+            int bb = tc & 255;
+            rr = rr + (((g_fogr - rr) * g_fogamt) >> 8);
+            gg = gg + (((g_fogg - gg) * g_fogamt) >> 8);
+            bb = bb + (((g_fogb - bb) * g_fogamt) >> 8);
+            tc = 0xFF000000 + (rr << 16) + (gg << 8) + bb;
+          }
+          fb[idx] = tc;
+          written = written + 1;
+        }
+        uu = uu + du;
+        vv = vv + dv;
+        iz = iz + diz;
+        idx = idx + 1;
+        x = x + 1;
+      }
+    }
+    xl = xl + dxl;
+    xr = xr + dxr;
+    il = il + dil;
+    ir = ir + dir;
+    ul = ul + dul;
+    ur = ur + dur;
+    vl = vl + dvl;
+    vr = vr + dvr;
+    y = y + 1;
+  }
+  return written;
+}
+
+                                                                                      
+                                                                                               
+                                                                                               
+                    
+int r3d_tri_world_tex(int *fb, int *zb, struct Cam *c,
+                      double ax, double ay, double az,
+                      double bx, double by, double bz,
+                      double gx, double gy, double gz, int base) {
+  double vx[4]; double vy[4]; double vz[4];
+  double wx[4]; double wz[4];
+  double ox[4]; double oy[4]; double oz[4];
+  int sx[4]; int sy[4]; int sz[4];
+  r3d_view_raw(c, ax, ay, az, &vx[0], &vy[0], &vz[0]);
+  r3d_view_raw(c, bx, by, bz, &vx[1], &vy[1], &vz[1]);
+  r3d_view_raw(c, gx, gy, gz, &vx[2], &vy[2], &vz[2]);
+  wx[0] = ax; wz[0] = az;
+  wx[1] = bx; wz[1] = bz;
+  wx[2] = gx; wz[2] = gz;
+  int n = 3;
+  int on = 0;
+  int i = 0;
+  while (i < n) {
+    int j = i + 1;
+    if (j == n) { j = 0; }
+    int ci = 0;
+    int cj = 0;
+    if (vz[i] >= 0.30) { ci = 1; }
+    if (vz[j] >= 0.30) { cj = 1; }
+    if (ci == 1) {
+      ox[on] = vx[i]; oy[on] = vy[i]; oz[on] = vz[i];
+      wx[on] = wx[i]; wz[on] = wz[i];
+      on = on + 1;
+    }
+    if (ci != cj) {
+      double t = (0.30 - vz[i]) / (vz[j] - vz[i]);
+      ox[on] = vx[i] + (vx[j] - vx[i]) * t;
+      oy[on] = vy[i] + (vy[j] - vy[i]) * t;
+      oz[on] = 0.30;
+      wx[on] = wx[i] + (wx[j] - wx[i]) * t;
+      wz[on] = wz[i] + (wz[j] - wz[i]) * t;
+      on = on + 1;
+    }
+    i = i + 1;
+  }
+  if (on < 3) { return 0; }
+  int k = 0;
+  while (k < on) {
+    double px = ox[k] * R3D_FOCAL / oz[k];
+    double py = oy[k] * R3D_FOCAL / oz[k];
+    if (px > 4000.0) { px = 4000.0; }
+    if (px < -4000.0) { px = -4000.0; }
+    if (py > 4000.0) { py = 4000.0; }
+    if (py < -4000.0) { py = -4000.0; }
+    sx[k] = (int)(R3D_CX + px);
+    sy[k] = (int)(R3D_CY - py);
+    sz[k] = (int)(65536.0 / oz[k]);
+    k = k + 1;
+  }
+  g_texbase = base;
+  UW0 = (int)((wx[0] - c->x) * 32.0) * sz[0]; VW0 = (int)((wz[0] - c->z) * 32.0) * sz[0];
+  UW1 = (int)((wx[1] - c->x) * 32.0) * sz[1]; VW1 = (int)((wz[1] - c->z) * 32.0) * sz[1];
+  UW2 = (int)((wx[2] - c->x) * 32.0) * sz[2]; VW2 = (int)((wz[2] - c->z) * 32.0) * sz[2];
+  int w = r3d_tri_tex2(fb, zb, R3D_W, R3D_H, sx[0], sy[0], sz[0], sx[1], sy[1], sz[1], sx[2], sy[2], sz[2]);
+  if (on == 4) {
+    UW0 = (int)((wx[0] - c->x) * 32.0) * sz[0]; VW0 = (int)((wz[0] - c->z) * 32.0) * sz[0];
+    UW1 = (int)((wx[2] - c->x) * 32.0) * sz[2]; VW1 = (int)((wz[2] - c->z) * 32.0) * sz[2];
+    UW2 = (int)((wx[3] - c->x) * 32.0) * sz[3]; VW2 = (int)((wz[3] - c->z) * 32.0) * sz[3];
+    w = w + r3d_tri_tex2(fb, zb, R3D_W, R3D_H, sx[0], sy[0], sz[0], sx[2], sy[2], sz[2], sx[3], sy[3], sz[3]);
+  }
+  return w;
+}
+
+
+
+                                                                                                       
+                                                                                               
+                                                                                               
+                                                                                               
+                         
+int UW0 = 0; int VW0 = 0;
+int UW1 = 0; int VW1 = 0;
+int UW2 = 0; int VW2 = 0;
+
+int r3d_tri_tex2(int *fb, int *zb, int W, int H,
+                 int ax, int ay, int ai,
+                 int bx, int by, int bi,
+                 int cx, int cy, int ci) {
+  int ua = UW0; int va = VW0;
+  int ub = UW1; int vb = VW1;
+  int uc = UW2; int vc = VW2;
+  int t = 0;
+  if (ay > by) { t = ax; ax = bx; bx = t; t = ay; ay = by; by = t; t = ai; ai = bi; bi = t;
+                 t = ua; ua = ub; ub = t; t = va; va = vb; vb = t; }
+  if (by > cy) { t = bx; bx = cx; cx = t; t = by; by = cy; cy = t; t = bi; bi = ci; ci = t;
+                 t = ub; ub = uc; uc = t; t = vb; vb = vc; vc = t; }
+  if (ay > by) { t = ax; ax = bx; bx = t; t = ay; ay = by; by = t; t = ai; ai = bi; bi = t;
+                 t = ua; ua = ub; ub = t; t = va; va = vb; vb = t; }
+
+  if (cy - ay <= 0) { return 0; }
+  int ystart = ay;
+  if (ystart < 0) { ystart = 0; }
+  int yend = cy;
+  if (yend > H - 1) { yend = H - 1; }
+  if (ystart > yend) { return 0; }
+
+  int dy1 = by - ay;
+  int dy2 = cy - ay;
+  int dy3 = cy - by;
+
+  int dxl = 0; int dil = 0; int dul = 0; int dvl = 0;
+  int dxr = 0; int dir = 0; int dur = 0; int dvr = 0;
+  int xl = 0; int il = 0; int ul = 0; int vl = 0;
+  int xr = 0; int ir = 0; int ur = 0; int vr = 0;
+
+  dxl = (int)(((int_64)(cx - ax) << 16) / dy2);
+  dil = (ci - ai) / dy2;
+  dul = (int)(((int_64)(uc - ua)) / dy2);
+  dvl = (int)(((int_64)(vc - va)) / dy2);
+
+  if (dy1 > 0) {
+    dxr = (int)(((int_64)(bx - ax) << 16) / dy1);
+    dir = (bi - ai) / dy1;
+    dur = (int)(((int_64)(ub - ua)) / dy1);
+    dvr = (int)(((int_64)(vb - va)) / dy1);
+    xr = (ax << 16) + dxr * (ystart - ay);
+    ir = ai + dir * (ystart - ay);
+    ur = ua + dur * (ystart - ay);
+    vr = va + dvr * (ystart - ay);
+  } else {
+    if (dy3 > 0) {
+      dxr = (int)(((int_64)(cx - bx) << 16) / dy3);
+      dir = (ci - bi) / dy3;
+      dur = (int)(((int_64)(uc - ub)) / dy3);
+      dvr = (int)(((int_64)(vc - vb)) / dy3);
+    } else {
+      dxr = dxl; dir = dil; dur = dul; dvr = dvl;
+    }
+    xr = (bx << 16) + dxr * (ystart - by);
+    ir = bi + dir * (ystart - by);
+    ur = ub + dur * (ystart - by);
+    vr = vb + dvr * (ystart - by);
+  }
+
+  xl = (ax << 16) + dxl * (ystart - ay);
+  il = ai + dil * (ystart - ay);
+  ul = ua + dul * (ystart - ay);
+  vl = va + dvl * (ystart - ay);
+
+  if (dy1 > 0 && dy3 > 0 && ystart > by) {
+    xr = (bx << 16) + (int)(((int_64)(cx - bx) << 16) / dy3) * (ystart - by);
+    ir = bi + ((ci - bi) / dy3) * (ystart - by);
+    ur = ub + (int)(((int_64)(uc - ub)) / dy3) * (ystart - by);
+    vr = vb + (int)(((int_64)(vc - vb)) / dy3) * (ystart - by);
+    dxr = (int)(((int_64)(cx - bx) << 16) / dy3);
+    dir = (ci - bi) / dy3;
+    dur = (int)(((int_64)(uc - ub)) / dy3);
+    dvr = (int)(((int_64)(vc - vb)) / dy3);
+  }
+
+  int y = ystart;
+  int written = 0;
+  int x0 = 0;
+  int x1 = 0;
+  int l = 0;
+  int r = 0;
+  int izl = 0;
+  int izr = 0;
+  int iz = 0;
+  int diz = 0;
+  int lu = 0;
+  int lv = 0;
+  int ru = 0;
+  int rv = 0;
+  int du = 0;
+  int dv = 0;
+  int uu = 0;
+  int vv = 0;
+  int idx = 0;
+  int x = 0;
+  int span = 0;
+  int n = 0;
+  int tx = 0;
+  int ty = 0;
+  int tc = 0;
+  int rr = 0;
+  int gg = 0;
+  int bb = 0;
+  while (y <= yend) {
+    if (y == by && dy3 > 0 && dy1 > 0) {
+      xr = bx << 16;
+      ir = bi;
+      ur = ub;
+      vr = vb;
+      dxr = (int)(((int_64)(cx - bx) << 16) / dy3);
+      dir = (ci - bi) / dy3;
+      dur = (int)(((int_64)(uc - ub)) / dy3);
+      dvr = (int)(((int_64)(vc - vb)) / dy3);
+    }
+    l = xl; r = xr;
+    izl = il; izr = ir;
+    lu = ul; lv = vl;
+    ru = ur; rv = vr;
+    if (l > r) {
+      t = l; l = r; r = t;
+      t = izl; izl = izr; izr = t;
+      t = lu; lu = ru; ru = t;
+      t = lv; lv = rv; rv = t;
+    }
+    x0 = l >> 16;
+    x1 = r >> 16;
+    if (x0 < 0) { x0 = 0; }
+    if (x1 > W - 1) { x1 = W - 1; }
+    if (x0 <= x1) {
+      span = r - l;
+      iz = izl;
+      diz = 0;
+      du = 0;
+      dv = 0;
+      uu = lu;
+      vv = lv;
+      n = x1 - x0 + 1;
+      if (span > 0) {
+        if (x0 > (l >> 16)) {
+          int dxp = x0 - (l >> 16);
+          uu = lu + (int)(((int_64)(ru - lu)) * dxp / ((r >> 16) - (l >> 16)));
+          vv = lv + (int)(((int_64)(rv - lv)) * dxp / ((r >> 16) - (l >> 16)));
+          iz = izl + (izr - izl) * dxp / ((r >> 16) - (l >> 16));
+        }
+        du = (int)(((int_64)(ru - lu)) / n);
+        dv = (int)(((int_64)(rv - lv)) / n);
+        diz = (izr - izl) / n;
+      }
+      int rfog = 0;
+      if (izl > 1) {
+        int zd = 65536 / izl;
+                                                                                        
+                                                                                                
+                                                                    
+        if (zd > 25) {
+          rfog = (zd - 25) * 300 / 200;
+          if (rfog > 255) { rfog = 255; }
+        }
+      }
+      int fogr = g_fogr; int fogg = g_fogg; int fogb = g_fogb;
+      if (rfog > 0) {
+        fogr = (rfog * g_fogr) / 255;
+        fogg = (rfog * g_fogg) / 255;
+        fogb = (rfog * g_fogb) / 255;
+      }
+      int keep = (256 - rfog) * g_tier >> 8;
+      if (keep < 0) { keep = 0; }
+                                                                               
+                                                                                
+      int lod = 0;
+      int ad = du; if (g_nomip == 1) { ad = 0; }
+      if (ad < 0) { ad = 0 - ad; }
+      int bd = dv;
+      if (bd < 0) { bd = 0 - bd; }
+      if (bd > ad) { ad = bd; }
+      ad = ad >> 16;
+      while (ad > 1 && lod < 5) { ad = ad >> 1; lod = lod + 1; }
+      int tmask = (256 >> lod) - 1;
+      int tshift = 8 - lod;
+      int toff = 0;
+      if (lod == 1) { toff = 65536; }
+      if (lod == 2) { toff = 81920; }
+      if (lod == 3) { toff = 86016; }
+      if (lod == 4) { toff = 87040; }
+      if (lod == 5) { toff = 87296; }
+      int abase = g_texbase * 87360 + toff;
+      int nbase = 611520 + g_texbase * 4096;
+      idx = y * W + x0;
+      x = x0;
+      while (x <= x1) {
+        if (iz > zb[idx]) {
+          zb[idx] = iz;
+          int ux = 0;
+          int vy = 0;
+          if (iz > 0) {
+            ux = (uu / iz) + g_uoff;
+            vy = (vv / iz) + g_voff;
+          }
+          tc = g_tex[abase + ((vy & tmask) << tshift) + (ux & tmask)];
+                                                                   
+          int lift = 205;
+          if (lod == 0) {
+            int nc = g_tex[nbase + ((vy & 63) << 6) + (ux & 63)];
+            int ndl = ((((nc >> 16) & 255) - 128) * 51 + (((nc >> 8) & 255) - 128) * 51 + ((nc & 255) - 128) * 102) >> 7;
+            if (ndl < 0) { ndl = 0; }
+            lift = 150 + ((ndl * 105) >> 8);
+            if (lift > 255) { lift = 255; }
+          }
+          rr = (((tc >> 16) & 255) * lift >> 8) * keep >> 8;
+          gg = (((tc >> 8) & 255) * lift >> 8) * keep >> 8;
+          bb = ((tc & 255) * lift >> 8) * keep >> 8;
+          if (rfog > 0) {
+            rr = rr + fogr;
+            gg = gg + fogg;
+            bb = bb + fogb;
+          }
+          fb[idx] = 0xFF000000 + (rr << 16) + (gg << 8) + bb;
+          written = written + 1;
+        }
+        uu = uu + du;
+        vv = vv + dv;
+        iz = iz + diz;
+        idx = idx + 1;
+        x = x + 1;
+      }
+    }
+    xl = xl + dxl;
+    xr = xr + dxr;
+    il = il + dil;
+    ir = ir + dir;
+    ul = ul + dul;
+    ur = ur + dur;
+    vl = vl + dvl;
+    vr = vr + dvr;
+    y = y + 1;
+  }
+  return written;
+}
+
+
+                                                                                                       
+                                                                                                     
+                                                                                                     
+                                                                                                   
+                                                                                       
+int g_itex[1048576];                                          
+int IR_LIGHT = 255;                                                        
+int IR_ALPHA = 1;                                                                       
+int IR_U0 = 0; int IR_V0 = 0;
+int IR_U1 = 0; int IR_V1 = 0;
+int IR_U2 = 0; int IR_V2 = 0;
+
+int r3d_tri_world_uv(int *fb, int *zb, struct Cam *c,
+                     double ax, double ay, double az, int ua, int va,
+                     double bx, double by, double bz, int ub, int vb,
+                     double gx, double gy, double gz, int uc, int vc) {
+  double vx[6]; double vy[6]; double vz[6];
+  double ox[6]; double oy[6]; double oz[6];
+  int sx[6]; int sy[6]; int sz[6];
+  int mu[6]; int mv[6];
+  r3d_view_raw(c, ax, ay, az, &vx[0], &vy[0], &vz[0]);
+  r3d_view_raw(c, bx, by, bz, &vx[1], &vy[1], &vz[1]);
+  r3d_view_raw(c, gx, gy, gz, &vx[2], &vy[2], &vz[2]);
+  mu[0] = ua; mv[0] = va;
+  mu[1] = ub; mv[1] = vb;
+  mu[2] = uc; mv[2] = vc;
+  int n = 3;
+  int on = 0;
+  int i = 0;
+  while (i < n) {
+    int j = i + 1;
+    if (j == n) { j = 0; }
+    int ci = 0;
+    int cj = 0;
+    if (vz[i] >= 0.30) { ci = 1; }
+    if (vz[j] >= 0.30) { cj = 1; }
+    if (ci == 1) {
+      ox[on] = vx[i]; oy[on] = vy[i]; oz[on] = vz[i];
+      mu[on] = mu[i]; mv[on] = mv[i];
+      on = on + 1;
+    }
+    if (ci != cj) {
+      double t = (0.30 - vz[i]) / (vz[j] - vz[i]);
+      ox[on] = vx[i] + (vx[j] - vx[i]) * t;
+      oy[on] = vy[i] + (vy[j] - vy[i]) * t;
+      oz[on] = 0.30;
+      mu[on] = mu[i] + (int)((mu[j] - mu[i]) * t);
+      mv[on] = mv[i] + (int)((mv[j] - mv[i]) * t);
+      on = on + 1;
+    }
+    i = i + 1;
+  }
+  if (on < 3) { return 0; }
+  int k = 0;
+  while (k < on) {
+    double px = ox[k] * R3D_FOCAL / oz[k];
+    double py = oy[k] * R3D_FOCAL / oz[k];
+    if (px > 4000.0) { px = 4000.0; }
+    if (px < -4000.0) { px = -4000.0; }
+    if (py > 4000.0) { py = 4000.0; }
+    if (py < -4000.0) { py = -4000.0; }
+    sx[k] = (int)(R3D_CX + px);
+    sy[k] = (int)(R3D_CY - py);
+    sz[k] = (int)(65536.0 / oz[k]);
+    if (sz[k] > 218000) { sz[k] = 218000; }
+    k = k + 1;
+  }
+  int w = 0;
+  IR_U0 = mu[0] << 8; IR_V0 = mv[0] << 8;
+  IR_U1 = mu[1] << 8; IR_V1 = mv[1] << 8;
+  IR_U2 = mu[2] << 8; IR_V2 = mv[2] << 8;
+  w = r3d_tri_atlas(fb, zb, R3D_W, R3D_H, sx[0], sy[0], sz[0], sx[1], sy[1], sz[1], sx[2], sy[2], sz[2]);
+  if (on == 4) {
+    IR_U0 = mu[0] << 8; IR_V0 = mv[0] << 8;
+    IR_U1 = mu[2] << 8; IR_V1 = mv[2] << 8;
+    IR_U2 = mu[3] << 8; IR_V2 = mv[3] << 8;
+    w = w + r3d_tri_atlas(fb, zb, R3D_W, R3D_H, sx[0], sy[0], sz[0], sx[2], sy[2], sz[2], sx[3], sy[3], sz[3]);
+  }
+  return w;
+}
+
+
+                                                                                                     
+                                                                                                      
+                                                                                                    
+                                                                                                   
+                                                                    
+int r3d_tri_atlas(int *fb, int *zb, int W, int H,
+                  int ax, int ay, int ai,
+                  int bx, int by, int bi,
+                  int cx, int cy, int ci) {
+  if (cy - ay <= 2) {
+    int top = ay;
+    if (cy > ay) { top = cy; }
+    if (by > top) { top = by; }
+    int bot = ay;
+    if (cy < bot) { bot = cy; }
+    if (by < bot) { bot = by; }
+    if (top - bot <= 2) {
+      int zm = (ai + bi + ci) / 3;
+      int um = (IR_U0 + IR_U1 + IR_U2) / 3;
+      int vm = (IR_V0 + IR_V1 + IR_V2) / 3;
+      int x0 = ax; int x1 = ax;
+      if (bx < x0) { x0 = bx; }
+      if (cx < x0) { x0 = cx; }
+      if (bx > x1) { x1 = bx; }
+      if (cx > x1) { x1 = cx; }
+      int y0 = bot; if (y0 < 0) { y0 = 0; }
+      int y1 = top; if (y1 > H - 1) { y1 = H - 1; }
+      if (x0 < 0) { x0 = 0; }
+      if (x1 > W - 1) { x1 = W - 1; }
+      int written2 = 0;
+      if (x0 <= x1 && y0 <= y1 && zm > 0) {
+        int ux2 = um >> 8;
+        int vy2 = vm >> 8;
+        int tc2 = g_itex[((vy2 & 1023) << 10) + (ux2 & 1023)];
+        if (IR_ALPHA == 0 || (tc2 >> 24) > 63) {
+          int l2 = IR_LIGHT;
+          int rr2 = (((tc2 >> 16) & 255) * l2) >> 8;
+          if (rr2 > 255) { rr2 = 255; }
+          int gg2 = (((tc2 >> 8) & 255) * l2) >> 8;
+          if (gg2 > 255) { gg2 = 255; }
+          int bb2 = ((tc2 & 255) * l2) >> 8;
+          if (bb2 > 255) { bb2 = 255; }
+          int col2 = 0xFF000000 + (rr2 << 16) + (gg2 << 8) + bb2;
+          int yy = y0;
+          while (yy <= y1) {
+            int xx = x0;
+            int id2 = yy * W + x0;
+            while (xx <= x1) {
+              if (zm > zb[id2]) {
+                zb[id2] = zm;
+                fb[id2] = col2;
+                written2 = written2 + 1;
+              }
+              id2 = id2 + 1;
+              xx = xx + 1;
+            }
+            yy = yy + 1;
+          }
+        }
+      }
+      return written2;
+    }
+  }
+  int ua = IR_U0; int va = IR_V0;
+  int ub = IR_U1; int vb = IR_V1;
+  int uc = IR_U2; int vc = IR_V2;
+  int t = 0;
+  if (ay > by) { t = ax; ax = bx; bx = t; t = ay; ay = by; by = t; t = ai; ai = bi; bi = t;
+                 t = ua; ua = ub; ub = t; t = va; va = vb; vb = t; }
+  if (by > cy) { t = bx; bx = cx; cx = t; t = by; by = cy; cy = t; t = bi; bi = ci; ci = t;
+                 t = ub; ub = uc; uc = t; t = vb; vb = vc; vc = t; }
+  if (ay > by) { t = ax; ax = bx; bx = t; t = ay; ay = by; by = t; t = ai; ai = bi; bi = t;
+                 t = ua; ua = ub; ub = t; t = va; va = vb; vb = t; }
+
+  if (cy - ay <= 0) { return 0; }
+  int ystart = ay;
+  if (ystart < 0) { ystart = 0; }
+  int yend = cy;
+  if (yend > H - 1) { yend = H - 1; }
+  if (ystart > yend) { return 0; }
+
+  int dy1 = by - ay;
+  int dy2 = cy - ay;
+  int dy3 = cy - by;
+
+  int dxl = 0; int dil = 0; int dul = 0; int dvl = 0;
+  int dxr = 0; int dir = 0; int dur = 0; int dvr = 0;
+  int xl = 0; int il = 0; int ul = 0; int vl = 0;
+  int xr = 0; int ir = 0; int ur = 0; int vr = 0;
+
+  dxl = (int)(((int_64)(cx - ax) << 16) / dy2);
+  dil = (ci - ai) / dy2;
+  dul = (int)(((int_64)(uc - ua)) / dy2);
+  dvl = (int)(((int_64)(vc - va)) / dy2);
+
+  if (dy1 > 0) {
+    dxr = (int)(((int_64)(bx - ax) << 16) / dy1);
+    dir = (bi - ai) / dy1;
+    dur = (int)(((int_64)(ub - ua)) / dy1);
+    dvr = (int)(((int_64)(vb - va)) / dy1);
+    xr = (ax << 16) + dxr * (ystart - ay);
+    ir = ai + dir * (ystart - ay);
+    ur = ua + dur * (ystart - ay);
+    vr = va + dvr * (ystart - ay);
+  } else {
+    if (dy3 > 0) {
+      dxr = (int)(((int_64)(cx - bx) << 16) / dy3);
+      dir = (ci - bi) / dy3;
+      dur = (int)(((int_64)(uc - ub)) / dy3);
+      dvr = (int)(((int_64)(vc - vb)) / dy3);
+    } else {
+      dxr = dxl; dir = dil; dur = dul; dvr = dvl;
+    }
+    xr = (bx << 16) + dxr * (ystart - by);
+    ir = bi + dir * (ystart - by);
+    ur = ub + dur * (ystart - by);
+    vr = vb + dvr * (ystart - by);
+  }
+
+  xl = (ax << 16) + dxl * (ystart - ay);
+  il = ai + dil * (ystart - ay);
+  ul = ua + dul * (ystart - ay);
+  vl = va + dvl * (ystart - ay);
+
+  if (dy1 > 0 && dy3 > 0 && ystart > by) {
+    xr = (bx << 16) + (int)(((int_64)(cx - bx) << 16) / dy3) * (ystart - by);
+    ir = bi + ((ci - bi) / dy3) * (ystart - by);
+    ur = ub + (int)(((int_64)(uc - ub)) / dy3) * (ystart - by);
+    vr = vb + (int)(((int_64)(vc - vb)) / dy3) * (ystart - by);
+    dxr = (int)(((int_64)(cx - bx) << 16) / dy3);
+    dir = (ci - bi) / dy3;
+    dur = (int)(((int_64)(uc - ub)) / dy3);
+    dvr = (int)(((int_64)(vc - vb)) / dy3);
+  }
+
+  int y = ystart;
+  int written = 0;
+  int x0 = 0;
+  int x1 = 0;
+  int l = 0;
+  int r = 0;
+  int izl = 0;
+  int izr = 0;
+  int iz = 0;
+  int diz = 0;
+  int lu = 0;
+  int lv = 0;
+  int ru = 0;
+  int rv = 0;
+  int du = 0;
+  int dv = 0;
+  int uu = 0;
+  int vv = 0;
+  int idx = 0;
+  int x = 0;
+  int span = 0;
+  int n = 0;
+  int tc = 0;
+  int rr = 0;
+  int gg = 0;
+  int bb = 0;
+  while (y <= yend) {
+    if (y == by && dy3 > 0 && dy1 > 0) {
+      xr = bx << 16;
+      ir = bi;
+      ur = ub;
+      vr = vb;
+      dxr = (int)(((int_64)(cx - bx) << 16) / dy3);
+      dir = (ci - bi) / dy3;
+      dur = (int)(((int_64)(uc - ub)) / dy3);
+      dvr = (int)(((int_64)(vc - vb)) / dy3);
+    }
+    l = xl; r = xr;
+    izl = il; izr = ir;
+    lu = ul; lv = vl;
+    ru = ur; rv = vr;
+    if (l > r) {
+      t = l; l = r; r = t;
+      t = izl; izl = izr; izr = t;
+      t = lu; lu = ru; ru = t;
+      t = lv; lv = rv; rv = t;
+    }
+    x0 = l >> 16;
+    x1 = r >> 16;
+    if (x0 < 0) { x0 = 0; }
+    if (x1 > W - 1) { x1 = W - 1; }
+    if (x0 <= x1) {
+      span = r - l;
+      iz = izl;
+      diz = 0;
+      du = 0;
+      dv = 0;
+      uu = lu;
+      vv = lv;
+      n = x1 - x0 + 1;
+      if (span > 0) {
+        if (x0 > (l >> 16)) {
+          int dxp = x0 - (l >> 16);
+          uu = lu + (int)(((int_64)(ru - lu)) * dxp / ((r >> 16) - (l >> 16)));
+          vv = lv + (int)(((int_64)(rv - lv)) * dxp / ((r >> 16) - (l >> 16)));
+          iz = izl + (izr - izl) * dxp / ((r >> 16) - (l >> 16));
+        }
+        du = (int)(((int_64)(ru - lu)) / n);
+        dv = (int)(((int_64)(rv - lv)) / n);
+        diz = (izr - izl) / n;
+      }
+      idx = y * W + x0;
+      x = x0;
+      while (x <= x1) {
+        if (iz > zb[idx]) {
+                                                                                                      
+                                                                                                  
+          int ux = uu >> 8;
+          int vz2 = vv >> 8;
+          tc = g_itex[((vz2 & 1023) << 10) + (ux & 1023)];
+                                                                                               
+          if (IR_ALPHA == 0 || (tc >> 24) > 63) {
+            zb[idx] = iz;
+            int lift = IR_LIGHT;
+            rr = (((tc >> 16) & 255) * lift) >> 8;
+            if (rr > 255) { rr = 255; }
+            gg = (((tc >> 8) & 255) * lift) >> 8;
+            if (gg > 255) { gg = 255; }
+            bb = ((tc & 255) * lift) >> 8;
+            if (bb > 255) { bb = 255; }
+            fb[idx] = 0xFF000000 + (rr << 16) + (gg << 8) + bb;
+            written = written + 1;
+          }
+        }
+        uu = uu + du;
+        vv = vv + dv;
+        iz = iz + diz;
+        idx = idx + 1;
+        x = x + 1;
+      }
+    }
+    xl = xl + dxl;
+    xr = xr + dxr;
+    il = il + dil;
+    ir = ir + dir;
+    ul = ul + dul;
+    ur = ur + dur;
+    vl = vl + dvl;
+    vr = vr + dvr;
+    y = y + 1;
+  }
+  return written;
+}

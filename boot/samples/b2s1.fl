@@ -1,4 +1,4 @@
-// b2s1.fl — B2s：boot 编译标准库第二批 fmt/math（差分样本：boot 与真 flint 必须同为 42）
+                                                                   
 include "../../lib/fmt_lib.fl"
 include "../../lib/math_lib.fl"
 include "../../lib/str_lib.fl"

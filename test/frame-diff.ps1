@@ -1,13 +1,13 @@
-﻿# frame-diff.ps1 — frame size diff probe: compile the same sample with real flint and boot,
-# then read main's `sub rsp,N` from the entry point via objdump.
-# Usage: pwsh -File frame-diff.ps1 -Src <path.fl> [-Quiet]
+﻿                                                                                           
+                                                                
+                                                          
 param(
   [Parameter(Mandatory=$true)][string]$Src,
   [switch]$Quiet
 )
 
 $ErrorActionPreference = 'Stop'
-# 练习副本改动：原先写死 E:\FLINT\... → 会去跑原件的编译器。改成按本脚本位置推导，副本自包含。
+                                                        
 $here    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root    = Split-Path -Parent $here
 $flint   = Join-Path $root 'hlc.exe'

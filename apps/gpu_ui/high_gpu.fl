@@ -1,0 +1,757 @@
+include "../replicas/common.fl"
+include "../../lib/flgui_gpu_native.fl"
+
+int g_kb[128];
+
+char *kb_title(int id) {
+  if (id == 0) { return "Audit onboarding flow"; }
+  if (id == 1) { return "Empty states refresh"; }
+  if (id == 2) { return "Pricing page copy"; }
+  if (id == 3) { return "Build command palette"; }
+  if (id == 4) { return "Sync drag animations"; }
+  if (id == 5) { return "Fix board empty crash"; }
+  if (id == 6) { return "Polish login card"; }
+  if (id == 7) { return "Kanban API types"; }
+  if (id == 8) { return "Add keyboard shortcuts"; }
+  if (id == 9) { return "Dark mode palette"; }
+  if (id == 10) { return "Card hover states"; }
+  if (id == 11) { return "Setup CI gates"; }
+  return "New task";
+}
+
+char *kb_label(int id) {
+  if (id == 0) { return "Research"; }
+  if (id == 1) { return "Design"; }
+  if (id == 2) { return "Content"; }
+  if (id == 3) { return "Frontend"; }
+  if (id == 4) { return "Motion"; }
+  if (id == 5) { return "Bug"; }
+  if (id == 6) { return "Design"; }
+  if (id == 7) { return "Backend"; }
+  if (id == 8) { return "Frontend"; }
+  if (id == 9) { return "Design"; }
+  if (id == 10) { return "Motion"; }
+  if (id == 11) { return "DevOps"; }
+  return "New";
+}
+
+int kb_tagc(int id) {
+  if (id == 0) { return rp_rgb(20, 184, 166); }
+  if (id == 1) { return rp_rgb(168, 85, 247); }
+  if (id == 2) { return rp_rgb(245, 158, 11); }
+  if (id == 3) { return rp_rgb(59, 130, 246); }
+  if (id == 4) { return rp_rgb(249, 115, 22); }
+  if (id == 5) { return rp_rgb(239, 68, 68); }
+  if (id == 6) { return rp_rgb(168, 85, 247); }
+  if (id == 7) { return rp_rgb(34, 197, 94); }
+  if (id == 8) { return rp_rgb(59, 130, 246); }
+  if (id == 9) { return rp_rgb(168, 85, 247); }
+  if (id == 10) { return rp_rgb(249, 115, 22); }
+  if (id == 11) { return rp_rgb(6, 182, 212); }
+  return rp_rgb(100, 116, 139);
+}
+
+int kb_prio(int id) {
+  if (id == 3) { return 0; }
+  if (id == 5) { return 0; }
+  if (id == 7) { return 0; }
+  if (id == 1) { return 1; }
+  if (id == 4) { return 1; }
+  if (id == 6) { return 1; }
+  if (id == 8) { return 1; }
+  if (id == 11) { return 1; }
+  return 2;
+}
+
+char *kb_prio_text(int id) {
+  if (kb_prio(id) == 0) { return "High"; }
+  if (kb_prio(id) == 1) { return "Medium"; }
+  return "Low";
+}
+
+char *kb_due(int id) {
+  if (id == 0) { return "Mon"; }
+  if (id == 1) { return "Today"; }
+  if (id == 2) { return "Fri"; }
+  if (id == 3) { return "Today"; }
+  if (id == 4) { return "Fri"; }
+  if (id == 5) { return "Now"; }
+  if (id == 6) { return "Thu"; }
+  if (id == 7) { return "2d"; }
+  if (id == 8) { return "Fri"; }
+  if (id == 9) { return "Done"; }
+  if (id == 10) { return "Done"; }
+  if (id == 11) { return "Done"; }
+  if (id == 12) { return "Today"; }
+  return "Fri";
+}
+
+int kb_due_c(int id) {
+  if (kb_prio(id) == 0) { return rp_rgb(255, 150, 140); }
+  if (kb_prio(id) == 1) { return rp_rgb(253, 190, 120); }
+  return rp_rgb(160, 170, 200);
+}
+
+char *kb_av(int id) {
+  int m = id % 4;
+  if (m == 0) { return "A"; }
+  if (m == 1) { return "M"; }
+  if (m == 2) { return "J"; }
+  return "S";
+}
+
+int kb_av0(int id) {
+  int m = id % 4;
+  if (m == 0) { return rp_rgb(244, 114, 182); }
+  if (m == 1) { return rp_rgb(96, 165, 250); }
+  if (m == 2) { return rp_rgb(52, 211, 153); }
+  return rp_rgb(251, 191, 36);
+}
+
+int kb_av1(int id) {
+  int m = id % 4;
+  if (m == 0) { return rp_rgb(139, 92, 246); }
+  if (m == 1) { return rp_rgb(99, 102, 241); }
+  if (m == 2) { return rp_rgb(20, 184, 166); }
+  return rp_rgb(251, 146, 60);
+}
+
+char *kb_owner(int id) {
+  int m = id % 3;
+  if (m == 0) { return "Alex"; }
+  if (m == 1) { return "Maya"; }
+  return "Jon";
+}
+
+int kb_grad2(struct GuiCtx *c, struct GuiRect *r, int c0, int c1) {
+  struct RpPaint p;
+  p.x = r->x; p.y = r->y; p.w = r->w; p.h = r->h;
+  p.c0 = c0; p.c1 = c1; p.c2 = c0;
+  p.a0 = 255; p.a1 = 255; p.mode = 1; p.dir = 1; p.kind = 2;
+  rp_paint(c, &p);
+  return 0;
+}
+
+int kb_fill2(struct GuiCtx *c, struct GuiRect *r, int color, int alpha) {
+  struct RpPaint p;
+  p.x = r->x; p.y = r->y; p.w = r->w; p.h = r->h;
+  p.c0 = color; p.c1 = color; p.c2 = color;
+  p.a0 = alpha; p.a1 = alpha; p.mode = 1; p.dir = 1; p.kind = 2;
+  rp_paint(c, &p);
+  return 0;
+}
+
+int kb_cnt(int col) {
+  int n = 0;
+  int k = 0;
+  while (k < g_kb[32]) {
+    int id = g_kb[16 + k];
+    if (g_kb[id] == col) { n = n + 1; }
+    k = k + 1;
+  }
+  return n;
+}
+
+int kb_col_at(int mx) {
+  int i = 0;
+  while (i < 4) {
+    int x = 248 + i * 266;
+    if (mx >= x && mx < x + 250) { return i; }
+    i = i + 1;
+  }
+  return 0 - 1;
+}
+
+int kb_nav_rect(int i, struct GuiRect *r) {
+  r->x = 14; r->y = 96 + i * 48; r->w = 196; r->h = 42;
+  return 0;
+}
+
+int kb_plus_rect(int i, struct GuiRect *r) {
+  r->x = 248 + i * 266 + 250 - 40; r->y = 106; r->w = 28; r->h = 28;
+  return 0;
+}
+
+int kb_card_rect(int id, struct GuiRect *r) {
+  int col = g_kb[id];
+  int seen = 0;
+  int k = 0;
+  if (col < 0) { return 0; }
+  while (k < g_kb[32]) {
+    int cid = g_kb[16 + k];
+    if (g_kb[cid] == col) {
+      if (cid == id) {
+        r->x = 248 + col * 266 + 12;
+        r->y = 158 + seen * 108;
+        r->w = 226; r->h = 98;
+        return 1;
+      }
+      seen = seen + 1;
+    }
+    k = k + 1;
+  }
+  return 0;
+}
+
+int kb_remove_order(int id) {
+  int k = 0;
+  int j = 0;
+  int n = g_kb[32];
+  while (k < n) {
+    if (g_kb[16 + k] == id) {
+      j = k;
+      while (j < n - 1) {
+        g_kb[16 + j] = g_kb[16 + j + 1];
+        j = j + 1;
+      }
+      g_kb[32] = n - 1;
+      return 1;
+    }
+    k = k + 1;
+  }
+  return 0;
+}
+
+int kb_move(int id, int col) {
+  if (id < 0) { return 0; }
+  if (id > 13) { return 0; }
+  kb_remove_order(id);
+  g_kb[id] = col;
+  g_kb[16 + g_kb[32]] = id;
+  g_kb[32] = g_kb[32] + 1;
+  return 1;
+}
+
+int kb_add(int col) {
+  int id = 12;
+  while (id < 14) {
+    if (g_kb[id] < 0) {
+      g_kb[id] = col;
+      g_kb[16 + g_kb[32]] = id;
+      g_kb[32] = g_kb[32] + 1;
+      return 1;
+    }
+    id = id + 1;
+  }
+  return 0;
+}
+
+int kb_init() {
+  int i = 0;
+  while (i < 14) { g_kb[i] = 0 - 1; i = i + 1; }
+  i = 0;
+  while (i < 12) {
+    g_kb[i] = i / 3;
+    g_kb[16 + i] = i;
+    i = i + 1;
+  }
+  g_kb[32] = 12;
+  g_kb[40] = 0 - 1;
+  g_kb[41] = 0;
+  g_kb[42] = 0;
+  g_kb[43] = 0;
+  g_kb[44] = 0 - 1;
+  g_kb[45] = 0;
+  g_kb[46] = 0;
+  g_kb[50] = 0;
+  return 0;
+}
+
+int kb_chip_shapes(struct GuiCtx *c, int id, int x, int y) {
+  struct GuiRect r;
+  r.x = x; r.y = y; r.w = 12 + rp_len(kb_label(id)) * 7; r.h = 24;
+  rp_fill(c, &r, kb_tagc(id), 2);
+  return 0;
+}
+
+int kb_chip_text(struct GuiCtx *c, int id, int x, int y) {
+  struct RpText t;
+  t.x = x + 6; t.y = y + 2; t.color = rp_rgb(255, 255, 255);
+  rp_text(c, kb_label(id), &t);
+  return 0;
+}
+
+int kb_card_shapes(struct GuiCtx *c, int id, struct GuiRect *r, int mode) {
+  struct GuiRect av;
+  rp_box(c, r, 2);
+  kb_chip_shapes(c, id, r->x + 14, r->y + 12);
+  av.x = r->x + 14; av.y = r->y + 68; av.w = 22; av.h = 22;
+  kb_grad2(c, &av, kb_av0(id), kb_av1(id));
+  return 0;
+}
+
+int kb_card_text(struct GuiCtx *c, int id, struct GuiRect *r) {
+  struct RpText t;
+  kb_chip_text(c, id, r->x + 14, r->y + 12);
+  t.x = r->x + 14; t.y = r->y + 40; t.color = rp_rgb(255, 255, 255);
+  rp_text(c, kb_title(id), &t);
+  t.x = r->x + 44; t.y = r->y + 72; t.color = kb_due_c(id);
+  rp_text(c, kb_due(id), &t);
+  t.x = r->x + 20; t.y = r->y + 69; t.color = rp_rgb(255, 255, 255);
+  rp_text(c, kb_av(id), &t);
+  return 0;
+}
+
+int kb_theme(struct GuiCtx *c) {
+  c->fx_aa = 1;
+  c->fx_shadow_blur = 16;
+  c->fx_shadow_dx = 0;
+  c->fx_shadow_dy = 8;
+  c->fx_shadow_spread = 2;
+  c->fx_shadow_color = rp_rgb(0, 0, 0);
+  c->fx_shadow_strength = 110;
+  c->fx_blur_radius = 18;
+  c->theme_radius = 8;
+  c->theme_shadow = 0;
+  c->theme_box = rp_rgb(124, 58, 237);
+  c->theme_border = rp_rgb(72, 84, 130);
+  c->theme_text = rp_rgb(255, 255, 255);
+  c->theme_bg = rp_rgb(18, 20, 40);
+  c->theme_panel = rp_rgb(30, 35, 66);
+  c->theme_btn = rp_rgb(40, 46, 84);
+  c->theme_btn_hot = rp_rgb(124, 58, 237);
+  c->theme_track = rp_rgb(10, 12, 26);
+  return 0;
+}
+
+int kb_draw(struct GuiCtx *c) {
+  struct RpPaint p;
+  struct GuiRect r;
+  struct GuiRect colr;
+  struct GuiRect nr;
+  struct GuiRect pr;
+  struct GuiRect addb;
+  struct GuiRect dlg;
+  struct GuiRect mclosex;
+  struct GuiRect mdone;
+  struct GuiRect mclose;
+  struct GuiRect ck;
+  struct GuiRect fr;
+  struct GuiRect ar;
+  struct RpText t;
+  struct GuiLine l;
+  int W = 1320;
+  int H = 820;
+  int i = 0;
+  int k = 0;
+  int id = 0;
+  int cidx = 0;
+  int seen = 0;
+  int did = 0;
+  int moved = 0;
+  int mid = 0;
+  int tx = 0;
+  int ty = 0;
+  int tar = 0;
+  int dx = 0;
+  int dy = 0;
+  int active = 0;
+  int n = 0;
+
+  dlg.x = 380; dlg.y = 150; dlg.w = 560; dlg.h = 470;
+  mclosex.x = dlg.x + dlg.w - 50; mclosex.y = dlg.y + 16; mclosex.w = 32; mclosex.h = 32;
+  mdone.x = dlg.x + dlg.w - 36 - 190; mdone.y = dlg.y + 398; mdone.w = 190; mdone.h = 40;
+  mclose.x = dlg.x + 36; mclose.y = dlg.y + 398; mclose.w = 96; mclose.h = 40;
+  addb.x = 1112; addb.y = 20; addb.w = 184; addb.h = 36;
+
+  mid = g_kb[44];
+  if (mid >= 0) {
+    if (rp_clicked(c, &mclosex) == 1) { g_kb[44] = 0 - 1; }
+    else {
+      if (rp_clicked(c, &mclose) == 1) { g_kb[44] = 0 - 1; }
+      else {
+        if (rp_clicked(c, &mdone) == 1) { kb_move(mid, 3); g_kb[44] = 0 - 1; }
+        else {
+          if (c->pressed == 1 && rp_hover(c, &dlg) == 0) { g_kb[44] = 0 - 1; }
+        }
+      }
+    }
+  } else {
+    did = g_kb[40];
+    if (did >= 0) {
+      if (c->down != 0) {
+        dx = c->mx - g_kb[45];
+        dy = c->my - g_kb[46];
+        if (dx < 0) { dx = -dx; }
+        if (dy < 0) { dy = -dy; }
+        if (dx > 6 || dy > 6) { g_kb[43] = 1; }
+      } else {
+        if (g_kb[43] == 1) {
+          tar = kb_col_at(c->mx);
+          if (tar >= 0) {
+            if (tar != g_kb[did]) { kb_move(did, tar); }
+          }
+        } else {
+          g_kb[44] = did;
+        }
+        g_kb[40] = 0 - 1;
+        g_kb[43] = 0;
+      }
+    } else {
+      if (c->pressed == 1) {
+        k = 0;
+        while (k < g_kb[32]) {
+          id = g_kb[16 + k];
+          if (kb_card_rect(id, &r) == 1) {
+            if (rp_hover(c, &r) == 1) {
+              g_kb[40] = id;
+              g_kb[41] = c->mx - r.x;
+              g_kb[42] = c->my - r.y;
+              g_kb[43] = 0;
+              g_kb[45] = c->mx;
+              g_kb[46] = c->my;
+              break;
+            }
+          }
+          k = k + 1;
+        }
+      }
+    }
+    if (g_kb[44] < 0) {
+      i = 0;
+      while (i < 4) {
+        kb_nav_rect(i, &nr);
+        if (rp_clicked(c, &nr) == 1) { g_kb[50] = i; }
+        kb_plus_rect(i, &pr);
+        if (rp_clicked(c, &pr) == 1) { kb_add(i); }
+        i = i + 1;
+      }
+      if (rp_clicked(c, &addb) == 1) { kb_add(0); }
+    }
+  }
+
+  did = g_kb[40];
+  moved = g_kb[43];
+  mid = g_kb[44];
+  active = g_kb[50];
+
+  r.x = 0; r.y = 0; r.w = 224; r.h = H;
+  rp_box(c, &r, 11);
+
+  r.x = 24; r.y = 22; r.w = 38; r.h = 38;
+  kb_grad2(c, &r, rp_rgb(244, 114, 182), rp_rgb(139, 92, 246));
+
+  i = 0;
+  while (i < 4) {
+    kb_nav_rect(i, &nr);
+    if (i == active) {
+      kb_grad2(c, &nr, rp_rgb(236, 72, 153), rp_rgb(124, 58, 237));
+      r.x = 26; r.y = nr.y + 12; r.w = 4; r.h = 18;
+      kb_fill2(c, &r, rp_rgb(255, 255, 255), 220);
+    } else {
+      if (rp_hover(c, &nr) == 1) {
+        kb_fill2(c, &nr, rp_rgb(255, 255, 255), 22);
+      }
+    }
+    i = i + 1;
+  }
+
+  r.x = 24; r.y = 706; r.w = 42; r.h = 42;
+  kb_grad2(c, &r, rp_rgb(96, 165, 250), rp_rgb(139, 92, 246));
+
+  r.x = 700; r.y = 20; r.w = 220; r.h = 36;
+  kb_fill2(c, &r, rp_rgb(255, 255, 255), 18);
+  rp_ring(c, 714, 31, 14);
+  l.x0 = 725; l.y0 = 42; l.x1 = 730; l.y1 = 47;
+  rp_line(c, &l, rp_rgb(165, 180, 252), 2);
+
+  r.x = 950; r.y = 23; r.w = 30; r.h = 30;
+  kb_grad2(c, &r, rp_rgb(244, 114, 182), rp_rgb(139, 92, 246));
+  r.x = 988; r.y = 23; r.w = 30; r.h = 30;
+  kb_grad2(c, &r, rp_rgb(96, 165, 250), rp_rgb(99, 102, 241));
+  r.x = 1026; r.y = 23; r.w = 30; r.h = 30;
+  kb_grad2(c, &r, rp_rgb(52, 211, 153), rp_rgb(20, 184, 166));
+  r.x = 1064; r.y = 23; r.w = 34; r.h = 30;
+  kb_fill2(c, &r, rp_rgb(255, 255, 255), 18);
+
+  rp_gradh(c, &addb, rp_rgb(236, 72, 153), rp_rgb(124, 58, 237));
+  if (rp_hover(c, &addb) == 1) { kb_fill2(c, &addb, rp_rgb(255, 255, 255), 20); }
+
+  l.x0 = 224; l.y0 = 76; l.x1 = 1320; l.y1 = 76;
+  rp_line(c, &l, rp_rgb(60, 72, 112), 1);
+
+  cidx = 0;
+  while (cidx < 4) {
+    colr.x = 248 + cidx * 266; colr.y = 94; colr.w = 250; colr.h = 702;
+    rp_box(c, &colr, 1);
+    kb_plus_rect(cidx, &pr);
+    kb_fill2(c, &pr, rp_rgb(255, 255, 255), 16);
+    l.x0 = pr.x + 7; l.y0 = pr.y + 14; l.x1 = pr.x + 21; l.y1 = pr.y + 14;
+    rp_line(c, &l, rp_rgb(255, 255, 255), 2);
+    l.x0 = pr.x + 14; l.y0 = pr.y + 7; l.x1 = pr.x + 14; l.y1 = pr.y + 21;
+    rp_line(c, &l, rp_rgb(255, 255, 255), 2);
+
+    seen = 0;
+    k = 0;
+    while (k < g_kb[32]) {
+      id = g_kb[16 + k];
+      if (g_kb[id] == cidx) {
+        r.x = colr.x + 12; r.y = 158 + seen * 108; r.w = 226; r.h = 98;
+        if (id == did && moved == 1) {
+          kb_fill2(c, &r, rp_rgb(255, 255, 255), 8);
+        } else {
+          kb_card_shapes(c, id, &r, 0);
+        }
+        seen = seen + 1;
+      }
+      k = k + 1;
+    }
+    cidx = cidx + 1;
+  }
+
+  if (moved == 1 && did >= 0) {
+    tar = kb_col_at(c->mx);
+    if (tar >= 0) {
+      r.x = 248 + tar * 266; r.y = 94; r.w = 250; r.h = 702;
+      gui_alpha_push(c, 60);
+      rp_box(c, &r, 3);
+      gui_alpha_pop(c);
+    }
+  }
+
+  gui_font_push(c, 0);
+  t.x = 74; t.y = 16; t.color = rp_rgb(255, 255, 255);
+  rp_text(c, "KANBAN", &t);
+  t.x = 248; t.y = 14; t.color = rp_rgb(255, 255, 255);
+  rp_text(c, "Product Sprint", &t);
+  gui_font_pop(c);
+
+  gui_font_push(c, 1);
+  t.x = 74; t.y = 52; t.color = rp_rgb(165, 180, 252);
+  rp_text(c, "STUDIO", &t);
+
+  i = 0;
+  while (i < 4) {
+    kb_nav_rect(i, &nr);
+    t.x = 42; t.y = nr.y + 10; t.color = rp_rgb(200, 208, 235);
+    if (i == active) { t.color = rp_rgb(255, 255, 255); }
+    if (i == 0) { rp_text(c, "Board", &t); }
+    if (i == 1) { rp_text(c, "Inbox", &t); }
+    if (i == 2) { rp_text(c, "My Tasks", &t); }
+    if (i == 3) { rp_text(c, "Settings", &t); }
+    kb_plus_rect(i, &pr);
+    t.x = 248 + i * 266 + 16; t.y = 110; t.color = rp_rgb(255, 255, 255);
+    if (i == 0) { rp_text(c, "Backlog", &t); }
+    if (i == 1) { rp_text(c, "In Progress", &t); }
+    if (i == 2) { rp_text(c, "Review", &t); }
+    if (i == 3) { rp_text(c, "Done", &t); }
+    i = i + 1;
+  }
+
+  t.x = 76; t.y = 706; t.color = rp_rgb(255, 255, 255);
+  rp_text(c, "Alex Morgan", &t);
+  t.x = 78; t.y = 33; t.color = rp_rgb(255, 255, 255);
+  rp_text(c, "A", &t);
+  t.x = 961; t.y = 29; t.color = rp_rgb(255, 255, 255);
+  rp_text(c, "A", &t);
+  t.x = 999; t.y = 29; t.color = rp_rgb(255, 255, 255);
+  rp_text(c, "M", &t);
+  t.x = 1037; t.y = 29; t.color = rp_rgb(255, 255, 255);
+  rp_text(c, "J", &t);
+  t.x = 1204; t.y = 28; t.color = rp_rgb(255, 255, 255);
+  rp_text_c(c, "+ New task", &t, 7);
+
+  cidx = 0;
+  while (cidx < 4) {
+    seen = 0;
+    k = 0;
+    while (k < g_kb[32]) {
+      id = g_kb[16 + k];
+      if (g_kb[id] == cidx) {
+        r.x = 248 + cidx * 266 + 12; r.y = 158 + seen * 108; r.w = 226; r.h = 98;
+        if (!(id == did && moved == 1)) {
+          kb_card_text(c, id, &r);
+        }
+        seen = seen + 1;
+      }
+      k = k + 1;
+    }
+    cidx = cidx + 1;
+  }
+  gui_font_pop(c);
+
+  gui_font_push(c, 2);
+  t.x = 248; t.y = 48; t.color = rp_rgb(165, 180, 252);
+  rp_text(c, "Q4 roadmap / drag to plan", &t);
+  t.x = 738; t.y = 30; t.color = rp_rgb(200, 208, 235);
+  rp_text(c, "Search tasks...", &t);
+  t.x = 1074; t.y = 30; t.color = rp_rgb(255, 255, 255);
+  rp_text(c, "+2", &t);
+  t.x = 78; t.y = 728; t.color = rp_rgb(165, 180, 252);
+  rp_text(c, "Product lead", &t);
+  t.x = 24; t.y = 786; t.color = rp_rgb(120, 132, 170);
+  rp_text(c, "KANBAN STUDY / 03", &t);
+  i = 0;
+  while (i < 4) {
+    t.x = 248 + i * 266 + 250 - 64; t.y = 116; t.color = rp_rgb(190, 200, 230);
+    n = kb_cnt(i);
+    if (n == 0) { rp_text(c, "0", &t); }
+    if (n == 1) { rp_text(c, "1", &t); }
+    if (n == 2) { rp_text(c, "2", &t); }
+    if (n == 3) { rp_text(c, "3", &t); }
+    if (n == 4) { rp_text(c, "4", &t); }
+    i = i + 1;
+  }
+  gui_font_pop(c);
+
+  if (moved == 1 && did >= 0) {
+    fr.x = c->mx - g_kb[41]; fr.y = c->my - g_kb[42]; fr.w = 226; fr.h = 98;
+    kb_card_shapes(c, did, &fr, 1);
+    kb_card_text(c, did, &fr);
+  }
+
+  if (mid >= 0) {
+    gui_alpha_push(c, 150);
+    r.x = 0; r.y = 0; r.w = W; r.h = dlg.y + 8;
+    rp_box(c, &r, 11);
+    r.x = 0; r.y = dlg.y + dlg.h - 8; r.w = W; r.h = H - (dlg.y + dlg.h - 8);
+    rp_box(c, &r, 11);
+    r.x = 0; r.y = dlg.y + 8; r.w = dlg.x + 8; r.h = dlg.h - 16;
+    rp_box(c, &r, 11);
+    r.x = dlg.x + dlg.w - 8; r.y = dlg.y + 8; r.w = W - (dlg.x + dlg.w - 8); r.h = dlg.h - 16;
+    rp_box(c, &r, 11);
+    gui_alpha_pop(c);
+    rp_box(c, &dlg, 1);
+    r.x = dlg.x + 1; r.y = dlg.y; r.w = dlg.w - 2; r.h = 4;
+    rp_gradh(c, &r, rp_rgb(236, 72, 153), rp_rgb(124, 58, 237));
+    kb_chip_shapes(c, mid, dlg.x + 36, dlg.y + 36);
+    kb_fill2(c, &mclosex, rp_rgb(255, 255, 255), 16);
+    r.x = dlg.x + 36; r.y = dlg.y + 254; r.w = 488; r.h = 104;
+    kb_fill2(c, &r, rp_rgb(255, 255, 255), 10);
+    r.x = dlg.x + 52; r.y = dlg.y + 294; r.w = 456; r.h = 6;
+    kb_fill2(c, &r, rp_rgb(255, 255, 255), 24);
+    r.w = 304;
+    rp_gradh(c, &r, rp_rgb(255, 122, 89), rp_rgb(236, 72, 153));
+    kb_fill2(c, &mclose, rp_rgb(255, 255, 255), 16);
+    rp_gradh(c, &mdone, rp_rgb(236, 72, 153), rp_rgb(124, 58, 237));
+
+    gui_font_push(c, 0);
+    t.x = dlg.x + 36; t.y = dlg.y + 68; t.color = rp_rgb(255, 255, 255);
+    rp_text(c, kb_title(mid), &t);
+    gui_font_pop(c);
+
+    gui_font_push(c, 1);
+    kb_chip_text(c, mid, dlg.x + 36, dlg.y + 36);
+    t.x = mclosex.x + 11; t.y = mclosex.y + 5; t.color = rp_rgb(255, 255, 255);
+    rp_text(c, "X", &t);
+    t.x = dlg.x + 36; t.y = dlg.y + 116; t.color = rp_rgb(220, 226, 245);
+    rp_text(c, "Keep the board fast and focused.", &t);
+    t.y = dlg.y + 138;
+    rp_text(c, "Break the work into small, testable slices.", &t);
+    t.y = dlg.y + 160;
+    rp_text(c, "Move the card across stages as the work progresses.", &t);
+    t.x = dlg.x + 36; t.y = dlg.y + 218; t.color = kb_due_c(mid);
+    rp_text(c, kb_prio_text(mid), &t);
+    t.x = dlg.x + 200; t.y = dlg.y + 218; t.color = rp_rgb(220, 226, 245);
+    rp_text(c, kb_due(mid), &t);
+    t.x = dlg.x + 360; t.y = dlg.y + 218; t.color = rp_rgb(220, 226, 245);
+    rp_text(c, kb_owner(mid), &t);
+    t.x = dlg.x + 66; t.y = dlg.y + 406; t.color = rp_rgb(255, 255, 255);
+    rp_text(c, "Close", &t);
+    t.x = dlg.x + dlg.w - 36 - 190 + 65; t.y = dlg.y + 406; t.color = rp_rgb(255, 255, 255);
+    rp_text(c, "Move to Done", &t);
+    gui_font_pop(c);
+
+    gui_font_push(c, 2);
+    t.x = dlg.x + 36; t.y = dlg.y + 198; t.color = rp_rgb(165, 180, 252);
+    rp_text(c, "PRIORITY", &t);
+    t.x = dlg.x + 200; t.y = dlg.y + 198;
+    rp_text(c, "DUE", &t);
+    t.x = dlg.x + 360; t.y = dlg.y + 198;
+    rp_text(c, "ASSIGNEE", &t);
+    t.x = dlg.x + 52; t.y = dlg.y + 268; t.color = rp_rgb(190, 200, 230);
+    rp_text(c, "CHECKLIST", &t);
+    t.x = dlg.x + 52; t.y = dlg.y + 316; t.color = rp_rgb(190, 200, 230);
+    rp_text(c, "2 of 3 tasks complete", &t);
+    gui_font_pop(c);
+  }
+  return 0;
+}
+
+int main() {
+  struct GuiCtx c;
+  struct GuiInput in;
+  struct GuiWin g;
+  struct Surf sf;
+  int *hf = 0;
+  int *h0 = 0;
+  int *h1 = 0;
+  int *h2 = 0;
+  int frames = 0;
+  int auto_close = 0;
+  int bench = 0;
+  int b0 = 0;
+  int bn = 0;
+  int a = 0;
+  int rc = 0;
+  int_64 qfreq = 10000000;
+  int_64 t0 = 0;
+  int_64 t1 = 0;
+  int span_us = 0;
+
+  kb_init();
+  gui_init(&c);
+
+  if (rp_has("headless") == 1) {
+    c.lay_w = 1320; c.lay_h = 820;
+    in.mx = 0; in.my = 0; in.down = 0; in.pressed = 0; in.released = 0; in.wheel = 0; in.key = 0; in.ms = 5000;
+    gui_begin(&c, &in);
+    kb_theme(&c);
+    kb_draw(&c);
+    gui_end(&c);
+    print(["HEADLESS cmdn=", gui_cmd_n, " over=", gui_cmd_over, " err=", c.err, "\n"]);
+    if (gui_cmd_over == 0 && c.err == 0) { return 42; }
+    return 1;
+  }
+
+  auto_close = rp_has("autoclose");
+  bench = rp_has("bench");
+  c.lay_w = 1320; c.lay_h = 820;
+  g.cls = "FLINT_REP_KANBAN_GPU";
+  g.x = 40; g.y = 40; g.w = 1320; g.h = 820; g.alpha = 255;
+  if (!gui_win_make_gpu(&g)) { return 90; }
+  if (!gui_win_surf(&sf, &g, 8)) { return 91; }
+  hf = rp_get_font(14, 600, "Segoe UI");
+  h0 = rp_get_font(26, 700, "Segoe UI");
+  h1 = rp_get_font(14, 600, "Segoe UI");
+  h2 = rp_get_font(11, 400, "Segoe UI");
+  sf.ft0 = h0; sf.ft1 = h1; sf.ft2 = h2;
+  a = ui_font_adv(hf);
+  if (a > 0) { gui_char_adv = a; }
+  rc = gui_gpu_start(&g, &sf);
+  print(["GPUINIT rc=", rc, "\n"]);
+  if (rc != 0) { return 93; }
+  if (bench == 1 || rp_has("fast") == 1) { gui_frame_set(&c, 0); QueryPerformanceFrequency(&qfreq); }
+  gui_win_dpi_apply(&c);
+  c.lay_w = 1320; c.lay_h = 820;
+
+  while (1) {
+    if (gui_win_pump(&g, &in) == 0) { return 0; }
+    gui_win_input(&g, &in);
+    if (in.key == 27) { return 0; }
+    gui_begin(&c, &in);
+    c.lay_w = 1320; c.lay_h = 820;
+    kb_theme(&c);
+    kb_draw(&c);
+    gui_end(&c);
+    rc = gui_gpu_render(&sf, &c, hf);
+    if (rc != 0) { print(["GPUFRAME rc=", rc, "\n"]); return 94; }
+    gui_win_frame_wait(&c);
+    frames = frames + 1;
+    if (bench == 1) {
+      bn = bn + 1;
+      if (bn == 1) { QueryPerformanceCounter(&t0); }
+      if (bn == 1201) {
+        QueryPerformanceCounter(&t1);
+        span_us = (int)((t1 - t0) * 1000000 / qfreq);
+        print(["GPUBENCH frames=1200 us=", span_us, " us_per_frame=", span_us / 1200, "\n"]);
+        return 0;
+      }
+    }
+    if (auto_close == 1 && frames >= 600) { return 0; }
+  }
+  return 0;
+}
+
+
+

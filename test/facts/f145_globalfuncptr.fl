@@ -1,0 +1,54 @@
+// f145_globalfuncptr.fl -- 全局函数指针 / 全局函数指针数组（v2.16.0，2026-12-09）
+// 判据：8 位位掩码全亮（255）-> 退出 42。
+//
+// 为什么有这条：v1.3.2 把"全局函数指针"当边界明确拒绝（E-LIM-A845），于是
+//   「名字 → 函数」的表（命令表 / 插件注册表）在语言里根本写不出来。
+//   v2.16.0 补齐：全局槽 8 字节存代码地址，数组元素步长 8，签名随变量走。
+//
+//   bit0  全局标量：赋值 &add 后调用
+//   bit1  再赋 &sub：证明槽真的被改写（不是第一次的值粘住）
+//   bit2  全局数组元素按下标赋值 + 调用
+//   bit3  元素顺序正确（不是反的：gops[1] 是后写进去的那个）
+//   bit4  全局数组元素传给函数指针形参（形参与全局同一条签名通路）
+//   bit5  与直接调用/间接传参的结果一致（独立裁判）
+//   bit6  写第三个元素后取回，证明下标 2 可达
+//   bit7  相邻元素互不踩坏（写 gops[1] 不影响 gops[0]）
+int add2(int a, int b) { return a + b; }
+int sub2(int a, int b) { return a - b; }
+int mul2(int a, int b) { return a * b; }
+
+// 全局函数指针（标量）
+int (*gfp)(int, int);
+// 全局函数指针数组（命令表就是它）
+int (*gops[3])(int, int);
+
+int apply2(int (*cb)(int, int), int x, int y) { return cb(x, y); }
+
+int main() {
+  int mask = 0;
+
+  gfp = &add2;
+  if (gfp(7, 3) == 10) { mask = mask | 1; }
+  gfp = &sub2;
+  if (gfp(7, 3) == 4) { mask = mask | 2; }
+
+  gops[0] = &mul2;
+  if (gops[0](6, 7) == 42) { mask = mask | 4; }
+
+  gops[1] = &sub2;
+  if (gops[1](9, 4) == 5) { mask = mask | 8; }
+
+  if (gops[0](2, 3) == apply2(&mul2, 2, 3)) { mask = mask | 16; }
+
+  if (gops[1](9, 4) == sub2(9, 4)) { mask = mask | 32; }
+
+  gops[2] = &add2;
+  if (gops[2](9, 4) == 13) { mask = mask | 64; }
+
+  gops[1] = &mul2;
+  if (gops[0](9, 4) == 36) { mask = mask | 128; }
+
+  print(["f145 mask=", mask, "\n"]);
+  if (mask == 255) { return 42; }
+  return mask;
+}

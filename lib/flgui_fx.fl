@@ -1,0 +1,262 @@
+                                                             
+                                                              
+                                             
+
+struct GuiXform { int tx; int ty; int sx; int sy; int rot; }
+struct GuiLine { int x0; int y0; int x1; int y1; }
+
+                                                
+int gui_fx_clear(struct GuiCtx *c) {
+  c->fx_mode = 0; c->fx_dir = 0; c->fx_hasmid = 0;
+  c->fx_radius = 0;
+  return 0;
+}
+int gui_fx_lin(struct GuiCtx *c, int dir, int c0, int c1) {
+  c->fx_mode = 1; c->fx_dir = dir; c->fx_c0 = c0; c->fx_c1 = c1; c->fx_hasmid = 0;
+  return 1;
+}
+int gui_fx_lin_mid(struct GuiCtx *c, int c2) {
+  c->fx_mode = 2; c->fx_c2 = c2; c->fx_hasmid = 1;
+  return 1;
+}
+int gui_fx_radial(struct GuiCtx *c, int c0, int c1) {
+  c->fx_mode = 3; c->fx_dir = 0; c->fx_c0 = c0; c->fx_c1 = c1; c->fx_hasmid = 0;
+  return 1;
+}
+int gui_fx_alpha(struct GuiCtx *c, int a0, int a1) {
+  if (a0 < 0) { a0 = 0; } if (a0 > 255) { a0 = 255; }
+  if (a1 < 0) { a1 = 0; } if (a1 > 255) { a1 = 255; }
+  c->fx_a0 = a0; c->fx_a1 = a1;
+  return 1;
+}
+
+                                                        
+int gui_fx_shadow(struct GuiCtx *c, int blur, int dx, int dy) {
+  if (blur < 0) { blur = 0; }
+  if (blur > 24) { blur = 24; }
+  c->fx_shadow_blur = blur; c->fx_shadow_dx = dx; c->fx_shadow_dy = dy;
+  return blur;
+}
+int gui_fx_shadow_style(struct GuiCtx *c, int color, int strength, int spread) {
+  if (strength < 0) { strength = 0; } if (strength > 255) { strength = 255; }
+  if (spread < 0) { spread = 0; } if (spread > 16) { spread = 16; }
+  c->fx_shadow_color = color; c->fx_shadow_strength = strength; c->fx_shadow_spread = spread;
+  return strength;
+}
+
+                                                     
+int gui_fx_paint(struct GuiCtx *c, struct GuiRect *r, int kind) {
+  int ix = c->cur_ix; int iy = c->cur_iy; int iw = c->cur_iw; int ih = c->cur_ih;
+  c->cur_ix = r->x; c->cur_iy = r->y; c->cur_iw = r->w; c->cur_ih = r->h;
+  if (c->fx_a0 == 0 && c->fx_a1 == 0 && c->fx_mode == 0) { c->fx_a0 = 255; c->fx_a1 = 255; }
+  c->scratch_off = 0; c->scratch_len = 0;
+  gui_push(c, kind);
+  c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  return 1;
+}
+
+                                                                         
+int gui_fx_blur(struct GuiCtx *c, struct GuiRect *r, int radius) {
+  int ix = c->cur_ix; int iy = c->cur_iy; int iw = c->cur_iw; int ih = c->cur_ih;
+  if (radius < 0) { radius = 0; }
+  if (c->fx_blur_radius > 0 && radius > c->fx_blur_radius) { radius = c->fx_blur_radius; }
+  if (radius > 24) { radius = 24; }
+  gui_fx_clear(c);
+  c->fx_mode = 4; c->fx_radius = radius;
+  c->cur_ix = r->x; c->cur_iy = r->y; c->cur_iw = r->w; c->cur_ih = r->h;
+  c->scratch_off = 0; c->scratch_len = 0;
+  gui_push(c, 1);
+  c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  return radius;
+}
+
+                                  
+int gui_fx_stroke(struct GuiCtx *c, struct GuiLine *l, int color, int width) {
+  int ix = c->cur_ix; int iy = c->cur_iy; int iw = c->cur_iw; int ih = c->cur_ih;
+  int x0 = l->x0; int y0 = l->y0; int x1 = l->x1; int y1 = l->y1;
+  if (x1 < x0) { int t = x0; x0 = x1; x1 = t; }
+  if (y1 < y0) { int t = y0; y0 = y1; y1 = t; }
+  if (width < 1) { width = 1; } if (width > 16) { width = 16; }
+  gui_fx_clear(c);
+  c->fx_mode = 5; c->fx_c0 = color; c->fx_c1 = width;
+  c->cur_ix = x0; c->cur_iy = y0;
+  c->cur_iw = x1 - x0 + 1; c->cur_ih = y1 - y0 + 1;
+  c->scratch_off = 0; c->scratch_len = 0;
+  gui_push(c, 1);
+  c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  return 1;
+}
+
+                                                     
+                                                                       
+int gui_fx_xform_begin(struct GuiCtx *c, struct GuiXform *xf, struct GuiRect *clip) {
+  int ix = c->cur_ix; int iy = c->cur_iy; int iw = c->cur_iw; int ih = c->cur_ih;
+  gui_fx_clear(c);
+  c->fx_mode = 6;
+  c->fx_c0 = xf->tx; c->fx_c1 = xf->ty; c->fx_c2 = xf->sx; c->fx_a0 = xf->sy; c->fx_a1 = xf->rot;
+  c->scratch_off = 0; c->scratch_len = 0;
+  c->cur_ix = 0; c->cur_iy = 0; c->cur_iw = 0; c->cur_ih = 0;
+  gui_push(c, 1);
+  c->fx_mode = 7;
+  c->cur_ix = clip->x; c->cur_iy = clip->y; c->cur_iw = clip->w; c->cur_ih = clip->h;
+  c->scratch_off = 0; c->scratch_len = 0;
+  gui_push(c, 1);
+  c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  return 1;
+}
+int gui_fx_xform_end(struct GuiCtx *c) {
+  gui_fx_clear(c);
+  c->fx_mode = 8;
+  c->scratch_off = 0; c->scratch_len = 0;
+  gui_push(c, 1);
+  gui_fx_clear(c);
+  return 1;
+}
+
+                                                                               
+int gwt_t0[512];
+int gwt_dur[512];
+int gwt_from[512];
+int gwt_to[512];
+int gwt_fl[512];                                             
+
+int gui_tw_key(int id, int prop) { return (id * 31 + prop * 7919 + 1) & 0x7FFFFFFF; }
+
+int gui_tw_ease(int key, int ease) {
+  int k = key % 512;
+  if (k < 0) { k = 0 - k; }
+  if (ease < 0) { ease = 0; } if (ease > 4) { ease = 4; }
+  gwt_fl[k] = (gwt_fl[k] & 255) | (ease << 8);
+  return ease;
+}
+
+int gui_tw_set(struct GuiCtx *c, int key, int val) {
+  int k = key % 512;
+  if (k < 0) { k = 0 - k; }
+  gwt_from[k] = val; gwt_to[k] = val; gwt_fl[k] = (gwt_fl[k] & (~1)) | 4;
+  return val;
+}
+
+                                       
+int gui_tw_ensure(int key, int v) {
+  int k = key % 512;
+  if (k < 0) { k = 0 - k; }
+  if ((gwt_fl[k] & 4) == 0) {
+    gwt_fl[k] = gwt_fl[k] | 4;
+    gwt_from[k] = v; gwt_to[k] = v;
+    return v;
+  }
+  return gwt_to[k];
+}
+
+                                                                                     
+int gui_tw_curve(int ease, int t) {
+  if (t <= 0) { return 0; }
+  if (t >= 256) { return 256; }
+  if (ease == 0) { return t; }
+  if (ease == 1) { return gui_ease_out(t); }
+  if (ease == 2) {
+    return 256 - gui_ease_out(256 - t);
+  }
+  if (ease == 3) {
+    if (t < 128) {
+      return (256 - gui_ease_out(256 - 2 * t)) / 2;
+    }
+    return 256 - (256 - gui_ease_out(256 - (512 - 2 * t))) / 2;
+  }
+  {
+    int u = t - 256;
+    int t1 = (u * u) / 256;
+    int t2 = (u * t1) / 256;
+    return 256 + (692 * t2) / 256 + (436 * t1) / 256;
+  }
+}
+
+int gui_tw_active(struct GuiCtx *c, int key) {
+  int k = key % 512;
+  if (k < 0) { k = 0 - k; }
+  if ((gwt_fl[k] & 1) == 0) { return 0; }
+  if (c->anim_pct <= 0) { return 0; }
+  if (gwt_dur[k] <= 0) { return 0; }
+  if (c->ms - gwt_t0[k] >= gwt_dur[k] * c->anim_pct / 100) { return 0; }
+  return 1;
+}
+
+int gui_tw_ch(int a, int b, int e) {
+  int v = a + (b - a) * e / 256;
+  if (v < 0) { v = 0; } if (v > 255) { v = 255; }
+  return v;
+}
+
+int gui_tw_val(struct GuiCtx *c, int key) {
+  int k = key % 512;
+  int dur = 0; int el = 0; int ease = 0; int e = 0;
+  if (k < 0) { k = 0 - k; }
+  if ((gwt_fl[k] & 1) == 0) { return gwt_to[k]; }
+  if (c->anim_pct <= 0 || gwt_dur[k] <= 0) {
+    gwt_fl[k] = gwt_fl[k] & (~1);
+    return gwt_to[k];
+  }
+  dur = gwt_dur[k] * c->anim_pct / 100;
+  if (dur <= 0) { gwt_fl[k] = gwt_fl[k] & (~1); return gwt_to[k]; }
+  el = c->ms - gwt_t0[k];
+  if (el >= dur) {
+    gwt_fl[k] = gwt_fl[k] & (~1);
+    return gwt_to[k];
+  }
+  if (el < 0) { el = 0; }
+  ease = (gwt_fl[k] >> 8) & 15;
+  e = gui_tw_curve(ease, el * 256 / dur);
+  if ((gwt_fl[k] & 2) != 0) {
+    return gui_tw_ch(gwt_from[k] % 256, gwt_to[k] % 256, e)
+         + gui_tw_ch((gwt_from[k] / 256) % 256, (gwt_to[k] / 256) % 256, e) * 256
+         + gui_tw_ch((gwt_from[k] / 65536) % 256, (gwt_to[k] / 65536) % 256, e) * 65536;
+  }
+  return gwt_from[k] + (gwt_to[k] - gwt_from[k]) * e / 256;
+}
+
+                                                   
+int gui_tw_to(struct GuiCtx *c, int key, int target, int dur) {
+  int k = key % 512;
+  int cur = 0;
+  if (k < 0) { k = 0 - k; }
+  if ((gwt_fl[k] & 4) == 0) { gwt_fl[k] = gwt_fl[k] | 4; gwt_from[k] = gwt_to[k]; }
+  cur = gui_tw_val(c, key);
+  if ((gwt_fl[k] & 1) != 0 && gwt_to[k] == target) { return cur; }
+  if ((gwt_fl[k] & 1) == 0 && gwt_to[k] == target) { return cur; }
+  gwt_from[k] = cur; gwt_to[k] = target; gwt_t0[k] = c->ms; gwt_dur[k] = dur;
+  if (dur <= 0 || c->anim_pct <= 0) {
+    gwt_from[k] = target; gwt_fl[k] = gwt_fl[k] & (~1);
+    return target;
+  }
+  gwt_fl[k] = gwt_fl[k] | 1;
+  return cur;
+}
+
+                  
+int gui_tw_color(struct GuiCtx *c, int key, int target, int dur) {
+  int k = key % 512;
+  if (k < 0) { k = 0 - k; }
+  gwt_fl[k] = gwt_fl[k] | 2;
+  return gui_tw_to(c, key, target, dur);
+}
+
+int gui_tw_restart(struct GuiCtx *c, int key) {
+  int k = key % 512;
+  if (k < 0) { k = 0 - k; }
+  if (c->anim_pct <= 0 || gwt_dur[k] <= 0) { return gwt_to[k]; }
+  gwt_t0[k] = c->ms;
+  gwt_fl[k] = gwt_fl[k] | 1;
+  return gwt_to[k];
+}
+
+                   
+int gui_tw_stop(struct GuiCtx *c, int key) {
+  int k = key % 512;
+  int v = 0;
+  if (k < 0) { k = 0 - k; }
+  v = gui_tw_val(c, key);
+  gwt_from[k] = v; gwt_to[k] = v;
+  gwt_fl[k] = gwt_fl[k] & (~1);
+  return v;
+}

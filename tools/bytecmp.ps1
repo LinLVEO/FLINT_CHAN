@@ -1,12 +1,12 @@
-# bytecmp.ps1 -- A/B compile the same .fl corpus with two hlc.exe builds and compare the
-# produced PE bytes (SHA256). Pure dev instrument: a refactor that changes no behaviour must
-# reproduce every product byte-for-byte.
-#
-# USAGE:
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\bytecmp.ps1 -A hlc.exe -B tmp\hlc-ref.exe
-#   ... -Samples test\samples -Out <dir>
-#
-# EXIT: 0 = every product identical; 1 = at least one diff / compile failure; 2 = bad args.
+                                                                                        
+                                                                                            
+                                        
+ 
+        
+                                                                                                       
+                                        
+ 
+                                                                                           
 param(
     [Parameter(Mandatory = $true)][string]$A,
     [Parameter(Mandatory = $true)][string]$B,

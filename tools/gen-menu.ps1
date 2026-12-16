@@ -1,23 +1,26 @@
-﻿# gen-menu.ps1 — 菜单文本 -> FLINT 纯 ASCII 十六进制字节表（第 6 步 6c 用）
-# 为什么要有它：FLINT 不支持非 ASCII 字面量/char 数组整体初始化，菜单中文必须逐字节装填；
-#   手抄 GBK 码极易错，故由脚本从 UTF-8 文本源生成（源 = apps\m2_float\menu_items.txt）。
-# 用法：powershell -NoProfile -ExecutionPolicy Bypass -File tools\gen-menu.ps1
-# 输入行格式（TAB 分隔）：<kind>\t<id>\t<key>\t<text>
-#   kind = item | popup | helptext | helptitle
-#   text 里的字面 "\n" 会被换成真换行（生成物里写回 \n 转义）
-# 输出：apps\m2_float\menu_gen.fl（全 ASCII；改文本后重跑本脚本即可）
-# 注：本文件含中文 -> 必须带 UTF-8 BOM（PS 5.1 读中文脚本的前提）。
-#     另：别用 New-Object System.Collections.Generic.List[string]（PS 5.1 解析不出泛型，实测报
-#     "String does not contain a method named Add"）——用数组 += 最稳。
+                                                          
+                                                       
+                                                                    
+                                                                           
+                                           
+                                              
+                                        
+                                                   
+                                             
+                                                                               
+                                                               
 param(
-  [string]$In  = "E:\FLINT-lab\apps\m2_float\menu_items.txt",
-  [string]$Out = "E:\FLINT-lab\apps\m2_float\menu_gen.fl"
+  [string]$In  = '',
+  [string]$Out = ''
 )
 $ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot -Parent
+if ([string]::IsNullOrWhiteSpace($In)) { $In = Join-Path $root 'apps\m2_float\menu_items.txt' }
+if ([string]::IsNullOrWhiteSpace($Out)) { $Out = Join-Path $root 'apps\m2_float\menu_gen.fl' }
 $gbk = [System.Text.Encoding]::GetEncoding(936)
 
 function Esc-Lit([string]$s) {
-  # 先做 GBK 编码，再按字节决定写法：ASCII 可见字符原样，换行/引号/反斜杠转义，其余 \xNN
+                                                       
   $t = $s -replace '\\n', "`n"
   $bytes = $gbk.GetBytes($t)
   $sb = New-Object System.Text.StringBuilder
@@ -68,7 +71,7 @@ $buf += '// help box (MessageBoxA: 0x40 = MB_ICONINFORMATION)'
 $buf += "int menu_help_box() { return MessageBoxA(0, `"$helpBody`", `"$helpTitle`", 0x40); }"
 [System.IO.File]::WriteAllText($Out, ($buf -join "`r`n") + "`r`n", (New-Object System.Text.ASCIIEncoding))
 
-# 自证：生成物必须是纯 ASCII（>127 的字节一个都不许有——这正是这套做法的判据）
+                                              
 $gb = [System.IO.File]::ReadAllBytes($Out)
 $hi = 0
 foreach ($b in $gb) { if ($b -gt 127) { $hi++ } }

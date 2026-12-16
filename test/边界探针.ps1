@@ -1,20 +1,20 @@
-﻿# 边界探针.ps1 — FLINT「语言边界表」的**真值源**（一键跑，逐条给"能编 / 报什么错"）
-#
-# 用法（任意目录）：
-#   powershell -NoProfile -ExecutionPolicy Bypass -File test\边界探针.ps1
-#   powershell ... -File test\边界探针.ps1 -Only struct,param     # 只跑名字含这些子串的用例
-#
-# 为什么有它（2026-09-19 立，卡 T-20260919-224948）：记忆与 SPEC 里的「FLINT 语言边界表」是**人手维护的**，
-#   而编译器长得很快 —— 当天实测就抓到两行已经过期（表说"struct 字段不能是数组 / 字段上限 32"，
-#   实测**数组字段能编能跑、40 字段能编、上限其实是 64**）。⇒ 把边界**变成能跑的探针**：
-#   表只写结论，结论的真值以本脚本为准；哪条边界变了，这里会红。
-#
-# 三类用例（每条都必须有**实质断言**，不是"编译成功就算过"）：
-#   ok   —— 语言**支持**：必须编过，且产物**退出码 == 期望值**（支持这件事也得行为对）
-#   wall —— 明确挡住的墙：必须**编译失败**，且错误文案里含关键词
-#   gap  —— 已知的**静默缺口**：必须能编过（**一旦有人修好它，这条会红 ⇒ 提醒去订正边界表**）
-#
-# 退出码：全绿 0；任一条不符 1。
+                                                     
+ 
+           
+                                                                     
+                                                                            
+ 
+                                                                             
+                                                           
+                                                      
+                                  
+ 
+                                   
+                                                       
+                                        
+                                                          
+ 
+                   
 
 param(
   [string[]]$Only = @()
@@ -32,7 +32,7 @@ if (-not (Test-Path -LiteralPath $flint)) { Write-Host "!! 找不到编译器: $
 
 function GenFields([int]$n) { (1..$n | ForEach-Object { "  int f$_;" }) -join "`n" }
 
-# v1.4.26：生成 N 个参数的函数 + 主调（权重 = 位置号，全传 1 ⇒ 和 = 1+2+…+N，错槽/错序必算错）
+                                                                
 function GenParams([int]$n) {
   $decl = (1..$n | ForEach-Object { "int p$_" }) -join ', '
   $sum  = (1..$n | ForEach-Object { "p$_ * $_" }) -join ' + '
@@ -42,9 +42,9 @@ function GenParams([int]$n) {
   'int main() { if (pn(' + $call + ') == ' + $want + ') { return 42; } return 7; }'
 }
 
-# ---------------------------------------------------------------- 用例表
+                                                                      
 $cases = @(
-  # ---------- ok：语言支持（断言产物退出码）----------
+                                         
   @{ n='struct_arr_field'; kind='ok';  code=80; note='struct 里的固定长度数组字段（v1.4.4）';
      src='struct S { int buf[4]; char nm[8]; }' + "`n" +
          'int main() { struct S s; s.buf[0] = 7; s.buf[3] = 8; s.nm[0] = 65; return s.buf[0] + s.buf[3] + s.nm[0]; }' }
@@ -75,7 +75,7 @@ $cases = @(
   @{ n='func_ptr_local';   kind='ok';  code=42; note='函数指针（本地声明 + 间接调用）';
      src='int inc(int x) { return x + 1; }' + "`n" + 'int main() { int (*fp)(int); fp = &inc; return fp(41); }' }
 
-  # ---------- （2026-10-13 补齐「疑似未覆盖」6 条里的 4 条：字符串模块名 / 转义 / 拆字节 / 容器 ----------
+                                                                               
   @{ n='api_str_modname_autoext'; kind='ok'; code=42; note='**字符串模块名**（`api "名字"`）：名字不含 `/` 时出端自动补 `.dll`（实测产物**导入**名 = `kernel32.dll`）；同族实测：写 `"kernel32.dll"` 不会补成 `.dll.dll`';
      src='api "kernel32" int GetTickCount();' + "`n" + 'int main() { if (GetTickCount() > 0) { return 42; } return 7; }' }
   @{ n='api_str_abs_path';  kind='ok';  code=42; note='字符串**模块名**写完整路径（含 `/`）⇒ **不补** `.dll`，由 loader 自己补后缀（实测能跑）；⚠️ 路径原样烧进产物（换机即失效）⇒ 生产写裸名';
@@ -85,15 +85,15 @@ $cases = @(
   @{ n='vec_slot_roundtrip'; kind='ok'; code=193; note='通用容器在**无泛型**语言里的现实形态 = **8 字节槽 ＋ 取地址传值**（`lib\vec_lib.fl`）：`vec_push(v,&a)` 把 193 的 8 字节拷进槽、`vec_get` 取回原值（退出码 = 原值 193）';
      src='include "vec_lib.fl"' + "`n" + 'int main() { char *v = std::vec_new(4); int_64 a = 193; v = std::vec_push(v, &a); if (std::vec_len(v) == 1) { int_64 q = 0; std::memcpy(&q, std::vec_get(v, 0), 8); return (int)q; } return 7; }' }
 
-  # 2026-10-18（卡：标量槽 8 字节 → 补探针钉住）：D10 ③ 说「本地 `int` 标量栈槽是 8 字节，值仍 4 字节」，
-  #   而 2026-10-18 的「标量槽 4 字节」受控实验结案 = **不做、保留 8**（docs\设计决策.md D10 的同日条）。
-  #   结论原来只活在文档里 ⇒ 这里用**地址差**把它钉成可跑的真值：
-  #   · FLINT 的裸指针按**字节**步进（决策 40）⇒ `(&b) - (&a)` 直接给出字节距离，不按元素缩放；
-  #   · 实测（本机 hlc.exe，2026-10-18）= **−8**：后声明的槽在**更低**地址（第 3 个同样 −8）；
-  #     测两对（a→b、b→c）而不是一对，是为了排除"这两个变量碰巧隔 8"（对齐填充等）——两对同距才叫**槽步长**；
-  #   · 退出码 = 4 位掩码 1+2+4+8 = **15**：bit0 = d 是 −8、bit1 = e 是 −8、bit2 = 两对相等、bit3 = 三块槽互不踩踏；
-  #   · 定位口径：若哪天槽被压回 **4 字节**（或指针被按元素缩放），实测会退 **12**（bit0/bit1 丢、bit2 仍过），
-  #     「竟然退 12」= 8 字节槽这条被改动了，一眼能指到本条；退 0 = 地址差压根拿不到。
+                                                                        
+                                                                          
+                                       
+                                                                  
+                                                                     
+                                                                  
+                                                                                            
+                                                                          
+                                                     
   @{ n='scalar_slot4_stride'; kind='ok'; code=15; note='本地 `int` **标量槽 = 4 字节**（slot4，2026-11-05）：实测 `(&b)-(&a)` 与 `(&c)-(&b)` 都 = **−4**（后声明在低地址）⇒ 4 是**槽步长**；退出码 = 4 位掩码 1+2+4+8 = 15（两对距离各一位 ＋ 两对相等一位 ＋ 三槽互不踩踏一位）；若被扩回 8 字节槽 ⇒ 实测退 12';
       src=@'
 int main() {
@@ -110,26 +110,37 @@ int main() {
 }
 '@ }
 
-  # ---------- wall：明确挡住的墙（断言错误关键词）----------
+                                             
   @{ n='param_33';         kind='wall'; err='参数最多 32 个';    note='内部函数参数 **33**（越过 v1.4.26 新上限 32；旧口径 4 见本文件历史）';
      src=(GenParams 33) }
-  # v1.10.0（IDE 服务端）起**标量指针全局**已开放；v2.13.0 起 struct 族全局也开放 —— 下面三条用例
-  # 2026-11-02 从 wall 改判为 ok（实测：编过 + 运行时 42）。**保留原位置**，避免 §1 表出处行号整体漂移。
+                                                                    
+                                                                       
   @{ n='global_ptr_var';   kind='ok'; code=42; note='全局指针变量（v1.10.0 起开放：int*/char*/double*/int_64*/uint_* 8 字节槽；v2.13.0 起 struct 指针也在内）';
      src='int *gp;' + "`n" + 'int main() { int x = 5; gp = &x; if (*gp == 5) return 42; return 1; }' }
   @{ n='global_struct';    kind='ok'; code=42; note='全局 struct（v2.13.0 起开放；.bss 全零语义，整体初始化仍拒）';
      src='struct S { int a; int b; }' + "`n" + 'struct S gs;' + "`n" + 'int main() { gs.a = 7; gs.b = 8; if (gs.a == 7 && gs.b == 8) return 42; return 1; }' }
+                                                                 
+  @{ n='struct_def_semicolon'; kind='wall'; err='顶层只允许'; note='**struct 定义后不能加分号**（C 要求分号，FLC 不要）：写了 `;` 会被当成顶层空语句 ⇒ E-SEM-F927。这是 C 程序员/LLM 的高频踩坑点（本轮三个模型全部按 C 写）';
+     src='struct P { int x; int y; };' + "`n" + 'int main() { return 42; }' }
+  @{ n='struct_global_array'; kind='ok'; code=42; note='全局 struct 数组（v2.13.0 的 struct 族全局；定义同样**不带分号**）—— 原探针只覆盖全局 struct 标量/指针，数组是空档';
+     src='struct P { int x; int y; }' + "`n" + 'struct P pts[4];' + "`n" + 'int main() { pts[1].x = 5; pts[2].y = 37; return pts[1].x + pts[2].y; }' }
+  @{ n='int_div_trunc'; kind='ok'; code=42; note='整数除法**向零截断**（-7/2 == -3，与 C 一致）—— 原探针只钉了 double→int 的截断，int/int 的负数行为是空档';
+     src='int main() { if (-7 / 2 == -3) { return 42; } return 7; }' }
+  @{ n='int64_shift_arith'; kind='ok'; code=42; note='`int_64` 的 `>>` 是**算术右移**（-8 >> 1 == -4）—— 原探针只钉了 uint_64 的逻辑右移';
+     src='int main() { int_64 x = 0 - 8; if ((x >> 1) == 0 - 4) { return 42; } return 7; }' }
+  @{ n='api_charparam_wall'; kind='wall'; err='api 参数类型只能是'; note='**api 形参只有 int / int_64 / uint_64 / double / ptr 五种**，`char*` 会被拒（要传字符串用 `ptr`）—— 2026-12-13 写 flsvc 时实测（`api msvcrt int system(char*)` 直接红）';
+     src='api msvcrt int system(char*);' + "`n" + 'int main() { return 42; }' }
   @{ n='global_struct_ptr'; kind='ok'; code=42; note='全局 struct 指针（v2.13.0 起开放；指针字段穿透 gsp->a 可用）';
      src='struct S { int a; }' + "`n" + 'struct S *gsp;' + "`n" + 'int main() { struct S s; s.a = 9; gsp = &s; if (gsp->a == 9) return 42; return 1; }' }
   @{ n='char_array_init';  kind='wall'; err='数组暂不支持整体初始化'; note='char 数组不能整体初始化';
      src='int main() { char s[4] = "abc"; return s[0]; }' }
   @{ n='adjacent_strings'; kind='wall'; err="期望 ';'";           note='相邻字符串字面量不拼接';
      src='int main() { char *s = "ab" "cd"; return 42; }' }
-  @{ n='sizeof';           kind='wall'; err='只接受类型或变量名'; note='**`sizeof` 2026-11-04 起支持**（`sizeof(int)` / `sizeof(struct S)` / `sizeof(变量名)`；值宽口径见 `docs\语言参考.md` §3）——本条钉的是它的**边界**：`sizeof(表达式)` 明确拒收';
+  @{ n='sizeof';           kind='wall'; err='只接受类型或变量名'; note='**`sizeof` 2026-11-04 起支持**（`sizeof(int)` / `sizeof(struct S)` / `sizeof(变量名)`）——本条钉的是它的**边界**：`sizeof(表达式)` 明确拒收';
      src='int main() { int x = 4; return sizeof(x + 1); }' }
   @{ n='c_cast';           kind='ok';   code=42; note='C 风格转型 (int)d —— **v1.8.0 起支持**（原 wall 用例按边界表订正：double→int 截断向零，3.9 → 3）';
      src='int main() { double d = 3.9; int x = (int)d; if (x == 3) { return 42; } return 7; }' }
-  @{ n='long_long';        kind='wall'; err="未声明的变量 'long'";  note='`long long` 这种 C 写法不认 —— **不等于"没有 64 位类型"**：64 位整数要写 `int_64`（v1.7.0 起支持，见 docs\语言参考.md §2 与 TY_INT64）。本条只钉「`long` 关键字不存在」这一件事，别再把它读成"没有 int64"（2026-11-05 一个陌生 agent 就差点被这句旧注释误导）';
+  @{ n='long_long';        kind='wall'; err="未声明的变量 'long'";  note='`long long` 这种 C 写法不认 —— **不等于"没有 64 位类型"**：64 位整数要写 `int_64`（v1.7.0 起支持，见 TY_INT64）。本条只钉「`long` 关键字不存在」这一件事';
      src='int main() { long long x = 5; return 42; }' }
   @{ n='amp_api';          kind='wall'; err='需带括号调用';        note='&外部API名 不支持（要回调 → 库侧按 id 分派）';
      src='api kernel32 int GetTickCount();' + "`n" + 'int main() { int *p = &GetTickCount; return 42; }' }
@@ -145,38 +156,38 @@ int main() {
   @{ n='api_double_param'; kind='wall'; err="api 声明期望 ')'"; note='**api 形参只写类型、不写形参名**：`double x` 的 `x` 报语法错（类型本身 int/int_64/uint_64/double/ptr 都支持；`POINT` 这类按值 8 字节结构仍传不了）';
      src='api msvcrt double sqrt(double x);' + "`n" + 'int main() { return 42; }' }
 
-  # ---------- （2026-10-12 v1.4.27 起本类**清零**：最后两条 T1 双向缺口已收成 wall）----------
-  # gap 机制保留：kind='gap' = 已知静默缺口（能编过才算过 ⇒ 一旦修好它这条会红、提醒订正边界表）。
-  # 2026-10-13（B1-3）**本类清零**：唯一那条 gap（模块名 63 字节静默截断）已收成下面的 wall。
-  # 一旦将来又发现静默缺口，照旧加 gap 用例（这条注释就是"当前 gap 条数 = 0"的真值源）。
+                                                                            
+                                                             
+                                                                
+                                                      
   @{ n='api_modname_over63'; kind='wall'; err='导入模块名过长：写出名最长 63 字节，现在 74 字节'; note='（B1-3 修好，原 gap）**模块名写出名硬上限 63 字节**：裸短名会自动补 `.dll`，那 4 个字节**也算在内** ⇒ 70 个 `A` = 74 字节。改前是**静默截断**（编译 exit 0、产物文件里只剩 63 个 `A`、启动期 0xC0000135）；现在默认档编译期硬错，文案给"最长 63 字节 / 现在 74 字节"';
      src='api "' + ('A'*70) + '" int GetTickCount();' + "`n" + 'int main() { return 42; }' }
-  # 两条 T1 缺口（值→int* 形参 / 指针→int 形参）已由卡 T-20261012-210751 改成默认档编译期硬错，
-  # 已按规矩同轮搬进下面的 wall 段（否则本脚本会以"gap 竟然被拦了"变红）。
+                                                                    
+                                             
   @{ n='int_arg_to_ptr_param'; kind='wall'; err='地址形参需要指针'; note='v1.4.27（卡 T-20261012-210751）**本刀修好**：值（int 变量/字面量/算术结果）→ int*/char*/struct* 形参，默认档即编译期硬错。旧文案是 kind=gap（静默通过，实测退出码 1）；真 flint 与 boot 双端同口径';
      src='int f(int *p) { return 1; }' + "`n" + 'int main() { int x = 5; return f(x); }' }
   @{ n='ptr_arg_to_int_param'; kind='wall'; err='地址值不能装进 int 形参'; note='v1.4.27（卡 T-20261012-210751）**本刀修好**：指针/取址/数组名/字符串/new → int 形参，默认档即编译期硬错。旧文案是 kind=gap（静默截断，实测退出码是垃圾值：本轮 -962725512、工单记 1242561464，每次不同 ⇒ 正是"栈上残渣"）；双端同口径';
      src='int f(int n) { return n; }' + "`n" + 'int main() { int x = 5; int *p = &x; return f(p); }' }
 
-  # ---------- 2026-10-13（B1-3）：模块名 63 字节上限的**两侧**（上限内侧 1 条 ok ＋ 外侧 1 条 wall）----------
-  #   · 内侧 = 63 字节**整**：用一条真路径把它撑满（`C:/Windows/System32//` ＋ 17 组 `./` ⇒ 63 字节，
-  #     末段仍是 `kernel32`）—— 这类名字含 `/` ⇒ 出端**不补** `.dll`。产物必须真能加载并跑出 42，
-  #     否则"上限是 63"就只是嘴上说（本机实测：63 能跑、64 编译期被拒）。
-  #   · 外侧 = 64 字节：改前**编译 exit 0**、产物里是"半个路径"、启动期 0xC0000135（这就是工单说的
-  #     "半个路径导入表"的真实形态；`"改前会红"取证`：拿本刀之前的 hlc.exe 跑本用例 ⇒ 会红成"竟然编译通过了"）。
-  #   · ⚠️ 本用例的路径是本机 `C:/Windows/System32`（与 api_str_abs_path 同族假设：Windows 装在 C:）。
+                                                                                       
+                                                                               
+                                                                      
+                                              
+                                                                    
+                                                                      
+                                                                                  
   @{ n='api_modname_63_ok'; kind='ok'; code=42; note='模块名写出名 **63 字节**（上限内侧）必须编过**且产物能加载**：`C:/Windows/System32//` ＋ 17×`./` ＋ `kernel32` = 63 字节（含 `/` ⇒ 不补后缀），导入名原样烧进产物、由 loader 解析';
      src='api "C:/Windows/System32//' + ('./'*17) + 'kernel32" int GetTickCount();' + "`n" + 'int main() { if (GetTickCount() > 0) { return 42; } return 7; }' }
   @{ n='api_modname_path64'; kind='wall'; err='导入模块名过长：写出名最长 63 字节，现在 64 字节'; note='同族路径的**外侧 1 字节**（单斜杠基址 `C:/Windows/System32/` ＋ 18×`./` ＋ `kernel32`）= 64 字节 ⇒ 默认档编译期硬错（改前：编译 exit 0、产物导入名被从尾部砍成 63 字节的"半个路径"、启动期 0xC0000135 —— 本刀实测过）';
      src='api "C:/Windows/System32/' + ('./'*18) + 'kernel32" int GetTickCount();' + "`n" + 'int main() { return 42; }' }
 
-  # ---------- 2026-10-13（B1-5）：全局初值**只吃一个字面量**（尾巴一律默认档硬错）----------
-  #   · 改前的真因（实测，不是猜）：`src\parse.c` 的 `parse_global_init` 只读**一个字面量**，随后
-  #     `collect_globals` 一路 **静默跳到 ','／';'** ⇒ `int g = 0 - 1;` 编译 exit 0 而 **g == 0**；
-  #     `int g = 1 + x;`（尾巴里是**变量**）连既有的「初值必须是编译期常量」都绕过（run-tests 的
-  #     ng_nonconst 只钉了 `= x` 那一种写法）⇒ 这是"编译过、值是错的"，不是"支持表达式"。
-  #   · 现在：真 flint 默认档硬错（位置指向**那个多出来的 token**）、boot 同结论（专码 -213）。
-  #   · ⚠️ 三条的 `err` 关键词都是同一句首 —— 差别在注释里（不同尾巴形态走同一道判据）。
+                                                                    
+                                                                        
+                                                                                        
+                                                                   
+                                                             
+                                                                 
+                                                       
   @{ n='global_init_expr'; kind='wall'; err='全局变量初值只支持一个字面量'; note='**表达式**尾巴：`int g = 0 - 1;`（改前编译 exit 0、g == 0 ⇒ 值静默错）';
      src='int g = 0 - 1;' + "`n" + 'int main() { return 42; }' }
   @{ n='global_init_var'; kind='wall'; err='全局变量初值只支持一个字面量'; note='尾巴里是**变量**：`int g = 1 + x;`（改前最坏的一条 —— 编译 exit 0、g == 1、且绕过了「初值必须是编译期常量」这道既有判据）';
@@ -186,18 +197,18 @@ int main() {
   @{ n='global_init_neglit_ok'; kind='ok'; code=42; note='上限内侧（合法形态不许被误伤）：一字面量 ＋ 一元正负号 ⇒ `int g = -5;` 必须能编**且值真是 -5**（防"一刀切把负号字面量也拦了"）';
      src='int g = -5;' + "`n" + 'int main() { if (g == 0 - 5) { return 42; } return 7; }' }
 
-  # ---------- 2026-10-13（B1-4）：**字符串模块名 ＋ 同文件 print(...)** 必须正常工作 ----------
-  #   · 改前真因：`src\main.c` 的 `is_api_decl_start()` 只认「api ＋ 标识符」⇒ 字符串模块名的声明
-  #     不被 `hoist_apis` 前移，于是被**注入的 `lib_print.fl` 挡在身后**，parse 第二遍报
-  #     「api 声明必须放在文件最顶部」——**位置指向用户真·写在顶部的那一行**（指错方向），
-  #     而 **boot 侧同一份源码能编** ⇒ 真 flint 比 boot 窄的**假拒绝**。
-  #   · 现在：与 boot 同结论（能编、产物跑 42）；生产口径仍是**裸名**（字符串名/路径会烧进产物）。
+                                                                             
+                                                                          
+                                                                    
+                                                      
+                                                       
+                                                            
   @{ n='api_str_modname_print'; kind='ok'; code=42; note='字符串模块名 ＋ 同文件 `print([...])`：注入的 `lib_print.fl` 不许把这条声明挡在身后（改前真 flint 报「api 声明必须放在文件最顶部（任何 struct/函数之前）」且指向**第 1 行第 1 列**；boot 侧同一份源码 exit 0 ⇒ 双端不一致的假拒绝）';
      src='api "kernel32.dll" int GetTickCount();' + "`n" + 'int main() { print(["b14 ok\n"]); if (GetTickCount() > 0) { return 42; } return 7; }' }
 
-  # ---------- v1.8.0：C 风格转型 `(type)expr`（语义表见 SPEC「C 风格转型」节）----------
-  #   ok 一条把**数值行全跑一遍**（每条都断言值，不是"能编就算过"）；
-  #   wall 六条把 v1 的禁区逐条钉死（struct / void / 数组 / 地址↔整数 / (char)double）。
+                                                                       
+                                          
+                                                                     
   @{ n='cast_scalar_values'; kind='ok'; code=42; note='C 风格转型的全部数值行：int_64→int 取低 32 位、int→int_64 符号扩展、int→char 模 256、char→int 零扩展、int→double、double→int 截断、int_64↔double；并钉优先级 `(int)3*2+1=7` 与 `(int)(1+2)*3=9`';
      src=@(
        'int main() {'
@@ -247,10 +258,10 @@ int main() {
   @{ n='cast_char_from_double_wall'; kind='wall'; err='不支持 (char)double'; note='(char)double 未列入 v1 口径（只给了 (int)/(int_64) 的 double 截断）⇒ 编译期硬错，让两步写清而不是猜越界规则';
      src='int main() { return (char)1.5; }' }
 
-  # ---------- v1.9.0：三种无符号整数 uint_8 / uint_32 / uint_64（语义表见 SPEC「uint_* 无符号整数」节）----------
-  #   ok 两条：① 求值语义（回绕/无符号除模/逻辑右移/无符号比较/混合提升的结果类型）
-  #            ② 声明位置 + 打印（struct 字段 / 定长数组字段 / 形参 / 返回 / 指针 / for 头 / 全局 / print / str）
-  #   wall 五条：隐式收窄、跨浮点、引用、new、switch/^^、api —— 每条都是"编译过、静默错值"的同族
+                                                                                            
+                                                 
+                                                                                        
+                                                                
   @{ n='uint_eval_semantics'; kind='ok'; code=42; note='uint_32/uint_64 的回绕、无符号除模、逻辑右移、无符号比较、混合提升（uint_32+int→uint_32 / uint_32+int_64→int_64 / int_64+uint_64→uint_64）、uint_8 存储回绕';
      src=@(
        'int main() {'
@@ -318,7 +329,7 @@ int main() {
      src='int main() { uint_64 u = 1; switch (u) { case 1: return 1; } return 0; }' }
 )
 
-# ---------------------------------------------------------------- 跑
+                                                                    
 $rows = @(); $bad = 0
 foreach ($c in $cases) {
   if ($Only.Count -gt 0) {

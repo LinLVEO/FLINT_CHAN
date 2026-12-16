@@ -1,18 +1,18 @@
-﻿# gate.ps1 (v2, 2026-10-28) - one command, one exit code for the FLINT Studio IDE line.
-#
-# v1 (2026-10-27) always paid the full 5-6 min. v2 implements docs\流程优化提案.md §2 items 1 / 2 / 5:
-#   -Quick  = build + pixel snapshot + the probes owned by the touched subsystem (+ perf only for paint/font)
-#   -Full   = v1 behaviour on purpose: all probes + perf + static (use before merge/delivery)
-#   every gate is timed; one line per run is appended to tmp\gate\timings.log (so the next cut is data-driven).
-#
-# Usage:
-#   pwsh -NoProfile -File tools\gate.ps1                          # full (~5-6 min)
-#   pwsh -NoProfile -File tools\gate.ps1 -Quick -Touched paint    # ~90s (build + snapshot + 5 paint probes + perf)
-#   pwsh -NoProfile -File tools\gate.ps1 -Quick -Touched input,cfg
-#   pwsh -NoProfile -File tools\gate.ps1 -Quick                   # core set: render + sel + cfg (+ snapshot)
-#   Tags: paint | input | file | cfg | core.  -Touched accepts "a,b" or a PowerShell list.
-#   Switches: -SkipBuild -SkipPerf -Quiet  (kept from v1; -Full is an explicit alias of the default).
-#
+﻿                                                                                       
+ 
+                                                                                                
+                                                                                                             
+                                                                                             
+                                                                                                               
+ 
+        
+                                                                                   
+                                                                                                                   
+                                                                  
+                                                                                                             
+                                                                                          
+                                                                                                     
+ 
 param(
     [switch]$SkipBuild,
     [switch]$SkipPerf,
@@ -35,7 +35,7 @@ function Say([string]$s) {
     if (-not $Quiet) { Write-Host $s }
 }
 
-# ---------- mode / probe plan (proposal §2 #2, influence map from 2.1 option 1: explicit tag) ----------
+                                                                                                         
 $probeMap = [ordered]@{
     paint = @('probe-ide-render', 'probe-ide-cjksize', 'probe-ide-menu', 'probe-ide-ws', 'probe-ide-wrap-hl')
     input = @('probe-ide-sel', 'probe-ide-edit2', 'probe-ide-find', 'probe-ide-replace', 'probe-ide-repeat', 'probe-ide-scroll')
@@ -49,7 +49,7 @@ $probeNames = $null
 if ($Quick -and -not $Full) {
     $mode = 'quick'
     if ($null -ne $Touched -and $Touched.Count -gt 0) {
-        # `pwsh -File ... -Touched paint,input` hands over ONE string "paint,input"
+                                                                                   
         if ($Touched.Count -eq 1 -and $Touched[0] -like '*,*') { $Touched = @($Touched[0] -split ',') }
         $tags = @($Touched | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ -ne '' })
     }
@@ -71,7 +71,7 @@ Say ("GATE start {0}  mode={1}{2}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), 
     $(if ($mode -eq 'quick') { "  touched=" + ($tags -join '+') + "  probes=" + $probeNames.Count } else { '' }))
 if ($mode -eq 'quick') { Say ("GATE plan    {0}" -f ($probeNames -join ', ')) }
 
-# ---------- G1 compile ----------
+                                  
 $exe = Join-Path $root 'apps\studio_native\studio_win.exe'
 if ($SkipBuild) {
     Say "G1 compile   SKIP (requested)"
@@ -85,7 +85,7 @@ if ($SkipBuild) {
     else { Say ("G1 compile   FAIL  exit={0}  {1:N1}s" -f $LASTEXITCODE, $timings['G1']); $fail = 1; $lines.Add($out) }
 }
 
-# ---------- G2 behaviour ----------
+                                    
 if ($fail -eq 0) {
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     $suite = Join-Path $root 'tools\probes\run-ide-probes.ps1'
@@ -104,7 +104,7 @@ if ($fail -eq 0) {
     $lines.Add('--- suite log ---'); $lines.Add($out)
 }
 
-# ---------- G3 performance (proposal §2 #1: trend metric, only paint/font/terminal changes pay for it) ----------
+                                                                                                                  
 $perfBudgetMs = 25.0
 if ($SkipPerf -or $fail -ne 0) {
     Say "G3 performance SKIP"
@@ -112,9 +112,9 @@ if ($SkipPerf -or $fail -ne 0) {
     Say "G3 performance SKIP (quick, not a paint/font change)"
 } else {
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
-    # run twice, take the better sample (one measurement is noisy on a shared box);
-    # quick pays for one sample only: the 25 ms budget has ~10 ms of headroom, and a 2x
-    # perf regression would still be caught by the next -Full before merge.
+                                                                                   
+                                                                                       
+                                                                           
     $samples = @()
     $runs = if ($mode -eq 'quick') { 1 } else { 2 }
     for ($i = 0; $i -lt $runs; $i++) {
@@ -132,7 +132,7 @@ if ($SkipPerf -or $fail -ne 0) {
     }
 }
 
-# ---------- G4 static ratchet ----------
+                                         
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 $fl = Join-Path $root 'apps\studio_native\studio_win.fl'
 $baseFile = Join-Path $root 'tools\gate-baseline.json'
@@ -147,8 +147,8 @@ for ($i = 0; $i -lt $funcStarts.Count - 1; $i++) {
 $mainStart = (Select-String -Path $fl -Pattern '^int main\(' | Select-Object -First 1).LineNumber
 $mainLen = if ($mainStart) { $srcLines - $mainStart } else { 0 }
 $magic = @{}
-# 魔法数的口径：只数**逻辑里**的字面量。`int tbh = 34;` / `int g_sideW = 220;` 这种"命名量的声明"
-#   正是字面量该待的地方（全 app 唯一来源），计进去等于惩罚整理行为。所以先剔掉这类声明行再数。
+                                                                        
+                                                    
 $logic = (Get-Content $fl) | Where-Object {
     $_ -notmatch '^\s*int\s+(g_[A-Za-z0-9_]+|W|H|fs|tbh|MB|sbh|top|sb_top|edb|gx|tx|lh|ln|col|vis)\s*=\s*-?[0-9]+\s*;'
 }
@@ -156,8 +156,8 @@ $logicSrc = [string]::Join("`n", $logic)
 foreach ($n in @(220, 240, 268, 34, 26, 60)) {
     $magic["$n"] = ([regex]::Matches($logicSrc, "\b$n\b")).Count
 }
-# 裸调用 = 忽略返回值的调用（"不崩就行"的味道）。**排除 paint_* 绘制助手**：它们是纯绘制、
-#   返回值没有意义，而且每抽出一个分区函数就会多一个这种调用点 —— 那不算欠账。
+                                                       
+                                           
 $bareCalls = (Select-String -Path $fl -Pattern '^\s*[a-zA-Z_]+\(' |
     Where-Object { $_.Line.Trim() -notmatch '^(paint_|handle_)' }).Count
 
@@ -168,11 +168,11 @@ $cur = [ordered]@{
     bareCalls   = $bareCalls
     magic       = $magic
 }
-# G4 口径（2026-10-27 第一次跑红后修正，理由写在 docs\工业级标准.md）：
-#   · mainLines / maxFunction / bareCalls / magic 是**欠账**，只许降不许升（棘轮）
-#   · fileLines **不是欠账**（加一张常量表是好事），改成硬上限 —— 防止文件无脑膨胀
-$fileCap = 5250   # 宽松上限：拆函数会加"函数头/注释"这种脚手架，真正的欠账指标是 main/最大函数/裸调用/魔法数
-                  # 2026-10-28：5200 → 5250（Ctrl+H 替换功能 +131 行；只抬到刚好够，下一刀拆输入侧时回落）
+                                                
+                                                                    
+                                                     
+$fileCap = 5250                                                       
+                                                                                
 if ($srcLines -gt $fileCap) { Say ("G4 static    FAIL  fileLines {0} > hard cap {1}" -f $srcLines, $fileCap); $fail = 1 }
 if (-not (Test-Path $baseFile)) {
     $cur | ConvertTo-Json -Depth 5 | Set-Content -Path $baseFile -Encoding utf8
@@ -191,7 +191,7 @@ if (-not (Test-Path $baseFile)) {
         elseif ($magic[$k] -lt [int]$b.magic.$k) { $better += ("magic{0} {1}->{2}" -f $k, $b.magic.$k, $magic[$k]) }
     }
     if ($bad.Count -eq 0) {
-        # 只许降：降了就顺手把基线压下去（棘轮逐格收紧），这样下一次不许回到旧值
+                                             
         if (($better.Count -gt 0) -and ($fail -eq 0)) {
             $cur | ConvertTo-Json -Depth 5 | Set-Content -Path $baseFile -Encoding utf8
             Say ("G4 static    PASS  debt down ({0}) -> baseline tightened" -f ($better -join ', '))
@@ -204,7 +204,7 @@ if (-not (Test-Path $baseFile)) {
 }
 $sw.Stop(); $timings['G4'] = [math]::Round($sw.Elapsed.TotalSeconds, 1)
 
-# ---------- summary + timing ledger (proposal §2 #5) ----------
+                                                                
 $total = 0.0
 foreach ($k in $timings.Keys) { $total += $timings[$k] }
 Say ("GATE {0}  mode={1}  total={2:N1}s  log={3}" -f $(if ($fail -eq 0) { 'GREEN' } else { 'RED' }), $mode, $total, $log)

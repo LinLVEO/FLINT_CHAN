@@ -1,5 +1,5 @@
-// spec6_sid127.fl -- max sid=127 struct array
-// ASCII only on purpose: this probe must survive any source-encoding policy.
+                                              
+                                                                             
 struct S0 { int a; int b; }
 struct S1 { int a; int b; }
 struct S2 { int a; int b; }

@@ -1,15 +1,15 @@
-# wheel-probe.ps1 -- does the gallery's list scroll with a REAL mouse wheel? (one-off probe)
-# Why: mouse-test.ps1 only covers the scrollbar DRAG (M3(b) added it). The wheel path comes from
-#   the platform layer (WM_MOUSEWHEEL in gui_win_pump) + gui_scroll_begin's hover test -- never
-#   proven on this app with real hardware input. This probe sends real wheel events and reads the
-#   app's own dump (scr= field) before/after. ASCII only.
-#
-# M4m (2026-09-28, card T-20260928-005959): the per-notch step is no longer hard-coded 20px --
-#   it is `GuiCtx.wheel_step`, whose default is now **60 = 3 rows/notch** (the old "one notch = 20px"
-#   expectation is what this probe used to assert). The numbers below are derived from that new
-#   default, NOT from the recorded value of a previous run (same-family trap: "a baseline locks in
-#   the old value"). `-Step` lets you re-run the probe against any other step (e.g. 20 for the
-#   legacy unit) without editing the script.
+                                                                                            
+                                                                                                
+                                                                                               
+                                                                                                 
+                                                         
+ 
+                                                                                              
+                                                                                                     
+                                                                                               
+                                                                                                  
+                                                                                              
+                                            
 param(
   [string]$Exe  = "E:\FLINT-lab\apps\ui_gallery\ui_gallery.exe",
   [string]$Dump = "E:\FLINT-lab\tmp\row-probe\ui-gallery-dump.txt",
@@ -37,7 +37,7 @@ $p = Start-Process -FilePath $Exe -WorkingDirectory (Split-Path $Exe) -PassThru
 Start-Sleep -Milliseconds 900
 if ($p.HasExited) { Write-Output ("FAIL: app exited early (code {0})" -f $p.ExitCode); exit 1 }
 
-# cursor into the scroll view (client 280,120 -> inside view rect 188,40,215,194)
+                                                                                 
 [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point(($WinX + 280), ($WinY + 120))
 Start-Sleep -Milliseconds 200
 $s0 = Get-Scr
@@ -50,19 +50,19 @@ $s3 = Get-Scr
 Wheel 120
 $s4 = Get-Scr
 
-# wheel OUTSIDE the view (client 60,150 -> over the button/left column): must NOT move
+                                                                                      
 [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point(($WinX + 60), ($WinY + 150))
 Start-Sleep -Milliseconds 200
 Wheel -120
 $s5 = Get-Scr
 
-# wheel with cursor back inside but scrolled to a middle offset, then bottom clamp
+                                                                                  
 [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point(($WinX + 280), ($WinY + 120))
 Start-Sleep -Milliseconds 200
-# 40 ticks x 60px = 2400px worth of scroll => must clamp at the bottom (content is 40 rows ~ 536px)
+                                                                                                   
 for ($i = 0; $i -lt 40; $i++) { Wheel -120 }
 $s6 = Get-Scr
-# 5 more ticks at the bottom: a real clamp means "no further movement at all"
+                                                                             
 for ($i = 0; $i -lt 5; $i++) { Wheel -120 }
 $s7 = Get-Scr
 

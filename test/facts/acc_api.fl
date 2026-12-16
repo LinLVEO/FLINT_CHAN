@@ -1,0 +1,9 @@
+api kernel32 ptr CreateFileA(int, int, int, int, int, int, int);
+int std::fw(char *p, char *b, int n) {
+  int w = 0;
+  int *h = CreateFileA(p, 0x40000000, 0, 0, 2, 0x80, 0);
+  if (h == 0) return 0;
+  WriteFile(h, b, n, &w, 0);
+  return 1;
+}
+int main() { return 0; }

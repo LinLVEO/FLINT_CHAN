@@ -1,6 +1,6 @@
-// ui_text.fl — v1.0.5 char 应用消化实证：std::itoa → char 缓冲 → TextOutA 整串一次画
-//（替代 putnum 逐位 TextOutA 的 hack：数字文本现在 = 库函数 + 字节缓冲，UI 只画一次）
-// 链路 = ui1 自绘窗口骨架 + include char_lib.fl；自动退出 ~60 帧 → 退出码 7
+                                                                       
+                                                            
+                                                           
 include "../../lib/num_lib.fl"
 api kernel32 ptr GetModuleHandleA(int);
 api user32 int RegisterClassA(int);
@@ -36,11 +36,11 @@ int main() {
   int *h = CreateWindowExA(0, "FLINTTX", "FLINT char text", 0x00CF0000, 100, 80, 360, 140, 0, 0, 0, 0);
   if (h == 0) return 91;
   ShowWindow(h, 1);
-  // char 缓冲逐字节拼两行（"CPU xx" / "RAM xxx"），std::itoa 写数字段
+                                                       
   char txt[24];
   int L1, L2;
   txt[0] = 'C'; txt[1] = 'P'; txt[2] = 'U'; txt[3] = ' ';
-  L1 = std::itoa(71, txt + 4);              // char* 指针算术传址 → 跨函数字节写
+  L1 = std::itoa(71, txt + 4);                                      
   L1 = L1 + 4;
   txt[8] = 'R'; txt[9] = 'A'; txt[10] = 'M'; txt[11] = ' ';
   L2 = std::itoa(32767, txt + 12);
@@ -56,8 +56,8 @@ int main() {
     }
     if (running) {
       int *dc = GetDC(h);
-      TextOutA(dc, 20, 20, txt, L1);        // "CPU 71" 整串一次画
-      TextOutA(dc, 20, 44, txt + 8, L2);    // "RAM 32767" 整串一次画
+      TextOutA(dc, 20, 20, txt, L1);                         
+      TextOutA(dc, 20, 44, txt + 8, L2);                        
       ReleaseDC(h, dc);
       frame++;
       if (frame > 60) { exitcode = 7; running = 0; }

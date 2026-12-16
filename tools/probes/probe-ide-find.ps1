@@ -1,31 +1,31 @@
-# probe-ide-find.ps1 - FLINT Studio find bar probe (Ctrl+F, type, Enter, Enter, Esc).
-#
-# Sandbox: tmp\ide-find (the app's WORKING DIRECTORY). The probe (re)writes
-# apps\studio_native\main.fl with 4 lines that contain exactly four "int" tokens
-# at known byte offsets; the match offsets are re-scanned from the file itself so
-# the assertions never trust a hardcoded number.
-#
-# Typing note (measured, not assumed): this app runs the keyboard tier (kbd=1), so
-# WM_CHAR is ignored and characters are produced from WM_KEYDOWN scan codes; on this
-# machine the physical path is also routed through a Chinese IME. The probe therefore
-# posts one WM_KEYDOWN per character (with the real scan code) - byte-for-byte the
-# message a real keystroke delivers - which makes the query deterministic without
-# touching the machine's IME. Enter/Esc stay physical SendInput; if the IME eats the
-# first Enter the probe presses it once more and reports `enter_presses` (the main
-# agent measured that behaviour on this machine).
-#
-# What it measures:
-#   1. Ctrl+F draws the 26 px find bar: #252526 pixels in y=34..60 AND the first
-#      editor text row moves down by exactly 26 px (glyph-top y 45 -> 71)
-#   2. the typed query is visible in the bar (ink in x 272..330 grows)
-#   3. Enter puts the caret on a match: ai.state cur changes, the 3 bytes at cur are
-#      "int", the match is selected (selon=1) and #264F78 selection px are painted
-#      (text-selection colour changed to VS Code editor.selectionBackground #264F78 on 2026-10-26)
-#   4. Enter again moves cur to a different "int" match
-#   5. Esc removes the bar (band back to background) and restores row 1 to y=45
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP (missing precondition / env contention).
-# ASCII only on purpose (avoid BOM / codepage traps).
+                                                                                     
+ 
+                                                                           
+                                                                                
+                                                                                 
+                                                
+ 
+                                                                                  
+                                                                                    
+                                                                                     
+                                                                                  
+                                                                                 
+                                                                                    
+                                                                                  
+                                                 
+ 
+                   
+                                                                                
+                                                                         
+                                                                      
+                                                                                    
+                                                                                  
+                                                                                                  
+                                                       
+                                                                               
+ 
+                                                                                   
+                                                     
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 120,
@@ -43,7 +43,7 @@ $SrcDir = Join-Path $Sand 'apps\studio_native'
 $SrcFile = Join-Path $SrcDir 'main.fl'
 $Keyword = 'int'
 
-# Line 1 is long enough to wrap and to keep ink at x 700..900 on visual row 1.
+                                                                              
 $Body = @(
     'int alpha = 1;   // find probe padding line: the editor is wide enough that this row fills the width',
     'int beta = 2;',
@@ -62,7 +62,7 @@ function First-InkY([Frame]$Img, [int]$X0, [int]$X1, [int]$Y0, [int]$Y1) {
     return -1
 }
 
-# Find all case-insensitive ASCII occurrences of $Needle in a byte[].
+                                                                     
 function Find-Matches([byte[]]$Bytes, [string]$Needle) {
     $out = New-Object System.Collections.Generic.List[int]
     $nb = [System.Text.Encoding]::ASCII.GetBytes($Needle.ToLowerInvariant())
@@ -110,9 +110,9 @@ try {
     }
     Write-Check 'WINDOW' ("pid={0} hwnd={1}" -f $app.Proc.Id, $app.Hwnd)
     Position-Window $app.Hwnd
-# Park the cursor away from the title-bar buttons: the app caches the last WM_MOUSEMOVE
-# client position, so after Position-Window a stale hover can paint the settings button (#505050)
-# and the old ink scan (x 700..900) mistook it for editor text.
+                                                                                       
+                                                                                                 
+                                                               
 [Ide]::MoveClient($app.Hwnd, 500, 400)
 Start-Sleep -Milliseconds 150
     $img0 = Wait-Stable $app.Hwnd 900 40
@@ -128,7 +128,7 @@ Start-Sleep -Milliseconds 150
     if ($rowY0 -lt 0) { throw 'no ink found at x 700..900 on the first text row (sandbox line 1 too short)' }
     [void](Save-Shot $img0 $Root 'ide-find-0-start')
 
-    # ---- 1. Ctrl+F ----
+                         
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:keyboard focus was stolen by a concurrent agent' }
     [Ide]::Key(0x46, $true, $false)
     Start-Sleep -Milliseconds 700
@@ -140,7 +140,7 @@ Start-Sleep -Milliseconds 150
     Write-Check 'CTRL_F' ("find_band_bg_px={0} (need>8000) row1_glyph_y={1} (was {2}, need +26)" -f $bar1, $rowY1, $rowY0)
     [void](Save-Shot $img1 $Root 'ide-find-1-bar')
 
-    # ---- 2. type the query (one posted key message per char, real scan code) ----
+                                                                                   
     $ink0 = (Get-InkStats $img1 272 62 330 84 70).Count
     foreach ($ch in $Keyword.ToCharArray()) {
         $vk = [int][char]([string]$ch).ToUpperInvariant()
@@ -155,7 +155,7 @@ Start-Sleep -Milliseconds 150
     [void](Save-Shot $img2 $Root 'ide-find-2-typed')
     Assert-Deadline $sw $TimeoutSec 'type'
 
-    # ---- 3. Enter -> jump to a match ----
+                                           
     $cur0 = $st0.Cur
     $r1 = Press-EnterUntilChange $Sand $cur0 2
     $st1 = $r1.State
@@ -175,7 +175,7 @@ Start-Sleep -Milliseconds 150
     [void](Save-Shot $img3 $Root 'ide-find-3-hit1')
     Assert-Deadline $sw $TimeoutSec 'enter1'
 
-    # ---- 4. Enter again -> next match ----
+                                            
     $cur1 = if ($st1) { $st1.Cur } else { $cur0 }
     $r2 = Press-EnterUntilChange $Sand $cur1 2
     $st2 = $r2.State
@@ -192,7 +192,7 @@ Start-Sleep -Milliseconds 150
             $cur1, $(if ($st2) { $st2.Cur } else { 'n/a' }), $r2.Presses, $(if ($st2) { $st2.SelOn } else { 'n/a' }), $bytes2)
     Assert-Deadline $sw $TimeoutSec 'enter2'
 
-    # ---- 5. Esc closes the bar ----
+                                     
     [Ide]::Key(0x1B, $false, $false)
     Start-Sleep -Milliseconds 700
     $img4 = [Ide]::Grab($app.Hwnd)

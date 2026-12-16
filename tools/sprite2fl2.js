@@ -1,30 +1,30 @@
-// sprite2fl2.js -- second playable character's sprite sheet (ASCII grid) -> FLINT byte table
-// (games\huiye\hero2_sprite_data.fl)
-//
-// Copied from tools\sprite2fl.js -- the original tool and its output
-// (games\huiye\sprite_data.fl) are NOT touched by this copy.
-//
-// Usage:
-//   node tools\sprite2fl2.js          # sprites\hero2.txt -> games\huiye\hero2_sprite_data.fl
-//   node tools\sprite2fl2.js --check  # verify only, do not write
-//
-// Input format (sprites\hero2.txt):
-//   - lines starting with # are comments, ignored;
-//   - a blank line separates frames (consecutive blank lines count once);
-//   - every pixel row has the same width, every frame the same height;
-//   - '0'..'9' = palette index, '.' = 0 (transparent).
-// Output: sprite_hero2_load(int *buf) with one assignment per pixel (the v1 compiler has
-//   no whole-array initializer, see fact f054), plus sprite_hero2_w / _h / _frames.
-// Why element-by-element assignments instead of an array literal: this compiler v1 has no
-//   array-wide initialization syntax.
-// The generated file is pure ASCII (the compiler accepts ASCII source only).
+                                                                                             
+                                     
+  
+                                                                     
+                                                             
+  
+         
+                                                                                              
+                                                                  
+  
+                                    
+                                                   
+                                                                          
+                                                                       
+                                                       
+                                                                                         
+                                                                                    
+                                                                                          
+                                      
+                                                                             
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
-// --name <sprite> 选源（默认 hero2）：sprites\<name>.txt -> games\huiye\<name>_sprite_data.fl
+                                                                                       
 const args = process.argv.slice(2);
 const NAME = args.includes("--name") ? args[args.indexOf("--name") + 1] : "hero2";
 if (!/^[a-z][a-z0-9_]*$/.test(NAME)) {

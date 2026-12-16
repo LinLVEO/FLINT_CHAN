@@ -1,17 +1,17 @@
-# build.ps1 -- the "cn-print" example in ONE command: regenerate the byte table, compile, run, assert.
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File examples\cn-print\build.ps1
-#
-# Two assertions, both of them raw bytes:
-#   a) cn_gen.fl contains ZERO bytes > 127 (that IS the contract of the "Chinese via a byte
-#      table" route -- if a real Chinese character ever leaks into the source, the compile step
-#      would be the last place you find out);
-#   b) the program's stdout is byte-identical to what .NET's GBK(936) encoder produces for the
-#      same text. The expectation is built from text.txt (the source of truth) + the ASCII glue
-#      that main.fl prints -- never from the program's own output.
-#
-# ASCII-only on purpose: this script has no BOM and no non-ASCII byte, so PowerShell 5.1 cannot
-# mis-decode it. (The generator next to it DOES have Chinese comments and therefore DOES have a BOM.)
+                                                                                                      
+ 
+                                                                                   
+ 
+                                         
+                                                                                           
+                                                                                               
+                                             
+                                                                                              
+                                                                                               
+                                                                  
+ 
+                                                                                               
+                                                                                                     
 $ErrorActionPreference = 'Stop'
 
 $name    = 'cn-print'
@@ -38,23 +38,23 @@ function Get-HighByteCount([string]$path) {
   return $hi
 }
 
-# ---- 1) regenerate cn_gen.fl from the UTF-8 text source ----------------------------------
-# It runs as a CHILD process on purpose: a nested script's `exit` does not set $LASTEXITCODE,
-# and running it as a process also lets its stdout be forwarded line by line below.
+                                                                                            
+                                                                                             
+                                                                                   
 $genOut  = & powershell -NoProfile -ExecutionPolicy Bypass -File $gen 2>&1
 $genCode = $LASTEXITCODE
 foreach ($l in $genOut) { Write-Host ("[{0}] gen | {1}" -f $name, $l) }
 if ($genCode -ne 0) { Write-Host "FAIL: gen-gbk.ps1 exit=$genCode"; exit 1 }
 
-# ---- 2) the contract: generated file and hand-written source are both pure ASCII ----------
+                                                                                             
 foreach ($f in @($genFl, $src)) {
   $hi = Get-HighByteCount $f
   Write-Host ("[{0}] {1,-11}: high(>127)={2} (want 0)" -f $name, (Split-Path -Leaf $f), $hi)
   if ($hi -ne 0) { Write-Host ("FAIL: {0} contains {1} non-ASCII byte(s)" -f (Split-Path -Leaf $f), $hi); exit 1 }
 }
 
-# ---- 3) compile + run --------------------------------------------------------------------
-# -o gives the product the example's own name; without it flint names the exe after the source (main.exe).
+                                                                                            
+                                                                                                          
 & $flint $src -o $exe
 if ($LASTEXITCODE -ne 0) { Write-Host "FAIL: hlc.exe exit=$LASTEXITCODE"; exit 1 }
 if (-not (Test-Path $exe)) { Write-Host "FAIL: no $exe produced"; exit 1 }
@@ -63,7 +63,7 @@ $proc = Start-Process -FilePath $exe -NoNewWindow -RedirectStandardOutput $outFi
 $code = $proc.ExitCode
 $got  = [System.IO.File]::ReadAllBytes($outFile)
 
-# ---- 4) independent expectation: text.txt -> GBK bytes, assembled by PowerShell -----------
+                                                                                             
 $gbk = [System.Text.Encoding]::GetEncoding(936)
 $label = ''
 foreach ($ln in (Get-Content -LiteralPath $txtSrc -Encoding UTF8)) {

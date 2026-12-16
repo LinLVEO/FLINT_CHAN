@@ -1,72 +1,72 @@
-﻿# flgui-verify.ps1 — FLGUI 门（M1）：**无头内核样本** ＋ **真窗 app 的无头 dump 模式** 双端跑 + dump 逐字节对账 + 基线锁定
-#
-# 为什么单开一道门：FLGUI 的判据不是"退出码 42 就算过"——**布局/游标/命令表/状态池都要 dump 成文本对账**，
-#   且要证明"同一份源码在两个编译器下产出行为逐字节一致"。总门（test\verify-all.ps1）里没有"stdout 快照基线"这种步骤，
-#   所以 FLGUI 自建一道门（与 test\loop-verify.ps1 同级）；样本本身**同时**注册进总门的 regress / 差分门 / boot 门。
-#
-#
-# ⚠️ 2026-10-29 实测：**必须用 Windows PowerShell 5.1 跑**（powershell -NoProfile -File ...），
-#   不能用 pwsh 7 —— 基线与 dump 的编码不同（基线 UTF-16LE / pwsh 7 写 UTF-8），
-#   powershell 5.1 下 213/0 全绿，pwsh 7 下 20 条「与基线不一致」全是**编码差异**（内容逐行相等）。
-# 用法：
-#   pwsh -File test\flgui-verify.ps1                 # 跑门（无头内核样本 flgui1~flgui5 ＋ 真窗 app 无头 dump）
-#   pwsh -File test\flgui-verify.ps1 -WriteBaseline  # 重录基线（**只在你确认输出变化是有意的之后**）
-#   pwsh -File test\flgui-verify.ps1 -Samples f1,f2  # 只跑指定样本（test\samples\<名>.fl，可多个）
-#   pwsh -File test\flgui-verify.ps1 -SkipDemo       # 跳过真窗 app 那一半
-#
-# M4 新增的两条判据（此前只躺在 tmp\m3b\，靠人记得去跑）：
-#   · 滚轮账本 / 命令表级布局 = 样本 `flgui5`（本门自动跑；合成输入走的就是平台层填进 GuiInput 的字段）
-#   · **真输入**（真鼠标真的走通平台层那条路）= `apps\ui_gallery\wheel-probe.ps1`（真窗、真滚轮事件）
-#     —— 脚本化输入看不见平台层缺口（2026-09-22 真滚轮 bug 的教训），所以这一条必须留在真窗口那边。
-#
-# M4d 新增（2026-09-26，动画地基①）：样本 `flgui7` = **时间注入通道 + 动画开关**的无头契约
-#   （固定序列 0/16/32/48 钉"注入 → 搬运 → 可观测"；`anim_pct` 用"返回值 + 字段读回"两条硬判据量）。
-#   真窗那半的对应判据在 `apps\flgui_demo\kb-probe.ps1`：CV 行里的 `ms=` 必须非 0、单调、且真推进。
-# M4e 新增（2026-09-27，帧率档位）：样本 `flgui8` = **帧率档位**的无头契约
-#   （默认 60 / 0 = 不限速 / 夹取 / `gui_frame_ms` 换算 / **不参与命令表** / 与 anim_pct 互不干扰）。
-#   ⚠️ 真窗的帧率判据**不在这道门里**（dump 看不见"等多久"）：探针 = `tmp\frames\pace-probe.fl`
-#   （真窗 + QPC 计时，量 period/work/CPU；2026-09-27 实测 60fps 档 ≈15.3ms、144 档 6.94ms）。
-# M4f 新增（2026-09-27，真动画第一刀）：样本 `flgui9` = **缓动 / 插值 / 进度入口 / 池字段**的无头契约
-#   （31 位全亮：ease-out 形状与端点、lerp 双向与夹取、池字段 k=0..3 与越界夹取、起始戳"只盖一次"、
-#     不同 ID 不串位、**掉帧不跑偏**（两条帧史不同的 ID 同 elapsed 必须同进度）、慢动作 pct=200、
-#     两个除零特判 `anim_pct=0` / `dur<=0`、到点饱和不越界）。
-#   ⚠️ 真窗那半的判据**不在这道门里**：探针 = `tmp\animprobe\anim-probe.fl`（真窗 + QPC，
-#     量动画跑着时的 period/work/CPU；2026-09-27 实测 60fps 档 ≈15.36ms、work ≈1.26ms/帧 ⇒ 单核 ≈8%）。
-# M4g 新增（2026-09-27，滑入/缩放第二刀）：样本 `flgui10` = **位移/缩放**的无头契约
-#   本刀**零新内核 API**（只用 M4f 的 gui_anim/gui_lerp ＋ 既有 gui_next_rect/gui_item_at）⇒ 判据钉的是
-#   **那条接线**："动画值 → 布局矩形 → 命令表"（14 位：起步帧/中段/到位三组 rect ＋ 位移与缩放同源 ＋
-#   `anim_pct=0` 时布局侧也立即到位 ＋ `gui_item_at` 不动布局游标 ＋ 有/无覆盖层时下一个控件矩形逐字段相同）。
-#   ⚠️ 真窗那半的判据不在这道门里：`apps\flgui_demo\kb-probe.ps1`（真窗真按键）＋ 外部量 CPU/帧率。
-# M4h 新增（2026-09-27，命令流形状第一刀）：样本 `flgui11` = **不透明度 / 状态栈**的无头契约
-#   本刀给命令流加**状态命令** kind `20`（压不透明度）/ `21`（出栈）—— 与裁剪 `6`/`7` 同形；
-#   但**生效值在 gui_push 那一刻解析进每条命令**（`gui_cmd_a`）⇒ 渲染端无状态、判据能逐条命令钉。
-#   20 位全亮：默认 255 / 压后命令自带值 / kind 20 的载荷 / **每帧归零**（跨帧不残留）/ 嵌套与弹出返回值 /
-#   夹取（-5→0、300→255）/ 空栈 pop 响亮报错（err=32）/ 8 层上限第 9 次只计数（err=48、栈顶不越写）/
-#   压弹不动布局游标 / 20-21 条数配对。
-#   ⚠️ **渲染层判据**（"画成什么样"）不在这道门里 —— 文字层对混合结果完全失明：
-#   探针 = `tmp\blendprobe\blend-probe.fl`（真窗 + **离屏 DIB 直读** `s->bits`，绕开上屏）。
-# M4m 新增（2026-09-28，输入灵敏度：窗口拖动 ＋ 滚轮步长 ＋ 滑块/滚动条倍率 ＋ 滚动条可抓区）：样本 `flgui13`
-#   = **输入灵敏度**的无头契约（21 位全亮：默认 `wheel_step = 60` / `drag_scale = 100`；
-#     `wheel_step` 三档 0/40/60 喂 ±1/±3 格 ⇒ 偏移变化 = 步长 × 格数（含累加与反向）；
-#     滑块与滚动条各跑 `drag_scale` 100/50/200 ⇒ 位移 = Δ × scale / 100；滚动条可抓区放宽（tx − 6 也能抓）；
-#     **拖动 on/off 两套状态下命令表逐字段相同** ＋ 顶栏 24px 之外按下不开拖 ＋ 双击分支返回 2）。
-#   ⚠️ **真鼠标那半不在这道门里**：滚轮 = `apps\ui_gallery\wheel-probe.ps1`、
-#     拖动（1:1 跟手 / 快拖出窗不自走 / 锁定 0,0 / 双击最大化）= `apps\ui_gallery\drag-probe.ps1`。
-#   本门第 4 段是同一份口径的**外部裁判**：期望值用 PowerShell 现算，不信样本自己的结论。
-# M4n 新增（2026-09-28，UI 美术第 2 批 · 卡 T-20260928-031004）：样本 `flgui14` = **勾 / 圆拇指 /
-#   单选钮（新 API `gui_radio`）/ 焦点圈 / 进度条圆角端点 / 间距栅格**的无头契约（25 位全亮）：
-#   ① 两个新字段（`theme_check` / `theme_focus`）的深色默认 0/0 与蓝白预设 255 / #2563EB（且等于 theme_box）；
-#   ② **形状全在渲染端 ⇒ 命令流一个字节不动**：同一份控件代码在三个开关变化下命令表逐字段相同
-#      （且表里真有 kind 8/9/12/15 —— 不是拿空表比空表）；
-#   ③ `gui_radio` 的命令流形状（零新 kind：8 环 + 9 点 + 5 标签）与**组语义 + 状态池**；
-#   ④ `gui_space_grid` 的归整算式与"**默认值一个字节没动**"。
-#   ⚠️ **像素那半不在这道门里**（dump 对形状完全失明）：`tmp\artprobe\art-probe.fl`（24 位）＋
-#     `tmp\artprobe\run-art-classic.ps1`（老库/新库整块表面逐像素比 —— "关就是真关"的机械证据）。
-#   本门第 5 段是同一份口径的**外部裁判**：期望值用 PowerShell 现算，不信样本自己的结论。
-# 2026-10-20 新增（按钮标题）：样本 `flgui18` = **按钮补发 `kind 5`** 的无头契约（14 位全亮）：
-#   三态各发"底色 `2/3/4` ＋ 标题 `5`"、文字区 rect/tlen、焦点圈仍圈**整个按钮**、按钮后布局游标照常前进、
-#   arena 里只有一份标题字节（没有重复 put）。第 9 段是外部裁判：期望值按库的**默认常量**（pad 6 /
-#   spacing 4 / line_h 14 / btn_h 20 / "OK" 2 字节）在 PowerShell 里独立算，不抄 dump 里的数。
+﻿                                                                                            
+ 
+                                                                   
+                                                                            
+                                                                                      
+ 
+ 
+                                                                                     
+                                                               
+                                                                      
+     
+                                                                                                
+                                                                                
+                                                                                      
+                                                                   
+ 
+                                    
+                                                                   
+                                                                         
+                                                              
+ 
+                                                               
+                                                                      
+                                                                         
+                                                     
+                                                                              
+                                                                       
+                                                                               
+                                                                       
+                                                                 
+                                                                  
+                                              
+                                                                     
+                                                                                      
+                                                           
+                                                                                    
+                                                                 
+                                                                         
+                                                                       
+                                                                
+                                                                
+                                                                
+                                                                       
+                                                                       
+                          
+                                                
+                                                                            
+                                                                       
+                                                                      
+                                                                 
+                                                                                   
+                                                                
+                                                              
+                                                                              
+                                                        
+                                                                                
+                                                                
+                                                                                       
+                                                     
+                                          
+                                                                 
+                                             
+                                                                      
+                                                                        
+                                                        
+                                                                     
+                                                                      
+                                                               
+                                                                               
 param(
     [switch]$WriteBaseline,
     [string[]]$Samples = @('flgui1', 'flgui2', 'flgui3', 'flgui4', 'flgui5', 'flgui6', 'flgui7', 'flgui8', 'flgui9', 'flgui10', 'flgui11', 'flgui12', 'flgui13', 'flgui14', 'flgui15', 'flgui16', 'flgui17', 'flgui18', 'flgui19'),
@@ -75,7 +75,7 @@ param(
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
-$root = Split-Path -Parent $PSScriptRoot          # E:\FLINT-lab
+$root = Split-Path -Parent $PSScriptRoot                        
 $flint = Join-Path $root 'hlc.exe'
 $boot = Join-Path $root 'boot\b1_emit.exe'
 $work = Join-Path $root 'tmp\flgui'
@@ -86,9 +86,9 @@ $fail = 0
 function Ok($m) { Write-Output "  OK   $m"; $script:pass++ }
 function Bad($m) { Write-Output "  FAIL $m"; $script:fail++ }
 
-# 外部裁判：用 GDI 按**同一字体参数**量真实字宽（供"光标条契约"判据用）。
-# 为什么不用库里的值：那样就是自证。参数必须与 ui_lib.fl 的 ui_font_make 保持一致
-# （px=14 / weight 400 / charset 1 / quality 5 / Consolas）。
+                                           
+                                                      
+                                                          
 function Get-FontAdvance {
   param([int]$Px = 14, [string]$Face = 'Consolas')
   if (-not ('FontGauge' -as [type])) {
@@ -139,26 +139,26 @@ public class FontGauge {
   return [FontGauge]::Adv($Px, $Face)
 }
 
-# M4q（2026-09-28）：同一把外部尺子的**10 字符总宽**版本（多字体档"三档字号各对"对账用）。
-#   与 Get-FontAdvance 共用同一个已加载的类型（上面那段 Add-Type 有幂等保护 ⇒ 这里只是确保类型就位）。
-#   为什么不用 `Adv × 10`：那是同一个量的**换算**，不是第二次测量；这里要的是"另一条独立测量"。
+                                                         
+                                                                    
+                                                          
 function Get-FontExt10 {
   param([int]$Px = 14, [string]$Face = 'Consolas')
   $null = Get-FontAdvance $Px $Face
   return [FontGauge]::Ext10($Px, $Face)
 }
 
-# M4q：**字号**的锐尺子 —— `GetTextExtentPoint32A` 的文本高度 `cy`。
-#   为什么必须补这一条：字宽在这套 GDI 映射下**按 2px 台阶量化**（实测 Consolas：px=16/17/18 的 10 字符宽
-#   全是 80、px=12/13 全是 60）⇒ 光比宽度分辨不出"库用的是 17 还是 18"；而 **cy 与请求的 px 一一对应**
-#   （实测 12→12 … 18→18）⇒ 三档字号"各对"这条判据靠它才钉得死（宽度只能证明"三档确实不同"）。
+                                                       
+                                                                          
+                                                                        
+                                                           
 function Get-FontHeight {
   param([int]$Px = 14, [string]$Face = 'Consolas')
   $null = Get-FontAdvance $Px $Face
   return [FontGauge]::CapH($Px, $Face)
 }
 
-# 一个"双端跑 + dump 对账"的单元：$src = .fl 源文件；$name = 基线名
+                                                 
 function Invoke-DualEnd([string]$name, [string]$src, [string]$expect) {
   Write-Output ""
   Write-Output "----- $name（$src）-----"
@@ -166,7 +166,7 @@ function Invoke-DualEnd([string]$name, [string]$src, [string]$expect) {
   $df = Join-Path $work "dump-$name-flint.txt"
   $db = Join-Path $work "dump-$name-boot.txt"
 
-  # 真 flint 侧
+             
   $exeF = Join-Path $work "$name-hlc.exe"
   Remove-Item $exeF -ErrorAction SilentlyContinue
   & $flint $src -o $exeF | Out-Null
@@ -178,7 +178,7 @@ function Invoke-DualEnd([string]$name, [string]$src, [string]$expect) {
     if ($rf -eq $expect) { Ok "真 flint 产物退出码 $rf" } else { Bad "真 flint 产物退出码 $rf（期望 $expect）" }
   }
 
-  # boot 侧（B2b 规则：产物写在源文件同目录）
+                             
   $srcDir = Split-Path -Parent $src
   $exeB = Join-Path $srcDir ((Split-Path -Leaf $src) -replace '\.fl$', '.exe')
   Remove-Item $exeB -ErrorAction SilentlyContinue
@@ -192,12 +192,12 @@ function Invoke-DualEnd([string]$name, [string]$src, [string]$expect) {
     & $exeB > $db 2>&1
     $rb = $LASTEXITCODE
     if ($rb -eq $expect) { Ok "boot 产物退出码 $rb" } else { Bad "boot 产物退出码 $rb（期望 $expect）" }
-    Remove-Item $exeB -ErrorAction SilentlyContinue     # 清掉源目录里的产物（别留脏）
+    Remove-Item $exeB -ErrorAction SilentlyContinue                     
   }
 
   if (-not ((Test-Path $df) -and (Test-Path $db))) { Bad "缺少 dump 文件（编译或运行没成功）"; return }
 
-  # 双端 dump 逐字节一致
+                 
   $hf = (Get-FileHash $df -Algorithm SHA256).Hash
   $hb = (Get-FileHash $db -Algorithm SHA256).Hash
   $lines = (Get-Content $df).Count
@@ -208,7 +208,7 @@ function Invoke-DualEnd([string]$name, [string]$src, [string]$expect) {
       ForEach-Object { Write-Output "       $($_.SideIndicator) $($_.InputObject)" }
   }
 
-  # 与基线对账（真值以真 flint 侧为准）
+                         
   $base = Join-Path $root "test\flgui-baseline-$name.txt"
   if ($WriteBaseline) {
     Copy-Item $df $base -Force
@@ -232,10 +232,10 @@ Write-Output "  FLGUI 门（M1）"
 Write-Output "============================================="
 foreach ($exe in @($flint, $boot)) { if (-not (Test-Path $exe)) { Write-Output "!! 找不到编译器 $exe"; exit 1 } }
 
-# ---- 1. 无头内核样本（不建窗：合成输入喂 gui_begin）----
+                                         
 foreach ($s in $Samples) { Invoke-DualEnd $s (Join-Path $root "test\samples\$s.fl") 42 }
 
-# ---- 2. 真窗 app 的无头 dump 模式（与真窗共用同一条代码路径；开关文件跑完恢复原状）----
+                                                         
 if (-not $SkipDemo) {
   $demoSrc = Join-Path $root 'apps\flgui_demo\main.fl'
   $switch = Join-Path $work 'dump.on'
@@ -248,10 +248,10 @@ if (-not $SkipDemo) {
   }
 }
 
-# ---- 3. 光标条契约（**语义判据**，不依赖基线里记住的数值）----
-# 为什么单列一条：dump 基线只"记住当时的值" —— 当初那个"8px/字节估算"的错值就是被基线一并锁死的
-#   （M4c 教训：**基线会把错值锁死**）。所以这里换成**外部裁判**：GDI 按同一字体参数量出真实字宽，
-#   再断言 `光标 x = 文本 x + 真实字宽 × 文本长度`。字体一改、估算一改，这条都会说话。
+                                         
+                                                         
+                                                           
+                                                     
 Write-Output ""
 Write-Output "----- 光标条契约（外部裁判：GDI 量真字宽）-----"
 $adv = Get-FontAdvance 14 'Consolas'
@@ -281,20 +281,69 @@ if (-not $SkipDemo -and (Test-Path $dfDemo)) {
   Write-Output "  （-SkipDemo 或没有 demo dump ⇒ 跳过光标契约判据）"
 }
 
-# ---- 4. M4m（2026-09-28）**输入灵敏度契约**（语义判据，**外部裁判：期望值在这里现算**）----
-# 为什么单列一段：样本 `flgui13` 自己已经断言过一遍（内部位掩码 21 位），这里换**另一门语言、另一套算式**
-#   再判一次 —— 与上面"光标条契约"同一条口径：**判据的期望值不许只活在样本里**（同族坑：基线会把旧值锁死）。
-# 逐行读样本自己打出来的账（WSTEP / SLD / SCB / DRAG），期望值全部**在这儿现算**：
-#   · WSTEP：`off1 − off0 == −n × step`（滚轮向下 n<0 ⇒ 偏移增加；步长 × 格数）
-#   · SLD / SCB：位移 == `dx × scale / 100`（Δ=20 与 50/100/200 三档都不带余数 ⇒ 整数除法无歧义）
-#   · DRAG：拖动 on/off 两帧命令表逐字段相同 = 1；顶栏外按下 begin=0 且 on=0；双击分支 begin2=2
+                                                                  
+                                                             
+                                                            
+                                                                                            
+                                          
+                                                                       
+                                                                                           
+                                                                          
+Write-Output ""
+Write-Output "----- widgets2 第二批控件视觉契约（外部裁判：离屏 DIB 直读）-----"
+$vpSrc = Join-Path $root 'test\widgets2-assets\vis-probe.fl'
+$vpExe = Join-Path $work 'vis-probe.exe'
+$hlcExe = Join-Path $root 'hlc.exe'
+& $hlcExe -o $vpExe $vpSrc 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) {
+  Bad "vis-probe.fl 编译失败（exit=$LASTEXITCODE）"
+} elseif (-not (Test-Path $vpExe)) {
+  Bad "vis-probe.exe 没生成"
+} else {
+  $vpOut = & $vpExe 2>&1
+  $vpCode = $LASTEXITCODE
+  $vpWant = @{
+    'splitter'          = '128,128,128'
+    'thead-sep'         = '128,128,128'
+    'thead-base'        = '32,32,32'
+    'tri-top-left'      = '128,128,128'
+    'tri-top-right'     = '128,128,128'
+    'tri-mid-left-out'  = '64,64,64'
+    'tri-bot'           = '128,128,128'
+    'tri-bot-right-out' = '64,64,64'
+    'caret'             = '224,160,96'
+    'curline'           = '80,80,80'
+  }
+  $vpSeen = 0
+  foreach ($l in $vpOut) {
+    $m = [regex]::Match([string]$l, '^VIS (\S+) (\S+) x=(-?\d+) y=(-?\d+) rgb=(\d+),(\d+),(\d+) want=(\d+),(\d+),(\d+)$')
+    if (-not $m.Success) { continue }
+    $tag = $m.Groups[2].Value
+    $rgb = "$($m.Groups[5].Value),$($m.Groups[6].Value),$($m.Groups[7].Value)"
+    if (-not $vpWant.ContainsKey($tag)) { Bad "未知判据点 '$tag'（脚本里没登记期望值）"; continue }
+    $vpSeen++
+    if ($rgb -eq $vpWant[$tag]) { Ok "$tag 像素 = $rgb（期望 $($vpWant[$tag])，独立登记在本脚本）" }
+    else { Bad "$tag 像素 = $rgb，期望 $($vpWant[$tag])" }
+  }
+  if ($vpSeen -ne $vpWant.Count) { Bad "只验到 $vpSeen 个点，登记了 $($vpWant.Count) 个 ⇒ 判据没跑全" }
+  if ($vpCode -eq 42) { Ok "vis-probe 退出码 42（探针自检 + 本脚本复核双绿）" }
+  else { Bad "vis-probe 退出码 $vpCode（期望 42）" }
+}
+
+                                                                
+                                                               
+                                                             
+                                                        
+                                                               
+                                                                             
+                                                                      
 Write-Output ""
 Write-Output "----- M4m 输入灵敏度契约（外部裁判：PowerShell 现算）-----"
 $df13 = Join-Path $work 'dump-flgui13-flint.txt'
 if (Test-Path $df13) {
   $l13 = Get-Content $df13
   $n13 = 0
-  # 默认值 + 三档滚轮步长 + 三档滑块 + 三档滚动条 + 三条拖动账
+                                       
   $seen = @{ WSTEP = 0; SLD = 0; SCB = 0 }
   foreach ($l in $l13) {
     $m = [regex]::Match($l, '^M4M def wheel_step=(-?\d+) drag_scale=(-?\d+)')
@@ -309,7 +358,7 @@ if (Test-Path $df13) {
     if ($m.Success) {
       $step = [int]$m.Groups[1].Value; $nn = [int]$m.Groups[2].Value
       $o0 = [int]$m.Groups[3].Value; $o1 = [int]$m.Groups[4].Value
-      $want = $o0 - $nn * $step          # off = off − wheel × step
+      $want = $o0 - $nn * $step                                    
       if ($o1 -eq $want) { Ok ("滚轮 step={0} 格数={1}：偏移 {2} → {3} = {2} − ({1})×{0}（现算）" -f $step, $nn, $o0, $o1) }
       else { Bad ("滚轮 step={0} 格数={1}：偏移 {2} → {3}，该是 {4}" -f $step, $nn, $o0, $o1, $want) }
       $seen.WSTEP++; $n13++
@@ -363,7 +412,7 @@ if (Test-Path $df13) {
       continue
     }
   }
-  # 段数与样本自报的账要一致（防"正则没匹配上 ⇒ 判据静默没跑"）
+                                    
   if ($seen.WSTEP -eq 5 -and $seen.SLD -eq 3 -and $seen.SCB -eq 3) {
     Ok ("账目齐：WSTEP {0} 条 ／ SLD {1} 条 ／ SCB {2} 条" -f $seen.WSTEP, $seen.SLD, $seen.SCB)
   } else {
@@ -373,18 +422,18 @@ if (Test-Path $df13) {
   Bad "没有 flgui13 的 dump（$df13）—— 输入灵敏度契约没在跑"
 }
 
-# ---- 5. M4n（2026-09-28）**UI 美术第 2 批契约**（语义判据，**外部裁判：期望值在这里现算**）----
-# 为什么单列一段：样本 `flgui14` 自己已经断言过一遍（内部位掩码 25 位），这里换**另一门语言、另一套算式**
-#   再判一次 —— 同"光标条契约 / M4m 输入灵敏度契约"那条老口径：**判据的期望值不许只活在样本里**
-#   （同族坑：基线会把旧值锁死）。逐行读样本自己打出来的账（ART14 / M4N），期望值全部在这儿现算：
-#   · def/lb：两个新字段的默认值（0/0）与蓝白预设（255 / #2563EB 且**等于** theme_box）
-#   · zoo/cmd：三个开关变化下命令表逐字段相同（形状全在渲染端）＋ **表非空**（k15 = 1 = 有光标条）
-#   · radio un/sel/ring：kind 8/9/5 的条数与矩形（环 = box_w²、点 = box_w/2 居中、标签 x = box_w+spacing）
-#   · radio clickA/clickB/reclickB/groups/samegroup/namespaces：组语义与状态池（跨帧存活 + 同组互斥）
-#   · snap/grid：间距栅格的归整算式（四舍五入、正数至少一格）与"默认值未动（仍是 6 / 4）"
+                                                                     
+                                                               
+                                                          
+                                                        
+                                                                 
+                                                               
+                                                                                         
+                                                                                   
+                                                        
 Write-Output ""
 Write-Output "----- M4n UI 美术契约（外部裁判：PowerShell 现算）-----"
-# 与库同口径的归整算式（**独立写一遍**：四舍五入、正数至少一格、n<=0/v<=0 原样）
+                                                
 function Snap-Space([int]$v, [int]$n) {
   if ($n -le 0) { return $v }
   if ($v -le 0) { return $v }
@@ -419,7 +468,7 @@ if (Test-Path $df14) {
     if ($m.Success) {
       $cn = [int]$m.Groups[1].Value; $kd = [int]$m.Groups[2].Value
       $k8 = [int]$m.Groups[3].Value; $k15 = [int]$m.Groups[4].Value
-      # 表非空 + kind 15（光标条）在表里 ⇒ 后面那条"开关不改命令流"不是拿空表/缺 kind 的表比
+                                                             
       if ($cn -gt 0 -and $kd -ge 3 -and $k8 -ge 1 -and $k15 -eq 1) {
         Ok "比对用的命令表非空且有料（cmdn=$cn、kind9+12+15=$kd、kind8=$k8、kind15=$k15）"
       } else { Bad "比对用的命令表不合格（cmdn=$cn kinds=$kd k8=$k8 k15=$k15）—— 那条判据会是假绿" }
@@ -572,18 +621,18 @@ if (Test-Path $df14) {
   Bad "没有 flgui14 的 dump（$df14）—— UI 美术契约没在跑"
 }
 
-# ---- 6. M4o（2026-09-28）**键盘焦点链契约**（语义判据，**外部裁判：期望值在这里现算**）----
-# 为什么单列一段：样本 `flgui15` 自己已经断言过一遍（内部位掩码 25 位），这里换**另一门语言、另一套算式**
-#   再判一次 —— 同"光标条契约 / M4m 输入灵敏度 / M4n UI 美术"三段的老口径：**判据的期望值不许只活在样本里**
-#   （同族坑：基线会把旧值锁死）。
-# 逐行读样本自己打出来的账（F15 / M4O），期望值全部在这儿现算：
-#   · 场景的"可聚焦清单 + 顺序"在这里**独立写一遍**（$FOC* 三张表 = 样本里的坐标常量，**不是**从输出里抄的）；
-#     画在两个可聚焦控件**中间**的不可聚焦控件（label "mid"、进度条 "P1"、只读文本域 "RO"）**不在表里**
-#     ⇒ "不可聚焦被跳过"这条判据由表本身表达；
-#   · 焦点序号一律**现算**（Tab ⇒ 序号 +1、Shift+Tab ⇒ -1、两端回绕），不问样本"它自己觉得对不对"。
+                                                                
+                                                               
+                                                                     
+                   
+                                     
+                                                                     
+                                                                     
+                            
+                                                                   
 Write-Output ""
 Write-Output "----- M4o 键盘焦点链契约（外部裁判：PowerShell 现算）-----"
-# 可聚焦控件的矩形（按库的**绘制顺序**：B1 → C1 → S1 → 可编辑文本域）
+                                             
 $FOCX = @(10, 10, 10, 10)
 $FOCY = @(30, 80, 120, 160)
 $FOCW = @(80, 100, 120, 140)
@@ -603,7 +652,7 @@ if (Test-Path $df15) {
     if ($m.Success) {
       $ix = [int]$m.Groups[1].Value; $cn = [int]$m.Groups[2].Value
       $mk = [int]$m.Groups[3].Value; $k15 = [int]$m.Groups[4].Value
-      # 可聚焦清单 = 4（表里有 4 个）—— 与场景里"画了几个控件"无关，只数与可聚焦表对得上的那些
+                                                         
       if ($ix -eq -1 -and $cn -eq $FOCX.Count -and $mk -eq 0 -and $k15 -eq 0) {
         Ok ("初始：没有焦点（idx=-1）、可聚焦清单 = {0}、没有焦点 ⇒ kind16 = {1}（条）" -f $cn, $mk)
       } else { Bad ("初始状态不对：idx={0}（该 -1）cnt={1}（该 {2}）mark={3}（该 0）k15={4}（该 0）" -f $ix, $cn, $FOCX.Count, $mk, $k15) }
@@ -648,7 +697,7 @@ if (Test-Path $df15) {
     if ($m.Success) {
       $ix = [int]$m.Groups[1].Value; $ie = [int]$m.Groups[2].Value; $es = [int]$m.Groups[3].Value
       $k15 = [int]$m.Groups[4].Value; $mk = [int]$m.Groups[5].Value
-      # 文本域那半仍是 M4n 的老路：编辑焦点（edit_slot=0）⇒ 光标条 kind 15 ⇒ 渲染端画圈（不是 kind 16）
+                                                                          
       if ($ix -eq 3 -and $ie -eq 1 -and $es -eq 0 -and $k15 -eq 1 -and $mk -eq 0) {
         Ok "Tab 第 4 格 = 可编辑文本域：链焦点 3 ＋ edit_slot=0 ＋ 出现 kind15（**文本域仍走 M4n 那条圈**，不是 kind16）"
       } else { Bad ("Tab 第 4 格不对：idx={0}（该 3）id_edit={1} edit_slot={2}（该 0）k15={3}（该 1）mark={4}（该 0）" -f $ix, $ie, $es, $k15, $mk) }
@@ -659,7 +708,7 @@ if (Test-Path $df15) {
     if ($m.Success) {
       $ix = [int]$m.Groups[1].Value; $ib = [int]$m.Groups[2].Value
       $es = [int]$m.Groups[3].Value; $mk = [int]$m.Groups[4].Value
-      # 现算回绕：(3 + 1) % 4 = 0
+                            
       $want = (3 + 1) % $FOCX.Count
       if ($ix -eq $want -and $ib -eq 1 -and $es -eq -1 -and $mk -eq 1) {
         Ok ("末尾回绕：序号 3 再 Tab ⇒ {0}（现算 (3+1)%{1}）＋ 编辑焦点收回 ＋ 圈跟着回第 0 项" -f $ix, $FOCX.Count)
@@ -671,7 +720,7 @@ if (Test-Path $df15) {
     if ($m.Success) {
       $ix = [int]$m.Groups[1].Value; $ie = [int]$m.Groups[2].Value
       $es = [int]$m.Groups[3].Value; $k15 = [int]$m.Groups[4].Value
-      # 现算反向回绕：(0 - 1 + 4) % 4 = 3
+                                  
       $want = ((0 - 1) + $FOCX.Count) % $FOCX.Count
       if ($ix -eq $want -and $ie -eq 1 -and $es -eq 0 -and $k15 -eq 1) {
         Ok ("开头反向回绕：序号 0 上 Shift+Tab ⇒ {0}（现算 (0-1+{1})%{1}）＋ 编辑焦点跟上" -f $ix, $FOCX.Count)
@@ -701,7 +750,7 @@ if (Test-Path $df15) {
     $m = [regex]::Match($l, '^F15 warmback idx=(-?\d+) id_is_edit=(\d) cnt=(\d+)')
     if ($m.Success) {
       $ix = [int]$m.Groups[1].Value; $ie = [int]$m.Groups[2].Value; $cn = [int]$m.Groups[3].Value
-      # 现算：无焦点 + 反向 ⇒ 最后一个 = 清单数 - 1
+                                    
       $want = $FOCX.Count - 1
       if ($ix -eq $want -and $ie -eq 1 -and $cn -eq $FOCX.Count) {
         Ok ("无焦点时反向 Shift+Tab ⇒ 最后一个（现算 cnt-1 = {0}）＋ 清单数 = {1}" -f $want, $cn)
@@ -761,7 +810,7 @@ if (Test-Path $df15) {
     if ($m.Success) {
       $sm = [int]$m.Groups[1].Value; $pa = [int]$m.Groups[2].Value
       $pb = [int]$m.Groups[3].Value; $mk = [int]$m.Groups[4].Value; $ix = [int]$m.Groups[5].Value
-      # "相同"必须**不是空表比空表**（POOLSUM 非 0）＋ 焦点确实在 B1 上（圈真画着）
+                                                        
       if ($sm -eq 1 -and $pa -eq $pb -and $pa -ne 0 -and $mk -eq 1 -and $ix -eq 0) {
         Ok ("theme_focus 0/非0：命令表逐字段相同 ＋ POOLSUM 不动（且非 0 = {0}，不是空表比空表）" -f $pa)
       } else { Bad ("theme_focus 不改命令流不对：same={0} pool_a={1} pool_b={2}（都要非 0 且相等）mark={3} idx={4}" -f $sm, $pa, $pb, $mk, $ix) }
@@ -783,7 +832,7 @@ if (Test-Path $df15) {
       $ma = [int]$m.Groups[1].Value; $ya = [int]$m.Groups[2].Value
       $mb = [int]$m.Groups[3].Value; $yb = [int]$m.Groups[4].Value
       $yc = [int]$m.Groups[5].Value; $mc = [int]$m.Groups[6].Value
-      # 停一帧圈不动（仍 1 条、仍在 B1）⇒ Tab 之后**旧控件不再发** kind16（同帧仍只有 1 条，y 换到 C1）
+                                                                       
       if ($ma -eq 1 -and $ya -eq $FOCY[0] -and $mb -eq 1 -and $yb -eq $FOCY[0] -and $mc -eq 1 -and $yc -eq $FOCY[1]) {
         Ok "焦点圈只画在焦点那一项：停一帧不动，Tab 之后旧项不再发 kind16（同帧仍 1 条、rect 已换到 C1）"
       } else { Bad ("圈的独占性不对：mark_a={0} y_a={1} mark_b={2} y_b={3} y_c={4}（该 {5}）mark_c={6}" -f $ma, $ya, $mb, $yb, $yc, $FOCY[1], $mc) }
@@ -795,7 +844,7 @@ if (Test-Path $df15) {
       $cn = [int]$m.Groups[1].Value; $fr = [int]$m.Groups[2].Value
       $rx = [int]$m.Groups[3].Value; $ry = [int]$m.Groups[4].Value
       $rw = [int]$m.Groups[5].Value; $rh = [int]$m.Groups[6].Value
-      # radio 场景的可聚焦表 = RA(10,10,80,16) / RB(100,10,80,16) / B1(10,40,80,20) —— 这里**现写**出来
+                                                                                          
       if ($cn -eq 3 -and $fr -eq 1 -and $rx -eq 10 -and $ry -eq 10 -and $rw -eq 80 -and $rh -eq 16) {
         Ok "单选钮也在焦点链里：radio×2 + button ⇒ 清单 3、第一下落在**先画的**那个钮上（绘制顺序，不是 id 顺序）"
       } else { Bad ("单选钮焦点链不对：cnt={0}（该 3）first_is_ra={1} rect={2},{3},{4},{5}（该 10,10,80,16）" -f $cn, $fr, $rx, $ry, $rw, $rh) }
@@ -805,7 +854,7 @@ if (Test-Path $df15) {
     $m = [regex]::Match($l, '^M4O res=(-?\d+) want=(-?\d+)')
     if ($m.Success) {
       $r = [int]$m.Groups[1].Value; $w = [int]$m.Groups[2].Value
-      # 现算：25 位全亮（样本内部位掩码的总账 —— 这一行只做"账目齐"的哨兵）
+                                              
       $wantMask = [int]([Math]::Pow(2, 25) - 1)
       if ($r -eq $w -and $w -eq $wantMask) { Ok ("样本内部位掩码全亮：res={0}（= 2^25-1）" -f $r) }
       else { Bad ("样本位掩码不满：res={0} want={1}（该 {2}）" -f $r, $w, $wantMask) }
@@ -825,19 +874,19 @@ if (Test-Path $df15) {
   Bad "没有 flgui15 的 dump（$df15）—— 键盘焦点链契约没在跑"
 }
 
-# ---- 7. M4p（2026-09-28）**焦点可见性契约**（语义判据，**外部裁判：期望值在这里现算**）----
-# 为什么单列一段：样本 `flgui16` 自己已经断言过一遍（内部位掩码 15 位），这里换**另一门语言、另一套算式**
-#   再判一次 —— 同"光标条 / M4m / M4n / M4o"四段的老口径：**判据的期望值不许只活在样本里**。
-# ⚠️ 本刀第一版样本栽过的坑（必须记）：**只判"我自己按几何算出来的可见数"是自证** —— 拿改前的库跑
-#   同一份样本照样 32767。所以这里把**库自己登记的个数**（报告行里的 `kbd`）与几何期望**对拉**：
-#   `kbd` 才是被测对象（库到底登记了几个），几何期望是裁判（这个视口下**应该**有几个可见）。
-#   "改前会红"的取证 = **隔离老库**实跑（`tmp\m4p\oldlab\`：老 lib ＋ 本样本）：`exit 4102`（`kbd=6`）。
-# 几何期望**在这里独立重写一遍**（不抄样本里的常量）：视口 (6,6) 宽 120；6 个按钮 28x20、间距 4
-#   ⇒ 第 i 个控件的 y = 6 + 24i（内容高 144）；"露够一半" = 相交高 x 2 >= 20。
+                                                                
+                                                               
+                                                              
+                                                        
+                                                            
+                                                     
+                                                                               
+                                                             
+                                                           
 Write-Output ""
 Write-Output "----- M4p 焦点可见性契约（外部裁判：PowerShell 现算）-----"
 
-# 一个场景的账：vh = 视口高、Off = 滚动偏移
+                            
 function F16-Check {
   param([string]$Tag, [int]$Vh, [int]$Off, [string[]]$Lines)
   $vis = @()
@@ -864,14 +913,14 @@ function F16-Check {
   $why = @()
   if ($gvx -ne 6 -or $gvy -ne 6 -or $gvw -ne 120 -or $gvh -ne $Vh) { $ok = $false; $why += "视口读成 $gvx,$gvy,$gvw,$gvh（该 6,6,120,$Vh）" }
   if ($goff -ne $Off) { $ok = $false; $why += "偏移读成 $goff（该 $Off）" }
-  # ① **库自己登记的个数** = 几何可见个数（本刀的核心判据）
+                                    
   if ($gkbd -ne $cnt) { $ok = $false; $why += "库登记 kbd=$gkbd 不等于几何可见 $cnt" }
   if ($gnvis -ne $cnt) { $ok = $false; $why += "样本自算 nvis=$gnvis 不等于 $cnt" }
-  # ② 上一帧清单数（池 k=2）也必须是可见数
+                          
   if ($gcnt -ne $cnt) { $ok = $false; $why += "池 k=2 清单 $gcnt 不等于 $cnt" }
-  # ③ 焦点序号必须落在可见集合里（或 -1）
+                         
   if ($gidx -ge $cnt) { $ok = $false; $why += "焦点序号 $gidx 越出可见集合 0..$($cnt-1)" }
-  # ④ 有焦点 ⇒ 必须恰好一条圈，且矩形 = 可见集合里第 idx 个控件
+                                        
   if ($gidx -ge 0) {
     if ($gmark -ne 1) { $ok = $false; $why += "有焦点却发了 $gmark 条 kind16（该 1）" }
     else {
@@ -885,7 +934,7 @@ function F16-Check {
   if ($ok) { Ok ("M4p {0}（vh={1} 偏移 {2}）：库登记 kbd={3} = 几何可见 {3}；池清单 {4}；焦点 idx={5}；圈 rect=(6,{6},28,20)" -f $Tag, $Vh, $Off, $cnt, $gcnt, $gidx, $gmy) }
   else { Bad ("M4p {0} 不成立：" -f $Tag) + ($why -join ' / ') | ForEach-Object { Bad $_ } }
 }
-# 可见集合大小单独钉一遍（免得上面那条只对了个数）
+                          
 function F16-Set {
   param([string]$Tag, [int]$Want, [string[]]$Lines)
   $line = $Lines | Where-Object { $_ -like "F16 $Tag *" } | Select-Object -First 1
@@ -900,33 +949,33 @@ if (Test-Path $df16) {
   $l16 = Get-Content $df16
   $seen16 = @{}
   foreach ($t in @('A0','A1','A2','A3','A5','A6','A7','B0','B1','B2','C0','C1','C2','D0','D1','D2','D3','E1','E2','P','RES')) { $seen16[$t] = 0 }
-  # 场景 A：vh=44 偏移 0 ⇒ 可见 = {B0(y=6), B1(y=30)}
+                                              
   F16-Set 'A0' 2 $l16; $seen16.A0++
   F16-Check 'A0' 44 0 $l16
   F16-Check 'A1' 44 0 $l16; $seen16.A1++
   F16-Check 'A2' 44 0 $l16; $seen16.A2++
   F16-Check 'A3' 44 0 $l16; $seen16.A3++
   F16-Check 'A7' 44 0 $l16; $seen16.A7++
-  # 场景 B：vh=44 偏移 96 ⇒ 可见 = {B4(y=6), B5(y=30)}（B3 在 y=-18，全在外）
+                                                               
   F16-Set 'B0' 2 $l16; $seen16.B0++
   F16-Check 'B0' 44 96 $l16
   F16-Check 'B1' 44 96 $l16; $seen16.B1++
   F16-Check 'B2' 44 96 $l16; $seen16.B2++
-  # 场景 C：vh=10 偏移 0 ⇒ 可见 = {B0}（只露 6..16 的 10px = 一半）
+                                                     
   F16-Set 'C0' 1 $l16; $seen16.C0++
   F16-Check 'C0' 10 0 $l16
   F16-Check 'C1' 10 0 $l16; $seen16.C1++
   F16-Check 'C2' 10 0 $l16; $seen16.C2++
-  # 场景 D：vh=8 ⇒ **全在视口外**（B0 只露 8/20 < 一半）⇒ 可见 = 0、焦点收回 -1、无圈
+                                                             
   F16-Set 'D0' 0 $l16; $seen16.D0++
   F16-Check 'D0' 8 0 $l16
   F16-Check 'D1' 8 0 $l16; $seen16.D1++
   F16-Check 'D2' 8 0 $l16; $seen16.D2++
   F16-Check 'D3' 8 0 $l16; $seen16.D3++
-  # 场景 A 恢复：vh=44 偏移 0（中间空等两帧）
+                              
   F16-Check 'E1' 44 0 $l16; $seen16.E1++
   F16-Check 'E2' 44 0 $l16; $seen16.E2++
-  # 命令表只出现可见控件 ＋ 库登记数 = 可见数
+                           
   $m = [regex]::Match(($l16 | Where-Object { $_ -like 'F16 A5 *' } | Select-Object -First 1), '^F16 A5 only_visible_cmds=(-?\d+) ncmd=(-?\d+) kbd_ok=(-?\d+)')
   if ($m.Success) {
     if ([int]$m.Groups[1].Value -eq 1 -and [int]$m.Groups[3].Value -eq 1) {
@@ -934,7 +983,7 @@ if (Test-Path $df16) {
     } else { Bad ("M4p A5 不对：only_visible_cmds={0} kbd_ok={1}（都该 1）" -f $m.Groups[1].Value, $m.Groups[3].Value) }
   } else { Bad "M4p：没有 F16 A5 的行" }
   $seen16.A5++
-  # 一圈只访问可见项：序号序列 0,1,0,1
+                         
   $m = [regex]::Match(($l16 | Where-Object { $_ -like 'F16 A6 *' } | Select-Object -First 1), '^F16 A6 seqok=(-?\d+) idx=(-?\d+) nvis=(-?\d+) kbd=(-?\d+)')
   if ($m.Success) {
     if ([int]$m.Groups[1].Value -eq 1 -and [int]$m.Groups[3].Value -eq 2 -and [int]$m.Groups[4].Value -eq 2) {
@@ -942,14 +991,14 @@ if (Test-Path $df16) {
     } else { Bad ("M4p A6 不对：seqok={0} nvis={1} kbd={2}" -f $m.Groups[1].Value, $m.Groups[3].Value, $m.Groups[4].Value) }
   } else { Bad "M4p：没有 F16 A6 的行" }
   $seen16.A6++
-  # 池账：k=0 恒 0（POOLSUM 零扰动）
+                           
   $m = [regex]::Match(($l16 | Where-Object { $_ -like 'F16 P *' } | Select-Object -First 1), '^F16 P k0=(-?\d+) k1=(-?\d+) k2=(-?\d+) k3=(-?\d+) psum=(-?\d+) key=(-?\d+)')
   if ($m.Success) {
     if ([int]$m.Groups[1].Value -eq 0) { Ok "M4p P：焦点态只住池 k=1/k=2/k=3，**k=0 恒 0**（POOLSUM 零扰动）" }
     else { Bad ("M4p P：k=0 = {0}（该 0）" -f $m.Groups[1].Value) }
   } else { Bad "M4p：没有 F16 P 的行" }
   $seen16.P++
-  # 样本内部位掩码：15 位全亮 = 32767
+                          
   $m = [regex]::Match(($l16 | Where-Object { $_ -like 'M4P res=*' } | Select-Object -First 1), '^M4P res=(-?\d+) want=(-?\d+)')
   if ($m.Success) {
     $wantMask = [int]([Math]::Pow(2, 15) - 1)
@@ -966,16 +1015,16 @@ if (Test-Path $df16) {
   Bad "没有 flgui16 的 dump（$df16）—— 焦点可见性契约没在跑"
 }
 
-# ---- 8. M4q（2026-09-28）**多字体档契约**（语义判据，**外部裁判：期望值在这里现算**）----
-# 为什么单列一段：样本 `flgui17` 自己已经断言过一遍（内部位掩码 22 位），这里换**另一门语言、另一套算式**
-#   再判一次 —— 与第 3 段（光标契约）／第 4~7 段同一条口径：**判据的期望值不许只活在样本里**。
-# 两半（都必需）：
-#   ① **无头那半**：逐行读 `flgui17` 的 dump（F17 …），按 `lib\FLGUI.md` 的契约**在 PowerShell 里重算**
-#      栈深 / 载荷序列 / err 位 / 光标 = 文本 x ＋ n × 当前档尺子（三档尺子 9 / 8 / 5：9 与 5 是样本注入的
-#      "实测宽"，8 是无头默认的基准 `gui_char_adv`）。
-#   ② **真 GDI 那半**：跑 `test\m4q-assets\font-tier-probe.fl`（离屏、**不建窗**），把它的 `CV … ext=… delta=…`
-#      与**本脚本自己用 GDI 量的**三档字宽对拉；期望 px 由**政策**现算（基准 14 ⇒ 18 / 14 / 12，过 DPI），
-#      不看库的任何自报值（同族坑：判据里出现被测对象自己算出来的量就是自证）。
+                                                               
+                                                               
+                                                         
+          
+                                                                                   
+                                                                            
+                                        
+                                                                                              
+                                                                            
+                                           
 Write-Output ""
 Write-Output "----- M4q 多字体档契约（外部裁判：PowerShell 现算 ＋ GDI 现量）-----"
 
@@ -1021,25 +1070,25 @@ if (-not (Test-Path $df17)) {
   $J0 = LineOf $l17 'F17 J0 *'
   $l17 | ForEach-Object { Write-Output "       $_" }
 
-  # ① 不压档：一条状态命令都不发 ＋ 基准尺子 = 8
+                              
   $tx = F17Num $A0 'tx'; $tn = F17Num $A0 'tn'; $cx = F17Num $A0 'cx'
   Chk17 (($tx -ge 0) -and ($tn -eq 3)) "A0 抓到「文本＋光标」配对：tx=$tx tn=$tn（样本文本恒 3 字节）"
   Chk17 (((F17Num $A0 'n22') -eq 0) -and ((F17Num $A0 'n23') -eq 0) -and ((F17Num $A0 'depth') -eq 0)) "A0 不压档：kind 22/23 各 0 条、栈深 0（不切档 ⇒ 一条状态命令都不发）"
   Chk17 ($cx -eq ($tx + $tn * 8)) "A0 基准尺子：光标 x=$cx = 文本 x=$tx ＋ $tn × 8（无头 gui_char_adv）"
 
-  # ② 显式压基准档(1)＋弹：绘制类命令逐字段摘要与 ① 相同 ＋ POOLSUM 相同
+                                               
   Chk17 (((F17Num $A1 'dig') -eq (F17Num $A0 'dig')) -and ((F17Num $A1 'n22') -eq 1) -and ((F17Num $A1 'n23') -eq 1) -and ((F17Num $A1 'p0') -eq 1) -and ((F17Num $A1 'p1') -eq 1)) "A1 压基准档＋弹：绘制摘要 = A0（$((F17Num $A0 'dig'))）＋ 两条状态命令、载荷 1/1"
   Chk17 ((F17Num $A1 'psum') -eq (F17Num $A0 'psum')) "A1 与 A0 的 POOLSUM 相同（$((F17Num $A0 'psum'))）：档态只住池 k=1/k=2/k=3，k=0 恒 0"
 
-  # ③ 标题档尺子（池 k=2 = 9，样本注入）
+                           
   Chk17 ((F17Num $B0 'cx') -eq ((F17Num $B0 'tx') + (F17Num $B0 'tn') * 9)) "B0 标题档尺子：光标 = 文本 x ＋ $((F17Num $B0 'tn')) × 9（= 池 k=2 的实测宽，**不是** 8）"
   Chk17 (((F17Num $B1 'n22') -eq 1) -and ((F17Num $B1 'n23') -eq 0) -and ((F17Num $B1 'p0') -eq 0) -and ((F17Num $B1 'depth') -eq 1)) "B1 压了不弹：payload=0、栈深=1、没有出栈命令"
 
-  # ④ 说明档尺子（池 k=3 = 5）＋ 栈顶换档
+                            
   Chk17 ((F17Num $C0 'cx') -eq ((F17Num $C0 'tx') + (F17Num $C0 'tn') * 5)) "C0 说明档尺子：光标 = 文本 x ＋ $((F17Num $C0 'tn')) × 5（= 池 k=3 的实测宽）"
   Chk17 (((F17Num $C1 'n22') -eq 1) -and ((F17Num $C1 'p0') -eq 2) -and ((F17Num $C1 'depth') -eq 1)) "C1 压说明档：payload=2、栈深=1"
 
-  # ⑤ 嵌套三层 ＋ 逐个恢复（**载荷序列在 PowerShell 里按契约现算**）
+                                              
   $want = @()
   $stk = New-Object System.Collections.ArrayList
   foreach ($t in @(0, 2, 1)) { [void]$stk.Add($t); $want += $t }
@@ -1050,26 +1099,26 @@ if (-not (Test-Path $df17)) {
   $got = F17Seq $D0
   Chk17 (((($got -join ',') -eq ($want -join ','))) -and ((F17Num $D0 'n22') -eq 3) -and ((F17Num $D0 'n23') -eq 3) -and ((F17Num $D0 'depth') -eq 0)) "D0 嵌套三层：载荷序列 $($got -join ',') = 现算 $($want -join ',')（pop 恢复的是被压住的那一档，弹空回基准 1）"
 
-  # ⑥ 错误记账（err 位：64 = 档号越界 ｜ 128 = 档栈越界）
+                                        
   Chk17 (((F17Num $E0 'err') -eq 128) -and ((F17Num $E0 'n22') -eq 0)) "E0 空栈 pop：err=128 且**一条命令都不发**（返回基准 1）"
   Chk17 (((F17Num $E1 'err') -eq 64) -and ((F17Num $E1 'n22') -eq 1) -and ((F17Num $E1 'p0') -eq 1)) "E1 越界档 5：err=64、压进去的是基准档（payload=1）"
   Chk17 (((F17Num $E2 'err') -eq 64) -and ((F17Num $E2 'n22') -eq 1) -and ((F17Num $E2 'p0') -eq 1)) "E2 越界档 −1：err=64、payload=1（负档没漏成第 3 档）"
   Chk17 (((F17Num $F0 'err') -eq 128) -and ((F17Num $F0 'depth') -eq 8)) "F0 压满 8 级后第 9 次：err=128、栈深仍 = 8（只计数、不越写）"
 
-  # ⑦ 每帧归零 ＋ 命令流形状 ＋ 没量到的档回落
+                            
   Chk17 (((F17Num $G0 'n22') -eq 0) -and ((F17Num $G0 'n23') -eq 0) -and ((F17Num $G0 'depth') -eq 0)) "G0 上一帧压了没弹 ⇒ 本帧 gui_begin 之后栈深 0（跨帧不串档）"
   Chk17 (((F17Num $H0 'n22') -eq 1) -and ((F17Num $H0 'n23') -eq 1) -and ((F17Num $H0 'p0') -eq 0) -and ((F17Num $H0 'p1') -eq 1)) "H0 命令流形状：压/弹各一条，载荷 = 该命令之后生效的档（0 然后回 1）"
   Chk17 ((F17Num $I0 'cx') -eq ((F17Num $I0 'tx') + (F17Num $I0 'tn') * 8)) "I0 该档没量到（池 k=2 = 0）⇒ 光标回落基准宽 8（不是 0、也不是别的档）"
   Chk17 (((F17Num $J0 'cx') -eq ((F17Num $J0 'tx') + (F17Num $J0 'tn') * 9)) -and ((F17Num $J0 'psum') -eq (F17Num $A0 'psum'))) "J0 池账：光标仍按标题档 9 ＋ POOLSUM 与不压档帧相同"
 
-  # ⑧ 样本内部位掩码：22 位全亮 = 4194303
+                              
   $mres = [regex]::Match([string](LineOf $l17 'M4Q res=*'), 'M4Q res=(-?\d+) want=(-?\d+)')
   $wantMask = [int]([Math]::Pow(2, 22) - 1)
   if ($mres.Success) {
     Chk17 (([int]$mres.Groups[1].Value -eq $wantMask) -and ([int]$mres.Groups[2].Value -eq $wantMask)) "flgui17 内部位掩码全亮：res = $wantMask（= 2^22−1）"
   } else { Chk17 $false "flgui17 没有 M4Q res= 的行" }
 
-  # ================= ② 真 GDI 那半：三档字号/字宽对账（外部裁判）=================
+                                                                 
   $probeSrc = Join-Path $root 'test\m4q-assets\font-tier-probe.fl'
   $probeExe = Join-Path $work 'font-tier-probe.exe'
   if (-not (Test-Path $probeSrc)) {
@@ -1092,7 +1141,7 @@ if (-not (Test-Path $df17)) {
       $dpi = F17Num (LineOf $pout 'CV tier=1 *') 'dpi'
       for ($t = 0; $t -le 2; $t++) {
         $ln = LineOf $pout "CV tier=$t *"
-        # 期望 px = **政策**现算（基准 ＋ 档偏移，过 DPI）；库用哪个 px 不看，只看它量出来的高度对不对
+                                                                  
         $wantPx = [int][Math]::Floor((($basepx + $dl[$t]) * $dpi + 48) / 96)
         $ext = F17Num $ln 'ext'
         $adv = F17Num $ln 'adv'
@@ -1104,7 +1153,7 @@ if (-not (Test-Path $df17)) {
         $jadv += (Get-FontAdvance $wantPx 'Consolas')
         $jcy += (Get-FontHeight $wantPx 'Consolas')
         Chk17 ($ppx -eq $wantPx) "tier=$t 政策算式两端一致：探针自算 px=$ppx = 本脚本现算 $wantPx（基准 $basepx ＋ $($dl[$t])，dpi=$dpi）"
-        # **字号锐尺子**：GDI 文本高度 cy 与请求 px 一一对应（宽度按 2px 台阶量化，钉不死字号）
+                                                               
         Chk17 ($cy -eq $jcy[$t]) "tier=$t 字号：GDI 文本高度 cy=$cy = 本脚本按 px=$wantPx 现量 $($jcy[$t])"
         Chk17 ($ext -eq $jext[$t]) "tier=$t 字宽：GDI 的 10 字符宽 ext=$ext = 本脚本另一次 GDI 现量 $($jext[$t])"
         Chk17 (($adv -eq $jadv[$t]) -and ($reg -eq $adv) -and ($dd -eq 0)) "tier=$t 库登记字宽 reg=$reg = 单字符实测 adv=$adv（本脚本 $($jadv[$t])）＋ delta=$dd"
@@ -1122,8 +1171,8 @@ if (-not (Test-Path $df17)) {
       Chk17 (($iw0 -gt $iw1) -and ($iw1 -gt $iw2)) "文字墨迹宽严格递减：$iw0 > $iw1 > $iw2（像素级证据；dump 对字号完全失明）"
       Chk17 (([Math]::Abs($iw0 - $jext[0]) -le 2) -and ([Math]::Abs($iw1 - $jext[1]) -le 2) -and ([Math]::Abs($iw2 - $jext[2]) -le 2)) "墨迹宽 ≈ 外部量到的字串宽（各差 ≤ 2px）：$iw0/$iw1/$iw2 vs $($jext -join '/')"
       Chk17 ((F17Num $TZ 'inkw') -eq 0) "空场景墨迹 = 0（墨迹统计不是把底色/边框算进来的瞎数）"
-      # **档 ＋ 裁剪出栈**：RestoreDC 会把 DC 的字体一起回滚 ⇒ 出栈之后必须重选当前档。
-      #   裁剪区把整行字包住（裁剪本身不画东西、不动布局）⇒ 这一帧与 tier0 那一帧**应当逐像素相同**。
+                                                           
+                                                              
       Chk17 (((F17Num $TC 'hash1') -eq $h0) -and ((F17Num $TC 'inkw') -eq $iw0)) "压标题档 ＋ 裁剪压栈/出栈：出栈之后的文字仍是标题档（hash=$h0、墨迹宽 $iw0，与不裁剪那一帧逐像素相同）"
       Chk17 ((F17Num (LineOf $pout 'TPROBE *') 'ok') -eq 1) "探针自检 ok=1（$((LineOf $pout 'TPROBE *'))）"
       $gap = ($jadv[0] - $jadv[1]) * 3
@@ -1131,7 +1180,7 @@ if (-not (Test-Path $df17)) {
     }
   }
 
-  # ================= ③ "关就是真关"：老库（b610942）vs 新库整块表面逐像素比 =================
+                                                                          
   $rcs = Join-Path $root 'test\m4q-assets\run-font-classic.ps1'
   if (-not (Test-Path $rcs)) {
     Chk17 $false "找不到 $rcs（老库/新库逐像素取证脚本）"
@@ -1150,12 +1199,12 @@ if (-not (Test-Path $df17)) {
   Write-Output ("  M4q 契约小结：OK $m4qPass ｜ FAIL $m4qFail")
 }
 
-# ---- 9. 2026-10-20 **按钮标题命令流契约**（语义判据，外部裁判：期望值在这里现算）----
-# 为什么单列一段：样本 `flgui18` 自己已经断言过一遍（内部位掩码 14 位），这里换另一门语言/另一套算式
-#   再判一次 —— 与第 3~8 段同一条口径：**判据的期望值不许只活在样本里**（同族坑：基线会把旧值锁死）。
-# 逐行读 `F18 tag=…` 与其后的 `gui_dump` CMD 行；期望值按库的**默认常量独立重写**：
-#   pad 6 / spacing 4 / line_h 14 / btn_h 20 / "OK" = 2 字节 ⇒ 按钮 28×20、文字区 16×14 @ (12,9)。
-#   ⚠️ 这些数**不是**从 dump 里抄的：dump 只提供"实际发了什么"，裁判自己算"该发什么"。
+                                                          
+                                                           
+                                                           
+                                                           
+                                                                                         
+                                                        
 Write-Output ""
 Write-Output "----- 按钮标题命令流契约（外部裁判：PowerShell 现算）-----"
 $df18 = Join-Path $work 'dump-flgui18-flint.txt'

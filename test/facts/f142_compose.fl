@@ -1,0 +1,131 @@
+// f142_compose.fl -- ?????????2026-11-25?
+//
+// P1 ?????????????????????????? = 0
+// P2 ????????????alpha ??? 3 ??0 / ?? / 255?
+// P3 ?????alpha=255 ?????????alpha=0 ????????
+//
+// ???exit 42?
+// ?? ??? flint ???boot ?? double?? f136..f141??
+
+include "../../lib/vg.fl"
+include "../../lib/compose.fl"
+
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+api kernel32 int VirtualFree(int, int, int);
+
+double CPI = 3.14159265358979323846;
+
+int g_fail = 0;
+int g_n = 0;
+
+int eq(int got, int want) {
+  g_n = g_n + 1;
+  if (got != want) {
+    g_fail = g_fail + 1;
+    print(["  #", g_n, " got=", got, " want=", want]);
+  }
+  return 0;
+}
+
+int ge(int got, int want) {
+  g_n = g_n + 1;
+  if (got < want) {
+    g_fail = g_fail + 1;
+    print(["  #", g_n, " got=", got, " >= ", want, " failed"]);
+  }
+  return 0;
+}
+
+int main() {
+  int sw = 16;
+  int sh = 16;
+  int scale = 4;
+  int dw = sw * scale;
+  int dh = sh * scale;
+  int *src = VirtualAlloc(0, sw * sh * 4, 0x3000, 0x04);
+  int *dst = VirtualAlloc(0, dw * dh * 4, 0x3000, 0x04);
+  int *vec = VirtualAlloc(0, dw * dh * 4, 0x3000, 0x04);
+  if (src == 0 || dst == 0 || vec == 0) { return 1; }
+
+  // ---- P1 ???????????? 4x4 ????? 4 ??????? ----
+  int i = 0;
+  while (i < sw * sh) { src[i] = 0x000000; i = i + 1; }
+  int y = 6;
+  while (y < 10) {
+    int x = 6;
+    while (x < 10) {
+      src[(y * sw) + x] = 0xFFFFFF;
+      x = x + 1;
+    }
+    y = y + 1;
+  }
+  compose_upscale(dst, dw, dh, src, sw, sh, scale);
+
+  int white = 0;
+  int black = 0;
+  int middle = 0;
+  i = 0;
+  while (i < dw * dh) {
+    int c = dst[i] & 0xFFFFFF;
+    if (c == 0xFFFFFF) { white = white + 1; }
+    else if (c == 0x000000) { black = black + 1; }
+    else { middle = middle + 1; }
+    i = i + 1;
+  }
+  eq(middle, 0);                       // ?????????
+  eq(white, 16 * 16);                  // 4x4 ???? -> 16x16 ????
+  eq(black, (dw * dh) - (16 * 16));
+
+  // ---- P2 ?????????????????? 3 ? alpha ----
+  i = 0;
+  while (i < dw * dh) { vec[i] = 0; i = i + 1; }
+  struct VPath p;
+  vg_begin(&p, 2.0, 2.0);
+  vg_line(&p, 60.0, 20.0);
+  vg_line(&p, 2.0, 60.0);
+  vg_fill_aa(vec, dw, dh, &p, 0xFFFFFF, 4);
+
+  int a0 = 0;
+  int a255 = 0;
+  int amid = 0;
+  i = 0;
+  while (i < dw * dh) {
+    int a = (vec[i] >> 24) & 255;
+    if (a == 0) { a0 = a0 + 1; }
+    else if (a == 255) { a255 = a255 + 1; }
+    else { amid = amid + 1; }
+    i = i + 1;
+  }
+  ge(amid, 1);                         // ??????? alpha
+  ge(a255, 100);                       // ??????
+  ge(a0, 100);                         // ?????
+
+  // ---- P3 ?????alpha=255 ???alpha=0 ?? ----
+  // ?? block ? vec ??????? block ???
+  i = 0;
+  while (i < dw * dh) { dst[i] = 0x123456; i = i + 1; }
+  i = 0;
+  while (i < dw * dh) { vec[i] = 0; i = i + 1; }
+  // ??? alpha=255 ??
+  y = 0;
+  while (y < 8) {
+    int x = 0;
+    while (x < 8) {
+      vec[(y * dw) + x] = 0xFFFFFFFF;
+      x = x + 1;
+    }
+    y = y + 1;
+  }
+  int hits = compose_over(dst, vec, dw * dh);
+  eq(hits, 64);
+  eq(dst[0] & 0xFFFFFF, 0xFFFFFF);     // ?????
+  eq(dst[(dw * dh) - 1] & 0xFFFFFF, 0x123456);   // ???
+
+  print(["checks=", g_n, " fail=", g_fail, " amid=", amid]);
+  VirtualFree(src, 0, 0x8000);
+  VirtualFree(dst, 0, 0x8000);
+  VirtualFree(vec, 0, 0x8000);
+  if (g_n != 9) { return 1; }
+  if (g_fail != 0) { return 1; }
+  return 42;
+}

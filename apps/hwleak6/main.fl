@@ -1,0 +1,73 @@
+                                                             
+                                                        
+api HwBridge int hw_init();
+api HwBridge int hw_snap64(int);
+api pdh int PdhOpenQueryA(int, int, int);
+api pdh int PdhAddEnglishCounterA(int, int, int, int);
+api pdh int PdhCollectQueryData(int);
+api pdh int PdhGetFormattedCounterArrayA(int, int, int, int, ptr);
+api pdh int PdhCloseQuery(int);
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+api kernel32 int Sleep(int);
+
+int g_usize = 0;
+int *g_ubuf;
+
+int gpu_util_fresh() {
+  int *q2;
+  int *hc;
+  int rc = 0;
+  int size = 0;
+  int count = 0;
+  int i = 0;
+  int *p;
+  double *dp;
+  double v = 0.0;
+  double total = 0.0;
+  q2 = 0;
+  hc = 0;
+  rc = PdhOpenQueryA(0, 0, &q2);
+  if (rc != 0) { return 0; }
+  rc = PdhAddEnglishCounterA(q2, "\\GPU Engine(*engtype_3D)\\Utilization Percentage", 0, &hc);
+  if (rc != 0) { PdhCloseQuery(q2); return 0; }
+  PdhCollectQueryData(q2);
+  Sleep(120);
+  PdhCollectQueryData(q2);
+  size = 0;
+  count = 0;
+  rc = PdhGetFormattedCounterArrayA(hc, 0x200, &size, &count, 0);
+  if (size > 0 && count > 0) {
+    if (size > g_usize) {
+      g_ubuf = VirtualAlloc(0, size + 64, 0x3000, 4);
+      if (g_ubuf == 0) { PdhCloseQuery(q2); return 0; }
+      g_usize = size;
+    }
+    rc = PdhGetFormattedCounterArrayA(hc, 0x200, &size, &count, g_ubuf);
+    if (rc == 0) {
+      while (i < count) {
+        p = g_ubuf + i * 24 + 16;
+        dp = p;
+        v = dp[0];
+        if (v > 0.0 && v < 100000.0) { total = total + v; }
+        i = i + 1;
+      }
+    }
+  }
+  PdhCloseQuery(q2);
+  return (int)total;
+}
+
+int main() {
+  int b[24];
+  int i = 0;
+  int rc = 0;
+  int u = 0;
+  rc = hw_init();
+  while (i < 240) {
+    rc = hw_snap64(b);
+    u = gpu_util_fresh();
+    Sleep(400);
+    i = i + 1;
+  }
+  return rc + u;
+}

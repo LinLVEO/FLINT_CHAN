@@ -1,0 +1,165 @@
+                             
+  
+                                                                      
+                                                     
+  
+                                                
+                                                  
+                                       
+
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+
+include "core.fl"
+include "../../games/huiye/toh_hero_sprite_data.fl"
+include "../../games/huiye/toh_wisp_sprite_data.fl"
+include "../../games/huiye/toh_zombie_sprite_data.fl"
+include "../../games/huiye/toh_bat_sprite_data.fl"
+include "../../games/huiye/toh_boss_sprite_data.fl"
+include "../../games/huiye/toh_tiles_sprite_data.fl"
+
+int *g_art_hero;
+int *g_art_wisp;
+int *g_art_zombie;
+int *g_art_bat;
+int *g_art_boss;
+int *g_art_tiles;
+
+                                   
+int HF_IDLE0 = 0;
+int HF_RUN0 = 4;
+int HF_JUMP = 10;
+int HF_FALL = 11;
+int HF_ATK1 = 12;
+int HF_ATK2 = 15;
+int HF_DASH = 18;
+int HF_HURT = 20;
+
+int art_init() {
+    g_art_hero = VirtualAlloc(0, 24 * 32 * 21 * 8, 0x3000, 0x04);
+    g_art_wisp = VirtualAlloc(0, 20 * 24 * 4 * 8, 0x3000, 0x04);
+    g_art_zombie = VirtualAlloc(0, 20 * 28 * 4 * 8, 0x3000, 0x04);
+    g_art_bat = VirtualAlloc(0, 16 * 16 * 4 * 8, 0x3000, 0x04);
+    g_art_boss = VirtualAlloc(0, 40 * 48 * 6 * 8, 0x3000, 0x04);
+    g_art_tiles = VirtualAlloc(0, 16 * 16 * 8 * 8, 0x3000, 0x04);
+    if (g_art_hero == 0) { return 0; }
+    if (g_art_wisp == 0) { return 0; }
+    if (g_art_zombie == 0) { return 0; }
+    if (g_art_bat == 0) { return 0; }
+    if (g_art_boss == 0) { return 0; }
+    if (g_art_tiles == 0) { return 0; }
+    sprite_toh_hero_load(g_art_hero);
+    sprite_toh_wisp_load(g_art_wisp);
+    sprite_toh_zombie_load(g_art_zombie);
+    sprite_toh_bat_load(g_art_bat);
+    sprite_toh_boss_load(g_art_boss);
+    sprite_toh_tiles_load(g_art_tiles);
+    return 1;
+}
+
+                                
+int white_mix(int c, int amt) {
+    int r = (c >> 16) & 255;
+    int g = (c >> 8) & 255;
+    int b = c & 255;
+    r = r + (255 - r) * amt / 255;
+    g = g + (255 - g) * amt / 255;
+    b = b + (255 - b) * amt / 255;
+    return (r << 16) | (g << 8) | b;
+}
+
+                                         
+int art_blit(int ox, int oy, int *data, int w, int h, int frame, int flip, int tint) {
+    if (data == 0) { return 0; }
+    char *px = g_fb.bits;
+    if (px == 0) { return 0; }
+    int stride = g_fb.stride;
+    int base = frame * w * h;
+    int cl = 0;
+    while (cl < h) {
+        int yy = oy + cl;
+        if (yy >= 0) {
+            if (yy < g_fb.h) {
+                int row = (yy * stride) * 4;
+                int cx = 0;
+                while (cx < w) {
+                    int v = data[base + cl * w + cx];
+                    if (v > 0) {
+                        if (v < 10) {
+                            int xx = ox + cx;
+                            if (flip == 1) { xx = ox + (w - 1 - cx); }
+                            if (xx >= 0) {
+                                if (xx < g_fb.w) {
+                                    int c = PAL[v];
+                                    if (tint > 0) { c = white_mix(c, tint); }
+                                    int o = row + xx * 4;
+                                    px[o] = c & 255;
+                                    px[o + 1] = (c >> 8) & 255;
+                                    px[o + 2] = (c >> 16) & 255;
+                                    px[o + 3] = 255;
+                                }
+                            }
+                        }
+                    }
+                    cx = cx + 1;
+                }
+            }
+        }
+        cl = cl + 1;
+    }
+    return 0;
+}
+
+                             
+int art_silhouette(int ox, int oy, int *data, int w, int h, int frame, int color, int alpha) {
+    if (data == 0) { return 0; }
+    char *px = g_fb.bits;
+    if (px == 0) { return 0; }
+    int stride = g_fb.stride;
+    int base = frame * w * h;
+    int bl = color & 255;
+    int gr = (color >> 8) & 255;
+    int rd = (color >> 16) & 255;
+    int cl = 0;
+    while (cl < h) {
+        int yy = oy + cl;
+        if (yy >= 0) {
+            if (yy < g_fb.h) {
+                int row = (yy * stride) * 4;
+                int cx = 0;
+                while (cx < w) {
+                    int v = data[base + cl * w + cx];
+                    if (v > 0) {
+                        int xx = ox + cx;
+                        if (xx >= 0) {
+                            if (xx < g_fb.w) {
+                                int o = row + xx * 4;
+                                if (alpha >= 255) {
+                                    px[o] = bl; px[o + 1] = gr; px[o + 2] = rd;
+                                } else {
+                                                         
+                                    int sr = (px[o + 2] & 255);
+                                    int sg = (px[o + 1] & 255);
+                                    int sb = (px[o] & 255);
+                                    px[o] = sb + (bl - sb) * alpha / 255;
+                                    px[o + 1] = sg + (gr - sg) * alpha / 255;
+                                    px[o + 2] = sr + (rd - sr) * alpha / 255;
+                                }
+                                px[o + 3] = 255;
+                            }
+                        }
+                    }
+                    cx = cx + 1;
+                }
+            }
+        }
+        cl = cl + 1;
+    }
+    return 0;
+}
+
+                              
+int art_tile(int sx, int sy, int tile_id) {
+    if (tile_id <= 0) { return 0; }
+    if (tile_id > 8) { return 0; }
+    return art_blit(sx, sy, g_art_tiles, 16, 16, tile_id - 1, 0, 0);
+}

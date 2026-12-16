@@ -1,19 +1,19 @@
-# probe-ide-term.ps1 - FLINT Studio: the built-in terminal must be a PERSISTENT shell (VS Code-ish).
-#
-# Sandbox: tmp\ide-term (the app's WORKING DIRECTORY).
-#
-# Why this probe exists: the old terminal ran every line as a fresh `cmd /c`, so `cd` never
-# stuck. "Persistent" is proven through the FILESYSTEM, not through pixels:
-#   A. OPEN      Ctrl+` opens the bottom panel (ink inside the 200px band)
-#   B. SHON      the first command lazily starts the shell  -> ai.state "TS 1 <len> <cmdlen>"
-#   C. CD        `cd /d <sandbox>\sub` then `echo made> marker.txt` must create sub\marker.txt
-#                (only a shell that remembers the cwd can do that)
-#   D. STREAM    the output byte counter in TS grows after each command (output is read while
-#                the app keeps running -- not one blocking `cmd /c` per line)
-#   E. HISTORY   Up + Enter re-runs the last command (marker file mtime/content changes; TS grows)
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP (missing precondition / env contention).
-# ASCII only on purpose (BOM / codepage traps).
+                                                                                                    
+ 
+                                                      
+ 
+                                                                                           
+                                                                           
+                                                                          
+                                                                                             
+                                                                                              
+                                                                  
+                                                                                             
+                                                                             
+                                                                                                  
+ 
+                                                                                   
+                                               
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 180,
@@ -38,8 +38,8 @@ function Check([string]$Tag, [bool]$Cond, [string]$Detail) {
     if (-not $Cond) { $script:Ok = $false; $script:Fails += $Tag }
 }
 
-# Last "TS <shon> <termlen> <cmdlen>" line (terminal oracle added 2026-10-27).
-function Read-StudiOScroll([string]$Dir) { }   # keep name space clear
+                                                                              
+function Read-StudiOScroll([string]$Dir) { }                          
 function Read-StudioTerm([string]$Dir) {
     $p = Join-Path $Dir 'ai.state'
     if (-not (Test-Path $p)) { return $null }
@@ -70,11 +70,11 @@ function Wait-StudioTerm([string]$Dir, [scriptblock]$Cond, [int]$TimeoutMs = 800
     return $v
 }
 
-# Type into the terminal with REAL key messages (WM_KEYDOWN + scan code). WM_CHAR is ignored by
-# this app (kbd=1 window: characters are produced from scan codes), which is why posting WM_CHAR
-# typed nothing at all (measured 2026-10-27).
-# Only letters / digits / space are used in this probe: shifted punctuation (":" "\\" ">") would
-# need Shift state, and the probe has no business fighting that.
+                                                                                               
+                                                                                                
+                                             
+                                                                                                
+                                                                
 function Send-Key([IntPtr]$Hwnd, [int]$Vk) {
     [Ide]::KeyDownSc($Hwnd, $Vk, [Ide]::Scan($Vk))
     Start-Sleep -Milliseconds 110
@@ -97,8 +97,8 @@ try {
     Get-ChildItem $Sub -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
     Remove-Item $State -ErrorAction SilentlyContinue
     Remove-Item (Join-Path $Sub 'marker') -Recurse -Force -ErrorAction SilentlyContinue
-    # Seed the workspace = sandbox so the shell starts THERE (otherwise it starts in the folder of
-    # the current file, and a relative `cd sub` would be one level off).
+                                                                                                  
+                                                                        
     $cfg = @(
         'font=Consolas', 'size=14', 'weight=400', 'cjk=Noto Sans SC Medium', 'cjksize=0', 'wrap=1', 'ui=16'
         ('ws=' + $Sand), 'winx=300', 'winy=120', 'winw=900', 'winh=620', 'winmax=0', 'tree=0', 'file=apps/studio_native/main.fl'
@@ -112,9 +112,9 @@ try {
     Assert-Deadline $sw $TimeoutSec 'start'
     $W = $img0.W; $H = $img0.H
 
-    # ===== A. open the panel =====
+                                   
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:keyboard focus was stolen' }
-    [Ide]::Key(0xC0, $true, $false)            # Ctrl+`
+    [Ide]::Key(0xC0, $true, $false)                    
     Start-Sleep -Milliseconds 800
     $img1 = [Ide]::Grab($app.Hwnd)
     $band0 = $img0.CountNear(220, $H - 200, $W - 20, $H - 30, 0x00C8C8C8, 90)
@@ -122,7 +122,7 @@ try {
     $changed = $img1.Diff($img0, 220, $H - 200, $W - 20, $H - 30, 6)
     Check 'PANEL' ($changed -gt 4000) ("terminal band changed px={0} (ink {1} -> {2})" -f $changed, $band0, $band1)
 
-    # ===== B/C. cd then mkdir: only a shell that keeps its cwd can create sub\marker =====
+                                                                                           
     Send-Line $app.Hwnd "cd sub"
     $t1 = Wait-StudioTerm $Sand { param($v) $v.On -eq 1 -and $v.Len -gt 0 } 8000
     Check 'SHELL' ($null -ne $t1 -and $t1.On -eq 1) ("first command started the persistent shell -> TS " + $(if ($t1) { $t1.Raw } else { 'missing' }))
@@ -137,16 +137,16 @@ try {
     }
     else { Check 'CD-CONTENT' $false 'no marker' }
 
-    # ===== D. streaming: the byte counter grows =====
+                                                      
     $t2 = Wait-StudioTerm $Sand { param($v) $v.Len -gt $before.Len } 6000
     Check 'STREAM' ($null -ne $t2 -and $t2.Len -gt $before.Len) ("output grew {0} -> {1} bytes" -f $(if ($before) { $before.Len } else { 'NA' }), $(if ($t2) { $t2.Len } else { 'NA' }))
 
-    # ===== E. history: Up + Enter re-runs the last command =====
+                                                                 
     $before2 = Read-StudioTerm $Sand
     if (Grab-Focus $app.Hwnd 20) {
-        [Ide]::Key(0x26, $false, $false)        # Up = previous command
+        [Ide]::Key(0x26, $false, $false)                               
         Start-Sleep -Milliseconds 400
-        Send-Key $app.Hwnd 0x0D                 # Enter = run it
+        Send-Key $app.Hwnd 0x0D                                 
         Start-Sleep -Milliseconds 900
         $t3 = Wait-StudioTerm $Sand { param($v) $v.Len -gt $before2.Len } 6000
         Check 'HISTORY' ($null -ne $t3 -and $t3.Len -gt $before2.Len) ("Up+Enter re-ran the last command (len {0} -> {1})" -f $(if ($before2) { $before2.Len } else { 'NA' }), $(if ($t3) { $t3.Len } else { 'NA' }))

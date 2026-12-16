@@ -1,0 +1,310 @@
+                                               
+  
+                                                  
+                                          
+                                          
+  
+       
+                                                                
+                                            
+                                                          
+  
+                               
+                                                                           
+                                                    
+  
+                      
+                                                                     
+                                                                              
+                                                                                        
+                                                 
+                                    
+api kernel32 int Sleep(int);
+api kernel32 int GetTickCount();
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+api kernel32 int GetActiveProcessorCount(int);
+api user32 int SetWindowPos(int, int, int, int, int, int, int);
+
+include "flgui_win32.fl"
+include "io_lib.fl"
+
+int JPLEN = 262144;
+int NAMECOL = 21;
+
+                                    
+int find_str(char *b, int at, char *k) {
+  int i = at;
+  int j = 0;
+  if (b[i] == 0) { return -1; }
+  while (b[i] != 0) {
+    j = 0;
+    while (k[j] != 0) {
+      if (b[i + j] != k[j]) { break; }
+      j = j + 1;
+    }
+    if (k[j] == 0) { return i + j; }
+    i = i + 1;
+  }
+  return -1;
+}
+
+int read_num(char *b, int at) {
+  int v = 0;
+  int i = at;
+  int neg = 0;
+  if (b[i] == 45) { neg = 1; i = i + 1; }
+  while (b[i] >= 48) {
+    if (b[i] > 57) { break; }
+    v = v * 10 + (b[i] - 48);
+    i = i + 1;
+  }
+  if (neg == 1) { return -v; }
+  return v;
+}
+
+int read_str(char *b, int at, char *dst, int cap) {
+  int i = at;
+  int k = 0;
+  while (b[i] != 0 && b[i] != 34 && k < cap - 1) {
+    dst[k] = b[i];
+    i = i + 1;
+    k = k + 1;
+  }
+  dst[k] = 0;
+  return i;
+}
+
+int stra_at(char *b, int at, char *s) {
+  int i = 0;
+  while (s[i] != 0) {
+    b[at + i] = s[i];
+    i = i + 1;
+  }
+  return at + i;
+}
+
+                                           
+                                   
+int name_px(char *b, int at, char *s, int targetPx) {
+  int i = 0;
+  int w = 0;
+  int guard = 0;
+  while (i < 40 && s[i] != 0) {
+    b[at + i] = s[i];
+    i = i + 1;
+  }
+  b[at + i] = 0;
+  w = gui_text_w(&b[at]);
+  if (w <= 0) {
+    while (i < 20) { b[at + i] = 32; i = i + 1; }
+    b[at + i] = 0;
+    return at + i;
+  }
+  while (w > targetPx && i > 1 && guard < 40) {
+    i = i - 1;
+    b[at + i] = 0;
+    w = gui_text_w(&b[at]);
+    guard = guard + 1;
+  }
+  guard = 0;
+  while (w < targetPx && i < 44 && guard < 44) {
+    b[at + i] = 32;
+    i = i + 1;
+    b[at + i] = 0;
+    w = gui_text_w(&b[at]);
+    guard = guard + 1;
+  }
+  return at + i;
+}
+
+int itoa_at(char *b, int at, int v) {
+  char t[12];
+  int i = 0;
+  int k = 0;
+  if (v < 0) { b[at] = 45; at = at + 1; v = -v; }
+  if (v == 0) { b[at] = 48; return at + 1; }
+  while (v > 0 && i < 11) {
+    t[i] = 48 + (v % 10);
+    v = v / 10;
+    i = i + 1;
+  }
+  k = i - 1;
+  while (k >= 0) {
+    b[at] = t[k];
+    at = at + 1;
+    k = k - 1;
+  }
+  return at;
+}
+
+int main() {
+  struct GuiCtx c;
+  struct GuiWin g;
+  struct Surf sf;
+  struct Surf lay;
+  struct GuiInput in;
+  int *hf = 0;
+  char *jb = 0;
+  int jlen = 0;
+  int n = 0;
+  int i = 0;
+  int k = 0;
+  int p = 0;
+  int at = 0;
+  int now = 0;
+  int lastRead = 0;
+  int totCpu = 0;
+  int totWs = 0;
+  int cores = 1;
+  int best = 0;
+  int bi = 0;
+  int jj = 0;
+  int u = 0;
+  int used = 0;
+
+  int a_pid[256];
+  int a_cpu[256];
+  int a_ws[256];
+  int a_th[256];
+  char a_name[256 * 32];
+  int ord[12];
+  char line[192];
+  char head[128];
+
+  cores = GetActiveProcessorCount(0xFFFF);
+  if (cores < 1) { cores = 1; }
+
+  jb = VirtualAlloc(0, JPLEN, 0x3000, 4);
+  if (jb == 0) { return 90; }
+  jb[0] = 0;
+
+  gui_init(&c);
+  gui_frame_set(&c, 10);
+                                            
+  c.theme_bg = 0xFF101010;
+  c.theme_panel = 0xFF202020;
+  c.lay_w = 320;
+  c.lay_h = 26 + 9 * 23;
+  c.line_h = 18;
+
+  g.cls = "PERFFLOAT";
+  g.x = 1570;
+  g.y = 60;
+  g.w = c.lay_w + c.pad * 2;
+  g.h = c.lay_h + c.pad * 2;
+  g.alpha = 255;
+  if (gui_win_make_kbd(&g) == 0) { return 91; }
+  if (gui_win_surf(&sf, &g, 0) == 0) { return 92; }
+  if (gui_win_layer(&lay, &sf) == 0) { return 93; }
+  hf = gui_win_font_init(14);
+                                                                   
+  SetWindowPos(g.hwnd, -1, 0, 0, 0, 0, 0x13);
+
+  while (1) {
+    if (gui_win_pump(&g, &in) == 0) { break; }
+    gui_win_input(&g, &in);
+
+    now = GetTickCount();
+    if (now - lastRead > 500) {
+      lastRead = now;
+      jlen = std::file_read("E:\\dsh-plugins\\perf-engine\\out\\procs.json", jb, JPLEN - 1);
+      if (jlen > 0) {
+        jb[jlen] = 0;
+        n = 0;
+        totCpu = 0;
+        totWs = 0;
+        p = find_str(jb, 0, "\"list\":[");
+        if (p > 0) {
+          while (n < 256) {
+            p = find_str(jb, p, "{\"pid\":");
+            if (p < 0) { break; }
+            a_pid[n] = read_num(jb, p);
+            p = find_str(jb, p, "\"cpu\":");
+            if (p < 0) { break; }
+            a_cpu[n] = read_num(jb, p);
+            p = find_str(jb, p, "\"ws\":");
+            if (p < 0) { break; }
+            a_ws[n] = read_num(jb, p);
+            p = find_str(jb, p, "\"th\":");
+            if (p < 0) { break; }
+            a_th[n] = read_num(jb, p);
+            p = find_str(jb, p, "\"name\":\"");
+            if (p < 0) { break; }
+            p = read_str(jb, p, &a_name[n * 32], 32);
+            totCpu = totCpu + a_cpu[n];
+            totWs = totWs + a_ws[n];
+            n = n + 1;
+          }
+        }
+      }
+    }
+
+    gui_begin(&c, &in);
+
+                                                 
+    at = 0;
+    at = stra_at(&head[0], at, "CPU ");
+    at = itoa_at(&head[0], at, totCpu / cores);
+    at = stra_at(&head[0], at, "%  RAM ");
+    at = itoa_at(&head[0], at, totWs / 1024);
+    at = stra_at(&head[0], at, "M  ");
+    at = itoa_at(&head[0], at, n);
+    at = stra_at(&head[0], at, "p  Σ");
+    at = itoa_at(&head[0], at, totCpu);
+    at = stra_at(&head[0], at, "%/");
+    at = itoa_at(&head[0], at, cores);
+    at = stra_at(&head[0], at, "c");
+    head[at] = 0;
+    gui_label(&c, &head[0]);
+
+                                           
+    i = 0;
+    while (i < 12) { ord[i] = 0 - 1; i = i + 1; }
+    i = 0;
+    while (i < 8) {
+      best = 0 - 1;
+      bi = 0;
+      jj = 0;
+      while (jj < n) {
+        used = 0;
+        u = 0;
+        while (u < 12) {
+          if (ord[u] == jj) { used = 1; }
+          u = u + 1;
+        }
+        if (used == 0) {
+          if (a_cpu[jj] > best) { best = a_cpu[jj]; bi = jj; }
+          else if (a_cpu[jj] == best && best >= 0) {
+            if (a_ws[jj] > a_ws[bi]) { bi = jj; }
+          }
+        }
+        jj = jj + 1;
+      }
+      if (best < 0) { break; }
+      ord[i] = bi;
+      i = i + 1;
+    }
+
+    k = 0;
+    while (k < 8) {
+      if (ord[k] >= 0) {
+        at = 0;
+        at = name_px(&line[0], at, &a_name[ord[k] * 32], 170);
+        at = itoa_at(&line[0], at, a_cpu[ord[k]]);
+        at = stra_at(&line[0], at, "% ");
+        at = itoa_at(&line[0], at, a_ws[ord[k]] / 1024);
+        at = stra_at(&line[0], at, "M t");
+        at = itoa_at(&line[0], at, a_th[ord[k]]);
+        line[at] = 0;
+        gui_label(&c, &line[0]);
+      }
+      k = k + 1;
+    }
+
+    gui_end(&c);
+    gui_win_render_layered(&sf, &c, hf, &lay);
+    gui_win_show(&sf);
+    gui_win_frame_wait(&c);
+  }
+  return 0;
+}

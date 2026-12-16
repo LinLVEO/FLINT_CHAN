@@ -1,0 +1,292 @@
+                                    
+  
+                                              
+                                                                                       
+                                                         
+                                                   
+                             
+  
+                                        
+                                     
+                                        
+                                                                
+                                    
+                                                                   
+                                               
+                                             
+  
+                                                                     
+                                          
+  
+                                                            
+                                    
+                                                                                               
+                                                    
+
+                      
+int sh_dir = 0;                                                   
+int sh_sx = 0;                    
+int sh_sy = 0;
+int sh_wl = 0;                      
+int sh_wt = 0;
+int sh_ww = 0;
+int sh_wh = 0;
+int sh_minw = 120;              
+int sh_minh = 80;
+int sh_edge = 8;                  
+int sh_max = 0;                     
+int sh_rl = 0;                          
+int sh_rt = 0;
+int sh_rw = 0;
+int sh_rh = 0;
+int sh_armed = 0;                            
+int sh_ax = 0;                    
+int sh_ay = 0;
+int sh_drag = 0;                     
+int sh_dg_sx = 0;
+int sh_dg_sy = 0;
+int sh_dg_wx = 0;
+int sh_dg_wy = 0;
+int sh_dg_w = 0;
+int sh_dg_h = 0;
+int sh_dbl_ms = 0;                     
+int sh_dbl_x = 0;
+int sh_dbl_y = 0;
+
+          
+int sh_init(int minw, int minh) {
+  sh_minw = minw;
+  sh_minh = minh;
+  sh_dir = 0;
+  sh_armed = 0;
+  sh_drag = 0;
+  sh_max = 0;
+  sh_dbl_ms = 0;
+  return 0;
+}
+
+                                               
+int sh_toggle_max(struct GuiWin *g) {
+  struct RECT wr;
+  if (sh_max == 0) {
+    wr.l = 0; wr.t = 0; wr.r = 0; wr.b = 0;
+    GetWindowRect(g->hwnd, &wr);
+    sh_rl = wr.l;
+    sh_rt = wr.t;
+    sh_rw = wr.r - wr.l;
+    sh_rh = wr.b - wr.t;
+    ShowWindow(g->hwnd, 3);                            
+    sh_max = 1;
+  } else {
+    ShowWindow(g->hwnd, 9);                           
+    if (sh_rw > 0) {
+      if (sh_rh > 0) {
+        MoveWindow(g->hwnd, sh_rl, sh_rt, sh_rw, sh_rh, 0);
+      }
+    }
+    sh_max = 0;
+  }
+  sh_drag = 0;
+  sh_armed = 0;
+  ReleaseCapture();
+  return 0;
+}
+
+                                                     
+int sh_cursor(int m) {
+  int idc = 32512;                                   
+  if (m == 5) { idc = 32642; }                               
+  if (m == 10) { idc = 32642; }               
+  if (m == 6) { idc = 32643; }                               
+  if (m == 9) { idc = 32643; }                
+  if (m == 1) { idc = 32644; }                            
+  if (m == 2) { idc = 32644; }               
+  if (m == 4) { idc = 32645; }                            
+  if (m == 8) { idc = 32645; }               
+  SetCursor(LoadCursorA(0, idc));
+  return 0;
+}
+
+                        
+                               
+int sh_edges(struct GuiWin *g, struct GuiCtx *c) {
+  struct P pt;
+  struct RECT wr;
+  int m = 0;
+  int nx = 0;
+  int ny = 0;
+  int nw = 0;
+  int nh = 0;
+  int dx = 0;
+  int dy = 0;
+  pt.x = 0; pt.y = 0;
+  GetCursorPos(&pt);
+  GetWindowRect(g->hwnd, &wr);
+
+                    
+  if (sh_dir != 0) {
+    if (c->down == 1) {
+      nw = sh_ww;
+      nh = sh_wh;
+      nx = sh_wl;
+      ny = sh_wt;
+      dx = pt.x - sh_sx;
+      dy = pt.y - sh_sy;
+      if ((sh_dir & 2) != 0) { nw = sh_ww + dx; }
+      if ((sh_dir & 1) != 0) { nw = sh_ww - dx; nx = sh_wl + dx; }
+      if ((sh_dir & 8) != 0) { nh = sh_wh + dy; }
+      if ((sh_dir & 4) != 0) { nh = sh_wh - dy; ny = sh_wt + dy; }
+                                          
+      if (nw < sh_minw) {
+        if ((sh_dir & 1) != 0) { nx = sh_wl + sh_ww - sh_minw; }
+        nw = sh_minw;
+      }
+      if (nh < sh_minh) {
+        if ((sh_dir & 4) != 0) { ny = sh_wt + sh_wh - sh_minh; }
+        nh = sh_minh;
+      }
+      MoveWindow(g->hwnd, nx, ny, nw, nh, 0);
+      sh_cursor(sh_dir);
+      return 1;
+    }
+    sh_dir = 0;
+    ReleaseCapture();
+    return 0;
+  }
+
+                       
+  if (sh_max == 1) { return 0; }                                  
+  if (pt.x < wr.l) { return 0; }
+  if (pt.x > wr.r) { return 0; }
+  if (pt.y < wr.t) { return 0; }
+  if (pt.y > wr.b) { return 0; }
+  if (pt.x < wr.l + sh_edge) { m = m | 1; }
+  if (pt.x > wr.r - sh_edge) { m = m | 2; }
+  if (pt.y < wr.t + sh_edge) { m = m | 4; }
+  if (pt.y > wr.b - sh_edge) { m = m | 8; }
+  if (m == 0) { return 0; }
+  sh_cursor(m);
+  if (c->pressed == 1) {                                         
+    sh_dir = m;
+    sh_sx = pt.x;
+    sh_sy = pt.y;
+    sh_wl = wr.l;
+    sh_wt = wr.t;
+    sh_ww = wr.r - wr.l;
+    sh_wh = wr.b - wr.t;
+    SetCapture(g->hwnd);
+    sh_armed = 0;                                           
+    sh_drag = 0;
+  }
+  return 1;
+}
+
+                     
+                                                                   
+                                                            
+                                
+int sh_bar(struct GuiCtx *c, struct GuiWin *g, int w, int h) {
+  struct P pt;
+  struct RECT wr;
+  int over = 0;
+  int now = 0;
+  int dx = 0;
+  int dy = 0;
+                                                   
+                                                                                
+                                                            
+                                                
+  layg_item(c, w, h);
+  if (c->next_w <= 0) { return 0; }
+  gui_item_rect(c, w, h);                                         
+  over = gui_hit(c);
+  pt.x = 0; pt.y = 0;
+  GetCursorPos(&pt);
+
+                                        
+  if (sh_drag == 1) {
+    if (c->down == 0) {
+      sh_drag = 0;
+      sh_armed = 0;
+      ReleaseCapture();
+      return 0;
+    }
+  }
+
+                       
+  if (sh_armed == 1) {
+    if (c->down == 0) {
+      sh_armed = 0;                                         
+      return 0;
+    }
+    if (sh_drag == 0) {
+      dx = pt.x - sh_ax;
+      if (dx < 0) { dx = 0 - dx; }
+      dy = pt.y - sh_ay;
+      if (dy < 0) { dy = 0 - dy; }
+      if (dx + dy >= 3) {
+        if (sh_max == 1) {
+                                                                
+          sh_toggle_max(g);
+          return 0;
+        }
+        sh_drag = 1;
+        sh_dg_sx = pt.x;
+        sh_dg_sy = pt.y;
+        wr.l = 0; wr.t = 0; wr.r = 0; wr.b = 0;
+        GetWindowRect(g->hwnd, &wr);
+        sh_dg_wx = wr.l;
+        sh_dg_wy = wr.t;
+        sh_dg_w = wr.r - wr.l;
+        sh_dg_h = wr.b - wr.t;
+        SetCapture(g->hwnd);
+        return 1;
+      }
+    }
+  }
+
+                     
+  if (sh_drag == 1) {
+    MoveWindow(g->hwnd, sh_dg_wx + pt.x - sh_dg_sx, sh_dg_wy + pt.y - sh_dg_sy, sh_dg_w, sh_dg_h, 0);
+    return 0;
+  }
+
+                            
+  if (over == 1) {
+    if (c->pressed == 1) {
+      if (sh_dir != 0) { return 0; }                 
+      now = GetTickCount();
+      if (sh_dbl_ms != 0) {
+        dx = pt.x - sh_dbl_x;
+        if (dx < 0) { dx = 0 - dx; }
+        dy = pt.y - sh_dbl_y;
+        if (dy < 0) { dy = 0 - dy; }
+        if (now - sh_dbl_ms <= 400) {
+          if (dx <= 4) {
+            if (dy <= 4) {
+              sh_dbl_ms = 0;                               
+              sh_toggle_max(g);
+              return 2;
+            }
+          }
+        }
+      }
+      sh_dbl_ms = now;
+      sh_dbl_x = pt.x;
+      sh_dbl_y = pt.y;
+      sh_armed = 1;
+      sh_ax = pt.x;
+      sh_ay = pt.y;
+    }
+  }
+  return 0;
+}
+
+                       
+int sh_done() {
+  sh_dir = 0;
+  sh_armed = 0;
+  sh_drag = 0;
+  ReleaseCapture();
+  return 0;
+}

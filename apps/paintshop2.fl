@@ -1,12 +1,12 @@
-// apps\paintshop2.fl -- FLC 像素画板（普通窗口 + BitBlt 版，B 路线）
-//
-// 与 paintshop.fl 的区别：不碰 FLGUI 的 layered/ULW，走普通窗口 + GetDC/BitBlt。
-// 操作：鼠标左键画、右键擦；方向键移光标、空格画、C 擦；点调色板选色。
-// 顶栏 SET 进设置页：W/H 用 -/+ 改，APPLY 写 cfg 并重建窗口/表面尺寸，BACK 返回。
-// 关窗退出。
-//
-// 2026-10-31 设置页落地：DIB 按 32x32 最大画布一次分配（Surf 的设计口径），
-//   改尺寸只改逻辑尺寸 + MoveWindow，不重建 DIB —— 避开旧版"改尺寸重建表面"的崩溃路径。
+                                                       
+  
+                                                                  
+                                      
+                                                          
+        
+  
+                                                     
+                                                          
 include "../lib/ui_lib.fl"
 include "../lib/gfx.fl"
 include "../lib/io_lib.fl"
@@ -19,7 +19,7 @@ api user32 int ScreenToClient(int, int);
 api user32 int GetAsyncKeyState(int);
 api user32 int MoveWindow(int, int, int, int, int, int);
 
-// 普通窗口的 WndProc：参数必须是指针（见 tmp\minwin.fl 的坑：int 四参会截断 lParam）
+                                                             
 int paint_proc(int *hwnd, int msg, int *wp, int *lp) {
   if (msg == 0x0F) { ValidateRect(hwnd, 0); return 0; }
   if (msg == 0x14) { return 1; }
@@ -124,7 +124,7 @@ int main() {
   chh = oy + hgt * cell + 8;
   if (chh < oy + 8 * 22 + 8) { chh = oy + 8 * 22 + 8; }
 
-  // DIB 按最大画布（32x32）一次分配；改尺寸只改 cw/chh，不重建
+                                          
   maxw = ox + 32 * cell + 12 + 6 * 22 + 8;
   maxh = oy + 32 * cell + 8;
   if (maxh < oy + 8 * 22 + 8) { maxh = oy + 8 * 22 + 8; }
@@ -184,7 +184,7 @@ int main() {
       if ((GetAsyncKeyState(2) & 0x8000) != 0) { right = 1; }
 
       if (page == 0) {
-        // —— 画布页 ——
+                    
         bx = (mx - ox) / cell;
         by = (my - oy) / cell;
         if (bx >= 0) { if (bx < w) { if (by >= 0) { if (by < hgt) { cx = bx; cy = by; } } } }
@@ -219,7 +219,7 @@ int main() {
           }
         }
 
-        // 绘制画布页
+                
         gfx_clear(&b, 0x00101820);
         gfx_rect(&b, 0, 0, cw, 26, 0x00202830);
         gfx_rect(&b, cw - 46, 4, cw - 6, 26, 0x002F9E44);
@@ -257,7 +257,7 @@ int main() {
           k = k + 1;
         }
       } else {
-        // —— 设置页 ——
+                    
         gfx_clear(&b, 0x00101820);
         gfx_rect(&b, 0, 0, cw, 26, 0x00202830);
         TextOutA(s.dc, 10, 8, "SETTINGS", 8);

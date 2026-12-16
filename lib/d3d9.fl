@@ -1,0 +1,254 @@
+                                                
+  
+                                                                                 
+                                                             
+                                                        
+                                                       
+  
+                                                    
+                                                               
+                                                    
+  
+                                               
+                                
+                                                                                     
+                                                                                                      
+                                                 
+  
+      
+                                                               
+                              
+                             
+                                            
+                    
+                     
+      
+              
+
+include "ui_lib.fl"
+
+api d3d9 ptr Direct3DCreate9(int);
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+api kernel32 int RtlZeroMemory(int, int);
+api user32 int PostQuitMessage(int);
+api user32 int GetAsyncKeyState(int);
+api user32 int TranslateMessage(int);
+api user32 int DispatchMessageA(int);
+
+int g_d3d_running = 1;
+int d3d_proc(int *h, int msg, int *wp, int *lp) {
+    if (msg == 0x0002) { g_d3d_running = 0; PostQuitMessage(0); return 0; }
+    return DefWindowProcA(h, msg, wp, lp);
+}
+
+                                                          
+int d3d_i2f(int v) {
+    if (v <= 0) { return 0; }
+    int e = 0;
+    int m = v;
+    while (m >= 2) { m = m / 2; e = e + 1; }
+    int rest = v - (1 << e);
+    int mant = (e <= 23) ? (rest << (23 - e)) : 0;
+    return ((e + 127) << 23) | mant;
+}
+
+struct D3DCtx {
+    int *win;
+    int *dev;
+    int *tex;
+    int texw;
+    int texh;
+    int pitch;
+    char *bits;
+    int frames;
+}
+struct D3DCtx g_d3d;
+
+                           
+struct D3DVt {
+    int_64 dev;
+    int_64 tex;
+}
+struct D3DVt g_vt;
+
+int g_quad[24];                                      
+
+                                                       
+                                            
+int d3d_init(int win_w, int win_h, int tex_w, int tex_h, int interval, int sampler) {
+    struct WNDCLASS wc;
+    wc.style = 0x00000003;
+    wc.fn = &d3d_proc;
+    wc.cb1 = 0;
+    wc.cb2 = 0;
+    wc.inst = GetModuleHandleA(0);
+    wc.icon = 0;
+    wc.cur = LoadCursorA(0, 32512);
+    wc.brush = 0;
+    wc.menu = 0;
+    wc.cls = "FLC_D3D2D";
+    if (RegisterClassA(&wc) == 0) { return 1; }
+
+    int *h = CreateWindowExA(0, "FLC_D3D2D", "FLC / D3D9", 0x90000000,
+                             0, 0, win_w, win_h, 0, 0, 0, 0);
+    if (h == 0) { return 2; }
+    ShowWindow(h, 5);
+    g_d3d.win = h;
+
+    int *d3d = Direct3DCreate9(32);
+    if (d3d == 0) { return 3; }
+    int_64 *o = d3d;
+    int_64 *vt = (int_64 *)o[0];
+
+    int *pp = VirtualAlloc(0, 128, 0x3000, 0x04);
+    RtlZeroMemory(pp, 128);
+    pp[0] = win_w;
+    pp[1] = win_h;
+    pp[2] = 22;                               
+    pp[3] = 1;
+    pp[4] = 0;
+    pp[5] = 0;
+    pp[6] = 1;                                      
+    pp[7] = 0;
+    int_64 *pp64 = pp;
+    pp64[4] = h;
+    pp[10] = 1;                        
+    pp[11] = 0;
+    pp[12] = 0;
+    pp[13] = 0;
+    pp[14] = 0;
+    pp[15] = interval;
+
+    int *pdev = VirtualAlloc(0, 64, 0x3000, 0x04);
+    int_64 *pdev64 = pdev;
+    pdev64[0] = 0;
+
+    int (*CreateDevice)(int *, int, int, int *, int, int *, int *);
+    CreateDevice = vt[16];
+    int hr = CreateDevice(d3d, 0, 1, h, 0x20, pp, pdev);
+    if (hr < 0) { return 4; }
+    int *dev = (int *)pdev64[0];
+    if (dev == 0) { return 5; }
+    g_d3d.dev = dev;
+
+    int_64 *dv = dev;
+    g_vt.dev = dv[0];
+
+    int (*CreateTexture)(int *, int, int, int, int, int, int, int *, int *);
+    int_64 *dt0 = (int_64 *)g_vt.dev;
+    CreateTexture = dt0[23];
+    int *ptex = VirtualAlloc(0, 32, 0x3000, 0x04);
+    RtlZeroMemory(ptex, 32);
+    int_64 *ptex64 = ptex;
+    ptex64[0] = 0;
+    int hr2 = CreateTexture(dev, tex_w, tex_h, 1, 0, 22, 1, ptex, 0);
+    if (hr2 < 0) { return 6; }
+    int *tex = (int *)ptex64[0];
+    if (tex == 0) { return 7; }
+    g_d3d.tex = tex;
+    g_d3d.texw = tex_w;
+    g_d3d.texh = tex_h;
+
+    int_64 *tvx = tex;
+    g_vt.tex = tvx[0];
+
+                                             
+    int (*SetRenderState)(int *, int, int);
+    int (*SetFVF)(int *, int);
+    int (*SetTexture)(int *, int, int *);
+    int (*SetSamplerState)(int *, int, int, int);
+    int_64 *dt = (int_64 *)g_vt.dev;
+    SetRenderState  = dt[57];
+    SetFVF          = dt[89];
+    SetTexture      = dt[65];
+    SetSamplerState = dt[69];
+    SetRenderState(dev, 7, 0);                              
+    SetRenderState(dev, 22, 1);                                     
+    SetRenderState(dev, 137, 0);                             
+                                                        
+                                                                           
+                                                                              
+                                                             
+                                                           
+    SetFVF(dev, 0x104);
+    SetTexture(dev, 0, tex);
+    SetSamplerState(dev, 0, 5, sampler);               
+    SetSamplerState(dev, 0, 6, sampler);               
+    SetSamplerState(dev, 0, 1, 3);                            
+    SetSamplerState(dev, 0, 2, 3);                            
+
+    int fw = d3d_i2f(win_w);
+    int fh = d3d_i2f(win_h);
+    int one = 0x3F800000;
+    g_quad[0]  = 0;  g_quad[1]  = 0;  g_quad[2]  = 0; g_quad[3]  = one; g_quad[4]  = 0;   g_quad[5]  = 0;
+    g_quad[6]  = fw; g_quad[7]  = 0;  g_quad[8]  = 0; g_quad[9]  = one; g_quad[10] = one; g_quad[11] = 0;
+    g_quad[12] = 0;  g_quad[13] = fh; g_quad[14] = 0; g_quad[15] = one; g_quad[16] = 0;   g_quad[17] = one;
+    g_quad[18] = fw; g_quad[19] = fh; g_quad[20] = 0; g_quad[21] = one; g_quad[22] = one; g_quad[23] = one;
+
+    return 0;
+}
+
+int d3d_texw()  { return g_d3d.texw; }
+int d3d_texh()  { return g_d3d.texh; }
+int d3d_pitch() { return g_d3d.pitch; }
+int d3d_frames(){ return g_d3d.frames; }
+
+                                         
+char *d3d_lock() {
+    int (*LockRect)(int *, int, int *, int *, int);
+    int_64 *tt0 = (int_64 *)g_vt.tex;
+    LockRect = tt0[19];
+    int *lr = VirtualAlloc(0, 32, 0x3000, 0x04);
+    RtlZeroMemory(lr, 32);
+    int hr = LockRect(g_d3d.tex, 0, lr, 0, 0);
+    if (hr < 0) { return 0; }
+    int *lri = lr;
+    g_d3d.pitch = lri[0];
+    int_64 *lr64 = lr;
+    g_d3d.bits = (char *)lr64[1];
+    return g_d3d.bits;
+}
+
+int d3d_unlock() {
+    int (*UnlockRect)(int *, int);
+    int_64 *tt1 = (int_64 *)g_vt.tex;
+    UnlockRect = tt1[20];
+    int hr = UnlockRect(g_d3d.tex, 0);
+    g_d3d.bits = 0;
+    return hr;
+}
+
+int d3d_present() {
+    int_64 *dt = (int_64 *)g_vt.dev;
+    int (*BeginScene)(int *);
+    int (*EndScene)(int *);
+    int (*Clear)(int *, int, int *, int, int, int, int);
+    int (*DrawPrim)(int *, int, int, int *, int);
+    int (*Present)(int *, int *, int *, int *, int *);
+    BeginScene = dt[41];
+    EndScene   = dt[42];
+    Clear      = dt[43];
+    DrawPrim   = dt[83];
+    Present    = dt[17];
+    int *dev = g_d3d.dev;
+    BeginScene(dev);
+    Clear(dev, 0, 0, 3, 0xFF000000, 0, 0);
+                                                                              
+                           
+    DrawPrim(dev, 5, 2, g_quad, 24);                             
+    EndScene(dev);
+    Present(dev, 0, 0, 0, 0);
+    g_d3d.frames = g_d3d.frames + 1;
+    return 0;
+}
+
+                       
+int d3d_poll() {
+    struct MSG msg;
+    while (PeekMessageA(&msg, 0, 0, 0, 1) != 0) {
+        TranslateMessage(&msg);
+        DispatchMessageA(&msg);
+    }
+    if ((GetAsyncKeyState(27) & 0x8000) != 0) { g_d3d_running = 0; }
+    return g_d3d_running;
+}

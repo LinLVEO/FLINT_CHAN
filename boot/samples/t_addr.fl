@@ -1,4 +1,4 @@
-// t_addr.fl — B2h 字段取址样本：期望 42
+                               
 struct S { int a; int sp; }
 int f(struct S *p) {
   p->sp = 42;

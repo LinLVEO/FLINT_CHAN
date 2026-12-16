@@ -1,22 +1,22 @@
-# probe-shim.ps1 - end-to-end probe for the 5 new studio_text.dll exports.
-#
-# What it measures (every number printed):
-#   1. rebuild shim.exe with the REAL compiler (E:\FLINT-lab\hlc.exe; the 2026-10-26 rename
-#      moved flint.exe -> hlc.exe and this probe still pointed at the old name => silent SKIP),
-#      copy the new DLL next to it, print both byte sizes and the DLL's export list via objdump
-#   2. clipboard: seed the clipboard from PowerShell, launch the test, assert the FLINT
-#      side read the seed byte-exactly; then assert tx_clip_put -> tx_clip_get roundtrip
-#      (34 bytes, ASCII + UTF-8 multibyte), cap clamp at cap=8 (7 bytes + NUL) and read
-#      the clipboard back with PowerShell's Get-Clipboard (independent of our DLL)
-#   3. edge hook: find the test window, park the REAL mouse cursor at center / right /
-#      bottom / bottom-right / top-left with SetCursorPos, force WM_SETCURSOR, and read
-#      GetCursorInfo's hCursor. Restores the mouse position afterwards.
-#   4. dialogs: wait for a window of class #32770 owned by the test pid, assert it
-#      exists, close it with WM_CLOSE (fallbacks: WM_COMMAND IDCANCEL, Escape), twice
-#      (open + save), and assert the test process exits with code 0 and recorded 0.
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP (missing tools / no interactive desktop).
-# ASCII only on purpose (avoid BOM / codepage traps).
+                                                                          
+ 
+                                          
+                                                                                           
+                                                                                               
+                                                                                               
+                                                                                       
+                                                                                        
+                                                                                       
+                                                                                  
+                                                                                      
+                                                                                       
+                                                                       
+                                                                                  
+                                                                                     
+                                                                                   
+ 
+                                                                                    
+                                                     
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [string]$Flint = 'E:\FLINT-lab\hlc.exe',
@@ -255,7 +255,7 @@ function Show-Result([string]$path) {
 }
 
 try {
-    # ---------- build ----------
+                                 
     if (-not (Test-Path $Flint)) { throw "PROBE_SKIP:compiler not found: $Flint" }
     if (-not (Test-Path $dllSrc)) { throw "PROBE_SKIP:shim dll not found: $dllSrc" }
     if (-not (Test-Path $src)) { throw "PROBE_SKIP:test source not found: $src" }
@@ -281,13 +281,13 @@ try {
         Write-Check 'EXPORTS' 'objdump not found, skipped export list'
     }
 
-    # ---------- independent desktop check ----------
+                                                     
     $before = [ShimProbe]::CursorPos()
     if (-not [ShimProbe]::MoveCursor($before[0] + 1, $before[1])) { throw 'PROBE_SKIP:SetCursorPos failed (no interactive desktop?)' }
     [void][ShimProbe]::MoveCursor($before[0], $before[1])
     Write-Check 'DESKTOP' ("interactive, cursor at {0},{1}" -f $before[0], $before[1])
 
-    # ---------- seed the clipboard from an independent process ----------
+                                                                          
     $seedText = 'probe-seed-42'
     Set-Clipboard -Value $seedText
     $seedBytes = [Text.Encoding]::UTF8.GetBytes($seedText)
@@ -298,11 +298,11 @@ try {
         if (Test-Path $fp) { Remove-Item $fp -Force }
     }
 
-    # ---------- launch the FLINT test ----------
+                                                 
     $proc = Start-Process -FilePath $exe -WorkingDirectory $work -WindowStyle Hidden -PassThru
     Write-Check 'LAUNCH' ("pid={0} exe={1}" -f $proc.Id, $exe)
 
-    # ---------- clipboard seed read (tx_clip_get against a foreign writer) ----------
+                                                                                      
     $h = Wait-Key $resultPath 'seed_bytes' 15000
     if (-not $h.ContainsKey('seed_bytes')) { throw 'seed stage never appeared' }
     $gotSeed = [int]$h['seed_bytes']
@@ -315,7 +315,7 @@ try {
         if ($seedFile.Length -ne $seedBytes.Length) { Add-Fail 'seed.txt length mismatch' }
     }
 
-    # ---------- clipboard put/get roundtrip ----------
+                                                       
     $h = Wait-Key $resultPath 'clip_match' 15000
     if (-not $h.ContainsKey('clip_match')) { throw 'clipboard roundtrip stage never appeared' }
     $prefix = 'FLINT shim clipboard AaZz09!'
@@ -339,13 +339,13 @@ try {
             if (-not $same) { Add-Fail "$f does not hold the expected bytes" }
         } else { Add-Fail "$f missing" }
     }
-    # independent reader: PowerShell's own clipboard stack, not our DLL
+                                                                       
     $clipNow = Get-Clipboard -Raw
     $expStr = $prefix + [char]0x4E2D + [char]0x6587
     Write-Check 'CLIP-EXTERNAL' ("Get-Clipboard chars={0} expect={1} equal={2}" -f $clipNow.Length, $expStr.Length, ($clipNow -ceq $expStr))
     if ($clipNow -cne $expStr) { Add-Fail 'independent Get-Clipboard text mismatch' }
 
-    # ---------- cap clamp ----------
+                                     
     $h = Wait-Key $resultPath 'clip_cap8_nul' 15000
     Write-Check 'CLIP-CLAMP' ("cap8_ret={0} cap8_nul={1} cap8_last7_nul={2}" -f $h['clip_cap8_ret'], $h['clip_cap8_nul'], $h['clip_cap8_last7_nul'])
     if ([int]$h['clip_cap8_ret'] -ne 7) { Add-Fail 'tx_clip_get(cap=8) did not return 7' }
@@ -360,7 +360,7 @@ try {
         if (-not $okClamp) { Add-Fail 'clamp.txt content/length wrong' }
     }
 
-    # ---------- edge hook: cursor sweep ----------
+                                                   
     $h = Wait-Key $resultPath 'edge_hook' 20000
     if (-not $h.ContainsKey('edge_hook')) { throw 'edge hook stage never appeared' }
     Write-Check 'EDGE-HOOK-RET' ("window_ok={0} edge_hook={1}" -f $h['window_ok'], $h['edge_hook'])
@@ -375,11 +375,11 @@ try {
     }
     if ($hwnd -eq [IntPtr]::Zero) { Add-Fail 'test window not found' }
     else {
-        # NOTE: do NOT call SetForegroundWindow here. The test process is normally the
-        # newly-activated foreground window right after launch, which is exactly the state
-        # in which Windows honours SetCursor from its thread; a background process calling
-        # SetForegroundWindow returns TRUE but does not reliably transfer activation (measured:
-        # with Chrome foreground GetCursorInfo kept the arrow 0x10019 through 40 retries).
+                                                                                      
+                                                                                          
+                                                                                          
+                                                                                               
+                                                                                          
         $top = [ShimProbe]::SetTopmost($hwnd)
         Start-Sleep -Milliseconds 400
         Write-Check 'ZORDER' ("set_topmost={0} foreground={1}" -f $top, [ShimProbe]::ForegroundInfo())
@@ -408,10 +408,10 @@ try {
 
         $weL = $sizewe.ToInt64(); $nsL = $sizens.ToInt64()
         $nwseL = $sizenwse.ToInt64(); $neswL = $sizenesw.ToInt64()
-        # retries guard against another process moving the shared cursor mid-measurement;
-        # whole-sweep rounds guard against Windows still finishing our window's activation
-        # (measured: the first ~1 s can still show the previous foreground app's arrow even
-        # though SetForegroundWindow/GetForegroundWindow already name our window).
+                                                                                         
+                                                                                          
+                                                                                           
+                                                                                  
         $rC = $null; $rR = $null; $rB = $null; $rBR = $null; $rTL = $null
         $allOk = $false
         $round = 0
@@ -447,8 +447,8 @@ try {
         Write-Check 'CURSOR-RESTORED' ("{0},{1} restored={2}" -f $nowPos[0], $nowPos[1], $restored)
         [void][ShimProbe]::ClearTopmost($hwnd)
 
-        # center must NOT be any resize cursor (the actual arrow handle can differ from
-        # LoadCursor's return value, so "not a resize cursor" is the honest assertion)
+                                                                                       
+                                                                                      
         if ($rC[0] -ne 1) { Add-Fail 'center cursor is a resize cursor (or pointer kept moving)' }
         if ($rR[0] -ne 1) { Add-Fail 'right-edge cursor is not IDC_SIZEWE' }
         if ($rB[0] -ne 1) { Add-Fail 'bottom-edge cursor is not IDC_SIZENS' }
@@ -457,7 +457,7 @@ try {
         if (-not $restored) { Add-Fail 'mouse position not restored' }
     }
 
-    # ---------- dialogs ----------
+                                   
     $seen = 0
     $closed = 0
     $dialogHwnds = @()
@@ -508,14 +508,14 @@ try {
     Write-Check 'DIALOGS' ("seen={0} closed={1} of expected 2" -f $seen, $closed)
     if ($seen -lt 2) { Add-Fail "only $seen #32770 dialog(s) appeared (expected 2)" }
 
-    # ---------- process exit ----------
+                                        
     $exited = $proc.WaitForExit(30000)
     if (-not $exited) { throw 'test process did not exit within 30 s' }
     $proc.Refresh()
     Write-Check 'EXIT' ("code={0}" -f $proc.ExitCode)
     if ($proc.ExitCode -ne 0) { Add-Fail "test process exit code $($proc.ExitCode) != 0" }
 
-    # ---------- final result.txt assertions ----------
+                                                       
     Start-Sleep -Milliseconds 200
     Show-Result $resultPath
     $h = Read-Result $resultPath

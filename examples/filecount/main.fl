@@ -1,29 +1,29 @@
-// main.fl -- count the bytes and lines of a text file, then write a byte-identical copy.
-//
-// Build: hlc.exe examples\filecount\main.fl -o examples\filecount\filecount.exe
-// Run:   examples\filecount\filecount.exe <in.txt>
-//          reads <in.txt>, writes <in.txt>.copy, prints the counts,
-//          exit code = line count (mod 256)   254 = cannot read   253 = cannot write
-//
-// File I/O is the first thing a real tool needs, and in FLINT it is one include away:
-//   include "io_lib.fl"  ->  std::file_read(path, buf, cap)  /  std::file_write(path, buf, len)
-//   The whole file goes through one call -- no streaming handle -- and the read result is
-//   NOT NUL-terminated (byte count only, so binary-safe).
-//
-// Three pits are baked in here on purpose (all three are in the README):
-//   1. FLINT has no argv: the path is pulled out of GetCommandLineA() by hand (see fc_arg).
-//   2. A relative path is resolved against the process CWD, NOT against the exe's directory.
-//   3. "Lines" here = count of 0x0A bytes, plus one if the file does not end with a newline.
+                                                                                         
+  
+                                                                                
+                                                   
+                                                                    
+                                                                                     
+  
+                                                                                      
+                                                                                                
+                                                                                          
+                                                          
+  
+                                                                         
+                                                                                            
+                                                                                             
+                                                                                             
 api kernel32 ptr GetCommandLineA();
 
 include "io_lib.fl"
 include "str_lib.fl"
 
-char fc_buf[256];      // argument buffer: global, because a local one dies when the function returns
-char fc_data[4096];    // the whole file, read in one shot (raise this and the read cap together)
+char fc_buf[256];                                                                                    
+char fc_data[4096];                                                                              
 
-// n-th whitespace-separated token of the command line (0 = the exe path, 1 = the first argument).
-// No quote handling: a path containing a space arrives as two arguments.
+                                                                                                  
+                                                                         
 char *fc_arg(int want) {
   char *cmd = GetCommandLineA();
   int i = 0;
@@ -50,7 +50,7 @@ int main() {
     print(["usage: filecount.exe <in.txt>   (writes <in.txt>.copy)\n"]);
     return 255;
   }
-  // v1.5.0：内建 str([...]) 一把拼出来（改前是 strcpy + strcat 手搓两行 + 一个定长缓冲声明）
+                                                                    
   char *out_path = str([in_path, ".copy"]);
 
   int got = std::file_read(in_path, fc_data, 4096);

@@ -1,0 +1,14 @@
+[
+  {"id":"m01_del_negate","from":"if (n < 0) { neg = 1; n = -n; }","to":"if (n < 0) { neg = 1; }","note":"drop n=-n (negative numbers emit magnitude of the already-negated n)"},
+  {"id":"m02_nul_shift","from":"  buf[j] = 0;\n  return j;\n}\n\n// 文本 → 十进制整数","to":"  buf[j + 1] = 0;\n  return j;\n}\n\n// 文本 → 十进制整数","note":"itoa writes the terminator one byte late"},
+  {"id":"m03_base8","from":"'0' + n % 10","to":"'0' + n % 8","note":"decimal digit -> octal digit"},
+  {"id":"m04_no_tab","from":"while (s[i] == ' ' || s[i] == 9)","to":"while (s[i] == ' ')","note":"atoi stops skipping TAB"},
+  {"id":"m05_no_sign","from":"if (neg != 0) { buf[0] = '-'; j = 1; }","to":"if (neg != 0) { j = 1; }","note":"itoa drops the minus sign"},
+  {"id":"m06_hex_shift3","from":"v = v >> 4;","to":"v = v >> 3;","note":"itohex shifts 3 bits per digit"},
+  {"id":"m07_hex_digit_d","from":"digits[13] = 'd';","to":"digits[13] = 'e';","note":"hex digit table entry 13 wrong"},
+  {"id":"m08_hex_digit_8","from":"digits[8] = '8';","to":"digits[8] = '9';","note":"hex digit table entry 8 wrong"},
+  {"id":"m09_numlen_buf4","from":"  char tmp[12];\n  return std::itoa(n, tmp);","to":"  char tmp[4];\n  return std::itoa(n, tmp);","note":"numlen internal buffer 12 -> 4 bytes (return value unchanged)"},
+  {"id":"m10_write_byte12","from":"  buf[j] = 0;\n  return j;\n}\n\n// 文本 → 十进制整数","to":"  buf[j] = 0;\n  buf[12] = 0;\n  return j;\n}\n\n// 文本 → 十进制整数","note":"itoa also zeroes byte 12 (one past the documented 12-byte contract)"},
+  {"id":"m11_no_plus","from":"else if (s[i] == '+') { i = i + 1; }","to":"else if (s[i] == '+') { }","note":"atoi does not consume '+'"},
+  {"id":"m12_drop_i8_guard","from":"while (v != 0 && i < 8)","to":"while (v != 0)","note":"itohex loses its 8-digit guard (suspected equivalent mutant)"}
+]

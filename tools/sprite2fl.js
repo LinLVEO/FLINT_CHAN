@@ -1,16 +1,16 @@
-// sprite2fl.js -- 精灵表（ASCII 网格）-> FLINT 字节表（games\huiye\sprite_data.fl）
-//
-// 用法：
-//   node tools\sprite2fl.js                 # 扫 sprites\*.txt，写 games\huiye\sprite_data.fl
-//   node tools\sprite2fl.js --check         # 只校验，不写文件（门用）
-//
-// 输入格式（sprites\<name>.txt）：
-//   - 以 # 开头的行是注释，忽略；
-//   - 空行分隔帧（连续空行只算一次）；
-//   - 每个像素行等宽；每帧等行数；字符 '0'..'9' = 调色板索引，'.' = 0（透明）。
-// 输出：每个 sprite 一个 int <name>_load(int *buf) 函数（逐元素赋值），
-//   外加 <name>_w / <name>_h / <name>_frames 三个尺寸函数。
-// 为什么逐元素赋值而不是数组字面量：本编译器 v1 没有数组整体初始化语法（f054 已钉死）。
+                                                                        
+  
+      
+                                                                                           
+                                                           
+  
+                            
+                      
+                       
+                                                     
+                                                       
+                                                   
+                                                  
 "use strict";
 
 const fs = require("fs");
@@ -90,7 +90,7 @@ function main() {
     console.error(`sprite2fl: 目录不存在 ${SRC_DIR}`);
     process.exit(1);
   }
-  // hero2/hero3/… 由 tools\sprite2fl2.js（--name）单独生成，避免同符号重复定义
+                                                              
   const EXCLUDE = ["hero2", "hero4"];
   const files = fs.readdirSync(SRC_DIR)
     .filter((f) => f.endsWith(".txt") && !EXCLUDE.includes(path.basename(f, ".txt")))

@@ -1,15 +1,15 @@
-# verify-j1.ps1 -- re-runnable gate for enginesnap's J1 criterion.
-# J1 = every value shown by the mini-window matches the engine status script output at the same moment.
-# How: (1) run the engine status script, which regenerates state-snapshot.txt
-#      (2) run enginesnap in self-check mode (puts its parsed values into a text report)
-#      (3) compare the two -- numbers key by key, and the Chinese string BYTE-exactly
-#          (the snapshot is UTF-8, the window works in ANSI/GBK, so the string is compared after
-#           converting the snapshot value with code page 936 -- that is exactly what the app does)
-# ASCII only on purpose: a .ps1 containing non-ASCII needs a UTF-8 BOM (see memory rule).
-# NOTE: the engine status script's NAME IS CHINESE -- so this file must NOT hard-code that path
-# (a non-ASCII path here would make this whole file non-ASCII, and without a BOM PowerShell 5.1
-#  would decode it as GBK and report "the -File argument does not exist"). It is resolved by
-# wildcard instead, which also keeps this file pure ASCII.
+                                                                  
+                                                                                                       
+                                                                             
+                                                                                        
+                                                                                     
+                                                                                                
+                                                                                                  
+                                                                                         
+                                                                                               
+                                                                                               
+                                                                                            
+                                                          
 param(
   [string]$StatusDir = "C:\Users\20838\Desktop\.dsh-tools\task-engine",
   [string]$Snapshot  = "C:\Users\20838\Desktop\.dsh-tools\task-engine\state-snapshot.txt",
@@ -41,10 +41,10 @@ if ($appExit -ne 0) { Write-Output ("FAIL: app exit={0}" -f $appExit); exit 1 }
 if (-not (Test-Path $Dump)) { Write-Output "FAIL: no report produced"; exit 1 }
 
 $dumpGbk = [IO.File]::ReadAllText($Dump, $GBK)
-# NOTE: variable names are CASE-INSENSITIVE in PowerShell -- a hashtable here MUST NOT be called
-# $dump, or [string]$Dump gets coerced to a string and indexing blows up (known trap, hit again).
-# NOTE 2: do NOT split the report on spaces -- a VALUE may contain spaces (mem_time = "date time").
-#   Parse numbers with a regex, and read string values up to end of line instead.
+                                                                                                
+                                                                                                 
+                                                                                                   
+                                                                                 
 $rep = @{}
 foreach ($k in @('snap_bytes', 'ansi_bytes', 'tasks_open', 'cand', 'sec_danger', 'sec_warn', 'sec_info', 'disk_c_free_x10', 'disk_e_free_x10')) {
   $m = [regex]::Match($dumpGbk, ("(?:^|\s)" + $k + "=(-?\d+)"))
@@ -65,7 +65,7 @@ foreach ($k in $keys) {
   if ($null -ne $a -and $a -eq $b) { Write-Output ("  OK   {0} = {1}" -f $k, $a); $pass++ }
   else { Write-Output ("  FAIL {0}: snapshot='{1}' window='{2}'" -f $k, $a, $b); $fail++ }
 }
-# Chinese value: byte-exact after the same UTF-8 -> GBK conversion the app performs
+                                                                                   
 $want = $snap['task_first']
 $got = if ($rep.ContainsKey('task_first')) { $rep['task_first'] } else { "<missing>" }
 if ($want -eq $got) { Write-Output ("  OK   task_first = {0}" -f $got); $pass++ }

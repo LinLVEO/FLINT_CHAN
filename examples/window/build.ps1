@@ -1,19 +1,19 @@
-# build.ps1 -- the "window" example in ONE command: compile + run + assert.
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File examples\window\build.ps1
-#   powershell -NoProfile -ExecutionPolicy Bypass -File examples\window\build.ps1 -Window
-#
-# Default = the HEADLESS mode: no window is created, no desktop is needed, and the run is
-# deterministic. What is asserted:
-#   a) exit code 42 (the program's four self-check bits are all lit);
-#   b) exactly one FRAME line, exactly one CMD line, exactly one POOLSUM line;
-#   c) cmdn=1, over=0, err=0 on the FRAME line (nothing overflowed, nothing was dropped);
-#   d) the text command carries the WHOLE label -- and the label length is read out of main.fl
-#      by THIS script (an independent judge), not taken from the program's own output.
-#
-# -Window = the REAL window path: it is created, rendered at 60fps for 90 frames, then closes
-# itself (mode word "autoclose"). Needs an interactive desktop, so it is NOT the default.
-# ASCII-only on purpose: no BOM needed, nothing for PowerShell 5.1 to mis-decode.
+                                                                           
+ 
+                                                                                 
+                                                                                         
+ 
+                                                                                         
+                                  
+                                                                     
+                                                                              
+                                                                                         
+                                                                                              
+                                                                                      
+ 
+                                                                                             
+                                                                                         
+                                                                                 
 param([switch]$Window)
 
 $ErrorActionPreference = 'Stop'
@@ -32,20 +32,20 @@ if (-not (Test-Path $flint)) {
   exit 1
 }
 
-# ---- 1) compile --------------------------------------------------------------------------
+                                                                                            
 & $flint $src -o $exe
 if ($LASTEXITCODE -ne 0) { Write-Host "FAIL: hlc.exe exit=$LASTEXITCODE"; exit 1 }
 if (-not (Test-Path $exe)) { Write-Host "FAIL: no $exe produced"; exit 1 }
 Write-Host ("[{0}] compiled: {1} bytes (the whole FLGUI platform layer is in there)" -f $name, (Get-Item $exe).Length)
 
-# ---- 2) the independent judge: pull the label literal out of the source -------------------
+                                                                                             
 $srcText = [System.IO.File]::ReadAllText($src, [System.Text.Encoding]::UTF8)
 $m = [regex]::Match($srcText, 'char \*w_title = "([^"]*)"')
 if (-not $m.Success) { Write-Host "FAIL: main.fl has no 'char *w_title = ""..."";' line to judge against"; exit 1 }
 $label = $m.Groups[1].Value
 $labelLen = $label.Length
 
-# ---- 3) headless run ---------------------------------------------------------------------
+                                                                                            
 $proc = Start-Process -FilePath $exe -ArgumentList @('headless') -NoNewWindow -RedirectStandardOutput $outFile -Wait -PassThru
 $code = $proc.ExitCode
 $got  = [System.IO.File]::ReadAllBytes($outFile)
@@ -87,7 +87,7 @@ if ($cmdLines.Count -eq 1) {
   }
 }
 
-# ---- 4) optional: the real window --------------------------------------------------------
+                                                                                            
 if ($Window) {
   Write-Host ("[{0}] real window  : running 'autoclose' (90 frames at the 60fps target)..." -f $name)
   $sw = [System.Diagnostics.Stopwatch]::StartNew()

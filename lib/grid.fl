@@ -1,20 +1,20 @@
-// grid.fl -- 游戏 M1：tile 地图（一维 int 数组，m[ty*w+tx]）+ camera + 视口裁剪
-//
-// 用法：include "grid.fl"（与本文件同目录；也可 include "../../lib/grid.fl"）
-// 依赖：gfx.fl 的 struct GfxBuf / gfx_rect
-//
-// 设计三条（M1）：
-//   ① 二维数组手工一维化：tiles[ty*w + tx]（本编译器 int* 索引步长 = 8 字节槽，
-//      与局部 int 数组的元素步长一致；不新增语法）；
-//   ② camera 偏移 + **只遍历可见 tile**（不是画全部再靠裁剪）：可见范围由视口尺寸和
-//      tile 尺寸现算，两端夹到 [0,w]/[0,h]，屏外时循环体为 0 次；
-//   ③ 部分越界的 tile 交给 gfx_rect 自带的矩形裁剪（返回实际写入像素数）。
+                                                                
+  
+                                                               
+                                       
+  
+            
+                                                         
+                                 
+                                                       
+                                               
+                                                 
 include "gfx.fl"
 
-// 地图视图（局部变量，跟着调用栈走）
-struct Grid { int *tiles; int w; int h; int tw; int th; }   // tw/th = 单 tile 像素宽高
+                    
+struct Grid { int *tiles; int w; int h; int tw; int th; }                         
 
-// 绑定地图：buf = 一维 int 数组（长度 w*h），tw/th = 单 tile 像素尺寸。1=成功，0=参数非法。
+                                                                
 int grid_init(struct Grid *g, int *buf, int w, int h, int tw, int th) {
   if (buf == 0) { return 0; }
   if (w <= 0) { return 0; }
@@ -29,7 +29,7 @@ int grid_init(struct Grid *g, int *buf, int w, int h, int tw, int th) {
   return 1;
 }
 
-// 读 tile 号（二维索引 m[ty*w+tx]）；越界返回 -1。
+                                     
 int grid_at(struct Grid *g, int tx, int ty) {
   if (tx < 0) { return -1; }
   if (ty < 0) { return -1; }
@@ -38,7 +38,7 @@ int grid_at(struct Grid *g, int tx, int ty) {
   return g->tiles[ty * g->w + tx];
 }
 
-// 向下取整除法（b > 0）。本编译器 `/` 截断向零，负数时要再减 1。
+                                        
 int grid_floor_div(int a, int b) {
   int q = a / b;
   if (a < 0) {
@@ -47,7 +47,7 @@ int grid_floor_div(int a, int b) {
   return q;
 }
 
-// 向上取整除法（b > 0）。
+                 
 int grid_ceil_div(int a, int b) {
   int q = a / b;
   if (a > 0) {
@@ -56,8 +56,8 @@ int grid_ceil_div(int a, int b) {
   return q;
 }
 
-// 画一帧：只遍历与视口相交的 tile，颜色 = 0x00100000 + tile号*0x00010101。
-// 返回**实际写入**的像素数（部分越界的 tile 由 gfx_rect 裁剪后计数）。
+                                                         
+                                               
 int grid_draw(struct GfxBuf *b, struct Grid *g, int cam_x, int cam_y) {
   int tx0 = 0;
   int tx1 = 0;

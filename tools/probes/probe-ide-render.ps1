@@ -1,15 +1,15 @@
-# probe-ide-render.ps1 - FLINT Studio rendering / idle-stability sweep.
-#
-# Checks (all measured from PrintWindow screenshots, no desktop coordinates):
-#   1. editor background is VS Code Dark+ #1E1E1E
-#   2. syntax highlighting uses at least 3 of the 6 token colors
-#   3. line-number gutter is painted (#858585 digits at x 220..266)
-#   4. status bar is #181818 with a 1px #007ACC top line and light text
-#   5. a keystroke (Right) causes a repaint
-#   6. while idle the frame is bit-identical (static)
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP (env contention / app missing).
-# ASCII only on purpose (avoid BOM / codepage traps).
+                                                                       
+ 
+                                                                             
+                                                 
+                                                                
+                                                                   
+                                                                       
+                                           
+                                                     
+ 
+                                                                          
+                                                     
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 120,
@@ -64,9 +64,9 @@ function Test-Tokens([Frame]$img) {
     return @{ Ok = ($present -ge 3); Present = $present; Text = $txt }
 }
 
-# Gutter: line numbers are DirectWrite text since 2026-10-27, so they carry ClearType
-# fringes — counting an exact #858585 match undercounts them. Measure INK (brightness)
-# instead: that is what the check is really about ("is the number layer painted at all").
+                                                                                     
+                                                                                      
+                                                                                         
 function Test-Gutter([Frame]$img) {
     $H = $img.H
     $n = (Get-InkStats $img 220 42 266 ([Math]::Min($H - 60, $H - 26)) 70).Count
@@ -74,11 +74,11 @@ function Test-Gutter([Frame]$img) {
     return @{ Ok = ($n -ge 100); Dim = $n; Current = $cur }
 }
 
-# Status bar (2026-10-27 restyle): #181818 fill + a 1px #007ACC line along the TOP edge,
-# text in #E8E8E8/#C8C8C8/#9A9A9A instead of white-on-blue. Assertions follow the new spec:
-#   - the blue line must span the width but stay thin (a few thousand px, not a blue slab)
-#   - the fill must be dark (no big #007ACC area)
-#   - light text pixels must still be present
+                                                                                        
+                                                                                           
+                                                                                          
+                                                 
+                                             
 function Test-StatusBar([Frame]$img) {
     $W = $img.W; $H = $img.H
     $y0 = $H - 26
@@ -98,8 +98,8 @@ try {
         throw "PROBE_SKIP:$why"
     }
     Write-Check 'WINDOW' ("pid={0} hwnd={1}" -f $app.Proc.Id, $app.Hwnd)
-    # Park the window on the right edge: other agents' probes click at the DEFAULT
-    # position (120,90) and would otherwise land in our client area.
+                                                                                  
+                                                                    
     Position-Window $app.Hwnd
     $img = Wait-Stable $app.Hwnd 900 40
     Assert-Deadline $sw $TimeoutSec 'startup'
@@ -119,14 +119,14 @@ try {
     $sb = Test-StatusBar $img
     Write-Check 'STATUS' ("sample={0} top_line_px={1} blue_total={2} dark_px={3} light_text_px={4} ok={5}" -f $sb.Sample, $sb.Accent, $sb.Blue, $sb.Dark, $sb.White, $sb.Ok)
 
-    # ---- repaint on a keystroke (Right arrow only moves the caret; never edits text) ----
+                                                                                           
     $repaint = $false
     $repaintPx = 0
     $focusGot = $false
     for ($attempt = 0; $attempt -lt 3 -and -not $repaint; $attempt++) {
         if (-not (Grab-Focus $app.Hwnd 15)) { continue }
         $focusGot = $true
-        [Ide]::Key(0x27, $false, $false)   # VK_RIGHT
+        [Ide]::Key(0x27, $false, $false)             
         Start-Sleep -Milliseconds 500
         $img2 = [Ide]::Grab($app.Hwnd)
         $repaintPx = $img2.Diff($img, 220, 40, $img.W, $img.H - 30, 2)
@@ -138,9 +138,9 @@ try {
     Write-Check 'REPAINT' ("right-arrow diff_px={0} ok={1} focus={2}" -f $repaintPx, $repaint, $focusGot)
     if (-not $focusGot) { throw 'PROBE_SKIP:cannot keep our window in the foreground for key injection' }
 
-    # ---- idle: two grabs ~1s apart must be bit-identical ----
-    # A concurrent agent's probe may click into our window; re-baseline up to 3 times
-    # so one foreign click does not turn into a false FAIL.
+                                                               
+                                                                                     
+                                                           
     $static = $false
     $idlePx = -1
     $idleTries = 0

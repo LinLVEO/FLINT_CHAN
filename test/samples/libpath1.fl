@@ -1,5 +1,5 @@
-// libpath1.fl — B2x：include 免相对路径（回退到编译器自带 lib 目录）
-// 本文件目录下没有 num_lib.fl/fmt_lib.fl → 走 <编译器目录>\lib\ 候选
+                                                   
+                                                     
 include "num_lib.fl"
 include "fmt_lib.fl"
 int main() {

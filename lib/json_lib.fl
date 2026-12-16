@@ -1,24 +1,24 @@
-// json_lib.fl — FLINT 标准库（数据批）：完整 JSON 解析（建树，扁平节点池）
-// 用法：include "../../lib/json_lib.fl"（路径相对本文件目录解析）
-//
-// ⚠️ 一个必须记住的坑（本轮实测）：struct 字段不能声明 char*，本库的 `struct JP.s`
-//   只能用 `int *` 装源串地址；但 **int* 的下标按 4 字节步进**，直接写 `j->s[p]` 会读到
-//   偏移 4p 的 4 字节窗口（`& 255` 只在 p=0 时碰巧对）。所以每个用到的函数里先
-//   `char *cs = j->s;` 再按 char* 下标读 —— 这是本库能正确解析的唯一写法。
-//
-// 节点布局（struct JNode，8 个 int = 32 字节）：
-//   type   0=null 1=false 2=true 3=number 4=string 5=array 6=object
-//   keyoff/keylen  对象成员的键在源串里的原始区间（不含引号）
-//   valoff/vallen  标量（number/string）的值区间（不含引号；容器为 0）
-//   first  第一个子节点下标（-1 = 无）；next 同层下一个兄弟（-1 = 无）；parent 父（-1 根）
-//
-// 解析：递归下降（实测 FLINT 支持自递归），节点数超 nodecap → 失败；深度受递归栈限制。
-// 查询：json_type / json_child / json_next / json_key（键原样）/ json_str（值反转义）/
-//       json_num（十进制整数，小数截断，超 int32 饱和）。
-// 错误输入（非法 token / 括号不配对 / 节点超限）一律 -1，不静默。
-//
-// 已知边界：不支持科学计数法的精确值（按整数截断）；\uXXXX 只处理 BMP；
-//           键不做反转义（json_key 原样给字节，常见的键没有转义）。
+                                                    
+                                                  
+  
+                                                          
+                                                               
+                                                    
+                                                       
+  
+                                      
+                                                                    
+                                         
+                                                     
+                                                                
+  
+                                                      
+                                                                         
+                                         
+                                          
+  
+                                           
+                                             
 
 struct JNode {
   int type;
@@ -31,7 +31,7 @@ struct JNode {
   int parent;
 }
 
-// 解析器状态（s 用 int* 装地址；读写时先转 char*，见文件头）
+                                       
 struct JP {
   int *s;
   int n;
@@ -41,7 +41,7 @@ struct JP {
   int cap;
 }
 
-// 跳空白，返回新位置
+            
 int jp_ws(struct JP *j) {
   char *cs = j->s;
   int c = 0;
@@ -53,7 +53,7 @@ int jp_ws(struct JP *j) {
   return j->p;
 }
 
-// 十六进制字符 → 值；非法 → -1
+                     
 int jp_hex(int c) {
   if (c >= 48 && c <= 57) { return c - 48; }
   if (c >= 97 && c <= 102) { return c - 97 + 10; }
@@ -61,8 +61,8 @@ int jp_hex(int c) {
   return -1;
 }
 
-// 解析一个字符串（j->p 指向开引号）：写回原始区间 off/len（不含引号），
-// 并把 j->p 推到闭引号之后。1 = 成功；0 = 失败（未闭合 / 非法转义）。
+                                            
+                                             
 int jp_strscan(struct JP *j, int *off, int *len) {
   char *cs = j->s;
   int q = 0;
@@ -90,7 +90,7 @@ int jp_strscan(struct JP *j, int *off, int *len) {
   return 0;
 }
 
-// 新建一个节点，返回下标；池满 → -1
+                      
 int jp_new(struct JP *j, int type, int parent) {
   int idx = 0;
   if (j->cnt >= j->cap) { return -1; }
@@ -107,7 +107,7 @@ int jp_new(struct JP *j, int type, int parent) {
   return idx;
 }
 
-// 解析一个值（递归）：成功写 *out = 节点下标，返回 1；失败 0
+                                      
 int jp_node(struct JP *j, int parent, int *out) {
   char *cs = j->s;
   int idx = 0;
@@ -120,7 +120,7 @@ int jp_node(struct JP *j, int parent, int *out) {
   if (j->p >= j->n) { return 0; }
   c = cs[j->p] & 255;
 
-  if (c == 34) {                                   // 字符串
+  if (c == 34) {                                         
     idx = jp_new(j, 4, parent);
     if (idx < 0) { return 0; }
     if (jp_strscan(j, &ko, &kl) == 0) { return 0; }
@@ -130,7 +130,7 @@ int jp_node(struct JP *j, int parent, int *out) {
     return 1;
   }
 
-  if (c == 123) {                                  // 对象
+  if (c == 123) {                                       
     idx = jp_new(j, 6, parent);
     if (idx < 0) { return 0; }
     j->p = j->p + 1;
@@ -144,7 +144,7 @@ int jp_node(struct JP *j, int parent, int *out) {
       if (jp_strscan(j, &ko, &kl) == 0) { return 0; }
       jp_ws(j);
       if (j->p >= j->n) { return 0; }
-      if ((cs[j->p] & 255) != 58) { return 0; }  // ':'
+      if ((cs[j->p] & 255) != 58) { return 0; }        
       j->p = j->p + 1;
       if (jp_node(j, idx, &child) == 0) { return 0; }
       j->nd[child].keyoff = ko;
@@ -161,7 +161,7 @@ int jp_node(struct JP *j, int parent, int *out) {
     }
   }
 
-  if (c == 91) {                                   // 数组
+  if (c == 91) {                                        
     idx = jp_new(j, 5, parent);
     if (idx < 0) { return 0; }
     j->p = j->p + 1;
@@ -182,7 +182,7 @@ int jp_node(struct JP *j, int parent, int *out) {
     }
   }
 
-  if (c == 116) {                                  // true
+  if (c == 116) {                                         
     if (j->p + 3 >= j->n) { return 0; }
     if ((cs[j->p + 1] & 255) != 114) { return 0; }
     if ((cs[j->p + 2] & 255) != 117) { return 0; }
@@ -194,7 +194,7 @@ int jp_node(struct JP *j, int parent, int *out) {
     return 1;
   }
 
-  if (c == 102) {                                  // false
+  if (c == 102) {                                          
     if (j->p + 4 >= j->n) { return 0; }
     if ((cs[j->p + 1] & 255) != 97) { return 0; }
     if ((cs[j->p + 2] & 255) != 108) { return 0; }
@@ -207,7 +207,7 @@ int jp_node(struct JP *j, int parent, int *out) {
     return 1;
   }
 
-  if (c == 110) {                                  // null
+  if (c == 110) {                                         
     if (j->p + 3 >= j->n) { return 0; }
     if ((cs[j->p + 1] & 255) != 117) { return 0; }
     if ((cs[j->p + 2] & 255) != 108) { return 0; }
@@ -219,7 +219,7 @@ int jp_node(struct JP *j, int parent, int *out) {
     return 1;
   }
 
-  if (c == 45 || (c >= 48 && c <= 57)) {           // 数字
+  if (c == 45 || (c >= 48 && c <= 57)) {                
     int st = j->p;
     idx = jp_new(j, 3, parent);
     if (idx < 0) { return 0; }
@@ -240,7 +240,7 @@ int jp_node(struct JP *j, int parent, int *out) {
   return 0;
 }
 
-// 解析整段 JSON：成功返回根节点下标（0）；-1 = 失败
+                                 
 int std::json_parse(char *src, int n, struct JNode *nodes, int nodecap) {
   struct JP j;
   int root = -1;
@@ -260,28 +260,28 @@ int std::json_parse(char *src, int n, struct JNode *nodes, int nodecap) {
   return root;
 }
 
-// 节点类型：0..6；越界 -1
+                  
 int std::json_type(struct JNode *nodes, int idx) {
   if (nodes == 0) { return -1; }
   if (idx < 0) { return -1; }
   return nodes[idx].type;
 }
 
-// 第一个子节点下标；-1 = 没有
+                   
 int std::json_child(struct JNode *nodes, int idx) {
   if (nodes == 0) { return -1; }
   if (idx < 0) { return -1; }
   return nodes[idx].first;
 }
 
-// 同层下一个兄弟下标；-1 = 没有
+                    
 int std::json_next(struct JNode *nodes, int idx) {
   if (nodes == 0) { return -1; }
   if (idx < 0) { return -1; }
   return nodes[idx].next;
 }
 
-// 对象成员的键（原样字节，不反转义）：返回长度；-1 = 失败/cap 不够
+                                        
 int std::json_key(char *src, struct JNode *nodes, int idx, char *out, int cap) {
   int i = 0;
   if (src == 0) { return -1; }
@@ -298,7 +298,7 @@ int std::json_key(char *src, struct JNode *nodes, int idx, char *out, int cap) {
   return i;
 }
 
-// 字符串值（反转义）：返回长度；-1 = 失败/不是字符串/cap 不够/非法转义
+                                           
 int std::json_str(char *src, struct JNode *nodes, int idx, char *out, int cap) {
   int i = 0;
   int o = 0;
@@ -368,7 +368,7 @@ int std::json_str(char *src, struct JNode *nodes, int idx, char *out, int cap) {
   return o;
 }
 
-// 数值（十进制整数；小数截断；超 int32 饱和）；-1 = 不是数字
+                                      
 int std::json_num(char *src, struct JNode *nodes, int idx) {
   int i = 0;
   int neg = 0;

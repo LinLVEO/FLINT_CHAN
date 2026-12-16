@@ -1,7 +1,7 @@
-// studio-probes-all.js — 一次跑完 Studio 六套探针（并行，各自独立 CDP 端口）
-// 用法：node test\studio-probes-all.js
-// 前提：Studio 服务在跑（默认 http://127.0.0.1:8900 ；用 STUDIO_URL 换）
-// 规矩：所有探针都指 8900（别误测用户自己的 8899 实例），每套都有硬超时，绝不空等。
+                                                          
+                                    
+                                                           
+                                                 
 "use strict";
 const { spawn } = require("child_process");
 const path = require("path");
@@ -14,9 +14,9 @@ const PROBES = [
   "test/studio-ui-probe.js",
   "test/studio-wheel-probe.js",
   "test/studio-workspace-ui-probe.js",
-  "test/studio-workspace-probe.js",     // HTTP 层
-  "editor/tmp/api-test.js",             // HTTP 层
-  "editor/tmp/samples-test-local.js",   // 内置示例逐个编译（示例错了等于教错）
+  "test/studio-workspace-probe.js",              
+  "editor/tmp/api-test.js",                      
+  "editor/tmp/samples-test-local.js",                        
 ];
 
 const runOne = (rel) => new Promise((resolve) => {
@@ -35,11 +35,11 @@ const runOne = (rel) => new Promise((resolve) => {
   child.on("exit", (code) => {
     clearTimeout(timer);
     const secs = ((Date.now() - started) / 1000).toFixed(1);
-    // 判成败只认输出里的成绩行；三种口径都收：
-    //   「通过 N / 失败 M」（多数探针）、「N 通过 / M 失败」（wheel 探针）、「失败 M / 总数」（示例体检）
+                           
+                                                                      
     let m = out.match(/通过\s+(\d+)\s*\/\s*失败\s+(\d+)/) || out.match(/(\d+)\s*通过\s*\/\s*(\d+)\s*失败/);
     if (!m) {
-      const f = out.match(/失败\s+(\d+)\s*\/\s*(\d+)/);      // 只有"失败数/总数"
+      const f = out.match(/失败\s+(\d+)\s*\/\s*(\d+)/);                   
       if (f) m = [null, String(Number(f[2]) - Number(f[1])), f[1]];
     }
     resolve({

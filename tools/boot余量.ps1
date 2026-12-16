@@ -1,105 +1,105 @@
-﻿# boot[headroom].ps1 -- STATIC budget meter for boot's ONE function table.
-#   (The file NAME is non-ASCII -- "boot" + the Chinese word for headroom -- because the work
-#    order fixes that name; the CONTENT is pure ASCII on purpose, so the ASCII-contract gate
-#    test\verify-all.ps1 can call it. Below it is spelled tools\boot[headroom].ps1.)
-#
-# Why this exists (2026-10-13, usability roadmap P1 item 3):
-#   boot keeps exactly ONE table holding BOTH `api` declarations AND top-level function
-#   definitions. The heaviest chain boot must compile -- apps\m2_float\main.fl -- sits very
-#   close to the cap, and the symptom of overflow is a bare `parse err=-85` with no hint
-#   about which knob to turn. Until now the only way to see the account was a one-off
-#   experiment under tmp\ (tmp\m4o\measure-headroom.ps1) that needed a hand-built worktree.
-#   This script turns "count the table before adding an API / a library function" from
-#   discipline-remembered-by-humans into a command any gate can call.
-#
-# WHAT COUNTS AS ONE TABLE ENTRY -- the counting rule is taken from boot's OWN parser, not invented.
-#   NOTE 2026-10-13 (B1-3 / B1-5 rounds): the line numbers below were measured BEFORE those two rounds
-#      inserted code into boot\lib_parse.fl, so every lib_parse.fl number in this block is now stale by
-#      a known amount. Re-measured anchors after the two rounds: parse_apis starts at :1323, the two
-#      `nfuncs >= 512` guards are at :1433 (api path) and :1560 (function path), is_func_start_at is at
-#      :1482, collect_funcs is at :1504, parse_program is at :3572. The authoritative limit source is
-#      whatever this script PRINTS at run time (it is regex-read, never hard-coded) -- the prose numbers
-#      below are kept verbatim as the historical record of when the rule was written down.
-#   * limit constant (never hard-coded here): boot\lib_parse.fl:1399
-#       `if (p->nfuncs >= 512) return -85;`   (api declaration path)
-#     and the same guard in the function-definition path: boot\lib_parse.fl:1526
-#       `if (p->nfuncs >= 512) return -85;   // function table cap 512`
-#     Both sites are read at run time; if they ever disagree the meter refuses to answer
-#     (exit 2) instead of picking one.
-#   * one `api` declaration = exactly 1 entry: boot\lib_parse.fl:1311-1408 (parse_apis).
-#     The loop `while (tok_ident_eq(p, "api"))` parses ONE `api <dll> <ret> <name>(...);`
-#     per iteration and appends ONE entry (fpos/flen/fna/fpty + nfuncs+1 at :1400-1405).
-#     There is no multi-name form: after `;` (:1376) control returns to the loop head, so
-#     `api a int f(); int g();` would give g() to the function-definition path, not here.
-#   * one TOP-LEVEL function DEFINITION = exactly 1 entry: boot\lib_parse.fl:1470-1554
-#     (collect_funcs); the append is at :1527-1533, guarded by :1526.
-#     `is_func_start_at` (:1448-1468) is the exact shape test, and parse_program
-#     (:3573-3592) uses that same test to dispatch function-vs-global-declaration, so a
-#     top-level `int g = 1;` is a global variable and never enters this table.
-#   * a bodyless declaration is NOT a prototype: collect_funcs requires `{` right after the
-#     parameter list (:1534 `if (!(i < n && ks[i] == 3 && vs[i] == '{')) return -86;`).
-#     FLINT has no forward declarations inside this table, so there is no "half entry".
-#   * `struct X { ... }` goes to a DIFFERENT table (st_add, boot\lib_parse.fl:1193-1207);
-#     parse_program peels structs off at :3562-3564 / :3576-3578. Zero entries here.
-#     `struct X *f(...)` is a function definition -- is_func_start_at :1459-1466.
-#   * `ns::name` is ONE identifier token: boot\lib_token.fl:143-148 glues `a::b::c` into a
-#     single ident ("::" must be followed by an ident-first char).
-#   * comments never count: `//` and `/* */` are dropped by the tokenizer
-#     (boot\lib_token.fl:119-139), and this script drops them the same way before scanning,
-#     so a commented-out function definition is not billed.
-#   * a leading UTF-8 BOM is skipped (boot\lib_token.fl:57-59); mirrored here.
-#
-# SOURCE BOOT ITSELF INJECTS BEFORE PARSING -- these entries are part of the account
-# (boot\b1_emit.fl:3071-3109). Missing them is exactly how a "headroom 5" could be reported
-# for an app that in fact has headroom 0:
-#   * if the merged source CALLS print( -> boot PREPENDS <exe dir>\lib_print.fl
-#     (b1_emit.fl:3071-3091; reader at :3080, detection at :3073 via src_has_print
-#     :2419-2451, which needs the identifier `print` followed by optional SPACE/TAB and `(`).
-#     boot\lib_print.fl bills 6 entries: 2 api (:8,:9) + 4 function definitions (:19,:31,:43,:55).
-#     (v1.5.0, commit cc06233, added the 4th function _flint_bufput -> this was 5 entries until 2026-10-14.)
-#   * if the merged source mentions new / own / share (src_has_ident :2455-2490, word
-#     boundaries, comments and strings skipped) AND does not already mention
-#     VirtualAlloc / VirtualFree, boot APPENDS the matching builtin api declaration
-#     (b1_emit.fl:3099-3109) -> +1 entry each.
-#   * the exe-dir read is not a search-path lookup: it is literally <exe dir>\lib_print.fl.
-#
-# INCLUDE RESOLUTION (mirrors boot's textual splicer, boot\b1_emit.fl:2681-2754):
-#   * only a line whose first non-space/tab characters are `include` counts (:2689-2693);
-#     the splicer is TEXTUAL -- it does not know about comments, and neither does this meter.
-#   * candidate order: including file's own directory, then <exe dir>lib\, then
-#     <exe dir>..\lib\ (:2710-2723). This meter defaults to boot\b1_emit.exe, so the
-#     fallback library is <root>\lib\.
-#   * every file is expanded at most once, keyed by canonical absolute path (:2724-2744);
-#     re-including a file that is still being expanded is a cycle error (:2731).
-#   * nesting depth <= 4 (:2733), spliced-source cap 524288 bytes (:3066), and the top file
-#     is pre-registered so including itself is a cycle (:3063-3065).
-#
-# RED / GREEN line (deliberate, argued in the report that introduced this script):
-#   * exit 1 (RED) ONLY when headroom < 0. That is the only state in which the app cannot
-#     be compiled by boot at all; it is a genuine regression, not a tight budget.
-#   * headroom <= 8 exits 0 with a loud WARN. The measured headroom on 2026-10-13 was 0
-#     (2026-10-15: 5, see the log line below); a tight budget is the status quo,
-#     not a regression. Reporting green-but-loud keeps the gate honest: painting the gate red
-#     for the status quo is how a gate gets "temporarily" loosened. The WARN line is
-#     greppable: `WARN BOOT-TABLE-TIGHT`.
-#   * exit 2 = the meter itself could not produce a number (missing source, limit constant
-#     not found/ambiguous, include cycle, spliced source over cap). Never silently green.
-#
-# Cross-check: tmp\m19\dynamic-headroom.ps1 measures the same number the hard way (append N
-# stub functions in a throwaway worktree, bisect the largest N boot still compiles).
-# 2026-10-13: static headroom 0 and dynamic max N = 0 agree.
-# 2026-10-15: static occupied 507/512 (headroom 5) and dynamic max N = 5 agree.
-#   The library moved on 2026-10-14: be65f5c removed 6 zero-call api declarations (512 -> 506),
-#   cc06233 added the injected boot\lib_print.fl function _flint_bufput (506 -> 507).
-#
-# Usage:
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\boot[headroom].ps1
-#   powershell ... -File tools\boot[headroom].ps1 -Json
-#   powershell ... -File tools\boot[headroom].ps1 -App apps\m2_float\main.fl
-#   powershell ... -File tools\boot[headroom].ps1 -LimitOverride 494      (both-direction proof)
-#
-# Exit codes: 0 = counted (headroom > 8; <= 8 also 0 but WARN) | 1 = headroom < 0 | 2 = meter failure.
-# ASCII only on purpose: test\verify-all.ps1 is an ASCII contract and calls this file.
+﻿                                                                          
+                                                                                             
+                                                                                            
+                                                                                    
+ 
+                                                            
+                                                                                       
+                                                                                           
+                                                                                        
+                                                                                     
+                                                                                           
+                                                                                      
+                                                                     
+ 
+                                                                                                    
+                                                                                                      
+                                                                                                       
+                                                                                                    
+                                                                                                       
+                                                                                                     
+                                                                                                        
+                                                                                          
+                                                                    
+                                                                    
+                                                                                
+                                                                       
+                                                                                        
+                                      
+                                                                                        
+                                                                                         
+                                                                                        
+                                                                                         
+                                                                                         
+                                                                                      
+                                                                     
+                                                                                
+                                                                                       
+                                                                              
+                                                                                           
+                                                                                       
+                                                                                       
+                                                                                         
+                                                                                    
+                                                                                 
+                                                                                          
+                                                                  
+                                                                         
+                                                                                           
+                                                           
+                                                                              
+ 
+                                                                                    
+                                                                                           
+                                         
+                                                                               
+                                                                                  
+                                                                                             
+                                                                                                  
+                                                                                                            
+                                                                                     
+                                                                            
+                                                                                   
+                                              
+                                                                                           
+ 
+                                                                                 
+                                                                                         
+                                                                                             
+                                                                               
+                                                                                    
+                                      
+                                                                                         
+                                                                                
+                                                                                           
+                                                                    
+ 
+                                                                                  
+                                                                                         
+                                                                                 
+                                                                                       
+                                                                                
+                                                                                             
+                                                                                    
+                                         
+                                                                                          
+                                                                                         
+ 
+                                                                                           
+                                                                                    
+                                                            
+                                                                               
+                                                                                               
+                                                                                     
+ 
+        
+                                                                                
+                                                       
+                                                                            
+                                                                                                
+ 
+                                                                                                      
+                                                                                      
 
 param(
   [string]$Root = '',
@@ -116,13 +116,13 @@ if ($Root -eq '') { $Root = Split-Path $PSScriptRoot -Parent }
 $rootFull = [IO.Path]::GetFullPath($Root)
 
 function Get-Latin1([string]$p) {
-  # Byte-faithful read: .fl files are ASCII/GBK byte contracts, and boot reads raw bytes.
-  # Latin-1 maps byte N to char N, so no transcoding can merge or drop a byte.
+                                                                                         
+                                                                              
   $b = [IO.File]::ReadAllBytes($p)
   return [Text.Encoding]::GetEncoding('iso-8859-1').GetString($b)
 }
 
-# ---------------------------------------------------------------- limit (truth source)
+                                                                                       
 $limitFile = Join-Path $rootFull 'boot\lib_parse.fl'
 if (-not (Test-Path -LiteralPath $limitFile -PathType Leaf)) {
   Write-Host "bootbudget: FAIL cannot read limit truth source: $limitFile"
@@ -130,9 +130,9 @@ if (-not (Test-Path -LiteralPath $limitFile -PathType Leaf)) {
 }
 $limitText = Get-Latin1 $limitFile
 $limitHits = @()
-# 2026-10-24：函数表上限改成**单点函数** `int cap_funcs() { return 8192; }`（lib_parse.fl 顶部），
-#   两处守卫写的是 `nfuncs >= cap_funcs()`。先取函数定义里的数字；取不到再退回旧的
-#   `nfuncs >= <字面量>` 写法（旧文件留档用），两种写法都不认就响亮失败。
+                                                                                 
+                                                       
+                                              
 foreach ($m in [regex]::Matches($limitText, 'cap_funcs\s*\(\s*\)\s*\{\s*return\s+(\d+)\s*;')) {
   $limitHits += [pscustomobject]@{ Value = [int]$m.Groups[1].Value; Line = (1 + ($limitText.Substring(0, $m.Index) -split "`n").Count - 1) }
 }
@@ -158,15 +158,15 @@ if ($LimitOverride -gt 0) {
   $limitOverridden = $true
 }
 
-# ---------------------------------------------------------------- include closure (textual splice)
+                                                                                                   
 $bootFull = Join-Path $rootFull $BootExe
 $exeDir = Split-Path $bootFull -Parent
 $mainFull = [IO.Path]::GetFullPath((Join-Path $rootFull $App))
 
 $script:sb = New-Object System.Text.StringBuilder
-$script:seg = New-Object System.Collections.ArrayList   # file attribution segments
-$script:state = @{}                                     # canon path -> 1 expanding / 0 expanded
-$script:order = New-Object System.Collections.ArrayList  # closure file list, first-seen order
+$script:seg = New-Object System.Collections.ArrayList                              
+$script:state = @{}                                                                             
+$script:order = New-Object System.Collections.ArrayList                                       
 
 function Add-Seg([string]$file, [string]$s) {
   if ($s.Length -eq 0) { return }
@@ -209,7 +209,7 @@ function Splice-File([string]$name, [int]$depth) {
       $canon = ([IO.Path]::GetFullPath($full)).ToLowerInvariant()
       if ($script:state.ContainsKey($canon)) {
         if ($script:state[$canon] -eq 1) { $script:err = "include cycle (boot err=-8): $full"; return -8 }
-        # already fully expanded: boot splices nothing
+                                                      
       } else {
         if ($depth -ge 4) { $script:err = "include depth over 4 (boot err=-6): $full"; return -6 }
         $script:state[$canon] = 1
@@ -242,9 +242,9 @@ if ($rc -lt 0) {
 $spliced = $script:sb.ToString()
 $segLen = $spliced.Length
 
-# ---------------------------------------------------------------- boot's own injections (b1_emit.fl:3071-3109)
-# The mask is LENGTH-PRESERVING (each comment/string becomes as many spaces as it had bytes):
-# token offsets must stay comparable with the buffer offsets used for per-file attribution.
+                                                                                                               
+                                                                                             
+                                                                                           
 $reSkip = '(?s)//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|''(?:\\.|[^''\\])*'''
 $maskEval = { param($m) ' ' * $m.Length }
 $maskedSpliced = [regex]::Replace($spliced, $reSkip, $maskEval)
@@ -290,7 +290,7 @@ if ($buf.Length -ge 1048576) {
   exit 2
 }
 
-# ---------------------------------------------------------------- tokenize (mirrors boot\lib_token.fl)
+                                                                                                       
 $masked = [regex]::Replace($buf, $reSkip, $maskEval)
 $reTok = '[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*|0[xX][0-9A-Fa-f]+|\d+|[^\sA-Za-z0-9_]'
 $ms = [regex]::Matches($masked, $reTok)
@@ -312,7 +312,7 @@ for ($k = 0; $k -lt $script:nt; $k++) {
 function Sym([int]$i, [string]$w) { return ($script:kind[$i] -eq 3 -and $script:txt[$i] -ceq $w) }
 function Id([int]$i, [string]$w) { return ($script:kind[$i] -eq 1 -and $script:txt[$i] -ceq $w) }
 
-# is_func_start_at -- boot\lib_parse.fl:1448-1468, token for token
+                                                                  
 function Is-FuncStart([int]$i) {
   if ($i -ge $script:nt -or $script:kind[$i] -ne 1) { return $false }
   $t = $script:txt[$i]
@@ -333,7 +333,7 @@ function Is-FuncStart([int]$i) {
   return $false
 }
 
-function Skip-Braces([int]$i) {   # $i points at '{' -> index after the matching '}'
+function Skip-Braces([int]$i) {                                                     
   $d = 0
   while ($i -lt $script:nt) {
     if ($script:kind[$i] -eq 3) {
@@ -346,7 +346,7 @@ function Skip-Braces([int]$i) {   # $i points at '{' -> index after the matching
   return -1
 }
 
-function Skip-Paren([int]$i) {    # $i points at '(' -> index after the matching ')'
+function Skip-Paren([int]$i) {                                                      
   $d = 0
   while ($i -lt $script:nt) {
     if ($script:kind[$i] -eq 3) {
@@ -359,7 +359,7 @@ function Skip-Paren([int]$i) {    # $i points at '(' -> index after the matching
   return -1
 }
 
-function Skip-To([int]$i, [string]$sym) {   # index after the first $sym at or after $i
+function Skip-To([int]$i, [string]$sym) {                                              
   while ($i -lt $script:nt) {
     if (Sym $i $sym) { return $i + 1 }
     $i = $i + 1
@@ -367,7 +367,7 @@ function Skip-To([int]$i, [string]$sym) {   # index after the first $sym at or a
   return -1
 }
 
-# ---------------------------------------------------------------- top-level scan (mirrors parse_program)
+                                                                                                         
 $api = 0
 $func = 0
 $entries = New-Object System.Collections.ArrayList
@@ -414,7 +414,7 @@ if ($fail -ne '') {
   exit 2
 }
 
-# ---------------------------------------------------------------- per-file attribution
+                                                                                       
 $injLabel = '(injected by boot: builtin api)'
 $perFile = @{}
 if ($injPrint) { $perFile[$printFile] = 0 }

@@ -1,0 +1,82 @@
+// f155_struct_ceiling.fl -- 不变量塔：struct 字段数上限「两端相等」。
+// 建立者：3 号守塔人（keeper-3，2026-12-14）。编号接 f154，由本文件 + f155_src.js + run-tests.js 注册块共同构成一盏。
+//
+// 守的点（文件 + 函数名，只此一处）：
+//   boot\lib_parse.fl :: parse_program   的字段上限判断   `if (st_nfields(p, sid) >= B) return -197;`
+//   src\flint.h       :: Struct                                   `StructField fields[N];`
+//   不变量 = B == N（两端相等），**不是** B == 128。钉住 128 等于把现状抄成契约：塔会跟着实现一起漂，
+//   而这条关系的真值永远与"128 这个具体数字"无关 —— 两端一起挪（128→129、→256）关系仍成立，塔必须仍绿。
+//
+// 为什么需要这盏塔：
+//   boot 是 bootstrap 编译器，它自己用扁平数组 sf[] 存字段（每字段 5 槽，见 st_add_field），
+//   真正的容量约束在 hlc 侧的 `StructField fields[128]`。两端一旦不等：
+//     B > N ：boot 放行的 struct，hlc 编不过 → 同一份源码两个编译器判定不同（双端断裂）。
+//     B < N ：hlc 能编的 struct，boot 报 -197 → 同上，方向相反。
+//   两种断裂都不会有任何编译警告，只有"某天某份源码在 boot 上过、在 hlc 上不过"。
+//
+// 本文件怎么取数（重要，别当普通塔看）：
+//   本文件**不含任何数字期望值**，6 个占位符由 test\facts\f155_src.js 在运行时从三份源码里抽取后替换，
+//   再交给 hlc 编译。占位符没被替换时 = 未声明标识符 = 编译错误（实测 E-SEM-5FD1），
+//   所以本文件被单独编译时是**响亮失败**，不可能出现"空转的绿灯"。
+//
+// 判据（5 位掩码，每位独立，全亮 -> 退 42；否则退 mask 本身，便于定位是哪一位）：
+//   bit0  B  == N        boot 字段上限字面量 == hlc 头文件数组容量        ← 主不变量
+//   bit1  C1 == N        src\parse.c 执行点一（declare_structdef 类）对齐容量
+//   bit2  C2 == N        src\parse.c 执行点二（另一条 struct 声明路径）对齐容量
+//   bit3  2 + S*4 == F   boot 内部邻位算术：表头区起点 sf[1] 与 struct 数上限 S 的配套
+//                        （S、F 是**另一个**不变量：struct 数上限 / 表头区大小，不是字段数上限；
+//                          今天两者数值恰好都是 128，正因为"恰好"才必须分开测，否则一个挪动会被另一个掩盖）
+//   bit4  值域 sanity    N >= 2 且 N <= 65535 且 B >= 2
+//                        —— 反空转：否则"两端一起改成 0"会得到 bit0 绿，塔自己骗自己。
+//
+// 已知不守（写清守不住什么，见 f155_struct_ceiling.jie 的「不守:」）：
+//   - 不守"上限是多少"：N 换成 129/256 时只要六处同步，本塔全绿（有意的，见 run-tests.js 的负例④）。
+//   - 不守 src\parse.c 错误文案里的数字（"结构体字段上限 128" 是字符串，改检查不改文案不会被本塔发现）。
+//   - 不守 hlc 侧 struct 数上限与 boot 的 struct 数上限相等（那是另一个点，本塔只测 boot 内部自洽 bit3）。
+//   - 不守 sf[] 字段区实际容量是否够 N*5 槽（运行时数据结构，不在源码常量层面）。
+//   - 不守位域/对齐/字段总字节数（那是布局不变量，另有塔）。
+
+int main() {
+  int b = F155_BOOT_FIELD_MAX;    // boot\lib_parse.fl  parse_program  `st_nfields(p, sid) >= B`
+  int hn = F155_HDR_FIELDS_N;     // src\flint.h        Struct  `StructField fields[N]`
+  int c1 = F155_PARSEC_NF1;       // src\parse.c        执行点一
+  int c2 = F155_PARSEC_NF2;       // src\parse.c        执行点二
+  int sc = F155_BOOT_STRUCT_MAX;  // boot\lib_parse.fl  `if (sid >= S) return -1;`（struct 数上限）
+  int f1 = F155_BOOT_SF1;         // boot\lib_parse.fl  `sf[1] = F;`（表头区之后的字段区起点）
+  int mask = 0;
+  int ok = 1;
+  int want = 0;
+
+  // ── bit0：两端相等（主不变量）──
+  ok = 1;
+  if (b != hn) { ok = 0; }
+  if (ok == 1) { mask = mask | 1; }
+
+  // ── bit1：parse.c 执行点一 == 容量 ──
+  ok = 1;
+  if (c1 != hn) { ok = 0; }
+  if (ok == 1) { mask = mask | 2; }
+
+  // ── bit2：parse.c 执行点二 == 容量 ──
+  ok = 1;
+  if (c2 != hn) { ok = 0; }
+  if (ok == 1) { mask = mask | 4; }
+
+  // ── bit3：boot 内部表头算术 sf[1] == 2 + S*4（邻位不变量：struct 数上限）──
+  ok = 1;
+  want = 2 + sc * 4;
+  if (want != f1) { ok = 0; }
+  if (f1 <= 2) { ok = 0; }
+  if (ok == 1) { mask = mask | 8; }
+
+  // ── bit4：值域 sanity（反空转：两端一起改 0 不许绿）──
+  ok = 1;
+  if (hn < 2) { ok = 0; }
+  if (hn > 65535) { ok = 0; }
+  if (b < 2) { ok = 0; }
+  if (ok == 1) { mask = mask | 16; }
+
+  print(["f155 struct-ceiling mask=", mask, "\n"]);
+  if (mask != 31) { return mask; }
+  return 42;
+}

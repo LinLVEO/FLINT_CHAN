@@ -1,4 +1,4 @@
-// ctrl7.fl — 短路 || 触发右侧：返回 1
+                             
 int main() {
   int a = 0;
   int b = 7;

@@ -1,8 +1,8 @@
-# sarp-scale.ps1 -- card T-20260922-201154 acceptance: local struct with a fixed-length int array
-# field, at the six lengths the FLGUI probes used, BOTH compilers, N runs each, no crash allowed.
-# The frame must be >= 4 + 8*N and the element stride must stay 8.
+                                                                                                 
+                                                                                                 
+                                                                  
 $ErrorActionPreference = 'Continue'
-$root = 'E:\FLINT-lab'
+$root = Split-Path $PSScriptRoot -Parent
 $tmp = Join-Path $root 'tmp\sarp-scale'
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 $flint = Join-Path $root 'hlc.exe'

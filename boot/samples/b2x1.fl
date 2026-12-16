@@ -1,5 +1,5 @@
-// b2x1.fl — B2x：include 免相对路径（本文件目录没有 num_lib.fl/fmt_lib.fl
-//   → 回退到 <exe目录>..\lib\；与真 flint 同一套候选顺序）
+                                                            
+                                           
 include "num_lib.fl"
 include "fmt_lib.fl"
 int main() {

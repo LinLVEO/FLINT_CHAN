@@ -1,12 +1,12 @@
-// fs_routes.fl — 目录遍历（/api/dirs、/api/files）
-// WIN32_FIND_DATAA（x64，4 字节对齐，共 320 字节）：
-//   0   dwFileAttributes          4 ftCreationTime(8)   12 ftLastAccessTime(8)
-//   20  ftLastWriteTime(8)        28 nFileSizeHigh      32 nFileSizeLow
-//   36  dwReserved0               40 dwReserved1
-//   44  cFileName[260]            304 cAlternateFileName[14]
-// ⚠️ 结构体一律建在 char 缓冲上按字节偏移访问（局部 int 数组是 8 字节槽，会把布局撑歪）。
+                                            
+                                         
+                                                                               
+                                                                        
+                                                 
+                                                             
+                                                       
 
-int g_outn = 0;            // g_out 的写游标（列目录时边遍历边拼 JSON）
+int g_outn = 0;                                         
 
 int seq(char *a, char *b) {
   int i = 0;
@@ -43,20 +43,20 @@ int glob_of(char *out, char *dir) {
   int n = 0;
   n = ap(out, 0, dir);
   out[n] = 92; n = n + 1;
-  out[n] = 42; n = n + 1;   // '*'
+  out[n] = 42; n = n + 1;         
   out[n] = 0;
   return n;
 }
 
-// 列目录：kind 1=只要目录 2=只要 .fl 文件
-// 条目直接写进 g_out（调用方负责前后各补 "[" 与 "]"）
+                              
+                                    
 int list_dir(char *dir, char *relPrefix, int depth, int kind, int *count) {
   char pat[600];
   char fd[320];
   char name[300];
   char rel[600];
   char sub[600];
-  char *h = 0;      // 64 位句柄（v1.10.1：api 的 ptr 形参 / ptr 返回）
+  char *h = 0;                                              
   int ok = 0;
   int i = 0;
   int n = 0;
@@ -74,7 +74,7 @@ int list_dir(char *dir, char *relPrefix, int depth, int kind, int *count) {
     n = 0;
     while (fd[i] != 0 && n < 298) { name[n] = fd[i]; n = n + 1; i = i + 1; }
     name[n] = 0;
-    if (name[0] != 46) {   // 跳过 . 开头的（. 与 .. 自然也被跳掉，且不列 .git）
+    if (name[0] != 46) {                                      
       if (seq(name, "..") == 0) {
         isd = 0;
         if ((fs_attr(fd) & 16) != 0) { isd = 1; }

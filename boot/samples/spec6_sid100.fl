@@ -1,4 +1,4 @@
-// spec6_sid100.fl -- trigger: 101 structs, last sid=100 => old ty6 spec 700000008 lands in ty7 band
+                                                                                                    
 struct S0 { int a; int b; }
 struct S1 { int a; int b; }
 struct S2 { int a; int b; }

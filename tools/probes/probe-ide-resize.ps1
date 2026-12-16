@@ -1,23 +1,23 @@
-# probe-ide-resize.ps1 - FLINT Studio borderless window resize probe (real mouse drags).
-#
-# The window is a borderless WS_POPUP, so the app implements its own 5 px resize
-# border (studio_win.fl: in.mx >= W-5 => right edge, in.my >= H-5 => bottom edge,
-# min size 620x420). This probe drives the real mouse: press, 6 interpolated moves,
-# 400+ ms hold, release (the app samples the mouse at 30 fps, so the hold matters).
-#
-# What it measures (GetWindowRect + PrintWindow):
-#   1. right edge (W-2,300) -> (W+118,300): width 1000 -> ~1118 (+/-6); the newly
-#      exposed region x 1000..1100 is repainted editor background #1E1E1E, not
-#      black/stale; the status bar is still the last 26 px (top row y = H-26)
-#   2. bottom edge (400,H-2) -> +100 px: height 700 -> ~800 (+/-6), status bar at H-26
-#   3. right edge dragged far left: clamped to 620 wide (615..625)
-#   4. SetWindowPos restores 1000x700
-#
-# The drag is verified to have kept our cursor at the target point; if another probe
-# stole the mouse the attempt is retried (up to 3) and every attempt's width is printed.
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP (missing precondition / env contention).
-# ASCII only on purpose (avoid BOM / codepage traps).
+                                                                                        
+ 
+                                                                                
+                                                                                 
+                                                                                   
+                                                                                   
+ 
+                                                 
+                                                                                 
+                                                                              
+                                                                             
+                                                                                      
+                                                                  
+                                     
+ 
+                                                                                    
+                                                                                        
+ 
+                                                                                   
+                                                     
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 120,
@@ -33,7 +33,7 @@ $sw = [System.Diagnostics.Stopwatch]::StartNew()
 $Sand = Join-Path $Root 'tmp\ide-resize'
 $SrcDir = Join-Path $Sand 'apps\studio_native'
 
-$TARGET_W = 1118     # 1000 + 118 client px of drag; app: nw = 1000 + (1118-998) = 1120
+$TARGET_W = 1118                                                                       
 $TARGET_W_MIN = 1112
 $TARGET_W_MAX = 1124
 $TARGET_H = 800
@@ -52,7 +52,7 @@ function Set-WinRect([IntPtr]$H, [int]$X, [int]$Y, [int]$Width, [int]$Height) {
     [void][Ide]::SetWindowPos($H, [IntPtr]::Zero, $X, $Y, $Width, $Height, ($SWP_NOZORDER -bor $SWP_NOACTIVATE))
 }
 
-# Topmost y of the status bar (the first row from which >80% of the width is #007ACC).
+                                                                                      
 function Find-StatusTop([Frame]$Img) {
     $h = $Img.H; $w = $Img.W
     for ($y = [Math]::Max(0, $h - 60); $y -lt $h; $y++) {
@@ -62,8 +62,8 @@ function Find-StatusTop([Frame]$Img) {
     return -1
 }
 
-# SetWindowPos X/Y for the probe window: right-ish but with >=140 px free on the
-# right so a +118 px drag stays on screen, and far from the default (120,90) spot.
+                                                                                
+                                                                                  
 $scrW = [Ide]::GetSystemMetrics(0)
 $scrH = [Ide]::GetSystemMetrics(1)
 $winX = $scrW - 1140
@@ -99,7 +99,7 @@ try {
     }
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:keyboard focus was stolen by a concurrent agent' }
 
-    # ---- 1. right edge: grow by 118 client px, 3 attempts max ----
+                                                                    
     $dragW = @()
     $s1 = $null
     for ($try = 1; $try -le 3; $try++) {
@@ -118,7 +118,7 @@ try {
     Write-Check 'GROW' ("width 1000 -> {0} (need {1}+/-6) tries={2}" -f $s1.W, $TARGET_W, $dragW.Count)
     Assert-Deadline $sw $TimeoutSec 'grow'
 
-    # repaint of the newly exposed strip + status bar still at the bottom
+                                                                         
     $bgPx = 0; $blackPx = 0; $statusTop = -1
     if ($img1.W -ge $s1.W - 2) {
         $bgPx = $img1.CountNear(1000, 40, 1100, 500, 0x1E1E1E, 6)
@@ -130,7 +130,7 @@ try {
     Write-Check 'REPAINT' ("new_strip={0}px frame={1}x{2} bg_1E1E1E_px={3} (need>=25000) black_px={4} (need<500) status_top_y={5} (expect {6})" -f `
             ($s1.W - 1000), $img1.W, $img1.H, $bgPx, $blackPx, $statusTop, ($s1.H - 26))
 
-    # ---- 2. bottom edge: grow height by 100 ----
+                                                  
     $dragH = @()
     $s2 = $null
     for ($try = 1; $try -le 3; $try++) {
@@ -152,7 +152,7 @@ try {
             $s2.H, $TARGET_H, $dragH.Count, $img2.W, $img2.H, $statusTop2, ($s2.H - 26))
     Assert-Deadline $sw $TimeoutSec 'tall'
 
-    # ---- 3. right edge dragged far left: clamp to 620 ----
+                                                            
     $dragMin = @()
     $s3 = $null
     for ($try = 1; $try -le 3; $try++) {
@@ -174,7 +174,7 @@ try {
             $s3.W, $MIN_W, $MIN_W_TOL, $dragMin.Count, $img3.W, $img3.H, $statusTop3, ($s3.H - 26))
     Assert-Deadline $sw $TimeoutSec 'min'
 
-    # ---- 4. restore 1000x700 for later phases ----
+                                                    
     Set-WinRect $app.Hwnd $winX $winY 1000 700
     Start-Sleep -Milliseconds 600
     $s4 = Get-WinSize $app.Hwnd
@@ -212,7 +212,7 @@ catch {
     }
 }
 finally {
-    # always leave the window at 1000x700 so later phases are unaffected
+                                                                        
     if ($null -ne $app -and $null -ne $app.Hwnd -and $app.Hwnd -ne [IntPtr]::Zero) {
         try { Set-WinRect $app.Hwnd $winX $winY 1000 700 } catch { }
     }

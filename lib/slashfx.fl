@@ -1,13 +1,13 @@
-// slashfx.fl -- 刀光特效（NERO 引擎层，2026-11-01）
-//
-// 口径（2026-11-01 所有者）：判定要快（点了就出来）、连发间隔 0.1s，但**特效不是把长动画快放**：
-//   每次挥砍 = 一个独立的 SlashFx（生命 12 帧 ≈ 0.2s）；出现即满半径，随后分档淡出；
-//   0.1s 连发时多个实例叠着存在（池 3 个）⇒ 看起来是连续刀风，而不是闪一下就没。
-//
-//   struct SlashFx f[3];                        // 调用方建池
-//   slashfx_pool_start(f, 3, cx, cy, face);     // 释放瞬间
-//   slashfx_pool_draw(&b, f, 3, ps, 32, cam_x, 0);  // 每帧（画完再 tick）
-//   slashfx_pool_tick(f, 3);                    // 每帧末尾
+                                          
+  
+                                                            
+                                                        
+                                                
+  
+                                                         
+                                                        
+                                                                    
+                                                        
 include "slash3d.fl"
 
 struct SlashFx { int t; int x; int y; int face; }
@@ -23,7 +23,7 @@ int slashfx_start(struct SlashFx *f, int x, int y, int face) {
   return 1;
 }
 
-// 找空槽（t<=0）启动一个；全满则顶掉 0 号。
+                           
 int slashfx_pool_start(struct SlashFx *f, int n, int x, int y, int face) {
   int i = 0;
   if (f == 0) { return 0; }
@@ -47,7 +47,7 @@ int slashfx_pool_tick(struct SlashFx *f, int n) {
   return 0;
 }
 
-// 单实例绘制（i 是池里的下标，方便 pool 遍历时不取址）。
+                                  
 int slashfx_draw_at(struct GfxBuf *b, struct SlashFx *f, int i, struct Particle *ps, int pn, int cam_x, int cam_y) {
   int st = 0;
   int sa = 0;
@@ -56,9 +56,9 @@ int slashfx_draw_at(struct GfxBuf *b, struct SlashFx *f, int i, struct Particle 
   if (b == 0) { return 0; }
   if (f[i].t <= 0) { return 0; }
   st = slashfx_life() - f[i].t;
-  // s3_arc 的弧天然画在中心右侧（角度 -88..88 的 cos>=0）⇒ face=0 时镜像到左侧。
+                                                           
   if (f[i].face == 0) { s3_set_flip(1); } else { s3_set_flip(0); }
-  // 白弧：0..9 帧，前 3 帧满亮度，之后 7 帧线性淡出（不是整体快放）。
+                                           
   if (st < 10) {
     sa = 255;
     if (st >= 3) { sa = 255 - (st - 3) * 255 / 7; }
@@ -66,7 +66,7 @@ int slashfx_draw_at(struct GfxBuf *b, struct SlashFx *f, int i, struct Particle 
     if (st < 3) { s3_emit_arc(ps, pn, 2, 3); }
     n = n + 1;
   }
-  // 青弧：晚 2 帧出现、0..10 帧，前 3 帧满、之后 6 帧淡出。
+                                        
   if (st >= 2 && st < 11) {
     sa = 255;
     if (st >= 5) { sa = 255 - (st - 5) * 255 / 6; }

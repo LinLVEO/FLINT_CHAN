@@ -1,4 +1,4 @@
-// spec6_sid99.fl -- control: 100 structs, last sid=99 (expects 42 on both compilers even before the fix)
+                                                                                                         
 struct S0 { int a; int b; }
 struct S1 { int a; int b; }
 struct S2 { int a; int b; }

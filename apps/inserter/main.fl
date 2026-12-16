@@ -1,6 +1,6 @@
-// apps\inserter\main.fl —— 万能插入板 v0.3：片段 = MC 常用指令
-// 交互：按住 Alt+Q（PostMessage）/ Alt+W（SendInput）→ 面板出现（不抢焦点）
-//       滚轮切换 → 松开 Alt 插入到唤起时的前台窗口 → 中键取消
+                                                   
+                                                         
+                                         
 api kernel32 ptr GetModuleHandleA(int);
 api user32 int RegisterClassA(int);
 api user32 ptr CreateWindowExA(int, int, int, int, int, int, int, int, int, int, int, int);
@@ -112,11 +112,11 @@ int main() {
   wc.icon = 0; wc.cur = 0; wc.brush = 0; wc.menu = 0;
   wc.cls = "FLINTINSERT";
   if (RegisterClassA(&wc) == 0) { return 90; }
-  // 0x8=TOPMOST | 0x8000000=NOACTIVATE | 0x80000=LAYERED（浮窗同款，盖全屏的关键） | 0x80=TOOLWINDOW
+                                                                                        
   int exs = 0x8 + 0x8000000 + 0x80000 + 0x80;
   int *h = CreateWindowExA(exs, "FLINTINSERT", "insert", 0x80000000, 700, 380, 360, 260, 0, 0, 0, 0);
   if (h == 0) { return 91; }
-  SetLayeredWindowAttributes(h, 0, 255, 2);   // LWA_ALPHA：255 = 不透明
+  SetLayeredWindowAttributes(h, 0, 255, 2);                         
   RegisterHotKey(0, 1, 0x4001, 0x51);
   RegisterHotKey(0, 2, 0x4001, 0x57);
   struct MSG m;
@@ -132,7 +132,7 @@ int main() {
         g_last = -1;
         g_visible = 1;
         ShowWindow(h, 4);
-        SetWindowPos(h, -1, 0, 0, 0, 0, 0x13);   // HWND_TOPMOST | NOMOVE|NOSIZE|NOACTIVATE
+        SetWindowPos(h, -1, 0, 0, 0, 0, 0x13);                                             
       }
       DispatchMessageA(&m);
     }
@@ -142,7 +142,7 @@ int main() {
         g_visible = 0;
         ShowWindow(h, 0);
       } else if ((frames & 31) == 0) {
-        SetWindowPos(h, -1, 0, 0, 0, 0, 0x13);   // 每 32 帧再抢一次顶
+        SetWindowPos(h, -1, 0, 0, 0, 0, 0x13);                 
       }
       if (g_sel != g_last) {
         draw(h, g_sel);

@@ -1,25 +1,25 @@
-// main.fl -- exit code AS output: a tool that needs no printf to be asserted.
-//
-// Build: hlc.exe examples\exitcode\main.fl -o examples\exitcode\exitcode.exe
-// Run:   examples\exitcode\exitcode.exe <word>   -> exit code = (sum of the word's bytes) & 255
-//        examples\exitcode\exitcode.exe          -> usage line, exit 1
-//
-// Why this example exists: every gate in this repo asserts an EXIT CODE, because a produced exe
-// has no test harness behind it. This is that habit in its smallest form -- the result IS the
-// exit code, and a PowerShell script can check it without parsing any output at all.
-//
-// TWO PITS ARE BAKED IN HERE, both worth reading before writing a real tool:
-//   1. FLINT has NO argv. main() takes no parameters, so the parameters have to be pulled out of
-//      GetCommandLineA() by hand -- and the only way to hand a string back is a GLOBAL buffer
-//      (returning a pointer to a local array would hand back a dead stack frame).
-//   2. The split below is "on whitespace, no quote handling": a word or path containing a space
-//      arrives as two arguments. See README "Where the pits are".
+                                                                              
+  
+                                                                             
+                                                                                                
+                                                                       
+  
+                                                                                                
+                                                                                              
+                                                                                     
+  
+                                                                             
+                                                                                                 
+                                                                                              
+                                                                                  
+                                                                                                
+                                                                  
 api kernel32 ptr GetCommandLineA();
 
-char ec_buf[256];   // the token buffer: global, because a local one dies when the function returns
+char ec_buf[256];                                                                                  
 
-// n-th whitespace-separated token of the command line (0 = the exe path, 1 = the first argument).
-// No quote handling: a word containing a space arrives as two arguments.
+                                                                                                  
+                                                                         
 char *ec_arg(int want) {
   char *cmd = GetCommandLineA();
   int i = 0;

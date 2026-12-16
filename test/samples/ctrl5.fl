@@ -1,4 +1,4 @@
-// ctrl5.fl — 嵌套循环：9x9 乘法表对角线求和 = 285
+                                     
 int main() {
   int i;
   int j;

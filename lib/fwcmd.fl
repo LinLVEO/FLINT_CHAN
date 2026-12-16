@@ -1,0 +1,181 @@
+                                  
+                                                               
+                                               
+                                       
+                              
+  
+                                    
+                                                   
+                             
+                                                   
+                                             
+                                                                          
+  
+                                                       
+                                                   
+  
+                                                   
+
+char fwc_pool[4096];
+int fwc_pool_n = 1;
+int fwc_n = 0;
+
+int fwc_name_off[64];
+int fwc_title_off[64];
+int fwc_group[64];                                     
+int fwc_enabled[64];
+
+                                                      
+char fwc_wbuf[4096];
+char fwc_tmp[2048];
+api kernel32 int MultiByteToWideChar(int, int, int, int, int, int);
+api kernel32 int WideCharToMultiByte(int, int, int, int, int, int, int, int);
+
+int fwc_put(char *s) {
+  int off = 0;
+  int need = 0;
+  int got = 0;
+  int i = 0;
+  off = fwc_pool_n;
+  need = MultiByteToWideChar(65001, 0, s, 0 - 1, 0, 0);
+  if (need <= 0) {
+    fwc_pool[fwc_pool_n] = 0;
+    fwc_pool_n = fwc_pool_n + 1;
+    return off;
+  }
+  if (need > 1800) { need = 1800; }
+  MultiByteToWideChar(65001, 0, s, 0 - 1, fwc_wbuf, need);
+  got = WideCharToMultiByte(0, 0, fwc_wbuf, 0 - 1, fwc_tmp, 2048, 0, 0);
+  if (got <= 0) {
+    fwc_pool[fwc_pool_n] = 0;
+    fwc_pool_n = fwc_pool_n + 1;
+    return off;
+  }
+  i = 0;
+  while (i < got) {
+    if (fwc_pool_n < 4090) {
+      fwc_pool[fwc_pool_n] = fwc_tmp[i];
+      fwc_pool_n = fwc_pool_n + 1;
+    }
+    i = i + 1;
+  }
+  fwc_pool[fwc_pool_n] = 0;
+  fwc_pool_n = fwc_pool_n + 1;
+  return off;
+}
+
+int fwc_reset() {
+  int i = 0;
+  fwc_n = 0;
+  fwc_pool_n = 1;
+  fwc_pool[0] = 0;
+  i = 0;
+  while (i < 64) {
+    fwc_name_off[i] = 0;
+    fwc_title_off[i] = 0;
+    fwc_group[i] = 0;
+    fwc_enabled[i] = 1;
+    i = i + 1;
+  }
+  return 0;
+}
+
+                                
+int fwc_def(char *name, char *title, int group) {
+  int i = 0;
+  if (fwc_n >= 64) { return -1; }
+  i = 0;
+  while (i < fwc_n) {
+    if (fwc_same(fwc_name(i), name) == 1) { return -1; }
+    i = i + 1;
+  }
+  fwc_name_off[fwc_n] = fwc_put(name);
+  fwc_title_off[fwc_n] = fwc_put(title);
+  fwc_group[fwc_n] = group;
+  fwc_enabled[fwc_n] = 1;
+  fwc_n = fwc_n + 1;
+  return fwc_n - 1;
+}
+
+char *fwc_name(int i) {
+  if (i < 0) { return &fwc_pool[0]; }
+  if (i >= fwc_n) { return &fwc_pool[0]; }
+  return &fwc_pool[fwc_name_off[i]];
+}
+
+char *fwc_title(int i) {
+  if (i < 0) { return &fwc_pool[0]; }
+  if (i >= fwc_n) { return &fwc_pool[0]; }
+  return &fwc_pool[fwc_title_off[i]];
+}
+
+int fwc_count() { return fwc_n; }
+int fwc_group_of(int i) { if (i < 0) { return 0; } if (i >= fwc_n) { return 0; } return fwc_group[i]; }
+
+                                     
+int fwc_lc(int c) {
+  if (c >= 65) {
+    if (c <= 90) { return c + 32; }
+  }
+  return c;
+}
+
+int fwc_same(char *a, char *b) {
+  int i = 0;
+  while (1) {
+    if (a[i] == 0) { if (b[i] == 0) { return 1; } return 0; }
+    if (b[i] == 0) { return 0; }
+    if (fwc_lc(0 + a[i]) != fwc_lc(0 + b[i])) { return 0; }
+    i = i + 1;
+  }
+  return 0;
+}
+
+                                              
+                           
+int fwc_has(char *hay, char *pat) {
+  int i = 0;
+  int j = 0;
+  if (pat[0] == 0) { return 1; }
+  while (hay[i] != 0) {
+    j = 0;
+    while (pat[j] != 0) {
+      if (hay[i + j] == 0) { return 0; }
+      if (fwc_lc(0 + hay[i + j]) != fwc_lc(0 + pat[j])) { break; }
+      j = j + 1;
+    }
+    if (pat[j] == 0) { return 1; }
+    i = i + 1;
+  }
+  return 0;
+}
+
+                                          
+                                                       
+char fwc_pat_w[2048];
+char fwc_pat[1024];
+int fwc_match(int i, char *pat) {
+  int need = 0;
+  int got = 0;
+  if (i < 0) { return 0; }
+  if (i >= fwc_n) { return 0; }
+  if (pat[0] == 0) { return 1; }
+  need = MultiByteToWideChar(65001, 0, pat, 0 - 1, 0, 0);
+  if (need <= 0) { return 0; }
+  if (need > 900) { need = 900; }
+  MultiByteToWideChar(65001, 0, pat, 0 - 1, fwc_pat_w, need);
+  got = WideCharToMultiByte(0, 0, fwc_pat_w, 0 - 1, fwc_pat, 1024, 0, 0);
+  if (got <= 0) { fwc_pat[0] = 0; }
+  if (fwc_has(fwc_name(i), fwc_pat) == 1) { return 1; }
+  return fwc_has(fwc_title(i), fwc_pat);
+}
+
+                                                   
+int fwc_find(char *name) {
+  int i = 0;
+  while (i < fwc_n) {
+    if (fwc_same(fwc_name(i), name) == 1) { return i; }
+    i = i + 1;
+  }
+  return -1;
+}

@@ -1,0 +1,40 @@
+                                                            
+                                                                               
+api HwBridge int hw_init();
+api HwBridge int hw_snap64(int);
+api HwBridge int hw_ready();
+api HwBridge int hw_status();
+api kernel32 int Sleep(int);
+
+int main() {
+  int b[24];
+  int i = 0;
+  int k = 0;
+  int rc = 0;
+  rc = hw_init();
+  print(["init=", rc, " ready=", hw_ready(), " status=", hw_status(), "\n"]);
+  while (k < 10) {
+    i = 0;
+    while (i < 24) {
+      b[i] = 0;
+      i = i + 1;
+    }
+    rc = hw_snap64(&b[0]);
+    print(["k=", k,
+           " rc=", rc,
+           " mask=", b[22],
+           " st=", b[23],
+           " cpuT=", b[0],
+           " cpuL=", b[1],
+           " cpuC=", b[2],
+           " cpuP=", b[3],
+           " gpuT=", b[4],
+           " gpuL=", b[5],
+           " gpuPU=", b[8],
+           " ready=", hw_ready(),
+           "\n"]);
+    Sleep(600);
+    k = k + 1;
+  }
+  return 0;
+}

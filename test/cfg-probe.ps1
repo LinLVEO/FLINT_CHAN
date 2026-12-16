@@ -1,24 +1,26 @@
-﻿# cfg-probe.ps1 — 浮窗第 6 步（6a）config.json 读写回归探针（Agent 维护）
-# 用法：
-#   powershell -ExecutionPolicy Bypass -File test\cfg-probe.ps1 -Mode dump
-#   powershell -ExecutionPolicy Bypass -File test\cfg-probe.ps1 -Mode window -X 300 -Y 220
-# 两种模式都会**先备份真配置、跑完还原**（用户数据铁律：改数据先备份，测完还原）。
-#
-# Mode dump  ：改 config（ShowDisk/ShowFan/OpacityPercent/FontSize/CpuTempOffset）→ 开 dump.on 跑一次
-#              → 读 rows-dump.txt 里的 `cfg …` / `sw=` / `rows=` 几行，核对「配置 → 位掩码/合成常量/行数」链路。
-# Mode window：写 config 的 X/Y → 正常起窗口 → GetWindowRect 核对落点 → 发 WM_CLOSE 正常退出
-#              → 核对 config.json 里 X/Y 是否被回写（C# 同款：退出即存）。
+                                                         
+     
+                                                                          
+                                                                                          
+                                            
+ 
+                                                                                             
+                                                                                        
+                                                                           
+                                                        
 param(
   [ValidateSet('dump','window','locked')][string]$Mode = 'dump',
   [int]$X = 300,
   [int]$Y = 220,
-  [string]$Exe = "E:\FLINT-lab\apps\m2_float\m2_float.exe",
-  [string]$Cfg = "E:\FLINT-lab\apps\m2_float\config.json"
+  [string]$Exe = '',
+  [string]$Cfg = ''
 )
 $ErrorActionPreference = 'Stop'
-$root = "E:\FLINT-lab"
+$root = Split-Path $PSScriptRoot -Parent
+if ([string]::IsNullOrWhiteSpace($Exe)) { $Exe = Join-Path $root 'apps\m2_float\m2_float.exe' }
+if ([string]::IsNullOrWhiteSpace($Cfg)) { $Cfg = Join-Path $root 'apps\m2_float\config.json' }
 $probe = Join-Path $root "tmp\row-probe"
-# 2026-09-16：自检开关挪进 selfcheck\ 子目录（与运行开关 http.on/stitch.on 物理分开）→ 探针路径同步
+                                                                        
 $selfcheck = Join-Path $probe "selfcheck"
 $dumpOn = Join-Path $selfcheck "dump.on"
 $dumpOut = Join-Path $probe "rows-dump.txt"
@@ -92,7 +94,7 @@ try {
       [void][CP]::GetWindowRect($h, [ref]$r)
       "窗口落点: ($($r.l),$($r.t))  尺寸 $($r.r - $r.l)x$($r.b - $r.t)   期望落点 ($X,$Y)"
       if ($r.l -eq $X -and $r.t -eq $Y) { "✅ 位置恢复一致" } else { "❌ 位置不一致" }
-      [void][CP]::PostMessage($h, 0x10, [IntPtr]::Zero, [IntPtr]::Zero)   # WM_CLOSE → 触发退出存位置
+      [void][CP]::PostMessage($h, 0x10, [IntPtr]::Zero, [IntPtr]::Zero)                       
       $p.WaitForExit(8000) | Out-Null
       if (-not $p.HasExited) { $p.Kill(); "（进程未自行退出，已强制结束）" }
       Start-Sleep -Milliseconds 300
@@ -106,8 +108,8 @@ try {
     }
   }
   else {
-    # 6b：锁定 → 拖动无效；未锁定 → 拖动有效。
-    # ⚠️ 对照组必须跑：否则"没动"可能只是探针没生效（判据要能区分两种情形）。
+                              
+                                            
     $LEFTDOWN = 0x0002; $LEFTUP = 0x0004
     $orig = New-Object CP+POINT
     [void][CP]::GetCursorPos([ref]$orig)
@@ -115,14 +117,14 @@ try {
       Set-Cfg @{ Locked = $locked; X = '300'; Y = '220' }
       "`n=== Locked=$locked ==="
       $p = Start-Process $Exe -PassThru
-      Start-Sleep -Milliseconds 3000          # 等第一轮置顶钉回（≥2s）跑过
+      Start-Sleep -Milliseconds 3000                           
       $h = [CP]::FindClass([uint32]$p.Id, "FLINTM2")
       if ($h -eq [IntPtr]::Zero) { "❌ 没找到窗口（class=FLINTM2, pid=$($p.Id)）"; continue }
       $ex = [CP]::GetWindowLong($h, -20)
       $topmost = if (($ex -band 0x8) -ne 0) { '是' } else { '否' }
       $r0 = New-Object CP+RECT
       [void][CP]::GetWindowRect($h, [ref]$r0)
-      # 模拟拖动：光标按到窗口内 → 按住 → 分步移动 → 松开
+                                     
       [void][CP]::SetCursorPos($r0.l + 20, $r0.t + 10)
       Start-Sleep -Milliseconds 150
       [CP]::mouse_event($LEFTDOWN, 0, 0, 0, [UIntPtr]::Zero)

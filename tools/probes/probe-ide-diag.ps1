@@ -1,23 +1,23 @@
-# probe-ide-diag.ps1 - FLINT Studio compile-diagnostics probe (error line colour + click-to-jump).
-#
-# Sandbox: tmp\ide-diag is the app's WORKING DIRECTORY, so the startup compile
-# (do_compile) writes its temp source and log inside the sandbox:
-#   apps\studio_native\_studio_edit.fl   (copy of the buffer)
-#   tmp\studio_win_edit.log              (hlc stderr+stdout)
-# The sandbox main.fl is deliberately broken, so the startup compile fails and the
-# output panel is up before any keystroke is sent.
-#
-# What it measures (expected values are parsed from the real log, never hardcoded):
-#   1. LOG        the log carries a diagnostic; its line/col are read from it
-#   2. PANEL      the output panel band (bottom 168 px) has body ink
-#   3. DIAGCOLOR  the diagnostic row AND the title hint are painted #F48771 (VS Code
-#                 errorForeground); non-diagnostic rows are not
-#   4. CLICK      clicking the diagnostic row moves the caret to that source line/col
-#                 (ai.state "ST cur line col ..." is the oracle)
-#   5. NOCLICK    clicking a non-diagnostic row (the source echo line) does NOT move it
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP (missing precondition / env contention).
-# ASCII only on purpose (BOM / codepage traps): the CJK pattern is built from char codes.
+                                                                                                  
+ 
+                                                                              
+                                                                 
+                                                             
+                                                            
+                                                                                  
+                                                  
+ 
+                                                                                   
+                                                                             
+                                                                    
+                                                                                    
+                                                               
+                                                                                     
+                                                                
+                                                                                       
+ 
+                                                                                   
+                                                                                         
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 120,
@@ -33,9 +33,9 @@ $sw = [System.Diagnostics.Stopwatch]::StartNew()
 $Sand = Join-Path $Root 'tmp\ide-diag'
 $SrcDir = Join-Path $Sand 'apps\studio_native'
 $SrcFile = Join-Path $SrcDir 'main.fl'
-$LogPath = Join-Path $SrcDir '_studio_edit.log'   # 2026-10-27: 临时源/日志改成放在被编辑文件旁边
+$LogPath = Join-Path $SrcDir '_studio_edit.log'                                  
 
-# Line 5 is the broken one: "  int broken = ;"
+                                              
 $Body = @(
     'int alpha = 1;',
     'int beta = 2;',
@@ -46,7 +46,7 @@ $Body = @(
     '}'
 ) -join "`n"
 
-$ErrRgb = 0xF48771     # VS Code errorForeground; the app paints diagnostics with it
+$ErrRgb = 0xF48771                                                                  
 $Tol = 12
 
 function Click-Client([IntPtr]$Hwnd, [int]$X, [int]$Y, [int]$HoldMs = 90) {
@@ -85,7 +85,7 @@ try {
     if ($null -eq $st0) { throw 'ai.state has no ST line after 6s (oracle channel broken)' }
     Write-Check 'STATE0' $st0.Raw
 
-    # ---- 1. the startup compile really failed, and the log tells us where ----
+                                                                                
     $diagLine = 0; $diagCol = 0; $logTxt = ''
     for ($i = 0; $i -lt 60; $i++) {
         if (Test-Path $LogPath) {
@@ -94,7 +94,7 @@ try {
         }
         Start-Sleep -Milliseconds 250
     }
-    # "第 N 行第 M 列" built from char codes so this file stays pure ASCII
+                                                                      
     $pat = ('{0} (\d+) {1}{0} (\d+) {2}' -f [char]0x7B2C, [char]0x884C, [char]0x5217)
     $m = [regex]::Match($logTxt, $pat)
     if (-not $m.Success) {
@@ -107,7 +107,7 @@ try {
     Write-Check 'LOG' ("diag_line={0} diag_col={1} log_lines={2} log_bytes={3}" -f $diagLine, $diagCol, $logLines, $logTxt.Length)
     if ($diagLine -lt 1 -or $diagLine -gt 7) { throw "PROBE_SKIP:diagnostic line $diagLine is not inside the 7-line sandbox file" }
 
-    # ---- 2. panel geometry (same formula as the app: edb = sb_top - 168, body starts +26) ----
+                                                                                                
     $sbTop = $H - 26
     $edb = $sbTop - 168
     $bodyY = $edb + 26
@@ -118,9 +118,9 @@ try {
     $panelOk = ($panelInk -gt 30)
     Write-Check 'PANEL' ("edb={0} body_y={1} panel_ink_px={2} (need>30)" -f $edb, $bodyY, $panelInk)
 
-    # ---- 3. the diagnostic row is painted in the error colour; the next rows are not ----
-    # Title hint uses the same #F48771 but at 13 px with grayscale AA => few EXACT-colour pixels,
-    # so the title band is matched with a wider tolerance (background is #1E1E1E, far away).
+                                                                                           
+                                                                                                 
+                                                                                            
     $titleRed = $img.CountNear(232, ($edb + 2), 560, ($edb + 24), $ErrRgb, 32)
     $row0Red = $img.CountNear(232, $bodyY, $W - 20, ($bodyY + $rowH), $ErrRgb, $Tol)
     $restRed = $img.CountNear(232, ($bodyY + $rowH), $W - 20, ($bodyY + 5 * $rowH), $ErrRgb, $Tol)
@@ -128,8 +128,8 @@ try {
     Write-Check 'DIAGCOLOR' ("title_red_px={0} row0_red_px={1} other_rows_red_px={2} (need title>20, row0>20, others<10)" -f $titleRed, $row0Red, $restRed)
     [void](Save-Shot $img $Root 'ide-diag-0-panel')
 
-    # ---- 4. click the diagnostic row -> caret jumps to that source line/col ----
-    $wantLine = $diagLine - 1          # ai.state Line is 0-based
+                                                                                  
+    $wantLine = $diagLine - 1                                    
     $wantCol = $diagCol - 1
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:keyboard focus was stolen by a concurrent agent' }
     Click-Client $app.Hwnd 400 ($bodyY + 7)
@@ -141,7 +141,7 @@ try {
     $img1 = [Ide]::Grab($app.Hwnd)
     [void](Save-Shot $img1 $Root 'ide-diag-1-jumped')
 
-    # ---- 5. clicking the source-echo row (row 1 of the log) must not move the caret ----
+                                                                                          
     $lineBefore = if ($st1) { $st1.Line } else { $wantLine }
     Click-Client $app.Hwnd 400 ($bodyY + $rowH + 7)
     Start-Sleep -Milliseconds 400

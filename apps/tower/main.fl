@@ -1,16 +1,16 @@
-// apps\tower\main.fl -- 《虚妄之塔》切片（第一刀）：480x270 一屏、两屏宽横向滚屏
-//
-// 蓝本 = apps\game_probe.fl（M1~M7 汇合灰盒）。本文件按"正式游戏"的形状重写一遍：
-//   玩家（走 / 跳 / 砍 / 受击硬直 / 无敌帧 / 死 / R 重开）
-//   ＋ 1 种地面追击敌人（巡逻 / 追击 / 攻击 / 死亡，4 态复用 lib\enemy.fl）
-//   ＋ HUD（血条 + 击杀数，全用 gfx_rect 拼，不碰 GDI 文字）
-//   ＋ 打击感（hitstop / 震屏 / 闪白 / 三套音效）
-//
-// 运行（**仓库根目录**下）：hlc run apps\tower\main.fl
-//   或直接跑 tmp\tower\main.exe（音效路径是相对 CWD 的，换目录就没声）
-// 操作：A/D 走，W 跳（地面才跳），J 砍，R 重开，关窗退出。
-// 判据：建窗 / 加载各步失败返回 90..99 的错误码；正常关窗退 0。
-// 确定性：不取系统时间、不用随机数（hitfx 的 LCG 是固定 seed）⇒ 同输入序列同结果。
+                                                         
+  
+                                                         
+                                          
+                                                      
+                                            
+                                    
+  
+                                            
+                                                  
+                                    
+                                        
+                                                    
 api user32 int GetSystemMetrics(int);
 include "../../lib/flgui_win32.fl"
 include "../../lib/gfx.fl"
@@ -38,13 +38,13 @@ include "../../lib/hud_cn.fl"
 include "../../lib/shockwave.fl"
 include "../../lib/layer.fl"
 
-// 敌人：池 / 生成 / 回收 / AI / 物理统一走 lib\enemy_sys.fl（M10）；
-// 状态机用 lib\enemy.fl 的 enum ESt + switch（v2.15.0 起 enum 常量可当 case 标签）。
-// 本文件只保留表现层：「玩家攻击怎么打到敌人」「受击闪白 / 死亡火花」。
-// 历史：原 Ent 手工池（gaps.md G1/G3 的绕法）已由 enemy_sys 取代，ent_* 一并删除。
+                                                     
+                                                                      
+                                       
+                                                             
 
-// 全局状态：本来该是全局变量，语言不许 struct 全局（gaps.md G1）⇒ 只能是 main() 的局部量，
-// 然后一层层传指针。这就是整个 demo 里最丑的一块。
+                                                             
+                              
 struct Game {
   struct HitStun hs;
   int hp;
@@ -63,48 +63,48 @@ struct Game {
   int sprev;
 }
 
-// HUD 文字统一走 lib\hud.fl（5x7 点阵）：hud_text / hud_num / hud_init
+                                                             
 
-// 左上血条（5 个方块）＋ 右上击杀数 ＋ 死亡横幅。W 固定 480（本 demo 一屏宽就是 480）。
+                                                        
 int hud_draw(struct GfxBuf *b, struct Game *g) {
   int i = 0;
   int x = 0;
   int k = 0;
-  int cn_kill[5] = {0xBB, 0xF7, 0xC9, 0xB1, 0};       // 「击杀」GBK
-  int cn_an[3] = {0xB0, 0xB4, 0};                     // 「按」GBK
-  int cn_restart[5] = {0xD6, 0xD8, 0xBF, 0xAA, 0};    // 「重开」GBK
+  int cn_kill[5] = {0xBB, 0xF7, 0xC9, 0xB1, 0};                 
+  int cn_an[3] = {0xB0, 0xB4, 0};                              
+  int cn_restart[5] = {0xD6, 0xD8, 0xBF, 0xAA, 0};              
   i = 0;
   while (i < 5) {
     x = 8 + i * 12;
     if (i < g->hp) {
-      gfx_rect(b, x, 8, x + 10, 16, 0x00E8663C);      // 有血：橙红块
+      gfx_rect(b, x, 8, x + 10, 16, 0x00E8663C);               
     } else {
-      gfx_rect(b, x, 8, x + 10, 16, 0x00202830);      // 掉血：暗槽
+      gfx_rect(b, x, 8, x + 10, 16, 0x00202830);              
     }
     gfx_box(b, x, 8, x + 10, 16, 0x00E8F0FF);
     i = i + 1;
   }
-  // 击杀数：中文「击杀」（hud_cn 16x16）+ 数字
+                                 
   k = g->kills;
   if (k > 99) { k = 99; }
   hud_cn_text(b, 396, 6, cn_kill, 0x00F2C14E, 1);
   hud_num(b, 440, 6, k, 0x00F2C14E, 1);
-  // 死亡横幅：闪动的框 ＋ 「按 R 重开」（中文 + ASCII 混排）
+                                        
   if (g->dead == 1) {
     if ((g->fc / 16) % 2 == 0) {
       gfx_rect(b, 0, 112, 480, 158, 0x00140808);
       gfx_box(b, 0, 112, 480, 158, 0x00E8663C);
-      hud_cn_text(b, 184, 126, cn_an, 0x00E8F0FF, 2);       // 按（32x32）
-      hud_text(b, 214, 128, "R", 0x00E8F0FF, 2);            // R（10x14）
-      hud_cn_text(b, 230, 126, cn_restart, 0x00E8F0FF, 2);  // 重开（64x32）
+      hud_cn_text(b, 184, 126, cn_an, 0x00E8F0FF, 2);                  
+      hud_text(b, 214, 128, "R", 0x00E8F0FF, 2);                       
+      hud_cn_text(b, 230, 126, cn_restart, 0x00E8F0FF, 2);              
     }
   }
   return 0;
 }
 
-// ===================== 地图绘制 =====================
-// 不用 grid_draw 的"tile 号调色"（1 和 9 都黑得看不见），按 tile 号画自己的塔内配色。
-// tile 1 = 石砖；tile 9 = 单向平台（只画顶部一条，视觉上就是"能跳上去的板"）。
+                                                   
+                                                           
+                                                   
 int map_draw(struct GfxBuf *b, struct Grid *g, int cam_x, int cam_y) {
   int tx0 = 0;
   int tx1 = 0;
@@ -147,15 +147,15 @@ int map_draw(struct GfxBuf *b, struct Grid *g, int cam_x, int cam_y) {
   return n;
 }
 
-// ===================== 敌人表现层 =====================
-// 朝向：vx<0 → 朝左（face=0），否则朝右（face=1）。与 sprite_blit_scale_flip 的 face 同口径。
+                                                    
+                                                                         
 int enemy_face(struct EnemySys *en, int i) {
   if (en->b[i].vx < 0) { return 0; }
   return 1;
 }
 
-// 一次挥砍的判定：遍历池里的 live 槽，用攻击盒打（保持原 Ent 版的手感）。
-// 命中：扣血 + 闪白 + 硬直击退；打死则回收槽 + 击杀数 +1 + 火花计时。返回 1 = 命中。
+                                            
+                                                      
 int atk_apply_sys(struct EnemySys *en, struct Game *g, struct Body *hero, struct HitFx *fx, int *eflash) {
   int i = 0;
   int hx = 0;
@@ -176,7 +176,7 @@ int atk_apply_sys(struct EnemySys *en, struct Game *g, struct Body *hero, struct
           en->hp[i] = 0;
           enemy_sys_kill(en, i);
           g->kills = g->kills + 1;
-          eflash[i] = 8;      // 死亡火花：live=0 但 eflash>0 期间还要画几帧
+          eflash[i] = 8;                                       
         }
         hitfx_start(fx, 6, 3, 2);
         return 1;
@@ -187,9 +187,9 @@ int atk_apply_sys(struct EnemySys *en, struct Game *g, struct Body *hero, struct
   return 0;
 }
 
-// 敌人 AI/物理已由 enemy_sys_tick 承担（见 lib\enemy_sys.fl）；本文件不再写 4 态机。
+                                                                
 
-// 玩家被敌人打中：扣血 ＋ 无敌 60 帧（1 秒）＋ 硬直击退。返回 1 = 真的扣到了。
+                                                
 int player_hurt(struct Game *g, struct Body *hero, int face) {
   if (g->invuln > 0) { return 0; }
   g->hp = g->hp - 1;
@@ -205,9 +205,9 @@ int player_hurt(struct Game *g, struct Body *hero, int face) {
   return 1;
 }
 
-// 一次挥砍的判定已由 atk_apply_sys 承担（见上；池与状态由 enemy_sys 管）。
+                                                    
 
-// 重开：玩家回起点、血满、敌人全部复位重生成。
+                         
 int game_reset(struct Game *g, struct Body *hero, struct EnemySys *en, int *eflash, int n) {
   int i = 0;
   g->hp = 5;
@@ -236,11 +236,11 @@ int game_reset(struct Game *g, struct Body *hero, struct EnemySys *en, int *efla
   enemy_sys_spawn(en, 150, 200);
   enemy_sys_spawn(en, 400, 200);
   enemy_sys_spawn(en, 780, 200);
-  enemy_sys_spawn_ex(en, 300, 60, 12, 12, 3, 1);   // 第 4 个：飞行敌人（空中浮动，kind=1）
+  enemy_sys_spawn_ex(en, 300, 60, 12, 12, 3, 1);                             
   return 1;
 }
 
-// 刷怪：每 10 秒一波（600 帧）；每波 2~3 个，位置从固定候选点里轮（确定性，不用随机）。
+                                                    
 int spawn_wave(struct EnemySys *en, int wave) {
   int pts[12] = {150, 200, 400, 200, 780, 200, 300, 60, 600, 200, 900, 60};
   int cnt = 2;
@@ -251,17 +251,17 @@ int spawn_wave(struct EnemySys *en, int wave) {
   while (i < cnt) {
     idx = ((wave * 3 + i) % 6) * 2;
     if (i % 3 == 0) {
-      enemy_sys_spawn_ex(en, pts[idx], pts[idx + 1], 12, 12, 3, 0);   // 地面
+      enemy_sys_spawn_ex(en, pts[idx], pts[idx + 1], 12, 12, 3, 0);        
     } else {
-      enemy_sys_spawn_ex(en, pts[idx], pts[idx + 1], 12, 12, 3, 1);   // 飞行
+      enemy_sys_spawn_ex(en, pts[idx], pts[idx + 1], 12, 12, 3, 1);        
     }
     i = i + 1;
   }
   return 1;
 }
 
-// ===================== 存档（M7）=====================
-// 24 个 int：玩家 x/y、hp、kills ＋ 4 个敌人槽的 live/st/hp/x/y。魔数与版本由 save.fl 负责。
+                                                    
+                                                                       
 int save_game(struct Game *g, struct Body *hero, struct EnemySys *en) {
   int data[52];
   char buf[256];
@@ -286,7 +286,7 @@ int save_game(struct Game *g, struct Body *hero, struct EnemySys *en) {
   return std::file_write("tower.sav", buf, len);
 }
 
-// 读档：成功返回 1（覆盖默认开局），无档/坏档返回 0（保留默认开局）。
+                                       
 int load_game(struct Game *g, struct Body *hero, struct EnemySys *en) {
   char buf[256];
   int data[52];
@@ -314,7 +314,7 @@ int load_game(struct Game *g, struct Body *hero, struct EnemySys *en) {
   return 1;
 }
 
-// ===================== main =====================
+                                                   
 int main() {
   struct GuiCtx c;
   struct GuiWin g;
@@ -399,7 +399,7 @@ int main() {
 
   gui_init(&c);
   gui_frame_set(&c, 60);
-  gui_win_timer_hi(1);   // 计时器粒度 1ms：A/B 实测 25/47ms -> 15/16ms（默认 15.6ms 粒度下帧周期在 15/31/47 之间跳）
+  gui_win_timer_hi(1);                                                                         
   g.cls = "TOWERFL";
   g.w = W * 2;
   g.h = H * 2;
@@ -408,8 +408,8 @@ int main() {
   g.alpha = 255;
   if (gui_win_make_kbd(&g) == 0) { return 90; }
   if (gui_win_surf(&sf, &g, 0) == 0) { return 91; }
-  // 游戏缓冲：独立的 480x270 内存 DIB（和窗口表面分开——gfx_zoom 的源/目标不能是同一块内存，
-  //   否则放大写目标时会踩坏还没读的源行，屏上只剩纯色）
+                                                             
+                                
   sf2.bw = W;
   sf2.bh = H;
   sf2.cw = W;
@@ -426,7 +426,7 @@ int main() {
   if (sprite_hero4l_load(hbuf4l) == 0) { return 95; }
   if (sprite_enemy_load(ebuf) == 0) { return 96; }
   if (sprite_pal_fill(pal) != 7) { return 97; }
-  // hero2 调色板（红黑金）：1 黑边 / 2 深藏青披风 / 3 白护目 / 5 红橙甲 / 6 金角
+                                                         
   pal2[0] = 0;
   pal2[1] = 0x00101418;
   pal2[2] = 0x00222E50;
@@ -434,8 +434,8 @@ int main() {
   pal2[4] = 0x00222E50;
   pal2[5] = 0x00E8563C;
   pal2[6] = 0x00F2C14E;
-  // hero3 调色板（10 色）：1 深蓝黑 / 2 深蓝 / 3 白 / 4 青 / 5 橙红 / 6 金
-  //   7 肤色 / 8 灰蓝 / 9 深红（后三色只给 hero3 用，老精灵索引 1..6 不受影响）
+                                                          
+                                                        
   pal3[0] = 0;
   pal3[1] = 0x0007070A;
   pal3[2] = 0x0023232B;
@@ -452,19 +452,19 @@ int main() {
   hud_init();
   hud_cn_init();
   bgm_play("games/huiye/bgm.wav");
-  // 相机：视口 480x270；横向死区 40px（目标在中心 ±40 内不跟，超出才追）；竖向不滚（地图高 = 视口高）
+                                                                
   if (camera_init(&cam, 480, 270, 40, 0) == 0) { return 101; }
 
-  // 闪白用调色板：索引 1..6 全推成近白 ⇒ 同一个 sprite_blit 就能画"受击白影"
+                                                     
   i = 0;
   while (i < 7) { wpal[i] = 0x00F2F6FF; i = i + 1; }
   wpal[0] = 0;
-  // hero3 的 10 色闪白板
+                    
   i = 0;
   while (i < 10) { wpal3[i] = 0x00F2F6FF; i = i + 1; }
   wpal3[0] = 0;
 
-  // 局部 struct 字段不清零（语言已知行为）⇒ 全部显式赋一遍
+                                     
   st.hp = 5;
   st.invuln = 0;
   st.face = 1;
@@ -483,13 +483,13 @@ int main() {
   st.hs.vx = 0;
   st.hs.vy = 0;
   game_reset(&st, &hero, &en, eflash, 8);
-  // 有档就读（M7）：读档失败 = 保留默认开局，不报错
+                               
   load_game(&st, &hero, &en);
 
   while (run == 1) {
     if (gui_win_pump(&g, &in) == 0) { run = 0; }
     if (run == 1) {
-      // ---- 输入（每帧轮询，按下沿自己算）----
+                                 
       mv = 0;
       if ((GetAsyncKeyState(0x41) & 0x8000) != 0) { mv = 0 - 1; }
       if ((GetAsyncKeyState(0x44) & 0x8000) != 0) { mv = 1; }
@@ -506,13 +506,13 @@ int main() {
           hitfx_start(&fx, 0, 3, 0);
         }
       }
-      // ESC（按下沿）存档：M7 —— 关窗/重开后从存档继续
+                                     
       sdown = 0;
       if ((GetAsyncKeyState(0x1B) & 0x8000) != 0) { sdown = 1; }
       if (sdown == 1) {
         if (st.sprev == 0) { save_game(&st, &hero, &en); }
       }
-      // V（按下沿）切换角色：huiye -> hero2 -> hero3 -> huiye
+                                                    
       vdown = 0;
       if ((GetAsyncKeyState(0x56) & 0x8000) != 0) { vdown = 1; }
       if (vdown == 1) {
@@ -521,7 +521,7 @@ int main() {
           if (hero_kind > 2) { hero_kind = 0; }
         }
       }
-      // U（按住）蓄力，松开释放七彩冲击波（蓄力 0..60 帧 -> power 1..3）
+                                                    
       udown = 0;
       if ((GetAsyncKeyState(0x55) & 0x8000) != 0) { udown = 1; }
       if (udown == 1) {
@@ -538,7 +538,7 @@ int main() {
           charge = 0;
         }
       }
-      // 右键（按下沿）关窗退出
+                    
       rbtn = 0;
       if ((GetAsyncKeyState(0x02) & 0x8000) != 0) { rbtn = 1; }
       if (rbtn == 1) {
@@ -547,12 +547,12 @@ int main() {
 
       if (st.dead == 0) {
         if (fx.freeze > 0) {
-          // hitstop：世界整个冻住，只留渲染
+                                
         } else {
-          // ---- 玩家 ----
+                         
           moving = 0;
           if (hitstun_tick(&st.hs) > 0) {
-            hero.vx = st.hs.vx;                    // 受击硬直：不听输入，只剩击退
+            hero.vx = st.hs.vx;                                     
           } else {
             hero.vx = 0;
             if (mv < 0) { hero.vx = 0 - 3 * 65536; st.face = 0; moving = 1; }
@@ -565,7 +565,7 @@ int main() {
                   audio_play("games/huiye/jump.wav");
                 } else {
                   if (jumps < 2) {
-                    hero.vy = 0 - 7 * 65536;   // 二段跳（空中再按一次）
+                    hero.vy = 0 - 7 * 65536;                 
                     jumps = 2;
                     audio_play("games/huiye/jump.wav");
                   }
@@ -588,7 +588,7 @@ int main() {
           hpx = hero.x / 65536;
           hpy = hero.y / 65536;
 
-          // ---- 攻击判定：一段挥砍只命中一次 ----
+                                     
           if (combo.step > 0) {
             if (combo.step != st.last_step) {
               st.last_step = combo.step;
@@ -606,7 +606,7 @@ int main() {
             st.hit_done = 0;
           }
 
-          // ---- 敌人：池 / AI / 物理一次 tick（lib\enemy_sys.fl）----
+                                                             
           hmask = enemy_sys_tick(&en, hpx, hpy, map, mapw, maph);
           i = 0;
           while (i < 8) {
@@ -615,14 +615,14 @@ int main() {
             }
             i = i + 1;
           }
-          // 受击闪白 / 死亡火花倒计时（画的时候只读）
+                                   
           i = 0;
           while (i < 8) {
             if (eflash[i] > 0) { eflash[i] = eflash[i] - 1; }
             i = i + 1;
           }
 
-          // ---- 刷怪：每 10 秒（600 帧）一波，每波 2~3 个 ----
+                                                  
           spawn_t = spawn_t + 1;
           if (spawn_t >= 600) {
             spawn_t = 0;
@@ -630,7 +630,7 @@ int main() {
             spawn_wave(&en, wave);
           }
 
-          // ---- 七彩冲击波：推进 + 环扫过敌人（lib\shockwave.fl）----
+                                                        
           if (sw.active == 1) {
             sw_tick(&sw);
             i = 0;
@@ -655,7 +655,7 @@ int main() {
             }
           }
 
-          // ---- 相机：死区跟随 + 世界边界 clamp（lib\camera.fl）----
+                                                         
           camera_follow(&cam, hpx, hpy, mapw * 16, 270);
           st.cam_x = cam.x;
         }
@@ -680,11 +680,11 @@ int main() {
       hpx = hero.x / 65536;
       hpy = hero.y / 65536;
 
-      // ===================== 渲染 =====================
+                                                       
       gfx_clear(&b, 0x000B0E1A);
       map_draw(&b, &grid, st.cam_x + sx, sy);
 
-      // 敌人（受击闪白 → 换全白调色板重画同一个精灵；死亡 → 几帧火花）
+                                           
       i = 0;
       while (i < 8) {
         ex = en.b[i].x / 65536 - st.cam_x + sx;
@@ -696,7 +696,7 @@ int main() {
           } else {
             sprite_blit(&b, ex, ey, ebuf, 12, 12, frame, pal, 7);
           }
-          // 头顶 3 格血
+                    
           ax = 0;
           while (ax < 3) {
             if (ax < en.hp[i]) {
@@ -704,7 +704,7 @@ int main() {
             }
             ax = ax + 1;
           }
-          // 攻击态：身前亮一记（给玩家预警）
+                             
           if (en.st[i] == ST_ATK) {
             gfx_rect(&b, ex + 6, ey + 2, ex + 14, ey + 10, 0x00F2C14E);
           }
@@ -718,27 +718,27 @@ int main() {
         i = i + 1;
       }
 
-      // 玩家（无敌帧闪烁；死了就不画）—— hero_kind 0=huiye / 1=hero2 / 2=hero3(32x32)
+                                                                       
       if (st.dead == 0) {
         if (hero_kind == 2) {
-          // hero4：64x64 四视图（0 正面 / 1 背面 / 2 侧面），图层拆成「上身+头发」和「腿」两张表。
-          // 图层走 lib\layer.fl：z 序 + 分数缩放（3/4 -> 48 上屏）+ 层内偏移；
-          //   行走 = 上身 1px 起伏 + 腿层 3px 前后摆，不用存 N 张整图。
+                                                                    
+                                                             
+                                                     
           frame = 0;
           hfl = 0;
           hbx = 0;
           hby = 0;
           hldx = 0;
           if (moving == 1) {
-            // 3..6 = 行走 4 帧（伸腿 + 摆臂已经画进帧里）
+                                           
             frame = 3 + ((st.fc / 5) % 4);
-            if (combo.step > 0) { frame = 6 + combo.step; }   // 7 拔刀 / 8 一斩 / 9 二斩
+            if (combo.step > 0) { frame = 6 + combo.step; }                        
             if (st.face == 0) { hfl = 1; }
           } else {
             if (hero.vy < 0) { frame = 1; }
-            // 站定也保留朝向：朝左 = 正面帧镜像（不再固定「脸朝右」）
+                                            
             if (st.face == 0) { hfl = 1; }
-            // 站定出刀：连击段数驱动攻击帧（7/8/9）
+                                    
             if (combo.step > 0) { frame = 6 + combo.step; }
           }
           if (st.invuln > 0) {
@@ -775,7 +775,7 @@ int main() {
         } else if (hero_kind == 1) {
           state = actor2_state_for(moving);
           frame = actor2_frame(state, st.fc);
-          if (combo.step > 0) { frame = 2; }   // hero2 的 3 帧：2 = 走B/攻击
+          if (combo.step > 0) { frame = 2; }                           
           if (st.invuln > 0) {
             if ((st.fc / 3) % 2 == 0) {
               sprite_blit(&b, hpx - st.cam_x + sx, hpy + sy, hbuf2, 16, 16, frame, pal2, 7);
@@ -796,14 +796,14 @@ int main() {
             }
           } else {
             if (charge > 20) {
-              // 蓄力发光：白影（和受击闪白同一个 wpal 调色板）
+                                           
               sprite_blit(&b, hpx - st.cam_x + sx, hpy + sy, hbuf, 16, 16, frame, wpal, 7);
             } else {
               sprite_blit(&b, hpx - st.cam_x + sx, hpy + sy, hbuf, 16, 16, frame, pal, 7);
             }
           }
         }
-        // 挥砍：身前一道亮条（3 段越长越亮）
+                             
         if (combo.step > 0) {
           ax = hpx - st.cam_x + sx;
           if (st.face == 1) { ax = ax + 16; } else { ax = ax - 12; }
@@ -815,7 +815,7 @@ int main() {
         }
       }
 
-      // ---- 蓄力：16 个粒子（内外两圈向心汇聚）+ 中心能量球 ----
+                                             
       if (charge > 0) {
         if (st.dead == 0) {
           i = 0;
@@ -828,29 +828,29 @@ int main() {
             gfx_rect(&b, ax, ay, ax + 2, ay + 2, col);
             i = i + 1;
           }
-          // 中心能量球：随蓄力变大
+                        
           d = charge / 3 + 2;
           col = sw_hue((charge * 8 + 128) & 255);
           gfx_rect(&b, hpx - st.cam_x + sx + 8 - d, hpy + sy + 8 - d,
                    hpx - st.cam_x + sx + 8 + d, hpy + sy + 8 + d, col);
         }
       }
-      // ---- 七彩冲击波（世界层，随相机/震屏）----
+                                   
       if (sw.active == 1) {
         sw_draw(&b, &sw, st.cam_x + sx, sy);
       }
 
       if (fx.flash > 0) { gfx_flash(&b, 96); }
       hud_draw(&b, &st);
-      // 帧周期调试：右上角两个数（平均 ms / 本组最大 ms）。16 = 正常，31+ = 掉帧
+                                                       
       hud_num(&b, 452, 26, tavg, 0x00F2C14E, 1);
       hud_num(&b, 452, 34, tmx, 0x00E8663C, 1);
-      // 窗口 2x：逻辑 480x270 先在内存放大到 960x540，再 1:1 推上屏（ULW 不拉伸，像素清晰）
+                                                                 
       gfx_zoom(&b, &sf, 2);
       gfx_present(&sf);
       gui_win_frame_wait(&c);
       st.fc = st.fc + 1;
-      // 帧周期统计：每帧记一次间隔，60 帧出一组平均/最大（HUD 右上角，单位 ms）
+                                                  
       tnow = GetTickCount();
       if (tprev != 0) {
         d = tnow - tprev;

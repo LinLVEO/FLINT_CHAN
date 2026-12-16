@@ -1,6 +1,6 @@
-// b2k1：复合赋值全形态（B2k）——int 变量 / char 标量 / 本地数组 / 本地 char 数组 /
-//   char* 元素 / 指针元素 / 本地 struct 字段 / 指针 -> 字段（含 char 字段）/ *q 解引用
-//   注：FLINT 不能声明 struct 指针局部变量 → 指针字段访问走 struct* 形参函数
+                                                            
+                                                                 
+                                                      
 struct S { int a; int *p; char c; }
 int bump(struct S *pv) {
   pv->a = 40;

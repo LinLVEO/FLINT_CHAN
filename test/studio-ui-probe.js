@@ -1,15 +1,15 @@
-// studio-ui-probe.js — FLINT Studio 编辑器「UI 行为」回归探针（CDP 驱动 Edge 无头，零依赖）
-// 用法：node test\studio-ui-probe.js   （需先启动 editor\启动FLINT Studio.bat，:8899）
-// 覆盖 v3 新增/修复的行为：
-//   ① 高亮跟上 v1.1.0：double 是关键字；浮点字面量 3.14 / 1.5e-2 各算一个 token
-//   ② Tab 多行缩进 / Shift+Tab 退格——选中内容**不许被删掉**（v2 的 Tab 会拿两空格换掉选区）
-//   ③ 撤销栈：编辑走 execCommand → Ctrl+Z 必须能退回（v2 用 code.value= 会抹掉撤销栈）
-//   ④ Ctrl+/ 行注释开关
-//   ⑤ 未保存标记：干净=暗点，改动=橙点 + 标题带 ●
-//   ⑥ Ctrl+F 查找条 + 匹配计数
-//   ⑦ 侧栏文件树 + 过滤
-//   ⑧ 编译错误定位到「行」：行号栏标红
-//   ⑨ 退出码翻人话 + 反汇编页签
+                                                                       
+                                                                           
+                  
+                                                             
+                                                                 
+                                                                  
+                   
+                                
+                        
+                 
+                       
+                     
 "use strict";
 const { spawn } = require("child_process");
 const path = require("path");
@@ -59,11 +59,11 @@ async function main() {
     await sleep(300);
     try {
       const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
-      // ⚠️ 必须按 URL 认目标：/json/list 第一条不一定是 Studio（实测见过别的 page 目标）
+                                                                 
       page = list.find((t) => t.type === "page" && t.webSocketDebuggerUrl
         && (t.url || "").startsWith(ORIGIN));
       if (page) break;
-    } catch { /* 还没起来 */ }
+    } catch {            }
   }
   if (!page) { console.log("❌ 连不上 Edge CDP"); child.kill(); process.exit(1); }
 
@@ -81,7 +81,7 @@ async function main() {
     if (await evalJs(`document.readyState === "complete" && !!document.querySelector("#code")`)) break;
     await sleep(200);
   }
-  // 等异步加载（文件树 / 库速查）落地
+                       
   for (let i = 0; i < 40; i++) {
     const ready = await evalJs(`document.querySelectorAll("#fileTree .file-item").length > 0
       && document.querySelectorAll("#libsBody .lib-fn").length > 0`);
@@ -89,7 +89,7 @@ async function main() {
     await sleep(200);
   }
 
-  // 按键（真键盘事件，Ctrl+Z 这种必须走真实路径）
+                               
   const key = async (k, code, vk, modifiers) => {
     const base = { key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers: modifiers || 0 };
     await send("Input.dispatchKeyEvent", Object.assign({ type: "keyDown" }, base));
@@ -107,11 +107,11 @@ async function main() {
 
   console.log("=== FLINT Studio UI 行为探针（v3）===");
 
-  // 任何改动之前先记下「初始干净状态」
+                      
   const initDot = await evalJs(`document.querySelector("#dirtyDot").className`);
   const initTitle = await evalJs(`document.title`);
 
-  // ---------- ① 高亮 ----------
+                               
   await setSrc(`int main() {
   double d = 3.14;
   double e = 1.5e-2;
@@ -129,7 +129,7 @@ async function main() {
   check("浮点字面量 3.14 是一个整体 token", hlInfo.num.includes("3.14"), JSON.stringify(hlInfo.num));
   check("科学计数 1.5e-2 是一个整体 token", hlInfo.num.includes("1.5e-2"), JSON.stringify(hlInfo.num));
 
-  // ---------- ② Tab 多行缩进 / 退格（不许吃内容）----------
+                                                
   await setSrc("int a = 1;\nint b = 2;\n");
   await evalJs(`(() => { const c = document.querySelector("#code"); c.focus(); c.selectionStart = 0; c.selectionEnd = c.value.length; return 1; })()`);
   await key("Tab", "Tab", 9, 0);
@@ -139,17 +139,17 @@ async function main() {
   const outdented = await evalJs(`document.querySelector("#code").value`);
   check("Shift+Tab 退掉缩进", outdented === "int a = 1;\nint b = 2;\n", JSON.stringify(outdented));
 
-  // ---------- ③ 撤销栈：Ctrl+Z 必须能退回 ----------
+                                             
   await setSrc("int a = 1;\n");
   await evalJs(`(() => { const c = document.querySelector("#code"); c.focus(); c.selectionStart = 0; c.selectionEnd = 0; return 1; })()`);
-  await key("Tab", "Tab", 9, 0);                       // 走 execCommand 的一次缩进
+  await key("Tab", "Tab", 9, 0);                                             
   const afterIndent = await evalJs(`document.querySelector("#code").value`);
   await key("z", "KeyZ", 90, CTRL);
   const afterUndo = await evalJs(`document.querySelector("#code").value`);
   check("缩进生效", afterIndent === "  int a = 1;\n", JSON.stringify(afterIndent));
   check("Ctrl+Z 能撤销这次缩进（撤销栈没被抹掉）", afterUndo === "int a = 1;\n", JSON.stringify(afterUndo));
 
-  // ---------- ④ Ctrl+/ 行注释 ----------
+                                       
   await setSrc("int a = 1;\nint b = 2;\n");
   await evalJs(`(() => { const c = document.querySelector("#code"); c.focus(); c.selectionStart = 0; c.selectionEnd = c.value.length; return 1; })()`);
   await key("/", "Slash", 191, CTRL);
@@ -159,7 +159,7 @@ async function main() {
   check("Ctrl+/ 加上行注释", commented === "// int a = 1;\n// int b = 2;\n", JSON.stringify(commented));
   check("Ctrl+/ 再按一次取消注释", uncommented === "int a = 1;\nint b = 2;\n", JSON.stringify(uncommented));
 
-  // ---------- ⑤ 未保存标记 ----------
+                                  
   await evalJs(`(() => { const c = document.querySelector("#code"); c.value = "int x = 1;"; c.dispatchEvent(new Event("input")); return 1; })()`);
   const dirtyDot = await evalJs(`document.querySelector("#dirtyDot").className`);
   const dirtyTitle = await evalJs(`document.title`);
@@ -168,7 +168,7 @@ async function main() {
   check("改动后变脏（橙点）", dirtyDot === "dot", dirtyDot);
   check("标题带 ● 提示", dirtyTitle.indexOf("●") === 0, dirtyTitle);
 
-  // ---------- ⑥ Ctrl+F 查找 ----------
+                                      
   await setSrc("int main() {\n  int sum = 0;\n  sum = sum + 1;\n  return sum;\n}\n");
   await flush();
   await key("f", "KeyF", 70, CTRL);
@@ -186,7 +186,7 @@ async function main() {
   const barClosed = await evalJs(`document.querySelector("#findbar").classList.contains("hidden")`);
   check("Esc 关闭查找条", barClosed === true);
 
-  // ---------- ⑦ 侧栏文件树 + 过滤 ----------
+                                       
   const treeAll = await evalJs(`document.querySelectorAll("#fileTree .file-item").length`);
   await evalJs(`(() => { const i = document.querySelector("#fileFilter"); i.value = "num_lib"; i.dispatchEvent(new Event("input")); return 1; })()`);
   await sleep(120);
@@ -195,7 +195,7 @@ async function main() {
   check("过滤能收窄到 num_lib", treeFiltered.length >= 1 && treeFiltered.every((r) => r.indexOf("num_lib") >= 0), JSON.stringify(treeFiltered));
   await evalJs(`(() => { const i = document.querySelector("#fileFilter"); i.value = ""; i.dispatchEvent(new Event("input")); return 1; })()`);
 
-  // ---------- ⑧ 编译错误定位（行号栏标红）----------
+                                         
   await setSrc("int main() {\n  return (1 + 2;\n}\n");
   await evalJs(`(() => { document.querySelector("#compileBtn").click(); return 1; })()`);
   for (let i = 0; i < 60; i++) {
@@ -211,7 +211,7 @@ async function main() {
   check("语法错误 → 行号栏对应行标红", errInfo.has === true && errInfo.line === "2", JSON.stringify(errInfo));
   check("编译信息里给出「行 + 列」", /第\s*2\s*行/.test(errInfo.log), errInfo.log);
 
-  // ---------- ⑨ 退出码人话 + 反汇编 ----------
+                                        
   await setSrc("int main() { int *p = 0; *p = 1; return 0; }\n");
   await evalJs(`(() => { document.querySelector("#compileBtn").click(); return 1; })()`);
   for (let i = 0; i < 60; i++) {

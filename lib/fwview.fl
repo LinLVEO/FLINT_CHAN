@@ -1,0 +1,232 @@
+                                      
+                                                               
+                                                     
+                                                    
+  
+                                                                             
+  
+                          
+                                 
+  
+                                                        
+                                            
+                                                                   
+                                                                     
+                                                                 
+  
+                                                                  
+                                            
+
+char fwv_pool[4096];
+int fwv_pn = 1;                           
+int fwv_n = 0;                      
+int fwv_slots = 3;                
+int fwv_max_slot = 12;             
+int fwv_cap = 24;                 
+
+int fwv_slot[24];
+int fwv_keyo[24];
+int fwv_tito[24];
+int (*fwv_build[24])(int);                
+
+int fwv_cur[8];                         
+
+                                                       
+char fwv_wbuf[2048];
+char fwv_tmp[2048];
+api kernel32 int MultiByteToWideChar(int, int, int, int, int, int);
+api kernel32 int WideCharToMultiByte(int, int, int, int, int, int, int, int);
+
+int fwv_put(char *s) {
+  int off = 0;
+  int need = 0;
+  int got = 0;
+  int i = 0;
+  off = fwv_pn;
+  if (s[0] == 0) {
+    fwv_pool[fwv_pn] = 0;
+    fwv_pn = fwv_pn + 1;
+    return off;
+  }
+  need = MultiByteToWideChar(65001, 0, s, 0 - 1, 0, 0);
+  if (need <= 0) {
+    fwv_pool[fwv_pn] = 0;
+    fwv_pn = fwv_pn + 1;
+    return off;
+  }
+  if (need > 900) { need = 900; }
+  MultiByteToWideChar(65001, 0, s, 0 - 1, fwv_wbuf, need);
+  got = WideCharToMultiByte(0, 0, fwv_wbuf, 0 - 1, fwv_tmp, 2048, 0, 0);
+  if (got <= 0) {
+    fwv_pool[fwv_pn] = 0;
+    fwv_pn = fwv_pn + 1;
+    return off;
+  }
+  i = 0;
+  while (i < got) {
+    if (fwv_pn < 4090) {
+      fwv_pool[fwv_pn] = fwv_tmp[i];
+      fwv_pn = fwv_pn + 1;
+    }
+    i = i + 1;
+  }
+  fwv_pool[fwv_pn] = 0;
+  fwv_pn = fwv_pn + 1;
+  return off;
+}
+
+                                                      
+                                                  
+                                            
+int fwv_reset() {
+  int i = 0;
+  fwv_n = 0;
+  fwv_pn = 1;
+  fwv_pool[0] = 0;
+  i = 0;
+  while (i < 24) {
+    fwv_slot[i] = 0;
+    fwv_keyo[i] = 0;
+    fwv_tito[i] = 0;
+    i = i + 1;
+  }
+  i = 0;
+  while (i < 8) {
+    fwv_cur[i] = 0;
+    i = i + 1;
+  }
+  return 0;
+}
+
+int fwv_count_at(int slot) {
+  int i = 0;
+  int n = 0;
+  while (i < fwv_n) {
+    if (fwv_slot[i] == slot) { n = n + 1; }
+    i = i + 1;
+  }
+  return n;
+}
+
+                        
+int fwv_order_to_idx(int slot, int ord) {
+  int i = 0;
+  int n = 0;
+  while (i < fwv_n) {
+    if (fwv_slot[i] == slot) {
+      if (n == ord) { return i; }
+      n = n + 1;
+    }
+    i = i + 1;
+  }
+  return -1;
+}
+
+                                              
+int fwv_def(int slot, char *key, char *title, int (*build)(int)) {
+  int i = 0;
+  int n = 0;
+  if (slot < 0) { return -1; }
+  if (slot >= fwv_slots) { return -1; }
+  if (fwv_n >= fwv_cap) { return -1; }
+  n = fwv_count_at(slot);
+  if (n >= fwv_max_slot) { return -1; }
+  i = 0;
+  while (i < fwv_n) {
+    if (fwv_slot[i] == slot) {
+      if (fwc_same(&fwv_pool[fwv_keyo[i]], key) == 1) { return -1; }
+    }
+    i = i + 1;
+  }
+  fwv_slot[fwv_n] = slot;
+  fwv_keyo[fwv_n] = fwv_put(key);
+  fwv_tito[fwv_n] = fwv_put(title);
+  fwv_build[fwv_n] = build;
+  fwv_n = fwv_n + 1;
+  return n;
+}
+
+char *fwv_key_at(int slot, int ord) {
+  int i = 0;
+  i = fwv_order_to_idx(slot, ord);
+  if (i < 0) { return &fwv_pool[0]; }
+  return &fwv_pool[fwv_keyo[i]];
+}
+
+char *fwv_title_at(int slot, int ord) {
+  int i = 0;
+  i = fwv_order_to_idx(slot, ord);
+  if (i < 0) { return &fwv_pool[0]; }
+  return &fwv_pool[fwv_tito[i]];
+}
+
+                                                                           
+                                           
+int fwv_bar(int parent, int slot, int idbase, int hh) {
+  int i = 0;
+  int n = 0;
+  int h = 0;
+  n = fwv_count_at(slot);
+  i = 0;
+  while (i < n) {
+    h = fw_add(fw_rowitem(), parent);
+    fw_text_raw(h, fwv_title_at(slot, i));
+    fw_setid(h, idbase + i);
+    if (hh > 0) { fw_size(h, 0, hh); }
+    i = i + 1;
+  }
+  return n;
+}
+
+                                                      
+          
+int fwv_pages(int stack, int slot, int idbase) {
+  int i = 0;
+  int n = 0;
+  int k = 0;
+  int pg = 0;
+  n = fwv_count_at(slot);
+  i = 0;
+  while (i < n) {
+    k = fwv_order_to_idx(slot, i);
+    pg = fw_add(fw_view(), stack);
+    fw_setid(pg, idbase + i);
+    if (k >= 0) { fwv_build[k](pg); }
+    i = i + 1;
+  }
+  return n;
+}
+
+         
+int fwv_sel(int slot) {
+  if (slot < 0) { return 0; }
+  if (slot >= 8) { return 0; }
+  return fwv_cur[slot];
+}
+
+                           
+int fwv_pick(int slot, int ord, int stack) {
+  int n = 0;
+  n = fwv_count_at(slot);
+  if (n <= 0) { return 0; }
+  if (ord < 0) { ord = 0; }
+  if (ord >= n) { ord = n - 1; }
+  if (slot >= 0) {
+    if (slot < 8) { fwv_cur[slot] = ord; }
+  }
+  if (stack <= 0) { return 0; }
+  return fw_stack_index(stack, ord);
+}
+
+                       
+int fwv_find(int slot, char *key) {
+  int i = 0;
+  int n = 0;
+  n = fwv_count_at(slot);
+  i = 0;
+  while (i < n) {
+    if (fwc_same(fwv_key_at(slot, i), key) == 1) { return i; }
+    i = i + 1;
+  }
+  return -1;
+}

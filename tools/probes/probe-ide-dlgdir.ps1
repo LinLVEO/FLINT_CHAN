@@ -1,24 +1,24 @@
-# probe-ide-dlgdir.ps1 - FLINT Studio: do the Explorer dialogs remember WHERE they were?
-#
-# Sandbox: tmp\ide-dlgdir (the app's WORKING DIRECTORY).
-#
-# The three shell dialogs must each keep their OWN last location ("全部单独存放"):
-#   dopen=    "open file"      (Ctrl+O)
-#   dsave=    "save as"        (Ctrl+Shift+S)
-#   dfolder=  "open folder"    (Ctrl+Shift+O)
-#
-# What it measures (behavioural, not by reading the dialog's internals):
-#   A. SAVEAS/O  seed cfg with dopen=<dirA>; Ctrl+O must OPEN IN dirA -- proven by typing the
-#                BARE name "target.fl" (no path) and pressing Enter: only a dialog that started
-#                in dirA can resolve it. Then cfg.dopen must still be dirA.
-#   B. SAVEAS    seed dsave=<dirB>; Ctrl+Shift+S must open in dirB -- typing bare "saved.fl"
-#                + Enter must create <dirB>\saved.fl. cfg.dsave == dirB and cfg.dopen still dirA
-#                (the two locations are stored separately, one dialog does not clobber the other).
-#   C. FOLDER    seed dfolder=<dirC>; Ctrl+Shift+O opens the shell browser already SELECTED on
-#                dirC, so a plain Enter accepts it -> cfg.ws and cfg.dfolder == dirC.
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP (missing precondition / env contention).
-# ASCII only on purpose (BOM / codepage traps).
+                                                                                        
+ 
+                                                        
+ 
+                                                                            
+                                       
+                                             
+                                             
+ 
+                                                                        
+                                                                                             
+                                                                                               
+                                                                           
+                                                                                            
+                                                                                                
+                                                                                                  
+                                                                                              
+                                                                                     
+ 
+                                                                                   
+                                               
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 180,
@@ -60,7 +60,7 @@ function Read-Cfg([string]$Path) {
     return $h
 }
 
-# Find a top-level window of $TargetPid whose class name is $Cls.
+                                                                 
 function Find-Window([int]$TargetPid, [string]$Cls, [int]$TimeoutMs = 6000) {
     if (-not ('WinFind2' -as [type])) {
         Add-Type -TypeDefinition @'
@@ -161,7 +161,7 @@ public class WinFind2 {
     return [IntPtr]::Zero
 }
 
-# Wait until a predicate on the current cfg map holds (dialogs write cfg through save_cfg_now).
+                                                                                               
 function Wait-Cfg([string]$Path, [scriptblock]$Cond, [int]$TimeoutMs = 6000) {
     $t = [System.Diagnostics.Stopwatch]::StartNew()
     $m = Read-Cfg $Path
@@ -172,21 +172,21 @@ function Wait-Cfg([string]$Path, [scriptblock]$Cond, [int]$TimeoutMs = 6000) {
     return $m
 }
 
-# Drive a shell dialog WITHOUT focus games: set the file-name box directly (WM_SETTEXT) and
-# click the default button (id 1 = OK/Open/Save) with BM_CLICK.
-#   Why not SendKeys: the window is a layered WS_POPUP whose foreground state is unreliable
-#   during probes; the first attempt with SendKeys simply never reached the dialog
-#   (measured 2026-10-27: dialog stayed open, srclen unchanged).
+                                                                                           
+                                                               
+                                                                                           
+                                                                                  
+                                                                
 function Drive-Dialog([IntPtr]$Dlg, [string]$Text) {
-    # give the shell dialog time to finish initialising (it re-applies its default name right
-    # after creation; typing earlier gets overwritten -- measured 2026-10-27)
+                                                                                             
+                                                                             
     Start-Sleep -Milliseconds 700
     if ($Text.Length -gt 0) { [void][WinFind2]::SetName($Dlg, $Text) }
     Start-Sleep -Milliseconds 250
     [void][WinFind2]::Click1($Dlg)
 }
 
-# Close whatever dialog is still up (WM_CLOSE), so the next phase starts clean.
+                                                                               
 function Close-AnyDialog($App) {
     $d = Find-Window $App.Proc.Id '#32770' 500
     if ($d -ne [IntPtr]::Zero) { [void][Ide]::PostMessage($d, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero); Start-Sleep -Milliseconds 400 }
@@ -206,13 +206,13 @@ try {
     [System.IO.File]::WriteAllText($MainFl, $mainBody, (New-Object System.Text.ASCIIEncoding))
     [System.IO.File]::WriteAllText($Target, $targetBody, (New-Object System.Text.ASCIIEncoding))
     Remove-Item $State -ErrorAction SilentlyContinue
-    # dirB must be EMPTY: a stale "saved.fl"/"target.fl" would make the save dialog pop a
-    # nested "overwrite?" prompt (that nested modal is what hung the first probe run).
+                                                                                         
+                                                                                      
     Get-ChildItem $DirB -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
     if (Test-Path $Cfg) { Remove-Item $Cfg -ErrorAction SilentlyContinue }
 
-    # geometry away from the click-heavy default spot; the dialogs are children of the app.
-    # 2026-10-27 (user decision): all three dialogs SHARE one last-location key `dlgdir=`.
+                                                                                           
+                                                                                          
     [System.IO.File]::WriteAllText($Cfg, ("font=Consolas`nsize=14`nweight=400`ncjk=Noto Sans SC Medium`ncjksize=0`nwrap=1`nui=16`nws=`nwinx=300`nwiny=120`nwinw=900`nwinh=620`nwinmax=0`ntree=0`nfile=apps/studio_native/main.fl`ndlgdir=$DirA`n"), (New-Object System.Text.UTF8Encoding($false)))
 
     $app = Start-StudioIn $Root $Sand
@@ -223,8 +223,8 @@ try {
     $st0 = Wait-StudioStateWhere $Sand { param($s) $s.SrcLen -gt 0 } 6000
     Check 'START' ($null -ne $st0) ("startup file loaded (srclen=" + $(if ($st0) { $st0.SrcLen } else { 'NA' }) + ")")
 
-    # ===== A. OPEN: bare name resolves only if the dialog starts in dlgdir =====
-    [Ide]::Key(0x4F, $true, $false)          # Ctrl+O
+                                                                                 
+    [Ide]::Key(0x4F, $true, $false)                  
     $dlg = Find-Window $app.Proc.Id '#32770' 6000
     Check 'OPEN-DLG' ($dlg -ne [IntPtr]::Zero) 'open dialog appeared (#32770)'
     if ($dlg -ne [IntPtr]::Zero) {
@@ -235,7 +235,7 @@ try {
         $m1 = Wait-Cfg $Cfg { param($m) $m.ContainsKey('dlgdir') -and $m['dlgdir'].TrimEnd('\') -ieq $DirA.TrimEnd('\') } 5000
         Check 'OPEN-KEEP' ($m1.ContainsKey('dlgdir') -and $m1['dlgdir'].TrimEnd('\') -ieq $DirA.TrimEnd('\')) `
             ("cfg dlgdir=" + $m1['dlgdir'])
-        # nothing may be left open
+                                  
         Start-Sleep -Milliseconds 400
         Check 'OPEN-CLOSED' ((Find-Window $app.Proc.Id '#32770' 600) -eq [IntPtr]::Zero) 'dialog closed after OK'
     }
@@ -245,18 +245,18 @@ try {
         Check 'OPEN-CLOSED' $false 'no dialog -> cannot measure'
     }
 
-    # ===== B. SAVE-AS: bare name must land in dsave; dopen must survive =====
+                                                                              
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:keyboard focus was stolen before save-as' }
-    [Ide]::Key(0x53, $true, $true)           # Ctrl+Shift+S
+    [Ide]::Key(0x53, $true, $true)                         
     $dlg2 = Find-Window $app.Proc.Id '#32770' 6000
     Check 'SAVE-DLG' ($dlg2 -ne [IntPtr]::Zero) 'save dialog appeared (#32770)'
     if ($dlg2 -ne [IntPtr]::Zero) {
-        # Do NOT type a name here: the dialog's DEFAULT name is already a bare file name
-        # (base name of the current buffer), so clicking OK proves the starting folder just as
-        # well -- and typing into the SAVE dialog's owner-drawn name box is unreliable from a
-        # probe (WM_SETTEXT/WM_CHAR both measured flaky 2026-10-27).
-        # The shared dlgdir is now dirA (the OPEN dialog updated it), so the default name
-        # "target.fl" would hit an existing file and pop an overwrite prompt -> remove it first.
+                                                                                        
+                                                                                              
+                                                                                             
+                                                                    
+                                                                                         
+                                                                                                
         Remove-Item (Join-Path $DirA 'target.fl') -Force -ErrorAction SilentlyContinue
         Drive-Dialog $dlg2 ''
         $t = [System.Diagnostics.Stopwatch]::StartNew()
@@ -279,8 +279,8 @@ try {
         Check 'SAVE-FILE' $false 'no dialog -> cannot measure'
     }
 
-    # ===== C. FOLDER: picker starts SELECTED on the shared dlgdir -> plain Enter accepts it =====
-    #   Fresh instance: seed dlgdir=<dirC> (the same one key drives all three dialogs).
+                                                                                                  
+                                                                                       
     Stop-Studio $app $Root
     $cfgC = New-Object System.Collections.Generic.List[string]
     foreach ($ln in [System.IO.File]::ReadAllLines($Cfg, [System.Text.Encoding]::UTF8)) {
@@ -296,17 +296,17 @@ try {
     if ($null -eq $app.Proc -or $app.Hwnd -eq [IntPtr]::Zero) { throw 'PROBE_SKIP:window did not appear (folder phase)' }
     [void](Wait-Stable $app.Hwnd 900 40)
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:keyboard focus was stolen before folder picker' }
-    [Ide]::Key(0x4F, $true, $true)           # Ctrl+Shift+O
+    [Ide]::Key(0x4F, $true, $true)                         
     $dlg3 = Find-Window $app.Proc.Id '#32770' 6000
     Check 'FOLDER-DLG' ($dlg3 -ne [IntPtr]::Zero) 'folder picker appeared (#32770)'
     if ($dlg3 -ne [IntPtr]::Zero) {
-        Start-Sleep -Milliseconds 900              # let BFFM_INITIALIZED selection settle
+        Start-Sleep -Milliseconds 900                                                     
         Drive-Dialog $dlg3 ''
         $m3 = Wait-Cfg $Cfg { param($m) $m.ContainsKey('ws') -and $m['ws'].TrimEnd('\') -ieq $DirC.TrimEnd('\') } 8000
         Check 'FOLDER-DIR' ($m3.ContainsKey('ws') -and $m3['ws'].TrimEnd('\') -ieq $DirC.TrimEnd('\')) ("OK accepted the preselected folder -> cfg ws=" + $m3['ws'])
         Check 'FOLDER-KEEP' ($m3.ContainsKey('dlgdir') -and $m3['dlgdir'].TrimEnd('\') -ieq $DirC.TrimEnd('\')) ("cfg dlgdir=" + $m3['dlgdir'])
         Check 'FOLDER-SHARE' ($m3.ContainsKey('dlgdir') -and $m3['dlgdir'].TrimEnd('\') -ieq $DirC.TrimEnd('\')) 'folder pick updated the ONE shared dlgdir'
-        # leave no dialog behind
+                                
         $left = Find-Window $app.Proc.Id '#32770' 800
         if ($left -ne [IntPtr]::Zero) { [void][Ide]::PostMessage($left, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) }
     }

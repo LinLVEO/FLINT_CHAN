@@ -1,0 +1,89 @@
+                                        
+  
+                                                                              
+                                                                                  
+                                                
+                                                                                    
+                                                                      
+                                               
+  
+                                             
+                                              
+                                      
+  
+                                                                
+                                                                     
+                                           
+                                               
+
+                        
+struct LayRect layg_r;
+
+                                              
+int layg_place(struct GuiCtx *c) {
+  struct GuiRect g;
+  lay_last(&layg_r);
+  g.x = layg_r.x;
+  g.y = layg_r.y;
+  g.w = layg_r.w;
+  g.h = layg_r.h;
+  gui_next_rect(c, &g);
+  return 0;
+}
+
+                                                
+int layg_item(struct GuiCtx *c, int w, int h) {
+  lay_next(w, h);
+  return layg_place(c);
+}
+
+                              
+int layg_item_end(struct GuiCtx *c, int w, int h) {
+  lay_next_end(w, h);
+  return layg_place(c);
+}
+
+                                                                       
+int layg_fill(struct GuiCtx *c, int w, int h, int kind) {
+  lay_next(w, h);
+  lay_last(&layg_r);
+  layg_place(c);
+  gui_item_rect(c, layg_r.w, layg_r.h);
+  if (gui_clip_visible(c)) { gui_push(c, kind); }
+  return 0;
+}
+
+int layg_fill_end(struct GuiCtx *c, int w, int h, int kind) {
+  lay_next_end(w, h);
+  lay_last(&layg_r);
+  layg_place(c);
+  gui_item_rect(c, layg_r.w, layg_r.h);
+  if (gui_clip_visible(c)) { gui_push(c, kind); }
+  return 0;
+}
+
+                         
+int layg_button(struct GuiCtx *c, int w, int h, char *s) {
+  int r = 0;
+  lay_next(w, h);
+  layg_place(c);
+  r = gui_button(c, s);
+  return r;
+}
+
+             
+int layg_label(struct GuiCtx *c, int w, int h, char *s) {
+  lay_next(w, h);
+  layg_place(c);
+  gui_label(c, s);
+  return 0;
+}
+
+                                                           
+int layg_push(int dir, int gap) {
+  struct LayRect r;
+  lay_last(&r);
+  if (r.w <= 0) { return lay_open_fill(dir, gap); }
+  if (r.h <= 0) { return lay_open_fill(dir, gap); }
+  return lay_open(&r, dir, gap);
+}

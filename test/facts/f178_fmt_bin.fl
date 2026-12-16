@@ -1,0 +1,340 @@
+// f178 建 2026-12-14T08:58:43+08:00 完 2026-12-14T09:01:26+08:00
+// zone: sub
+// bit0 lib/fmt_lib.fl std::fmt_bin
+include "../../lib/io_lib.fl"
+include "../../lib/str_lib.fl"
+include "../../lib/sys_lib.fl"
+
+// 样本：本塔内置一段 ≤30 行的可编译样本，每次运行都重新写盘 + 用 hlc 重编 + 跑出 42，否则 TOWER-FAULT 退 255。
+
+char g178_src[64000];
+int g178_n = 0;
+int g178_bit = 0;
+char g178_path[128];
+char g178_name[64];
+char g178_smp[4096];
+
+int f178_len(char *s) {
+  int i = 0;
+  while (s[i] != 0) { i = i + 1; }
+  return i;
+}
+
+int f178_isid(int c) {
+  if (c >= 'a' && c <= 'z') { return 1; }
+  if (c >= 'A' && c <= 'Z') { return 1; }
+  if (c >= '0' && c <= '9') { return 1; }
+  if (c == '_') { return 1; }
+  return 0;
+}
+
+int f178_isdig(int c) {
+  if (c >= '0' && c <= '9') { return 1; }
+  return 0;
+}
+
+int f178_abs(char *rel) {
+  int p = 0;
+  int i = 0;
+  char *pre = "";
+  while (pre[p] != 0) { g178_smp[p] = pre[p]; p = p + 1; }
+  while (rel[i] != 0 && p < 4000) { g178_smp[p] = rel[i]; p = p + 1; i = i + 1; }
+  g178_smp[p] = 0;
+  return p;
+}
+
+int f178_have(char *rel) {
+  f178_abs(rel);
+  if (std::file_exists(g178_smp) == 1) { return 1; }
+  return std::file_exists(rel);
+}
+
+int f178_take(char *rel) {
+  int n = 0;
+  f178_abs(rel);
+  n = std::file_read(g178_smp, g178_src, 63000);
+  if (n < 0) { n = std::file_read(rel, g178_src, 63000); }
+  if (n < 0) { g178_n = 0; g178_src[0] = 0; return -1; }
+  g178_n = n;
+  g178_src[n] = 0;
+  return n;
+}
+
+int f178_line(int pos) {
+  int i = 0;
+  int l = 1;
+  while (i < pos) {
+    if (g178_src[i] == 10) { l = l + 1; }
+    i = i + 1;
+  }
+  return l;
+}
+
+int f178_hit(int p, char *s) {
+  int i = 0;
+  while (s[i] != 0) {
+    if (g178_src[p + i] != s[i]) { return 0; }
+    i = i + 1;
+  }
+  return 1;
+}
+
+int f178_bound(int p, int sl) {
+  int ok = 1;
+  if (p > 0) {
+    if (f178_isid(g178_src[p - 1]) == 1) { ok = 0; }
+  }
+  if (f178_isid(g178_src[p + sl]) == 1) { ok = 0; }
+  return ok;
+}
+
+int f178_tokcnt(char *s) {
+  int sl = f178_len(s);
+  int i = 0;
+  int c = 0;
+  if (sl == 0) { return 0; }
+  while (i + sl <= g178_n) {
+    if (f178_hit(i, s) == 1) {
+      if (f178_bound(i, sl) == 1) { c = c + 1; }
+    }
+    i = i + 1;
+  }
+  return c;
+}
+
+int f178_tokpos(char *s) {
+  int sl = f178_len(s);
+  int i = 0;
+  if (sl == 0) { return -1; }
+  while (i + sl <= g178_n) {
+    if (f178_hit(i, s) == 1) {
+      if (f178_bound(i, sl) == 1) { return i; }
+    }
+    i = i + 1;
+  }
+  return -1;
+}
+
+// 定义行判据：行首到名字非空、不含 '(' ';' '='、不含 return，且本行或下一行出现 '{'
+int f178_isdef(int p, int sl) {
+  int bol = p;
+  int k = 0;
+  int f = 0;
+  int q = 0;
+  int bad = 0;
+  int brace = 0;
+  while (bol > 0) {
+    if (g178_src[bol - 1] == 10) { break; }
+    bol = bol - 1;
+  }
+  f = bol;
+  while (f < p) {
+    if (g178_src[f] == 32 || g178_src[f] == 9) { f = f + 1; } else { break; }
+  }
+  if (f >= p) { return 0; }
+  k = bol;
+  while (k < p) {
+    if (g178_src[k] == 40) { bad = 1; }
+    if (g178_src[k] == 59) { bad = 1; }
+    if (g178_src[k] == 61) { bad = 1; }
+    k = k + 1;
+  }
+  if (bad == 1) { return 0; }
+  q = f;
+  while (q + 6 <= p) {
+    if (f178_hit(q, "return") == 1) { return 0; }
+    q = q + 1;
+  }
+  k = p + sl;
+  while (k < g178_n) {
+    if (g178_src[k] == 10) { break; }
+    if (g178_src[k] == 123) { brace = 1; }
+    k = k + 1;
+  }
+  if (brace == 0 && k < g178_n) {
+    k = k + 1;
+    while (k < g178_n) {
+      if (g178_src[k] == 32 || g178_src[k] == 9 || g178_src[k] == 13) { k = k + 1; } else { break; }
+    }
+    if (k < g178_n) {
+      if (g178_src[k] == 123) { brace = 1; }
+    }
+  }
+  return brace;
+}
+
+int f178_defcnt(char *s) {
+  int sl = f178_len(s);
+  int i = 0;
+  int c = 0;
+  if (sl == 0) { return 0; }
+  while (i + sl <= g178_n) {
+    if (f178_hit(i, s) == 1) {
+      if (f178_bound(i, sl) == 1) {
+        if (f178_isdef(i, sl) == 1) { c = c + 1; }
+      }
+    }
+    i = i + 1;
+  }
+  return c;
+}
+
+int f178_defpos(char *s) {
+  int sl = f178_len(s);
+  int i = 0;
+  if (sl == 0) { return -1; }
+  while (i + sl <= g178_n) {
+    if (f178_hit(i, s) == 1) {
+      if (f178_bound(i, sl) == 1) {
+        if (f178_isdef(i, sl) == 1) { return i; }
+      }
+    }
+    i = i + 1;
+  }
+  return -1;
+}
+
+int f178_self() {
+  if (f178_take("test/facts/f178_fmt_bin.fl") >= 0) { return 1; }
+  return 0;
+}
+
+int f178_parse() {
+  int i = 0;
+  int p = 0;
+  int v = 0;
+  int k = 0;
+  g178_name[0] = 0;
+  g178_path[0] = 0;
+  while (i + 7 <= g178_n) {
+    if (i == 0 || g178_src[i - 1] == 10) {
+      if (g178_src[i] == '/' && g178_src[i + 1] == '/' && g178_src[i + 2] == ' ' && g178_src[i + 3] == 'b' && g178_src[i + 4] == 'i' && g178_src[i + 5] == 't') {
+        p = i + 6;
+        if (f178_isdig(g178_src[p]) == 1) {
+          v = 0;
+          while (f178_isdig(g178_src[p]) == 1) { v = v * 10 + (g178_src[p] - 48); p = p + 1; }
+          while (g178_src[p] == ' ') { p = p + 1; }
+          k = 0;
+          while (g178_src[p] != ' ' && g178_src[p] != 10 && g178_src[p] != 0 && k < 120) {
+            g178_path[k] = g178_src[p];
+            k = k + 1;
+            p = p + 1;
+          }
+          g178_path[k] = 0;
+          g178_bit = v;
+          while (g178_src[p] == ' ') { p = p + 1; }
+          k = 0;
+          while (g178_src[p] != 10 && g178_src[p] != 13 && g178_src[p] != 0 && k < 60) {
+            g178_name[k] = g178_src[p];
+            k = k + 1;
+            p = p + 1;
+          }
+          g178_name[k] = 0;
+          return 1;
+        }
+      }
+    }
+    i = i + 1;
+  }
+  return 0;
+}
+
+int f178_check() {
+  int c = 0;
+  int pos = 0;
+  int ln = 0;
+  if (f178_have(g178_path) == 0) {
+    print(["BITFIELD-INVALID bit", g178_bit, " FILE-MISSING\n"]);
+    return 0;
+  }
+  if (f178_take(g178_path) < 0) {
+    print(["BITFIELD-INVALID bit", g178_bit, " FILE-MISSING\n"]);
+    return 0;
+  }
+  c = f178_defcnt(g178_name);
+  if (c != 1) {
+    print(["BITFIELD-INVALID bit", g178_bit, " DEF-COUNT=", c, "\n"]);
+    return 0;
+  }
+  pos = f178_defpos(g178_name);
+  ln = f178_line(pos);
+  print(["BIT", g178_bit, " ", g178_path, " ", g178_name, "\n"]);
+  return 1;
+}
+
+int f178_cat(char *dst, char *s) {
+  int p = 0;
+  int i = 0;
+  while (dst[p] != 0) { p = p + 1; }
+  while (s[i] != 0) { dst[p + i] = s[i]; i = i + 1; }
+  dst[p + i] = 0;
+  return p + i;
+}
+
+int f178_build() {
+  g178_smp[0] = 0;
+  f178_cat(g178_smp, "include \"fmt_lib.fl\"\n");
+  f178_cat(g178_smp, "int main() {\n");
+  f178_cat(g178_smp, "  char b[40];\n");
+  f178_cat(g178_smp, "  int p = 0;\n");
+  f178_cat(g178_smp, "  int i = 0;\n");
+  f178_cat(g178_smp, "  while (i < 40) { b[i] = 35; i = i + 1; }\n");
+  f178_cat(g178_smp, "  p = std::fmt_bin(b, 4, 5);\n");
+  f178_cat(g178_smp, "  if (p != 12) { return 1; }\n");
+  f178_cat(g178_smp, "  if (b[4] != '0') { return 2; }\n");
+  f178_cat(g178_smp, "  if (b[9] != '1') { return 3; }\n");
+  f178_cat(g178_smp, "  if (b[10] != '0') { return 4; }\n");
+  f178_cat(g178_smp, "  if (b[11] != '1') { return 5; }\n");
+  f178_cat(g178_smp, "  if (b[12] != 35) { return 6; }\n");
+  f178_cat(g178_smp, "  if (b[3] != 35) { return 7; }\n");
+  f178_cat(g178_smp, "  p = std::fmt_bin(b, 0, 255);\n");
+  f178_cat(g178_smp, "  if (p != 8) { return 8; }\n");
+  f178_cat(g178_smp, "  if (b[0] != '1') { return 9; }\n");
+  f178_cat(g178_smp, "  if (b[7] != '1') { return 10; }\n");
+  f178_cat(g178_smp, "  if (b[8] != '0') { return 11; }\n");
+  f178_cat(g178_smp, "  if (b[12] != 35) { return 12; }\n");
+  f178_cat(g178_smp, "  return 42;\n");
+  f178_cat(g178_smp, "}\n");
+  return f178_len(g178_smp);
+}
+
+int main() {
+  int m = 0;
+  int n = 0;
+  int rc = 0;
+
+  if (f178_self() < 0) {
+    print(["BITFIELD-INVALID bit0 SELF-MISSING\n"]);
+    return 255;
+  }
+  if (f178_parse() == 0) {
+    print(["BITFIELD-INVALID bit0 NO-ENTRIES\n"]);
+    return 255;
+  }
+  if (f178_check() == 0) { return 255; }
+
+  n = f178_build();
+  if (n <= 0) {
+    print(["TOWER-FAULT sample-empty\n"]);
+    return 255;
+  }
+  if (std::file_write("tmp/f178_sample.fl", g178_smp, n) != 1) {
+    print(["TOWER-FAULT sample-write-failed\n"]);
+    return 255;
+  }
+  rc = std::proc_run_wait("hlc.exe -o tmp/f178_sample.exe tmp/f178_sample.fl");
+  if (rc != 0) {
+    print(["TOWER-FAULT sample-compile rc=", rc, "\n"]);
+    return 255;
+  }
+  rc = std::proc_run_wait("tmp/f178_sample.exe");
+  if (rc != 42) {
+    print(["TOWER-FAULT sample-run rc=", rc, "\n"]);
+    return 255;
+  }
+
+  m = m | 1;
+  print(["MASK ", m, "\n"]);
+  if (m == 1) { return 42; }
+  return m;
+}

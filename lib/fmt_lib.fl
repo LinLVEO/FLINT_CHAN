@@ -1,17 +1,17 @@
-// fmt_lib.fl — FLINT 标准库（第二批）：拼缓冲（位置游标式）
-// 用法：include "../../lib/fmt_lib.fl"（路径相对本文件目录解析）
-// 约定：buf + 写入位置 pos；每个函数返回新位置；末尾用 fmt_end 补结尾 0
-// 自包含：不依赖 num_lib —— include 无守卫，库间依赖会让用户重复 include 时撞重复定义
-// 命名：2026-09-09 用户拍板（std::fmt_str / fmt_int / fmt_hex / fmt_char / fmt_end）
+                                         
+                                                 
+                                                
+                                                           
+                                                                            
 
-// 追加字符串，返回新位置
+              
 int std::fmt_str(char *buf, int pos, char *s) {
   int i = 0;
   while (s[i] != 0) { buf[pos + i] = s[i]; i = i + 1; }
   return pos + i;
 }
 
-// 追加十进制整数（含负号），返回新位置
+                     
 int std::fmt_int(char *buf, int pos, int n) {
   char tmp[12];
   int i = 0;
@@ -33,7 +33,7 @@ int std::fmt_int(char *buf, int pos, int n) {
   return j;
 }
 
-// 追加无符号 32 位十六进制（小写、无 0x 前缀），返回新位置
+                                   
 int std::fmt_hex(char *buf, int pos, int n) {
   char digits[16];
   digits[0] = '0'; digits[1] = '1'; digits[2] = '2'; digits[3] = '3';
@@ -58,13 +58,25 @@ int std::fmt_hex(char *buf, int pos, int n) {
   return j;
 }
 
-// 追加单字符，返回新位置
+                                                    
+int std::fmt_bin(char *buf, int pos, int n) {
+  int i = 8;
+  int j = pos;
+  while (i > 0) {
+    i = i - 1;
+    if (((n >> i) & 1) != 0) { buf[j] = '1'; } else { buf[j] = '0'; }
+    j = j + 1;
+  }
+  return j;
+}
+
+              
 int std::fmt_char(char *buf, int pos, int c) {
   buf[pos] = c;
   return pos + 1;
 }
 
-// 补结尾 0（buf 成为完整字符串），返回新位置
+                           
 int std::fmt_end(char *buf, int pos) {
   buf[pos] = 0;
   return pos;

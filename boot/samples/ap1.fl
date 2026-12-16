@@ -1,4 +1,4 @@
-// ap1.fl — B2g：api 声明 + 外部调用（GetStdHandle/WriteFile 写控制台，5 参走栈）
+                                                                
 api kernel32 ptr GetStdHandle(int);
 api kernel32 int WriteFile(int, int, int, int, int);
 int main() {

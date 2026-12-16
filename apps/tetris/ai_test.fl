@@ -1,0 +1,461 @@
+                                                                     
+                                                                            
+  
+                                                                        
+include "../../lib/io_lib.fl"
+include "../../lib/num_lib.fl"
+
+char g_log[8192];
+int g_len;
+
+int app(char *s) {
+  int i;
+  i = 0;
+  while (s[i] != 0) {
+    if (g_len < 8100) {
+      g_log[g_len] = s[i];
+      g_len = g_len + 1;
+    }
+    i = i + 1;
+  }
+  return 0;
+}
+
+int app_num(int v) {
+  char b[16];
+  std::itoa(v, b);
+  return app(b);
+}
+
+int bit_get(int m, int r, int c) {
+  return (m >> (15 - (r * 4 + c))) & 1;
+}
+
+int set_bit(int r, int c) {
+  return 1 << (15 - (r * 4 + c));
+}
+
+                                          
+int norm_mask(int m) {
+  int r;
+  int c;
+  int minr;
+  int minc;
+  int out;
+  minr = 4;
+  minc = 4;
+  r = 0;
+  while (r < 4) {
+    c = 0;
+    while (c < 4) {
+      if (bit_get(m, r, c) == 1) {
+        if (r < minr) { minr = r; }
+        if (c < minc) { minc = c; }
+      }
+      c = c + 1;
+    }
+    r = r + 1;
+  }
+  if (minr == 4) { return m; }
+  out = 0;
+  r = minr;
+  while (r < 4) {
+    c = minc;
+    while (c < 4) {
+      if (bit_get(m, r, c) == 1) { out = out | set_bit(r - minr, c - minc); }
+      c = c + 1;
+    }
+    r = r + 1;
+  }
+  return out;
+}
+
+int rotate_mask(int m) {
+  int r;
+  int c;
+  int out;
+  out = 0;
+  r = 0;
+  while (r < 4) {
+    c = 0;
+    while (c < 4) {
+      if (bit_get(m, r, c) == 1) { out = out | set_bit(3 - c, r); }
+      c = c + 1;
+    }
+    r = r + 1;
+  }
+  return norm_mask(out);
+}
+
+int collide(int *bd, int shape, int px, int py) {
+  int r;
+  int c;
+  int x;
+  int y;
+  r = 0;
+  while (r < 4) {
+    c = 0;
+    while (c < 4) {
+      if (bit_get(shape, r, c) == 1) {
+        x = px + c;
+        y = py + r;
+        if (x < 0) { return 1; }
+        if (x > 9) { return 1; }
+        if (y > 19) { return 1; }
+        if (y >= 0) {
+          if (bd[y * 10 + x] != 0) { return 1; }
+        }
+      }
+      c = c + 1;
+    }
+    r = r + 1;
+  }
+  return 0;
+}
+
+int lock_piece(int *bd, int shape, int px, int py, int color) {
+  int r;
+  int c;
+  int x;
+  int y;
+  r = 0;
+  while (r < 4) {
+    c = 0;
+    while (c < 4) {
+      if (bit_get(shape, r, c) == 1) {
+        x = px + c;
+        y = py + r;
+        if (x >= 0 && x < 10 && y >= 0 && y < 20) { bd[y * 10 + x] = color; }
+      }
+      c = c + 1;
+    }
+    r = r + 1;
+  }
+  return 0;
+}
+
+int clear_lines(int *bd) {
+  int r;
+  int c;
+  int full;
+  int n;
+  int i;
+  n = 0;
+  r = 19;
+  while (r >= 0) {
+    full = 1;
+    c = 0;
+    while (c < 10) {
+      if (bd[r * 10 + c] == 0) { full = 0; }
+      c = c + 1;
+    }
+    if (full == 1) {
+      i = r;
+      while (i > 0) {
+        c = 0;
+        while (c < 10) {
+          bd[i * 10 + c] = bd[(i - 1) * 10 + c];
+          c = c + 1;
+        }
+        i = i - 1;
+      }
+      c = 0;
+      while (c < 10) { bd[c] = 0; c = c + 1; }
+      n = n + 1;
+    } else {
+      r = r - 1;
+    }
+  }
+  return n;
+}
+
+int bt_holes(int *bd) {
+  int c;
+  int r;
+  int seen;
+  int n;
+  n = 0;
+  c = 0;
+  while (c < 10) {
+    seen = 0;
+    r = 0;
+    while (r < 20) {
+      if (bd[r * 10 + c] != 0) { seen = 1; }
+      else { if (seen == 1) { n = n + 1; } }
+      r = r + 1;
+    }
+    c = c + 1;
+  }
+  return n;
+}
+
+int bt_row_trans(int *bd) {
+  int r;
+  int c;
+  int prev;
+  int cur;
+  int n;
+  n = 0;
+  r = 0;
+  while (r < 20) {
+    prev = 1;
+    c = 0;
+    while (c < 10) {
+      cur = 0;
+      if (bd[r * 10 + c] != 0) { cur = 1; }
+      if (cur != prev) { n = n + 1; }
+      prev = cur;
+      c = c + 1;
+    }
+    if (prev != 1) { n = n + 1; }
+    r = r + 1;
+  }
+  return n;
+}
+
+int bt_col_trans(int *bd) {
+  int c;
+  int r;
+  int prev;
+  int cur;
+  int n;
+  n = 0;
+  c = 0;
+  while (c < 10) {
+    prev = 1;
+    r = 19;
+    while (r >= 0) {
+      cur = 0;
+      if (bd[r * 10 + c] != 0) { cur = 1; }
+      if (cur != prev) { n = n + 1; }
+      prev = cur;
+      r = r - 1;
+    }
+    if (prev != 0) { n = n + 1; }
+    c = c + 1;
+  }
+  return n;
+}
+
+int bt_wells(int *bd) {
+  int c;
+  int r;
+  int rr;
+  int depth;
+  int left;
+  int right;
+  int n;
+  n = 0;
+  c = 0;
+  while (c < 10) {
+    r = 0;
+    while (r < 20) {
+      left = 1;
+      right = 1;
+      if (c > 0) { if (bd[r * 10 + c - 1] == 0) { left = 0; } }
+      if (c < 9) { if (bd[r * 10 + c + 1] == 0) { right = 0; } }
+      if (left == 1 && right == 1 && bd[r * 10 + c] == 0) {
+        depth = 0;
+        rr = r;
+        while (rr < 20) {
+          if (bd[rr * 10 + c] == 0) { depth = depth + 1; }
+          rr = rr + 1;
+        }
+        n = n + depth;
+        r = 20;
+      }
+      r = r + 1;
+    }
+    c = c + 1;
+  }
+  return n;
+}
+
+int bt_height(int *bd) {
+  int c;
+  int r;
+  int h;
+  int top;
+  top = 0;
+  c = 0;
+  while (c < 10) {
+    h = 0;
+    r = 0;
+    while (r < 20) {
+      if (bd[r * 10 + c] != 0) { h = 20 - r; r = 20; }
+      r = r + 1;
+    }
+    if (h > top) { top = h; }
+    c = c + 1;
+  }
+  return top;
+}
+
+int bt_full_rows(int *bd) {
+  int r;
+  int c;
+  int ok;
+  int n;
+  n = 0;
+  r = 0;
+  while (r < 20) {
+    ok = 1;
+    c = 0;
+    while (c < 10) {
+      if (bd[r * 10 + c] == 0) { ok = 0; }
+      c = c + 1;
+    }
+    if (ok == 1) { n = n + 1; }
+    r = r + 1;
+  }
+  return n;
+}
+
+int eval_board(int *bd, int lines) {
+  int sc;
+  sc = 0;
+  sc = sc - 450 * bt_height(bd);
+  sc = sc + 342 * (lines * 4);
+  sc = sc - 322 * bt_row_trans(bd);
+  sc = sc - 935 * bt_col_trans(bd);
+  sc = sc - 790 * bt_holes(bd);
+  sc = sc - 339 * bt_wells(bd);
+  return sc;
+}
+
+int prand(int *s) {
+  *s = (*s * 2053 + 13849) % 32768;
+  if (*s < 0) { *s = 0 - *s; }
+  return *s;
+}
+
+int main() {
+  int board[200];
+  int shapes[7];
+  int tmp[200];
+  int i;
+  int t;
+  int cur;
+  int nxt;
+  int st;
+  int si;
+  int x;
+  int y;
+  int sc;
+  int best;
+  int bx;
+  int bs;
+  int seed;
+  int lines;
+  int total;
+  int n;
+
+  shapes[0] = 0x0F00;
+  shapes[1] = 0x6600;
+  shapes[2] = 0x4E00;
+  shapes[3] = 0x6C00;
+  shapes[4] = 0xC600;
+  shapes[5] = 0x8E00;
+  shapes[6] = 0x2E00;
+
+  i = 0;
+  while (i < 200) { board[i] = 0; i = i + 1; }
+
+  seed = 12345;
+  cur = prand(&seed) % 7;
+  nxt = prand(&seed) % 7;
+  total = 0;
+
+  t = 0;
+  while (t < 100) {
+                     
+    st = shapes[cur];
+    si = 0;
+    best = -1000000;
+    bx = 0;
+    bs = 0;
+    while (si < 4) {
+      x = 0;
+      while (x < 10) {
+        if (collide(&board[0], st, x, 0) == 0) {
+          y = 0;
+          while (collide(&board[0], st, x, y + 1) == 0) { y = y + 1; }
+          i = 0;
+          while (i < 200) { tmp[i] = board[i]; i = i + 1; }
+          lock_piece(&tmp[0], st, x, y, 1);
+          n = bt_full_rows(&tmp[0]);
+          sc = eval_board(&tmp[0], n);
+          if (t == 0) {
+            app("  x=");
+            app_num(x);
+            app(" si=");
+            app_num(si);
+            app(" y=");
+            app_num(y);
+            app(" sc=");
+            app_num(sc);
+            app(" h=");
+            app_num(bt_height(&tmp[0]));
+            app(" ct=");
+            app_num(bt_col_trans(&tmp[0]));
+            app("\n");
+          }
+          if (sc > best) { best = sc; bx = x; bs = si; }
+        }
+        x = x + 1;
+      }
+      st = rotate_mask(st);
+      si = si + 1;
+    }
+
+                        
+    st = shapes[cur];
+    si = 0;
+    while (si < bs) { st = rotate_mask(st); si = si + 1; }
+    if (collide(&board[0], st, bx, 0) != 0) {
+      app("STUCK at ");
+      app_num(t);
+      app(" bx=");
+      app_num(bx);
+      app(" bs=");
+      app_num(bs);
+      app("\nTOTAL lines=");
+      app_num(total);
+      app("\n");
+      std::file_write("E:\\FLINT-lab\\tmp\\ai_test_log.txt", &g_log[0], g_len);
+      return total & 255;
+    }
+    y = 0;
+    while (collide(&board[0], st, bx, y + 1) == 0) { y = y + 1; }
+    lock_piece(&board[0], st, bx, y, cur + 1);
+    n = clear_lines(&board[0]);
+    total = total + n;
+    if (t < 200) {
+      app_num(t);
+      app(" cur=");
+      app_num(cur);
+      app(" bx=");
+      app_num(bx);
+      app(" bs=");
+      app_num(bs);
+      app(" y=");
+      app_num(y);
+      app(" clr=");
+      app_num(n);
+      app(" h=");
+      app_num(bt_height(&board[0]));
+      app(" hh=");
+      app_num(bt_holes(&board[0]));
+      app("\n");
+    }
+    cur = nxt;
+    nxt = prand(&seed) % 7;
+    t = t + 1;
+  }
+  app("TOTAL lines=");
+  app_num(total);
+  app("\n");
+  std::file_write("E:\\FLINT-lab\\tmp\\ai_test_log.txt", &g_log[0], g_len);
+  lines = total;
+  return lines & 255;
+}

@@ -1,0 +1,47 @@
+// f148_api_ptr_arg.fl —— api 形参声明成 int 时，64 位指针实参**不会被截断**（2026-12-13）
+//
+// WHY（推翻一条旧结论）:
+//   PROGRESS「还挂着的」曾记着 `apps\pick\main.fl` 用 `api user32 int GetMessageA(int,...)` 装
+//   64 位指针是"隐患"。整个 lib\ui_lib.fl 也是同一套写法（RegisterClassA / GetCursorPos / TextOutA
+//   的指针参数全声明成 int），而 GUI 门 146/0 一直全绿 —— 两边对不上，必须实测断案。
+//
+//   手法：把缓冲分配到 0x70000000000（低 32 位恰好为 0），喂给声明成 int 的 api。
+//   **若 FLC 按声明宽度截断，传进去就是 NULL：调用失败、缓冲不变**；实测调用成功且真有写入
+//   ⇒ 传参按 8 字节槽走，声明宽度不参与传值。ptr 的意义是返回值和类型检查，不是防截断。
+//   结论：pick / ui_lib 不需要改声明，旧结论作废。
+//
+// ⚠️ 为什么不用 GetCursorPos 当被测函数（第一版就栽在这）:
+//   总门 regress 把子进程跑在**私有桌面**上，GetCursorPos 在那里必然返回 0 ——
+//   样本单跑 42、进门变 3。判据不许依赖窗口/桌面状态，所以换成纯计时的
+//   QueryPerformanceCounter（写 8 字节到指针，服务/私有桌面都能调）。
+//
+// 顺带钉住第二条：**api 声明不校验导出名** —— 写个 user32 里不存在的函数名，编译期一字不报，
+//   运行期一调就崩（2026-12-13 用假的 NoSuchFunctionXYZ 实测：连之前排队的 print 都没输出）。
+//
+// 判据：exit 42 = 三条都成立（高地址分配成功 + int 形参写入成功 + ptr 形参清零成功）。
+
+api kernel32 ptr VirtualAlloc(int_64, int, int, int);
+api kernel32 int QueryPerformanceCounter(int);   // int 形参（被怀疑会截断的那种写法），写 8 字节
+api user32 int SetRectEmpty(ptr);                // ptr 形参，真实存在的对照
+
+int main() {
+  int_64 hi = (int_64)7 << 36;
+  int *pa = VirtualAlloc(hi, 4096, 0x3000, 0x04);
+  if (pa == 0) { return 1; }
+  int *pr = VirtualAlloc(hi + 65536, 4096, 0x3000, 0x04);
+  if (pr == 0) { return 2; }
+
+  pa[0] = 12345; pa[1] = 54321;
+  pr[0] = 7; pr[1] = 8; pr[2] = 9; pr[3] = 10;
+
+  int okc = QueryPerformanceCounter(pa);
+  int okr = SetRectEmpty(pr);
+
+  if (okc == 0) { return 3; }        // int 形参：调用失败 = 地址被截断成 NULL
+  if (okr != 1) { return 4; }        // ptr 形参：对照
+  if (pa[0] == 12345) { return 5; }  // 缓冲没被写 = 实际写到了别处
+  if (pa[1] == 54321) { return 6; }
+  if (pr[0] != 0) { return 7; }      // ptr 对照组要把四个字段清成 0
+  if (pr[3] != 0) { return 8; }
+  return 42;
+}

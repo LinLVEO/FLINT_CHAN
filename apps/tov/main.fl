@@ -1,0 +1,391 @@
+                                                                           
+  
+                       
+                                                                                
+                                                              
+                                                                              
+                                                                              
+                                                                               
+                                                             
+                                                                             
+                                                                                
+                                                                       
+  
+                                                                                
+                                               
+                                                                   
+                                                     
+                                                      
+                                                                
+                                            
+                                             
+                                                     
+                                               
+  
+                                                     
+include "../../lib/ui_lib.fl"
+include "../../lib/gfx.fl"
+include "../../lib/hud.fl"
+
+api gdi32 int BitBlt(int, int, int, int, int, int, int, int, int);
+api gdi32 int StretchBlt(int, int, int, int, int, int, int, int, int, int, int);
+api gdi32 int SetStretchBltMode(int, int);
+api kernel32 int Sleep(int);
+api kernel32 int GetTickCount();
+api winmm int timeBeginPeriod(int);
+api user32 int AdjustWindowRect(int, int, int);
+api user32 int PostQuitMessage(int);
+api user32 int GetAsyncKeyState(int);
+api user32 int SetWindowLongA(int, int, int);
+api user32 int SetLayeredWindowAttributes(int, int, int, int);
+api user32 int SetWindowPos(int, int, int, int, int, int, int);
+api user32 int GetClientRect(int, int);
+api user32 int GetSystemMetrics(int);
+api user32 int IsIconic(int);
+api user32 int SetProcessDPIAware();
+api user32 int SetWindowTextA(int, int);
+api user32 ptr LoadIconA(int, int);
+api user32 ptr GetForegroundWindow();
+api user32 int ScreenToClient(int, int);
+
+                                                                     
+struct Pnt { int x; int y; }
+struct MMInfo { struct Pnt reserved; struct Pnt maxsize; struct Pnt maxpos;
+                struct Pnt mintrack; struct Pnt maxtrack; }
+
+int MIN_TRACK_W = 512;
+int MIN_TRACK_H = 320;
+
+                                                                              
+include "path.fl"
+include "savegame.fl"
+include "config.fl"
+include "app.fl"
+include "input.fl"
+include "ui.fl"
+include "../../lib/slash3d.fl"
+include "stats.fl"
+include "cn.fl"
+include "vfx.fl"
+include "hero.fl"
+include "dummy.fl"
+include "dojo.fl"
+include "scene_title.fl"
+include "scene_play.fl"
+include "scene_settings.fl"
+
+                                                                              
+int g_cw = 0;
+int g_ch = 0;
+int g_min = 0;
+int g_focus = 1;
+int g_fps = 0;
+
+int tov_proc(int *hwnd, int msg, int *wp, int *lp) {
+  struct RECT rc;
+  if (msg == 0x000F) {                                               
+    ValidateRect(hwnd, 0);
+    return 0;
+  }
+  if (msg == 0x0014) { return 1; }                                      
+  if (msg == 0x0005) {                              
+    rc.l = 0; rc.t = 0; rc.r = 0; rc.b = 0;
+    GetClientRect(hwnd, &rc);
+    g_cw = rc.r - rc.l;
+    g_ch = rc.b - rc.t;
+    if (IsIconic(hwnd) != 0) { g_min = 1; } else { g_min = 0; }
+    return 0;
+  }
+  if (msg == 0x0020) {                                            
+    SetCursor(LoadCursorA(0, 32512));
+    return 1;
+  }
+  if (msg == 0x0024) {                                                         
+    struct MMInfo *mm = lp;
+    if (mm != 0) {
+      if (mm->mintrack.x < MIN_TRACK_W) { mm->mintrack.x = MIN_TRACK_W; }
+      if (mm->mintrack.y < MIN_TRACK_H) { mm->mintrack.y = MIN_TRACK_H; }
+    }
+    return 0;
+  }
+  if (msg == 0x0010) { PostQuitMessage(0); return 0; }              
+  if (msg == 0x0002) { PostQuitMessage(0); return 0; }                
+  return DefWindowProcA(hwnd, msg, wp, lp);
+}
+
+int tov_level_decide(int mode, int alpha) {
+  if (mode == 1) { return 1; }
+  if (mode == 2) {
+    if (alpha < 255) { return 1; }
+    return 0;
+  }
+  return 0;
+}
+
+int tov_level_apply(int *h, int want, int alpha) {
+  int a = 0;
+  if (h == 0) { return 0; }
+  a = alpha;
+  if (a < 0) { a = 0; }
+  if (a > 255) { a = 255; }
+  if (want == 1) {
+    SetWindowLongA(h, -20, 0x00080000);
+    SetLayeredWindowAttributes(h, 0, a, 2);
+  } else {
+    SetLayeredWindowAttributes(h, 0, 255, 2);
+    SetWindowLongA(h, -20, 0);
+  }
+  SetWindowPos(h, 0, 0, 0, 0, 0, 0x0002 | 0x0001 | 0x0004 | 0x0020);
+  return 1;
+}
+
+int main() {
+  struct WNDCLASS wc;
+  struct Surf low;
+  struct Surf out;
+  struct GfxBuf lb;
+  struct GfxBuf bgb;
+  struct MSG msg;
+  struct RECT rc;
+  struct RECT br;
+  struct PT pt;
+  int *h = 0;
+  int *dc = 0;
+  int *fg = 0;
+  int run = 1;
+  int sw = 480;
+  int sh = 270;
+  int scale = 1;
+  int ox = 0;
+  int oy = 0;
+  int cw = 0;
+  int chh = 0;
+  int cw0 = 960;
+  int ch0 = 540;
+  int scr_w = 1920;
+  int scr_h = 1080;
+  int lvl = 0;
+  int lm = 2;
+  int alpha = 255;
+  int ap_lvl = 9;
+  int ap_alpha = 0;
+  int fps_t = 60;
+  int frames = 0;
+  int t0 = 0;
+  int t1 = 0;
+  int tick = 0;
+  int p_f1 = 0;
+  int p_f2 = 0;
+  int last_scene = -1;
+  int need_clear = 1;
+  int ft0 = 0;
+  int used = 0;
+  int wait = 0;
+  int i = 0;
+
+  timeBeginPeriod(1);
+  SetProcessDPIAware();
+
+                                                                               
+  path_boot();
+  cfg_load("settings.cfg");
+  cw0 = g_cfg[4];
+  ch0 = g_cfg[5];
+
+  wc.style = 0;
+  wc.fn = &tov_proc;
+  wc.cb1 = 0;
+  wc.cb2 = 0;
+  wc.inst = GetModuleHandleA(0);
+  wc.icon = LoadIconA(0, 32512);
+  wc.cur = LoadCursorA(0, 32512);
+  wc.brush = 0;
+  wc.menu = 0;
+  wc.cls = "TOV_MAIN";
+  if (RegisterClassA(&wc) == 0) { return 1; }
+
+  rc.l = 0; rc.t = 0; rc.r = cw0; rc.b = ch0;
+  AdjustWindowRect(&rc, 0x00CF0000, 0);
+  h = CreateWindowExA(0, "TOV_MAIN", "TOWER OF VANITY", 0x00CF0000,
+                      100, 80, rc.r - rc.l, rc.b - rc.t, 0, 0, 0, 0);
+  if (h == 0) { return 2; }
+
+  scr_w = GetSystemMetrics(0);
+  scr_h = GetSystemMetrics(1);
+  if (scr_w < cw0) { scr_w = cw0; }
+  if (scr_h < ch0) { scr_h = ch0; }
+
+  low.h = h;
+  low.dc = 0; low.dib = 0; low.bits = 0;
+  low.bw = sw; low.bh = sh; low.cw = sw; low.ch = sh;
+  low.r = 0; low.fill_a = 255; low.ring_a = 255; low.const_a = 255;
+  low.br_fill = 0; low.br_ring = 0;
+  low.ft0 = 0; low.ft1 = 0; low.ft2 = 0;
+  if (surf_init(&low) == 0) { return 3; }
+  if (gfx_attach(&lb, &low, sw, sh) == 0) { return 4; }
+
+                                                                              
+                                                                      
+  out.h = h;
+  out.dc = 0; out.dib = 0; out.bits = 0;
+  out.bw = scr_w; out.bh = scr_h; out.cw = cw0; out.ch = ch0;
+  out.r = 0; out.fill_a = 255; out.ring_a = 255; out.const_a = 255;
+  out.br_fill = 0; out.br_ring = 0;
+  out.ft0 = 0; out.ft1 = 0; out.ft2 = 0;
+  if (surf_init(&out) == 0) { return 5; }
+
+  hud_init();
+  cn_init();
+
+                                                           
+  g_bg.h = h;
+  g_bg.dc = 0; g_bg.dib = 0; g_bg.bits = 0;
+  g_bg.bw = sw; g_bg.bh = sh; g_bg.cw = sw; g_bg.ch = sh;
+  g_bg.r = 0; g_bg.fill_a = 255; g_bg.ring_a = 255; g_bg.const_a = 255;
+  g_bg.br_fill = 0; g_bg.br_ring = 0;
+  g_bg.ft0 = 0; g_bg.ft1 = 0; g_bg.ft2 = 0;
+  if (surf_init(&g_bg) == 0) { return 6; }
+  if (gfx_attach(&bgb, &g_bg, sw, sh) == 0) { return 7; }
+  dojo_paint_backdrop(&bgb);
+  g_bg_ready = 1;
+
+  title_reset();
+  settings_reset();
+  dojo_reset();
+  ShowWindow(h, 1);
+
+  rc.l = 0; rc.t = 0; rc.r = 0; rc.b = 0;
+  GetClientRect(h, &rc);
+  g_cw = rc.r - rc.l;
+  g_ch = rc.b - rc.t;
+
+  t0 = GetTickCount();
+
+  while (run == 1) {
+    while (PeekMessageA(&msg, 0, 0, 0, 1) != 0) {
+      if (msg.message == 0x0012) { run = 0; }
+      DispatchMessageA(&msg);
+    }
+    if (run == 0) { break; }
+
+    tick = tick + 1;
+
+    fg = GetForegroundWindow();
+    if (fg == h) { g_focus = 1; } else { g_focus = 0; }
+
+                                                                  
+    lm = g_cfg[2];
+    alpha = g_cfg[3];
+    fps_t = g_cfg[1];
+
+    if ((GetAsyncKeyState(0x70) & 0x8000) != 0) {                                 
+      if (p_f1 == 0) {
+        g_cfg[2] = g_cfg[2] + 1;
+        if (g_cfg[2] > 2) { g_cfg[2] = 0; }
+      }
+      p_f1 = 1;
+    } else { p_f1 = 0; }
+    if ((GetAsyncKeyState(0x71) & 0x8000) != 0) {                            
+      if (p_f2 == 0) {
+        if (g_cfg[3] >= 255) { g_cfg[3] = 224; }
+        else if (g_cfg[3] >= 224) { g_cfg[3] = 160; }
+        else if (g_cfg[3] >= 160) { g_cfg[3] = 96; }
+        else { g_cfg[3] = 255; }
+      }
+      p_f2 = 1;
+    } else { p_f2 = 0; }
+
+    lvl = tov_level_decide(lm, alpha);
+    if (lvl != ap_lvl) {
+      tov_level_apply(h, lvl, alpha);
+      ap_lvl = lvl;
+      ap_alpha = alpha;
+    } else {
+      if (lvl == 1) {
+        if (alpha != ap_alpha) {
+          SetLayeredWindowAttributes(h, 0, alpha, 2);
+          ap_alpha = alpha;
+        }
+      }
+    }
+
+               
+    cw = g_cw;
+    chh = g_ch;
+    if (cw < 1) { cw = 1; }
+    if (chh < 1) { chh = 1; }
+    if (cw > out.bw) { cw = out.bw; }
+    if (chh > out.bh) { chh = out.bh; }
+    scale = cw / sw;
+    i = chh / sh;
+    if (i < scale) { scale = i; }
+    if (scale < 1) { scale = 1; }
+    ox = (cw - sw * scale) / 2;
+    oy = (chh - sh * scale) / 2;
+    if (ox < 0) { ox = 0; }
+    if (oy < 0) { oy = 0; }
+
+            
+    pt.x = 0; pt.y = 0;
+    GetCursorPos(&pt);
+    ScreenToClient(h, &pt);
+    input_frame(pt.x, pt.y, ox, oy, scale, sw, sh);
+
+                   
+    if (g_scene == SC_TITLE) { title_update(); }
+    if (g_scene == SC_PLAY) { play_update(); }
+    if (g_scene == SC_SETTINGS) { settings_update(); }
+
+                           
+    if (g_req == 1) {
+      app_apply();
+      if (g_scene == SC_TITLE) { title_reset(); }
+      if (g_scene == SC_SETTINGS) { settings_reset(); }
+      if (g_scene == SC_PLAY) { dojo_reset(); }
+    }
+    if (g_quit == 1) { run = 0; }
+
+                                                             
+    if (g_scene != last_scene) {
+      if (g_scene == SC_TITLE) { SetWindowTextA(h, "TOWER OF VANITY - TITLE"); }
+      if (g_scene == SC_PLAY) { SetWindowTextA(h, "TOWER OF VANITY - PLAY"); }
+      if (g_scene == SC_SETTINGS) { SetWindowTextA(h, "TOWER OF VANITY - SETTINGS"); }
+      last_scene = g_scene;
+    }
+
+    frames = frames + 1;
+    t1 = GetTickCount();
+    if (t1 - t0 >= 1000) { g_fps = frames; frames = 0; t0 = t1; }
+
+                     
+    if (g_min == 0) {
+      ft0 = GetTickCount();
+      if (g_scene == SC_TITLE) { title_draw(&lb); }
+      if (g_scene == SC_PLAY) { play_draw(&lb, &low, tick); }
+      if (g_scene == SC_SETTINGS) { settings_draw(&lb); }
+
+      if (cw != out.cw) { need_clear = 1; }
+      if (chh != out.ch) { need_clear = 1; }
+      if (need_clear == 1) {
+        out.cw = cw;
+        out.ch = chh;
+        br.l = 0; br.t = 0; br.r = cw; br.b = chh;
+        FillRect(out.dc, &br, GetStockObject(4));
+        need_clear = 0;
+      }
+      SetStretchBltMode(out.dc, 3);
+      StretchBlt(out.dc, ox, oy, sw * scale, sh * scale, low.dc, 0, 0, sw, sh, 0x00CC0020);
+
+      dc = GetDC(h);
+      if (dc != 0) {
+        BitBlt(dc, 0, 0, cw, chh, out.dc, 0, 0, 0x00CC0020);
+        ReleaseDC(h, dc);
+      }
+    }
+
+    used = GetTickCount() - ft0;
+    wait = 1000 / fps_t - used;
+    if (wait > 0) { Sleep(wait); }
+  }
+  return 0;
+}

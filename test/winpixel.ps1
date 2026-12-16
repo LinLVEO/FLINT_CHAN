@@ -1,20 +1,20 @@
-﻿# winpixel.ps1 -- capture a window's CLIENT AREA pixels into a diffable text snapshot.
-#
-# Why this exists (FLGUI M3 dogfood, 2026-09-22): the existing M3 criterion (rows-dump.txt) is text the
-# program writes itself and never goes through the renderer, so "is it still the same on screen after
-# swapping the draw layer?" had NO criterion.  This tool produces one.
-#
-# Two capture paths, and the choice matters:
-#   -PrintWindow (default): asks the window to render itself (WM_PRINT).  Deterministic for
-#     layered/ULW (UpdateLayeredWindow) windows and independent of what other windows sit on top.
-#     Measured 2026-09-22: screen-grab mode (CopyFromScreen) differs by 5~15% between two runs of the
-#     SAME product because the desktop shows through the composited layered window; PrintWindow mode
-#     is the one to use as a baseline.
-#   -ScreenGrab: CopyFromScreen of the window rect (kept for "what the user actually sees" checks).
-#
-# Usage:
-#   powershell -File winpixel.ps1 -Exe <path> [-Arg <args>] [-WaitSec 6] [-Out <file>] [-ScreenGrab]
-# Snapshot format: first line "W=<w> H=<h>", then one line per pixel "y x R G B".
+﻿                                                                                      
+ 
+                                                                                                       
+                                                                                                     
+                                                                      
+ 
+                                            
+                                                                                           
+                                                                                                 
+                                                                                                     
+                                                                                                    
+                                      
+                                                                                                   
+ 
+        
+                                                                                                    
+                                                                                 
 param(
   [Parameter(Mandatory=$true)][string]$Exe,
   [string]$Arg = "",
@@ -56,7 +56,7 @@ for ($i = 0; $i -lt 500 -and $h -ne [IntPtr]::Zero; $i++) {
     [void][W32c]::GetClientRect($h, [ref]$cr)
     if (($cr.r - $cr.l) -gt 8 -and ($cr.b - $cr.t) -gt 8) { $found = $h; break }
   }
-  $h = [W32c]::GetWindow($h, 2)   # GW_HWNDNEXT
+  $h = [W32c]::GetWindow($h, 2)                
 }
 if ($found -eq [IntPtr]::Zero) {
   Write-Output "no visible window for pid $($p.Id)"
@@ -78,7 +78,7 @@ if ($ScreenGrab) {
   $g.CopyFromScreen($wr.l, $wr.t, 0, 0, (New-Object System.Drawing.Size($w, $ht)))
 } else {
   $hdc = $g.GetHdc()
-  # PW_CLIENTONLY (1) | PW_RENDERFULLCONTENT (2) -- the latter is what makes composited content paint
+                                                                                                     
   [void][W32c]::PrintWindow($found, $hdc, 3)
   $g.ReleaseHdc($hdc)
 }

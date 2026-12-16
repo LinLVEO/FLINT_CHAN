@@ -1,0 +1,145 @@
+                                             
+  
+                       
+                                                       
+                                       
+                                         
+                                          
+  
+                           
+                                       
+                                                
+                                           
+  
+              
+                                               
+                                                           
+                                       
+                                                    
+                                         
+include "persp.fl"
+
+                               
+int vfx_fill(int *fb, int n, int col) {
+  int i = 0;
+  while (i < n) {
+    fb[i] = col;
+    i = i + 1;
+  }
+  return i;
+}
+
+                     
+int vfx_line(int *fb, int fw, int fh, double x0, double y0,
+             double x1, double y1, int col) {
+  double dx = x1 - x0;
+  double dy = y1 - y0;
+  double len = fm_sqrt((dx * dx) + (dy * dy));
+  int n = (int)len;
+  if (n < 1) { n = 1; }
+  int i = 0;
+  while (i <= n) {
+    double t = (double)i / (double)n;
+    int px = (int)(x0 + (dx * t));
+    int py = (int)(y0 + (dy * t));
+    if (px >= 0 && px < fw && py >= 0 && py < fh) { fb[py * fw + px] = col; }
+    i = i + 1;
+  }
+  return n;
+}
+
+                                         
+  
+                               
+                          
+                                                   
+                                   
+  
+                                              
+                                           
+int vfx_crescent(int *fb, int fw, int fh, int ss, struct P3Cam *cam,
+                 double cx, double cy, double cz,
+                 double radius, double a0, double a1, int steps,
+                 double thick, int core, int tail, int plane, double wob) {
+  int i = 0;
+  while (i <= steps) {
+    double t = (double)i / (double)steps;
+    double a = a0 + ((a1 - a0) * t);
+
+                                
+    double wr = 1.0 + (wob * ((fm_sin((a * 0.35) + 1.7) * 0.6)
+                            + (fm_sin((a * 0.75) + 4.1) * 0.4)));
+    double R = radius * wr;
+
+    double s = fm_sin(P3_PI * t);
+    double w = thick * s * fm_sqrt(s);
+    w = w * (1.0 + (wob * 1.5 * fm_sin((t * 23.0) + 0.9)));
+    if (w < 0.0) { w = 0.0; }
+
+    double ri = R - (w * 0.5);
+    double ro = R + (w * 0.5);
+    double rad = a * P3_PI / 180.0;
+    double ca = fm_cos(rad);
+    double sa = fm_sin(rad);
+
+    double ix = cx;
+    double iy = cy;
+    double iz = cz;
+    double ox = cx;
+    double oy = cy;
+    double oz = cz;
+    if (plane == 0) {
+      ix = cx + (ri * ca); iy = cy + (ri * sa);
+      ox = cx + (ro * ca); oy = cy + (ro * sa);
+    } else {
+      ix = cx + (ri * ca); iz = cz + (ri * sa);
+      ox = cx + (ro * ca); oz = cz + (ro * sa);
+    }
+
+    double sx0 = 0.0; double sy0 = 0.0; double d0 = 0.0;
+    double sx1 = 0.0; double sy1 = 0.0; double d1 = 0.0;
+    if (p3_project_f(cam, ix, iy, iz, &sx0, &sy0, &d0) == 0) { i = i + 1; continue; }
+    if (p3_project_f(cam, ox, oy, oz, &sx1, &sy1, &d1) == 0) { i = i + 1; continue; }
+
+    int c = p3_mix(core, tail, (int)((1.0 - s) * 210.0));
+    vfx_line(fb, fw, fh, sx0 * (double)ss, sy0 * (double)ss,
+             sx1 * (double)ss, sy1 * (double)ss, c);
+    i = i + 1;
+  }
+  return steps;
+}
+
+                                                     
+int vfx_down(int *src, int sw, int ss, char *dst, int dw, int dh) {
+  int y = 0;
+  int n = ss * ss;
+  while (y < dh) {
+    int x = 0;
+    while (x < dw) {
+      int r = 0;
+      int g = 0;
+      int b = 0;
+      int j = 0;
+      while (j < ss) {
+        int row = ((y * ss) + j) * sw;
+        int i = 0;
+        while (i < ss) {
+          int p = src[row + (x * ss) + i];
+          r = r + ((p >> 16) & 255);
+          g = g + ((p >> 8) & 255);
+          b = b + (p & 255);
+          i = i + 1;
+        }
+        j = j + 1;
+      }
+      int o = ((y * dw) + x) * 4;
+      dst[o] = (char)(r / n);
+      dst[o + 1] = (char)(g / n);
+      dst[o + 2] = (char)(b / n);
+      dst[o + 3] = (char)255;
+      x = x + 1;
+    }
+    y = y + 1;
+  }
+  return 1;
+}

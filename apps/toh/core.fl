@@ -1,0 +1,262 @@
+                                                            
+  
+                                          
+                                                                            
+                                                              
+                                         
+  
+                                               
+                                                                  
+
+include "../../lib/d3d9.fl"
+
+                                        
+int SCR_W = 320;                       
+int SCR_H = 180;
+int WIN_W = 960;                    
+int WIN_H = 540;
+int TILE = 16;
+
+                                                                       
+int PAL[10];
+int pal_init() {
+    PAL[0] = 0x00000000;
+    PAL[1] = 0x000E0C16;        
+    PAL[2] = 0x00241A33;        
+    PAL[3] = 0x00F0E2C8;        
+    PAL[4] = 0x00B02B2B;        
+    PAL[5] = 0x00E8A33C;       
+    PAL[6] = 0x002E5D7A;        
+    PAL[7] = 0x007FE0E8;        
+    PAL[8] = 0x003F7A4A;        
+    PAL[9] = 0x00FFFFFF;       
+    return 0;
+}
+
+                        
+int C_SKY0 = 0x00120C26;
+int C_SKY1 = 0x00241A44;
+int C_MOON = 0x00F4E6C0;
+int C_HILL = 0x00181426;
+int C_BAMBOO = 0x000F1418;
+int C_HP_BG = 0x00301A28;
+int C_HP = 0x00D8304A;
+int C_HP2 = 0x007FE0E8;
+int C_UI = 0x00F0E2C8;
+int C_SHADOW = 0x00100A18;
+
+                                        
+                                                         
+struct FB { char *bits; int w; int h; int stride; }
+struct FB g_fb;
+
+int fb_begin() {
+    char *px = d3d_lock();
+    if (px == 0) { return 0; }
+    g_fb.bits = px;
+    g_fb.w = d3d_texw();
+    g_fb.h = d3d_texh();
+    g_fb.stride = d3d_pitch() / 4;                 
+    return 1;
+}
+int g_skip_present = 0;
+int fb_end() {
+    d3d_unlock();
+    if (g_skip_present == 0) { d3d_present(); }
+    return 0;
+}
+
+                               
+int fb_clear(int color) {
+    char *px = g_fb.bits;
+    int bl = color & 255;
+    int gr = (color >> 8) & 255;
+    int rd = (color >> 16) & 255;
+    int y = 0;
+    while (y < g_fb.h) {
+        int i = y * g_fb.stride * 4;
+        int x = 0;
+        while (x < g_fb.w) {
+            px[i] = bl; px[i + 1] = gr; px[i + 2] = rd; px[i + 3] = 255;
+            i = i + 4;
+            x = x + 1;
+        }
+        y = y + 1;
+    }
+    return 0;
+}
+
+              
+int fb_px(int x, int y, int color) {
+    if (x < 0) { return 0; }
+    if (y < 0) { return 0; }
+    if (x >= g_fb.w) { return 0; }
+    if (y >= g_fb.h) { return 0; }
+    char *px = g_fb.bits;
+    int i = (y * g_fb.stride + x) * 4;
+    px[i] = color & 255;
+    px[i + 1] = (color >> 8) & 255;
+    px[i + 2] = (color >> 16) & 255;
+    px[i + 3] = 255;
+    return 1;
+}
+
+                            
+int fb_rect(int x0, int y0, int x1, int y1, int color) {
+    if (x0 < 0) { x0 = 0; }
+    if (y0 < 0) { y0 = 0; }
+    if (x1 > g_fb.w) { x1 = g_fb.w; }
+    if (y1 > g_fb.h) { y1 = g_fb.h; }
+    if (x0 >= x1) { return 0; }
+    if (y0 >= y1) { return 0; }
+    char *px = g_fb.bits;
+    int bl = color & 255;
+    int gr = (color >> 8) & 255;
+    int rd = (color >> 16) & 255;
+    int y = y0;
+    while (y < y1) {
+        int i = (y * g_fb.stride + x0) * 4;
+        int x = x0;
+        while (x < x1) {
+            px[i] = bl; px[i + 1] = gr; px[i + 2] = rd; px[i + 3] = 255;
+            i = i + 4;
+            x = x + 1;
+        }
+        y = y + 1;
+    }
+    return 1;
+}
+
+                   
+int fb_vgrad(int y0, int y1, int c0, int c1) {
+    if (y0 < 0) { y0 = 0; }
+    if (y1 > g_fb.h) { y1 = g_fb.h; }
+    if (y0 >= y1) { return 0; }
+    char *px = g_fb.bits;
+    int r0 = (c0 >> 16) & 255; int g0 = (c0 >> 8) & 255; int b0 = c0 & 255;
+    int r1 = (c1 >> 16) & 255; int g1 = (c1 >> 8) & 255; int b1 = c1 & 255;
+    int span = y1 - y0;
+    int y = y0;
+    while (y < y1) {
+        int t = y - y0;
+        int r = r0 + (r1 - r0) * t / span;
+        int g = g0 + (g1 - g0) * t / span;
+        int b = b0 + (b1 - b0) * t / span;
+        int i = y * g_fb.stride * 4;
+        int x = 0;
+        while (x < g_fb.w) {
+            px[i] = b; px[i + 1] = g; px[i + 2] = r; px[i + 3] = 255;
+            i = i + 4;
+            x = x + 1;
+        }
+        y = y + 1;
+    }
+    return 1;
+}
+
+                     
+int fb_disc(int cx, int cy, int r, int color) {
+    if (r <= 0) { return 0; }
+    int y = -r;
+    while (y <= r) {
+        int dy = y;
+        int dx = 0;
+        int inside = 0;
+                                                   
+        int hw = 0;
+        while (hw * hw + dy * dy <= r * r) { hw = hw + 1; }
+        hw = hw - 1;
+        if (hw >= 0) { fb_rect(cx - hw, cy + y, cx + hw + 1, cy + y + 1, color); }
+        y = y + 1;
+    }
+    return 1;
+}
+
+                
+int fb_line(int x0, int y0, int x1, int y1, int color) {
+    int dx = x1 - x0; if (dx < 0) { dx = -dx; }
+    int dy = y1 - y0; if (dy < 0) { dy = -dy; }
+    int sx = 1; if (x0 > x1) { sx = -1; }
+    int sy = 1; if (y0 > y1) { sy = -1; }
+    int err = dx - dy;
+    int guard = 0;
+    while (guard < 4096) {
+        fb_px(x0, y0, color);
+        if (x0 == x1) {
+            if (y0 == y1) { return 0; }
+        }
+        int e2 = err * 2;
+        if (e2 > -dy) { err = err - dy; x0 = x0 + sx; }
+        if (e2 < dx) { err = err + dx; y0 = y0 + sy; }
+        guard = guard + 1;
+    }
+    return 0;
+}
+
+                                       
+int imin(int a, int b) { if (a < b) { return a; } return b; }
+int imax(int a, int b) { if (a > b) { return a; } return b; }
+int iabs(int a) { if (a < 0) { return -a; } return a; }
+int isign(int a) { if (a > 0) { return 1; } if (a < 0) { return -1; } return 0; }
+int iclamp(int v, int lo, int hi) { if (v < lo) { return lo; } if (v > hi) { return hi; } return v; }
+
+                
+int aabb(int ax, int ay, int aw, int ah, int bx, int by, int bw, int bh) {
+    if (ax + aw <= bx) { return 0; }
+    if (bx + bw <= ax) { return 0; }
+    if (ay + ah <= by) { return 0; }
+    if (by + bh <= ay) { return 0; }
+    return 1;
+}
+
+                      
+int g_seed = 0x2F6E2B1;
+int rnd() {
+    g_seed = (g_seed * 1103515245 + 12345) & 0x7FFFFFFF;
+    return g_seed;
+}
+int rnd_n(int n) { if (n <= 0) { return 0; } return rnd() % n; }
+
+                                       
+int key_down(int vk) {
+    if ((GetAsyncKeyState(vk) & 0x8000) != 0) { return 1; }
+    return 0;
+}
+
+                                                
+api kernel32 int QueryPerformanceCounter(ptr);
+api kernel32 int QueryPerformanceFrequency(ptr);
+
+int_64 g_freq = 0;
+int_64 g_prev = 0;
+int g_acc_us = 0;                      
+int g_frame_ms = 0;                      
+
+int_64 qpc_now() {
+    int_64 t = 0;
+    QueryPerformanceCounter(&t);
+    return t;
+}
+
+int timer_init() {
+    int_64 f = 0;
+    QueryPerformanceFrequency(&f);
+    g_freq = f;
+    g_prev = qpc_now();
+    return 0;
+}
+
+             
+int timer_step() {
+    int_64 now = qpc_now();
+    int_64 d = now - g_prev;
+    g_prev = now;
+    if (g_freq <= 0) { return 16667; }
+    int us = (int)(d * 1000000 / g_freq);
+    if (us < 0) { us = 0; }
+    if (us > 200000) { us = 200000; }                 
+    g_frame_ms = us / 1000;
+    return us;
+}
+
+

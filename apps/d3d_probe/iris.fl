@@ -1,0 +1,383 @@
+                                           
+  
+                                                 
+                                                                        
+                                                                          
+                                                       
+  
+                                                                 
+
+include "../../lib/ui_lib.fl"
+include "../shoot/math3.fl"
+
+api d3d9 ptr Direct3DCreate9(int);
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+api kernel32 int RtlZeroMemory(int, int);
+api kernel32 int RtlMoveMemory(int, int, int);
+api user32 int PostQuitMessage(int);
+api user32 int TranslateMessage(int);
+api user32 int GetAsyncKeyState(int);
+api kernel32 ptr CreateFileA(ptr, int, int, ptr, int, int, ptr);
+api kernel32 int ReadFile(ptr, ptr, int, ptr, ptr);
+api kernel32 int CloseHandle(ptr);
+api kernel32 int GetModuleFileNameA(int, ptr, int);
+api kernel32 int Sleep(int);
+api user32 int SetWindowPos(int, int, int, int, int, int, int);
+api user32 int SetForegroundWindow(int);
+api user32 int SetFocus(int);
+api user32 int SetWindowTextA(int, ptr);
+api kernel32 int WriteFile(ptr, ptr, int, ptr, ptr);
+api user32 int GetSystemMetrics(int);
+api user32 int GetAsyncKeyState(int);
+
+struct WNDCLASS wc;
+int g_run = 1;
+int *g_lf;
+
+int logv(int v) {
+  if (g_lf == 0) { return 0; }
+  int w = 0;
+  WriteFile(g_lf, &v, 4, &w, 0);
+  return 0;
+}
+
+                                   
+double g_px = 0.0;
+double g_pz = 0.0;
+double g_yaw = 0.0;
+
+int proc(int *h, int msg, int *wp, int *lp) {
+  if (msg == 0x0002) { g_run = 0; PostQuitMessage(0); return 0; }
+                                                             
+                                               
+                                                     
+  return DefWindowProcA(h, msg, wp, lp);
+}
+
+                                                
+int asset_path(char *full, char *suf) {
+  char path[320];
+  GetModuleFileNameA(0, path, 320);
+  int n = 0;
+  while (path[n] != 0 && n < 300) { n = n + 1; }
+  while (n > 0 && path[n - 1] != 92) { n = n - 1; }
+  int i = 0;
+  while (i < n) { full[i] = path[i]; i = i + 1; }
+  int j = 0;
+  while (suf[j] != 0) { full[i + j] = suf[j]; j = j + 1; }
+  full[i + j] = 0;
+  return i + j;
+}
+
+                               
+int *read_all(char *name, int *outsz) {
+  char full[320];
+  asset_path(full, name);
+  int *fh = CreateFileA(full, 0x80000000, 1, 0, 3, 0x80, 0);
+  if (fh == 0) { print([-100]); return 0; }
+  int sz = 8000000;
+  int *buf = VirtualAlloc(0, sz, 0x3000, 0x04);
+  int got = 0;
+  int ok = ReadFile(fh, buf, sz, &got, 0);
+  CloseHandle(fh);
+  if (ok == 0) { print([-101]); return 0; }
+  *outsz = got;
+  return buf;
+}
+
+int d2f(double d) {
+  if (d == 0.0) { return 0; }
+  int sign = 0;
+  if (d < 0.0) { sign = 0x80000000; d = 0.0 - d; }
+  int e = 0;
+  while (d >= 2.0) { d = d * 0.5; e = e + 1; }
+  while (d < 1.0) { d = d * 2.0; e = e - 1; }
+  double frac = (d - 1.0) * 8388608.0;
+  int m = (int)frac;
+  if (m > 8388607) { m = 8388607; }
+  int ex = e + 127;
+  if (ex <= 0) { return sign; }
+  if (ex >= 255) { return sign + 0x7F800000; }
+  return sign + (ex << 23) + m;
+}
+
+
+                             
+int itoa2(int v, char *b) {
+  if (v <= 0) { b[0] = 48; b[1] = 0; return 1; }
+  int t = v;
+  int d = 0;
+  while (t > 0) { t = t / 10; d = d + 1; }
+  int i = d;
+  b[i] = 0;
+  t = v;
+  while (i > 0) { i = i - 1; b[i] = 48 + (t % 10); t = t / 10; }
+  return d;
+}
+
+int main() {
+  wc.style = 0x00000003;
+  wc.fn = &proc;
+  wc.cb1 = 0;
+  wc.cb2 = 0;
+  wc.inst = GetModuleHandleA(0);
+  wc.icon = 0;
+  wc.cur = LoadCursorA(0, 32512);
+  wc.brush = 0;
+  wc.menu = 0;
+  wc.cls = "FLC_IRIS";
+  if (RegisterClassA(&wc) == 0) { print([-1]); return 1; }
+
+  int W = 1280;
+  int H = 720;
+  int *h = CreateWindowExA(0, "FLC_IRIS", "IRIS - WASD move, A/D turn, Esc quit", 0x00CF0000,
+                           0, 0, W, H, 0, 0, 0, 0);
+  if (h == 0) { print([-2]); return 2; }
+  ShowWindow(h, 5);
+
+  int *d3d = Direct3DCreate9(32);
+  if (d3d == 0) { print([-4]); return 3; }
+  int_64 *pobj = d3d;
+  int_64 *vt = (int_64 *)pobj[0];
+
+  int *pp = VirtualAlloc(0, 128, 0x3000, 0x04);
+  RtlZeroMemory(pp, 128);
+  pp[0] = W; pp[1] = H; pp[2] = 22; pp[3] = 1;
+  pp[4] = 4; pp[5] = 0; pp[6] = 1; pp[7] = 0;                    
+  int_64 *pp64 = pp;
+  pp64[4] = h;
+  pp[10] = 1; pp[11] = 1; pp[12] = 75; pp[13] = 0; pp[14] = 0; pp[15] = 1;
+
+  int *pdev = VirtualAlloc(0, 64, 0x3000, 0x04);
+  int_64 *pdev64 = pdev;
+  pdev64[0] = 0;
+  int (*CreateDevice)(int *, int, int, int *, int, int *, int *);
+  CreateDevice = vt[16];
+  int hr = CreateDevice(d3d, 0, 1, h, 0x40, pp, pdev);
+  if (hr < 0) { print([-5]); print([hr]); return 4; }
+  int_64 *dev = (int_64 *)pdev64[0];
+  int_64 *dt = (int_64 *)dev[0];
+
+  int (*BeginScene)(int *);
+  int (*EndScene)(int *);
+  int (*Clear)(int *, int, int *, int, int, int, int);
+  int (*Present)(int *, int *, int *, int *, int *);
+  int (*SetRenderState)(int *, int, int);
+  int (*SetTransform)(int *, int, int *);
+  int (*SetTexture)(int *, int, int *);
+  int (*SetSamplerState)(int *, int, int, int);
+  int (*SetFVF)(int *, int);
+  int (*SetStreamSource)(int *, int, int *, int, int);
+  int (*SetIndices)(int *, int *);
+  int (*DrawIndexedPrimitive)(int *, int, int, int, int, int, int);
+  int (*DrawPrimitive)(int *, int, int, int);
+  int (*CreateVertexBuffer)(int *, int, int, int, int, int *, int *);
+  int (*CreateIndexBuffer)(int *, int, int, int, int, int *, int *);
+  int (*CreateTexture)(int *, int, int, int, int, int, int, int *, int *);
+  BeginScene = dt[41]; EndScene = dt[42]; Clear = dt[43]; Present = dt[17];
+  SetRenderState = dt[57]; SetTransform = dt[44]; SetTexture = dt[65];
+  SetSamplerState = dt[69]; SetFVF = dt[89];
+  SetStreamSource = dt[100]; SetIndices = dt[104]; DrawIndexedPrimitive = dt[82];
+  DrawPrimitive = dt[81];
+  CreateVertexBuffer = dt[26]; CreateIndexBuffer = dt[27]; CreateTexture = dt[23];
+
+             
+  int msz = 0;
+  int *mesh = read_all("../shoot/assets/iris_raw.bin", &msz);
+  if (mesh == 0) { return 5; }
+  int nv = mesh[0];
+  int ni = mesh[1];
+  int opq = mesh[2];
+  print([nv]); print([ni]);
+
+                                                     
+  int *pvb = VirtualAlloc(0, 64, 0x3000, 0x04);
+  int_64 *pvb64 = pvb;
+  pvb64[0] = 0;
+  int vbytes = nv * 32;
+  int hrv = CreateVertexBuffer(dev, vbytes, 0, 0x112, 1, pvb, 0);
+  if (hrv < 0) { print([-6]); print([hrv]); return 6; }
+  int_64 *vb = (int_64 *)pvb64[0];
+  int_64 *vbt = (int_64 *)vb[0];
+  int (*VBLock)(int *, int, int, int *, int);
+  int (*VBUnlock)(int *);
+  VBLock = vbt[11]; VBUnlock = vbt[12];
+  int *pdata = VirtualAlloc(0, 64, 0x3000, 0x04);
+  int_64 *pdata64 = pdata;
+  pdata64[0] = 0;
+  int hrl = VBLock(vb, 0, vbytes, pdata, 0);
+  if (hrl < 0) { print([-7]); print([hrl]); return 7; }
+                                                            
+                                          
+  char *src = (char *)mesh;
+  src = src + 12;
+  RtlMoveMemory((int *)pdata64[0], src, vbytes);
+  VBUnlock(vb);
+
+                    
+  int *pib = VirtualAlloc(0, 64, 0x3000, 0x04);
+  int_64 *pib64 = pib;
+  pib64[0] = 0;
+  int ibytes = ni * 2;
+  int hri = CreateIndexBuffer(dev, ibytes, 0, 101, 1, pib, 0);                          
+  if (hri < 0) { print([-8]); print([hri]); return 8; }
+  int_64 *ib = (int_64 *)pib64[0];
+  int_64 *ibt = (int_64 *)ib[0];
+  int (*IBLock)(int *, int, int, int *, int);
+  int (*IBUnlock)(int *);
+  IBLock = ibt[11]; IBUnlock = ibt[12];
+  int *pdata2 = VirtualAlloc(0, 64, 0x3000, 0x04);
+  int_64 *pdata264 = pdata2;
+  pdata264[0] = 0;
+  int hrl2 = IBLock(ib, 0, ibytes, pdata2, 0);
+  if (hrl2 < 0) { print([-9]); print([hrl2]); return 9; }
+  char *isrc = src + vbytes;
+  RtlMoveMemory((int *)pdata264[0], isrc, ibytes);
+  IBUnlock(ib);
+  print([-10]);
+
+                               
+  int tsz = 0;
+  int *tb = read_all("../shoot/assets/iris_tex.bin", &tsz);
+  if (tb == 0) { return 10; }
+  print([tsz]);
+  int *ptex = VirtualAlloc(0, 64, 0x3000, 0x04);
+  int_64 *ptex64 = ptex;
+  ptex64[0] = 0;
+  int hrt = CreateTexture(dev, 1024, 1024, 1, 0, 21, 1, ptex, 0);                          
+  if (hrt < 0) { print([-11]); print([hrt]); return 11; }
+  int_64 *tex = (int_64 *)ptex64[0];
+  int_64 *tt = (int_64 *)tex[0];
+  int (*LockRect)(int *, int, int *, int *, int);
+  int (*UnlockRect)(int *, int);
+  LockRect = tt[19]; UnlockRect = tt[20];
+  int *lr = VirtualAlloc(0, 64, 0x3000, 0x04);
+  RtlZeroMemory(lr, 64);
+  int hrr = LockRect(tex, 0, lr, 0, 0);
+  if (hrr < 0) { print([-12]); print([hrr]); return 12; }
+  int pitch = lr[0];
+  int_64 *lr64 = lr;
+  char *dst = (char *)lr64[1];
+  char *tbc = (char *)tb;
+  int row = 0;
+  while (row < 1024) {
+    RtlMoveMemory(dst + row * pitch, tbc + row * 4096, 4096);
+    row = row + 1;
+  }
+  UnlockRect(tex, 0);
+  SetTexture(dev, 0, tex);
+  SetSamplerState(dev, 0, 5, 2);
+  SetSamplerState(dev, 0, 6, 2);
+  SetSamplerState(dev, 0, 1, 1);
+  SetSamplerState(dev, 0, 2, 1);
+  print([-13]);
+
+  SetRenderState(dev, 137, 0);                     
+  SetRenderState(dev, 22, 1);                            
+  SetRenderState(dev, 7, 1);                 
+                                             
+                                        
+  SetRenderState(dev, 15, 1);                                      
+  SetRenderState(dev, 24, 0x08);                                    
+  SetRenderState(dev, 25, 5);                            
+  SetFVF(dev, 0x112);
+  SetStreamSource(dev, 0, vb, 0, 32);
+  SetIndices(dev, ib);
+
+                                          
+  int *mw = VirtualAlloc(0, 128, 0x3000, 0x04);
+  int *mv = VirtualAlloc(0, 128, 0x3000, 0x04);
+  int *mp = VirtualAlloc(0, 128, 0x3000, 0x04);
+  RtlZeroMemory(mw, 128);
+  RtlZeroMemory(mv, 128);
+  RtlZeroMemory(mp, 128);
+  double aspect = (double)W / (double)H;
+  double fn = 30.0;
+  double nn = 0.1;
+  double hh = 1.0 / 0.577350269;
+  mp[0] = d2f(hh / aspect);
+  mp[5] = d2f(hh);
+  mp[10] = d2f(fn / (fn - nn));
+  mp[11] = d2f(1.0);
+  mp[14] = d2f(0.0 - nn * fn / (fn - nn));
+  SetTransform(dev, 3, mp);
+                               
+  RtlZeroMemory(mv, 128);
+  mv[0] = d2f(1.0); mv[5] = d2f(1.0); mv[10] = d2f(1.0); mv[15] = d2f(1.0);
+  mv[13] = d2f(0.0 - 1.0); mv[14] = d2f(2.6);
+  SetTransform(dev, 2, mv);
+
+
+  print([-14]);
+  int frame = 0;
+  struct MSG msg;
+  int prims = ni / 3;
+  while (g_run == 1) {
+    while (PeekMessageA(&msg, 0, 0, 0, 1) != 0) {
+      TranslateMessage(&msg);
+      DispatchMessageA(&msg);
+    }
+    if ((GetAsyncKeyState(27) & 0x8000) != 0) { g_run = 0; }
+
+                                              
+                                                                        
+                                 
+              
+    double dt = 0.0166;
+    int fwd = 0;
+    if ((GetAsyncKeyState(0x57) & 0x8000) != 0) { fwd = 1; }        
+    if ((GetAsyncKeyState(0x53) & 0x8000) != 0) { fwd = -1; }       
+    if ((GetAsyncKeyState(0x41) & 0x8000) != 0) { g_yaw = g_yaw - 2.4 * dt; }      
+    if ((GetAsyncKeyState(0x44) & 0x8000) != 0) { g_yaw = g_yaw + 2.4 * dt; }      
+    if (g_yaw > 3.14159265) { g_yaw = g_yaw - 6.28318531; }
+    if (g_yaw < -3.14159265) { g_yaw = g_yaw + 6.28318531; }
+    if (fwd != 0) {
+      double sp = 3.4;
+                                   
+      g_px = g_px - m3_sin(g_yaw) * sp * dt * fwd;
+      g_pz = g_pz - m3_cos(g_yaw) * sp * dt * fwd;
+    }
+
+                                 
+    double c = m3_cos(g_yaw);
+    double s = m3_sin(g_yaw);
+    RtlZeroMemory(mw, 128);
+    mw[0] = d2f(0.09 * c);        mw[2] = d2f(0.09 * s);
+    mw[5] = d2f(0.09);
+    mw[8] = d2f(0.0 - 0.09 * s);  mw[10] = d2f(0.09 * c);
+
+    mw[15] = d2f(1.0);
+    SetTransform(dev, 256, mw);
+
+    BeginScene(dev);
+    Clear(dev, 0, 0, 3, 0xFF202830, 0x3F800000, 0);
+                                                             
+    SetRenderState(dev, 15, 1);
+    DrawIndexedPrimitive(dev, 4, 0, 0, nv, 0, prims);
+    char tb[64];
+    int tn = 0;
+    tb[tn] = 102; tn = tn + 1;       
+    tb[tn] = 61; tn = tn + 1;        
+    tn = tn + itoa2(frame, &tb[tn]);
+    tb[tn] = 32; tn = tn + 1;
+    tb[tn] = 121; tn = tn + 1;       
+    tb[tn] = 61; tn = tn + 1;        
+    tn = tn + itoa2((int)(g_yaw * 100.0) + 500, &tb[tn]);
+    tb[tn] = 32; tn = tn + 1;
+    tb[tn] = 120; tn = tn + 1;       
+    tb[tn] = 61; tn = tn + 1;        
+    tn = tn + itoa2((int)(g_px * 100.0) + 500, &tb[tn]);
+    tb[tn] = 32; tn = tn + 1;
+    tb[tn] = 122; tn = tn + 1;       
+    tb[tn] = 61; tn = tn + 1;        
+    tn = tn + itoa2((int)(g_pz * 100.0) + 500, &tb[tn]);
+    tb[tn] = 0;
+    SetWindowTextA(h, &tb[0]);
+    EndScene(dev);
+    Present(dev, 0, 0, 0, 0);
+
+    frame = frame + 1;
+  }
+  print([frame]);
+  return 0;
+}

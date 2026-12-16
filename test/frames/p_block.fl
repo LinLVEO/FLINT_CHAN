@@ -1,4 +1,4 @@
-// p_block.fl — frame probe: block-scoped locals (slot reuse)
+                                                             
 int main() {
   int a = 1;
   { int b = 2; a = a + b; }

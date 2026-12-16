@@ -1,5 +1,5 @@
-# icon-lab4.py - final pass on the winner direction (spark + flat-tip striker + X-flash),
-# then a hero banner pushed through the video-effects ffmpeg recipes (vignette + grain).
+                                                                                         
+                                                                                        
 import os, math, importlib.util
 from PIL import Image, ImageDraw, ImageFont
 
@@ -26,14 +26,14 @@ def flat_striker(d, tip, tail, w):
     body = [(x0 + px * hw, y0 + py * hw), (x1 + px * hw, y1 + py * hw),
             (x1 - px * hw, y1 - py * hw), (x0 - px * hw, y0 - py * hw)]
     lab.poly(d, body, STEEL_MID)
-    # top bevel (lit) / bottom bevel (shadow), both inset
+                                                         
     lab.poly(d, [(x0 + px * hw, y0 + py * hw), (x1 + px * hw, y1 + py * hw),
                  (x1 + px * (hw - 0.26 * w), y1 + py * (hw - 0.26 * w)),
                  (x0 + px * (hw - 0.26 * w), y0 + py * (hw - 0.26 * w))], STEEL)
     lab.poly(d, [(x0 - px * hw, y0 - py * hw), (x1 - px * hw, y1 - py * hw),
                  (x1 - px * (hw - 0.34 * w), y1 - py * (hw - 0.34 * w)),
                  (x0 - px * (hw - 0.34 * w), y0 - py * (hw - 0.34 * w))], STEEL_D)
-    # warm rim on the striking face
+                                   
     lab.poly(d, [(x1 + px * hw, y1 + py * hw), (x1 - px * hw, y1 - py * hw),
                  (x1 - px * (hw - 0.14 * w) - ux * 0.06 * w, y1 - py * (hw - 0.14 * w) - uy * 0.06 * w),
                  (x1 + px * (hw - 0.14 * w) - ux * 0.06 * w, y1 + py * (hw - 0.14 * w) - uy * 0.06 * w)],
@@ -102,11 +102,11 @@ def hero(mark, g):
     W, H = 1280, 420
     im = Image.new("RGBA", (W, H), (22, 23, 26, 255))
     d = ImageDraw.Draw(im)
-    # faint diagonal texture
+                            
     for i in range(-H, W, 26):
         d.line([(i, H), (i + H, 0)], fill=(255, 255, 255, 6), width=1)
     im.alpha_composite(lab.downsample(mark, 190), (60, 90))
-    # wordmark
+              
     try:
         f_big = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", 92)
         f_mid = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", 40)

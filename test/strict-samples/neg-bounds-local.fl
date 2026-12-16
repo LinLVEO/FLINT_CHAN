@@ -1,4 +1,4 @@
-// neg-bounds-local.fl -- -strict ④a: 常量下标越界（局部数组）
+                                                  
 int main() {
   int a[3];
   a[0] = 1;

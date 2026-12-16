@@ -1,4 +1,4 @@
-// t_bit.fl — B2h 位运算样本：期望 23
+                             
 int main() {
   int a = 1;
   int b = 3;

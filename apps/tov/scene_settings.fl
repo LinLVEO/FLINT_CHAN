@@ -1,0 +1,149 @@
+                                                                 
+  
+                                                
+                                                                            
+                                                 
+                                                                          
+                                                                               
+
+int s_sel = 0;
+int s_lmx = -1;
+int s_lmy = -1;
+int S_X = 48;
+int S_Y = 96;
+int S_W = 300;
+int S_H = 30;
+int S_GAP = 34;
+int S_ROWS = 5;                                
+
+int settings_reset() {
+  s_sel = 0;
+  s_lmx = -1;
+  s_lmy = -1;
+  return 0;
+}
+
+                                     
+int settings_step(int row, int dir) {
+  if (row == 0) {
+    g_cfg[0] = g_cfg[0] + dir * 10;
+    if (g_cfg[0] < 0) { g_cfg[0] = 100; }
+    if (g_cfg[0] > 100) { g_cfg[0] = 0; }
+  }
+  if (row == 1) {
+    if (g_cfg[1] == 60) { g_cfg[1] = 30; } else { g_cfg[1] = 60; }
+  }
+  if (row == 2) {
+    g_cfg[2] = g_cfg[2] + dir;
+    if (g_cfg[2] < 0) { g_cfg[2] = 2; }
+    if (g_cfg[2] > 2) { g_cfg[2] = 0; }
+  }
+  if (row == 3) {
+    if (dir > 0) {
+      if (g_cfg[3] >= 255) { g_cfg[3] = 96; }
+      else if (g_cfg[3] >= 224) { g_cfg[3] = 255; }
+      else if (g_cfg[3] >= 160) { g_cfg[3] = 224; }
+      else { g_cfg[3] = 160; }
+    } else {
+      if (g_cfg[3] <= 96) { g_cfg[3] = 255; }
+      else if (g_cfg[3] <= 160) { g_cfg[3] = 96; }
+      else if (g_cfg[3] <= 224) { g_cfg[3] = 160; }
+      else { g_cfg[3] = 224; }
+    }
+  }
+  return 0;
+}
+
+int settings_update() {
+  int i = 0;
+  int hit = 0;
+  int moved = 0;
+
+  if (g_k_up == 1) {
+    s_sel = s_sel - 1;
+    if (s_sel < 0) { s_sel = S_ROWS - 1; }
+  }
+  if (g_k_dn == 1) {
+    s_sel = s_sel + 1;
+    if (s_sel >= S_ROWS) { s_sel = 0; }
+  }
+
+  if (g_mx != s_lmx) { moved = 1; }
+  if (g_my != s_lmy) { moved = 1; }
+  if (moved == 1) {
+    i = 0;
+    while (i < S_ROWS) {
+      hit = ui_rect_hit(g_mx, g_my, S_X, S_Y + i * S_GAP, S_W, S_H);
+      if (hit == 1) { s_sel = i; }
+      i = i + 1;
+    }
+  }
+  s_lmx = g_mx;
+  s_lmy = g_my;
+
+                                                                             
+                                                                  
+  if (g_k_left == 1) { settings_step(s_sel, -1); cfg_save("settings.cfg"); }
+  if (g_k_right == 1) { settings_step(s_sel, 1); cfg_save("settings.cfg"); }
+
+  if (g_k_ok == 1) {
+    if (s_sel == 4) {
+      cfg_save("settings.cfg");
+      app_goto(SC_TITLE);
+      return 0;
+    }
+  }
+  if (g_k_esc == 1) {
+    cfg_save("settings.cfg");
+    app_goto(SC_TITLE);
+  }
+  return 0;
+}
+
+int settings_draw(struct GfxBuf *b) {
+  int i = 0;
+  int y = 0;
+  int st = 0;
+  int focus = 0;
+  int hit = 0;
+
+  gfx_clear(b, 0x00070A10);
+  gfx_box(b, 8, 8, 472, 262, 0x00202830);
+
+  hud_text(b, 40, 34, "SETTINGS", 0x00E8F0FF, 3);
+  hud_text(b, 42, 78, "LEFT/RIGHT CHANGE   UP/DOWN ROW   ESC SAVE+BACK", 0x005A6E92, 1);
+
+  i = 0;
+  while (i < S_ROWS) {
+    y = S_Y + i * S_GAP;
+    st = UI_IDLE;
+    focus = 0;
+    if (i == s_sel) { focus = 1; }
+    hit = ui_rect_hit(g_mx, g_my, S_X, y, S_W, S_H);
+    if (hit == 1) { st = UI_HOVER; }
+    if (i == s_sel) {
+      if (g_mdown == 1) { st = UI_DOWN; }
+    }
+    if (i == 0) { ui_menu_item(b, S_X, y, S_W, S_H, "VOLUME", st, focus); }
+    if (i == 1) { ui_menu_item(b, S_X, y, S_W, S_H, "MAX FPS", st, focus); }
+    if (i == 2) { ui_menu_item(b, S_X, y, S_W, S_H, "LEVEL", st, focus); }
+    if (i == 3) { ui_menu_item(b, S_X, y, S_W, S_H, "ALPHA", st, focus); }
+    if (i == 4) { ui_menu_item(b, S_X + 60, y, S_W - 120, S_H, "SAVE + BACK", st, focus); }
+    i = i + 1;
+  }
+
+                                          
+  hud_num(b, 366, S_Y + 8, g_cfg[0], 0x00F2C14E, 2);
+  if (g_cfg[1] == 30) {
+    hud_text(b, 366, S_Y + S_GAP + 8, "30", 0x00F2C14E, 2);
+  } else {
+    hud_text(b, 366, S_Y + S_GAP + 8, "60", 0x00F2C14E, 2);
+  }
+  if (g_cfg[2] == 0) { hud_text(b, 366, S_Y + S_GAP * 2 + 8, "PLAIN", 0x00F2C14E, 1); }
+  if (g_cfg[2] == 1) { hud_text(b, 366, S_Y + S_GAP * 2 + 8, "LAYER", 0x00F2C14E, 1); }
+  if (g_cfg[2] == 2) { hud_text(b, 366, S_Y + S_GAP * 2 + 8, "AUTO", 0x00F2C14E, 1); }
+  hud_num(b, 366, S_Y + S_GAP * 3 + 8, g_cfg[3], 0x00F2C14E, 2);
+
+  return 0;
+}
+

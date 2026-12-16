@@ -1,0 +1,351 @@
+                                                                
+  
+                                                            
+                                           
+                                                 
+                                  
+                                  
+                      
+  
+                                          
+                                                       
+
+include "../../lib/struct_pool.fl"
+
+                                     
+int F_KIND = 0;                            
+int F_X = 1;
+int F_Y = 2;
+int F_VX = 3;
+int F_VY = 4;
+int F_HP = 5;
+int F_HPM = 6;
+int F_T = 7;
+int F_ANIM = 8;
+int F_FLASH = 9;
+int F_HURT = 10;
+int F_KB = 11;
+int F_FACE = 12;
+int F_HOME_X = 13;
+int F_HOME_Y = 14;
+int F_STATE = 15;
+int F_HITID = 16;
+int F_NF = 17;
+
+int MOB_MAX = 16;
+struct SPool g_mobs;
+int g_mob_alive_count = 0;
+int g_boss_dead = 0;
+
+                                  
+int mob_alive_at(int i) { return sp_alive(&g_mobs, i); }
+int mob_kind_at(int i) { return sp_get(&g_mobs, i, F_KIND); }
+int mob_x_at(int i) { return sp_get(&g_mobs, i, F_X); }
+int mob_y_at(int i) { return sp_get(&g_mobs, i, F_Y); }
+int mob_hp_at(int i) { return sp_get(&g_mobs, i, F_HP); }
+
+int mob_w(int k) {
+    if (k == 1) { return 20; }
+    if (k == 2) { return 20; }
+    if (k == 3) { return 16; }
+    if (k == 4) { return 40; }
+    return 0;
+}
+int mob_h(int k) {
+    if (k == 1) { return 24; }
+    if (k == 2) { return 28; }
+    if (k == 3) { return 16; }
+    if (k == 4) { return 48; }
+    return 0;
+}
+int mob_hp_of(int k) {
+    if (k == 1) { return 20; }
+    if (k == 2) { return 34; }
+    if (k == 3) { return 14; }
+    if (k == 4) { return 260; }
+    return 1;
+}
+int mob_dmg(int k) {
+    if (k == 1) { return 6; }
+    if (k == 2) { return 8; }
+    if (k == 3) { return 5; }
+    if (k == 4) { return 16; }
+    return 0;
+}
+
+int mobs_init() {
+    int *blk = VirtualAlloc(0, (2 + (MOB_MAX * (F_NF + 1))) * 4, 0x3000, 0x04);
+    if (blk == 0) { return 0; }
+    sp_init(&g_mobs, blk, MOB_MAX, F_NF + 1);
+    g_mob_alive_count = 0;
+    g_boss_dead = 0;
+
+    int n = mob_count();
+    int i = 0;
+    while (i < n) {
+        if (i < MOB_MAX) {
+            int id = sp_new(&g_mobs);
+            if (id >= 0) {
+                int k = mob_kind(i);
+                int w = mob_w(k);
+                int h = mob_h(k);
+                sp_set(&g_mobs, id, F_KIND, k);
+                sp_set(&g_mobs, id, F_X, mob_sx(i) - w / 2);
+                sp_set(&g_mobs, id, F_Y, mob_sy(i) - h);
+                sp_set(&g_mobs, id, F_HP, mob_hp_of(k));
+                sp_set(&g_mobs, id, F_HPM, mob_hp_of(k));
+                sp_set(&g_mobs, id, F_T, i * 13);
+                sp_set(&g_mobs, id, F_FACE, -1);
+                sp_set(&g_mobs, id, F_HITID, -1);
+                sp_set(&g_mobs, id, F_HOME_X, mob_sx(i) - w / 2);
+                sp_set(&g_mobs, id, F_HOME_Y, mob_sy(i) - h);
+                g_mob_alive_count = g_mob_alive_count + 1;
+            }
+        }
+        i = i + 1;
+    }
+    return 1;
+}
+
+                    
+int tri_shift(int t, int amp) {
+    int p = t % (amp * 4);
+    if (p < amp) { return p - amp; }
+    if (p < amp * 3) { return amp - (p - amp); }
+    return -amp + (p - amp * 3);
+}
+
+int mob_ground_at(int x, int foot_y) {
+    if (solid_px(x, foot_y) == 1) { return 1; }
+    if (platform_px(x, foot_y) == 1) { return 1; }
+    return 0;
+}
+
+int mob_hurt(int i, int dmg, int from_x) {
+    if (sp_alive(&g_mobs, i) == 0) { return 0; }
+    int hp = sp_get(&g_mobs, i, F_HP) - dmg;
+    sp_set(&g_mobs, i, F_HP, hp);
+    sp_set(&g_mobs, i, F_FLASH, 5);
+    sp_set(&g_mobs, i, F_HURT, 7);
+    int dir = 1;
+    if (from_x > sp_get(&g_mobs, i, F_X)) { dir = -1; }
+    sp_set(&g_mobs, i, F_KB, dir * 3);
+    h_dmg_dealt = h_dmg_dealt + dmg;
+    if (hp <= 0) {
+        sp_set(&g_mobs, i, F_HP, 0);
+        int k = sp_get(&g_mobs, i, F_KIND);
+        int mx = sp_get(&g_mobs, i, F_X);
+        int my = sp_get(&g_mobs, i, F_Y);
+        sp_del(&g_mobs, i);
+        g_mob_alive_count = g_mob_alive_count - 1;
+        h_kills = h_kills + 1;
+        if (k == 4) { g_boss_dead = 1; }
+        wa_play(WA_SFX_DIE, 90);
+        fx_burst(mx + mob_w(k) / 2, my + mob_h(k) / 2, 10, 0x00D8304A);
+    } else {
+        wa_play(WA_SFX_HIT, 80);
+    }
+    return 1;
+}
+
+                       
+int mobs_check_hit() {
+    int bx = 0; int by = 0; int bw = 0; int bh = 0;
+    if (hero_atk_box(&bx, &by, &bw, &bh) == 0) { return 0; }
+    int hits = 0;
+    int i = sp_next(&g_mobs, 0);
+    while (i >= 0) {
+        if (sp_get(&g_mobs, i, F_HITID) != h_atk_id) {
+            int k = sp_get(&g_mobs, i, F_KIND);
+            int mx = sp_get(&g_mobs, i, F_X);
+            int my = sp_get(&g_mobs, i, F_Y);
+            if (aabb(bx, by, bw, bh, mx, my, mob_w(k), mob_h(k)) == 1) {
+                sp_set(&g_mobs, i, F_HITID, h_atk_id);
+                int dmg = ATK1_DMG;
+                if (h_st == ST_ATK2) { dmg = ATK2_DMG; }
+                mob_hurt(i, dmg, h_x);
+                hits = hits + 1;
+                h_combo = h_combo + 1;
+                h_combo_t = 90;
+            }
+        }
+        i = sp_next(&g_mobs, i + 1);
+    }
+    return hits;
+}
+
+int mobs_tick() {
+    int i = sp_next(&g_mobs, 0);
+    while (i >= 0) {
+                             
+        int kind = sp_get(&g_mobs, i, F_KIND);
+        int x = sp_get(&g_mobs, i, F_X);
+        int y = sp_get(&g_mobs, i, F_Y);
+        int vx = sp_get(&g_mobs, i, F_VX);
+        int vy = sp_get(&g_mobs, i, F_VY);
+        int hp = sp_get(&g_mobs, i, F_HP);
+        int hpm = sp_get(&g_mobs, i, F_HPM);
+        int t = sp_get(&g_mobs, i, F_T) + 1;
+        int anim = sp_get(&g_mobs, i, F_ANIM);
+        int flash = sp_get(&g_mobs, i, F_FLASH);
+        int hurt = sp_get(&g_mobs, i, F_HURT);
+        int kb = sp_get(&g_mobs, i, F_KB);
+        int face = sp_get(&g_mobs, i, F_FACE);
+        int hx = sp_get(&g_mobs, i, F_HOME_X);
+        int hy = sp_get(&g_mobs, i, F_HOME_Y);
+        int mst = sp_get(&g_mobs, i, F_STATE);
+
+        int mw = mob_w(kind);
+        int mh = mob_h(kind);
+        if (flash > 0) { flash = flash - 1; }
+
+        if (hurt > 0) {
+            hurt = hurt - 1;
+            x = x + kb;
+            kb = kb * 2 / 3;
+            anim = anim;
+        } else {
+            if (kind == 1) {
+                                
+                int dx = 0;
+                if (h_x > x + 6) { dx = 1; face = 1; }
+                if (h_x < x - 6) { dx = -1; face = -1; }
+                x = x + dx;
+                if (dx != 0) { x = x + dx; }
+                y = hy + tri_shift(t / 2, 12);
+                anim = (t / 9) % 4;
+            } else if (kind == 2) {
+                                         
+                int near = 0;
+                if (iabs(h_x - x) < 80) {
+                    if (iabs(h_y - y) < 40) { near = 1; }
+                }
+                int sp = 1;
+                if (near == 1) { sp = 2; }
+                int dir = face;
+                if (near == 1) {
+                    if (h_x > x) { dir = 1; } else { dir = -1; }
+                    face = dir;
+                }
+                int nx = x + dir * sp;
+                if (solid_px(nx + mw / 2, y + 10) == 1) {
+                    face = -dir;
+                } else if (mob_ground_at(nx + mw / 2, y + mh + 2) == 0) {
+                    if (near == 0) { face = -dir; } else { x = nx; }
+                } else {
+                    x = nx;
+                }
+                vy = vy + GRAV;
+                if (vy > MAX_FALL) { vy = MAX_FALL; }
+                y = y + vy;
+                if (mob_ground_at(x + mw / 2, y + mh) == 1) {
+                    y = y - vy;
+                    vy = 0;
+                }
+                anim = (t / 8) % 4;
+            } else if (kind == 3) {
+                                    
+                int near = iabs(h_x - x) < 90;
+                x = x + face;
+                if (x < hx - 48) { face = 1; }
+                if (x > hx + 48) { face = -1; }
+                if (near == 1) {
+                    if (h_y < y) { y = y - 1; } else { y = y + 1; }
+                } else {
+                    y = hy + tri_shift(t / 3, 14);
+                }
+                anim = (t / 5) % 4;
+            } else if (kind == 4) {
+                                        
+                if (mst == 0) {
+                    anim = (t / 20) % 2;
+                    if (iabs(h_x - x) < 140) {
+                        if (t > 50) { mst = 1; t = 0; }
+                    } else {
+                        if (t > 90) { mst = 1; t = 0; }
+                    }
+                } else if (mst == 1) {
+                    anim = 2;
+                    if (t > 34) { mst = 2; t = 0; }
+                } else if (mst == 2) {
+                    anim = 3;
+                    if (t == 8) {
+                        wa_play(WA_SFX_HEAVY, 100);
+                        if (iabs(h_x - x) < 100) {
+                            if (hero_bottom() > y + 24) {
+                                hero_damage(16, x);
+                                g_shake = 10;
+                            }
+                        }
+                        g_shake = 8;
+                    }
+                    if (t > 30) { mst = 3; t = 0; }
+                } else {
+                    anim = 4 + (t / 10) % 2;
+                    if (t > 60) { mst = 0; t = 0; }
+                }
+                if (h_x > x) { face = 1; } else { face = -1; }
+            }
+        }
+
+                       
+        sp_set(&g_mobs, i, F_X, x);
+        sp_set(&g_mobs, i, F_Y, y);
+        sp_set(&g_mobs, i, F_VX, vx);
+        sp_set(&g_mobs, i, F_VY, vy);
+        sp_set(&g_mobs, i, F_HP, hp);
+        sp_set(&g_mobs, i, F_T, t);
+        sp_set(&g_mobs, i, F_ANIM, anim);
+        sp_set(&g_mobs, i, F_FLASH, flash);
+        sp_set(&g_mobs, i, F_HURT, hurt);
+        sp_set(&g_mobs, i, F_KB, kb);
+        sp_set(&g_mobs, i, F_FACE, face);
+        sp_set(&g_mobs, i, F_STATE, mst);
+
+                         
+        if (aabb(hero_left(), hero_top(), HB_W, HB_H, x, y, mw, mh) == 1) {
+            int dmg = mob_dmg(kind);
+            if (kind == 4) { dmg = 8; }
+            if (hero_damage(dmg, x) == 1) { g_shake = 6; }
+        }
+
+        i = sp_next(&g_mobs, i + 1);
+                                                 
+        hpm = hpm;
+    }
+    return 0;
+}
+
+int mobs_draw(int camx, int camy) {
+    int i = sp_next(&g_mobs, 0);
+    while (i >= 0) {
+        int k = sp_get(&g_mobs, i, F_KIND);
+        int x = sp_get(&g_mobs, i, F_X);
+        int y = sp_get(&g_mobs, i, F_Y);
+        int anim = sp_get(&g_mobs, i, F_ANIM);
+        int flash = sp_get(&g_mobs, i, F_FLASH);
+        int face = sp_get(&g_mobs, i, F_FACE);
+        int sx = x - camx;
+        int sy = y - camy;
+        if (sx > -48) {
+            if (sx < SCR_W + 8) {
+                int tint = 0;
+                if (flash > 0) { tint = 200; }
+                int flip = 0;
+                if (face == 1) { flip = 1; }
+                if (k == 1) {
+                    art_blit(sx, sy, g_art_wisp, 20, 24, anim, flip, tint);
+                } else if (k == 2) {
+                    art_blit(sx, sy, g_art_zombie, 20, 28, anim, flip, tint);
+                } else if (k == 3) {
+                    art_blit(sx, sy, g_art_bat, 16, 16, anim, flip, tint);
+                } else if (k == 4) {
+                    art_blit(sx, sy, g_art_boss, 40, 48, anim, flip, tint);
+                }
+            }
+        }
+        i = sp_next(&g_mobs, i + 1);
+    }
+    return 0;
+}
+

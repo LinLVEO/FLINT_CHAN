@@ -1,5 +1,5 @@
-// test_catch.fl — catch 游戏 ROM 的无头判据：按住右键 4000 步 ⇒ 挡板必须停在右边界 56
-//   跑法：cd apps\chip8 && ..\..\hlc.exe test_catch.fl（CWD 决定 roms\catch.ch8 的相对路径）
+                                                                
+                                                                                 
 include "chip8_core.fl"
 include "../../lib/io_lib.fl"
 
@@ -15,11 +15,11 @@ int main() {
   n = std::file_read("roms\\catch.ch8", mem + 0x200, 3584);
   if (n <= 0) { return 1; }
 
-  c.key = 6;                       // 一直按住「右」
+  c.key = 6;                                 
   while (i < 4000) {
     c8_exec(&c, mem, fb);
     dtacc = dtacc + 1;
-    if (dtacc >= 40) {             // 模拟 60Hz：每 40 条指令 DT 减 1
+    if (dtacc >= 40) {                                       
       dtacc = 0;
       if (c.dt > 0) { c.dt = c.dt - 1; }
     }

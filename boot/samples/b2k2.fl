@@ -1,12 +1,12 @@
-// b2k2：++/-- 前后缀值语义（B2k）——int / char / 指针（字节步进）/ 数组元素 / 字段 / *q
-//   注：FLINT 不能声明 struct 指针局部变量 → 指针字段访问走 struct* 形参函数
+                                                                
+                                                      
 struct S { int a; char c; }
 int bump2(struct S *pv) {
   pv->a = 41;
   int i = pv->a++;
   pv->c = 41;
   int j = pv->c++;
-  return i * 100 + j;                              // 4141
+  return i * 100 + j;                                     
 }
 int main() {
   int ok = 0;

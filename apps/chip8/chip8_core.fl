@@ -1,7 +1,7 @@
-// chip8_core.fl — CHIP-8 核心（无 main）：指令执行 + 内存/显存辅助
-//   被两个前端共用：chip8.fl（无头自测）/ chip8_win.fl（真窗）
-//   内存与显存**不进 struct**：boot 的结构体表把字段数组长度与槽数都只留 3 位
-//   （≥1000 元素/≥1000 槽会截断），所以由调用方用局部数组持有、按指针传进来。
+                                                   
+                                             
+                                                   
+                                                
 struct C8 {
   int v[16];
   int stk[16];
@@ -11,8 +11,8 @@ struct C8 {
   int dt;
   int st;
   int rnd;
-  int key;      // 当前按下的 CHIP-8 键（0..15；-1 = 没按）
-  int keynew;   // 1 = 本帧刚按下（FX0A 等键用）
+  int key;                                      
+  int keynew;                         
 }
 
 int c8_cls(int *fb) {
@@ -38,11 +38,11 @@ int c8_reset(struct C8 *c, char *mem, int *fb) {
   return 0;
 }
 
-// char 是 1 字节有符号 ⇒ 一律 & 0xFF 取回 0..255
+                                       
 int c8_rd(char *mem, int a) { return mem[a] & 0xFF; }
 int c8_wr(char *mem, int a, int val) { mem[a] = val & 0xFF; return 0; }
 
-// 精灵 XOR 绘制：碰撞写进 VF（1 = 有像素被擦掉）
+                                
 int c8_draw(struct C8 *c, char *mem, int *fb, int x, int y, int n) {
   c->v[0xF] = 0;
   int r = 0;
@@ -64,7 +64,7 @@ int c8_draw(struct C8 *c, char *mem, int *fb, int x, int y, int n) {
   return 0;
 }
 
-// 执行一条指令：1 = 正常；0 = 停机；负 = 不支持/非法
+                                  
 int c8_exec(struct C8 *c, char *mem, int *fb) {
   int op = (c8_rd(mem, c->pc) * 256 + c8_rd(mem, c->pc + 1)) & 0xFFFF;
   int hi = op >> 12;
@@ -83,7 +83,7 @@ int c8_exec(struct C8 *c, char *mem, int *fb) {
       c->pc = c->stk[c->sp];
       return 1;
     }
-    return 1;                                  // 0NNN（老 RCA 调用）：按 nop 处理
+    return 1;                                                            
   }
   if (hi == 1) { c->pc = nnn; return 1; }
   if (hi == 2) {
@@ -146,13 +146,13 @@ int c8_exec(struct C8 *c, char *mem, int *fb) {
   }
   if (hi == 0xD) { c8_draw(c, mem, fb, c->v[x] % 64, c->v[y] % 32, n); return 1; }
   if (hi == 0xE) {
-    if (n == 0xE) { if (c->key == c->v[x]) { c->pc = c->pc + 2; } return 1; }    // EX9E：按着就跳过
-    if (n == 0x1) { if (c->key != c->v[x]) { c->pc = c->pc + 2; } return 1; }    // EXA1：没按就跳过
+    if (n == 0xE) { if (c->key == c->v[x]) { c->pc = c->pc + 2; } return 1; }                 
+    if (n == 0x1) { if (c->key != c->v[x]) { c->pc = c->pc + 2; } return 1; }                 
     return -1;
   }
   if (hi == 0xF) {
     if (nn == 0x07) { c->v[x] = c->dt & 0xFF; return 1; }
-    if (nn == 0x0A) {                          // 等键：没按就**退回本条指令**（pc 不动），按下才写 VX 并消费
+    if (nn == 0x0A) {                                                                
       if (c->key >= 0) { c->v[x] = c->key; c->key = -1; c->keynew = 0; return 1; }
       c->pc = c->pc - 2;
       return 1;

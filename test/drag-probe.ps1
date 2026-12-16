@@ -1,11 +1,11 @@
-﻿# drag-probe.ps1 — 无边框浮窗「拖动粘手」回归探针（Agent 维护）
-# 用法：powershell -ExecutionPolicy Bypass -File test\drag-probe.ps1 [-Exe <exe 路径>]
-#       默认测 apps\m2_float\m2_float.exe
-# 原理：模拟鼠标 按下/移动/抬起，用 GetWindowRect 判断松手后窗口是否还跟着光标走。
-#       场景 C 是「粘手」bug 的复现点：快拖时光标冲出窗口、窗口没跟上就松手
-#       → 旧实现丢掉 WM_LBUTTONUP → drag.on 清不掉 → 窗口一直跟着光标。
-# 修复（apps\m2_float\flint_ui.fl v1.0.9）：拖动期 SetCapture / 抬起 ReleaseCapture。
-# 注意：本脚本会真的移动鼠标光标，跑完会恢复原位置；被测程序跑完会被结束。
+﻿                                            
+                                                                                 
+                                      
+                                                   
+                                             
+                                                      
+                                                                          
+                                      
 param([string]$Exe = "")
 Add-Type @"
 using System;
@@ -51,7 +51,7 @@ function Get-Rect([IntPtr]$hw) { $x = New-Object DP+RECT; [DP]::GetWindowRect($h
 function Center([IntPtr]$hw) { $x = New-Object DP+RECT; [DP]::GetWindowRect($hw, [ref]$x) | Out-Null; return @([int](($x.l + $x.r) / 2), [int](($x.t + $x.b) / 2)) }
 $fail = 0
 
-# 场景 A：按下 → 原地抬起 → 移动光标（不该跟）
+                            
 $c = Center $hwnd; [DP]::SetCursorPos($c[0], $c[1]) | Out-Null; Start-Sleep -Milliseconds 250
 [DP]::mouse_event($LEFTDOWN,0,0,0,[UIntPtr]::Zero) | Out-Null; Start-Sleep -Milliseconds 250
 [DP]::mouse_event($LEFTUP,0,0,0,[UIntPtr]::Zero) | Out-Null; Start-Sleep -Milliseconds 400
@@ -59,7 +59,7 @@ $a0 = Get-Rect $hwnd; [DP]::SetCursorPos($c[0]+30, $c[1]+20) | Out-Null; Start-S
 $a1 = Get-Rect $hwnd
 if ($a0 -eq $a1) { Write-Output "场景A 原地点击后移光标: OK（$a0 未动）" } else { Write-Output "场景A: 粘手！$a0 -> $a1"; $fail++ }
 
-# 场景 B：正常拖动（分段移动，窗口跟得上）→ 抬起 → 移动光标
+                                  
 $c = Center $hwnd; [DP]::SetCursorPos($c[0], $c[1]) | Out-Null; Start-Sleep -Milliseconds 250
 [DP]::mouse_event($LEFTDOWN,0,0,0,[UIntPtr]::Zero) | Out-Null; Start-Sleep -Milliseconds 150
 foreach ($d in @(@(80,60),@(160,120),@(220,155))) { [DP]::SetCursorPos($c[0]+$d[0], $c[1]+$d[1]) | Out-Null; Start-Sleep -Milliseconds 150 }
@@ -71,7 +71,7 @@ if ($moved -and $b0 -eq $b1) { Write-Output "场景B 正常拖动后移光标: O
 elseif (-not $moved) { Write-Output "场景B: 拖动没生效（窗口没动）——回归！"; $fail++ }
 else { Write-Output "场景B: 粘手！$b0 -> $b1"; $fail++ }
 
-# 场景 C：快拖（光标冲出窗口）瞬间松手 → 移动光标（原 bug 复现点）
+                                       
 $c = Center $hwnd; [DP]::SetCursorPos($c[0], $c[1]) | Out-Null; Start-Sleep -Milliseconds 250
 [DP]::mouse_event($LEFTDOWN,0,0,0,[UIntPtr]::Zero) | Out-Null; Start-Sleep -Milliseconds 120
 [DP]::SetCursorPos($c[0]+400, $c[1]+300) | Out-Null

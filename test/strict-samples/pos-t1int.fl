@@ -1,4 +1,4 @@
-// pos-t1int.fl -- -strict 正例：地址中转一律用指针（slot4 后 int 装不下地址，T1 自动适配已取消）
+                                                                     
 int main() {
   int x = 7;
   int *t = &x;

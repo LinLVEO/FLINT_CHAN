@@ -1,13 +1,13 @@
-// pick.fl — 吸色器（Eyedropper）。FLINT_CHAN 写的单文件小工具。
-//
-// 用法：双击运行 → 跟随鼠标实时显示像素颜色 → 左键复制 HEX 到剪贴板并退出，ESC / 右键退出。
-// 口径：纯 Win32 + GDI，无运行时、无第三方库；产物目标 < 20 KB（对比同类工具几十 MB）。
-//
-// 实现要点（为什么这么写）：
-//   · 取色 = GetDC(0) + GetPixel：屏幕 DC 直接读，不建 DIB、不截图，零分配。
-//   · 窗口 = 无边框置顶 + 整体半透明（SetLayeredWindowAttributes），不抢焦点、不出现在任务栏。
-//   · 重绘走 30ms 定时器：鼠标位置每帧重取，颜色变了才重绘（减少闪烁）。
-//   · 复制 = OpenClipboard + GlobalAlloc + SetClipboardData（GMEM_MOVEABLE）。
+                                                 
+  
+                                                        
+                                                         
+  
+                
+                                                         
+                                                                   
+                                           
+                                                                          
 
 api kernel32 ptr GetModuleHandleA(int);
 api kernel32 ptr GlobalAlloc(int, int);
@@ -61,20 +61,20 @@ struct MSG { int *hwnd; int message; int *wparam; int *lparam; int time; int px;
 struct WNDCLASS { int style; int *fn; int cb1; int cb2; int *inst; int *icon; int *cur; int *brush; int *menu; int *cls; }
 struct RECT { int l; int t; int r; int b; }
 
-// ===== 全局状态（FLINT 的全局不能是结构体/指针；颜色分量用 int，窗口句柄用局部）=====
+                                                        
 int g_r = 0;
 int g_g = 0;
 int g_b = 0;
 int g_ready = 0;
 int g_copied = 0;
 
-// 十六进制字符
+         
 int hexc(int v) {
   if (v < 10) { return '0' + v; }
   return 'A' + v - 10;
 }
 
-// 把 g_r/g_g/g_b 写成 "#RRGGBB"（7 字节 + 结尾 0）
+                                          
 int fmt_hex(char *out) {
   out[0] = '#';
   out[1] = hexc(g_r / 16); out[2] = hexc(g_r % 16);
@@ -84,7 +84,7 @@ int fmt_hex(char *out) {
   return out;
 }
 
-// 十进制三位（RGB 用）
+               
 int fmt_dec3(char *out, int v) {
   out[0] = '0' + v / 100;
   out[1] = '0' + (v / 10) % 10;
@@ -93,7 +93,7 @@ int fmt_dec3(char *out, int v) {
   return out;
 }
 
-// 取鼠标下的像素颜色
+            
 int pick_at_cursor() {
   struct POINT pt;
   GetCursorPos(&pt);
@@ -101,7 +101,7 @@ int pick_at_cursor() {
   if (dc == 0) { return 0; }
   int c = GetPixel(dc, pt.x, pt.y);
   ReleaseDC(0, dc);
-  if (c == 0 - 1) { return 0; }        // CLR_INVALID
+  if (c == 0 - 1) { return 0; }                      
   g_r = c % 256;
   g_g = (c / 256) % 256;
   g_b = (c / 65536) % 256;
@@ -109,20 +109,20 @@ int pick_at_cursor() {
   return 1;
 }
 
-// 复制当前 HEX 到剪贴板
+                
 int copy_hex() {
   char s[8];
   fmt_hex(s);
   if (OpenClipboard(0) == 0) { return 0; }
   EmptyClipboard();
-  int *mem = GlobalAlloc(0x42, 8);      // GMEM_MOVEABLE | GMEM_ZEROINIT
+  int *mem = GlobalAlloc(0x42, 8);                                      
   if (mem != 0) {
     char *d = GlobalLock(mem);
     if (d != 0) {
       int i = 0;
       while (i < 8) { d[i] = s[i]; i = i + 1; }
       GlobalUnlock(mem);
-      SetClipboardData(1, mem);          // CF_TEXT
+      SetClipboardData(1, mem);                    
     }
   }
   CloseClipboard();
@@ -130,7 +130,7 @@ int copy_hex() {
   return 1;
 }
 
-// 画一帧：左侧放大镜（9×9 像素，每格 10px），右侧色块 + HEX/RGB
+                                           
 int draw(int *hwnd) {
   int *dc = GetDC(hwnd);
   if (dc == 0) { return 0; }
@@ -138,8 +138,8 @@ int draw(int *hwnd) {
   int hgt = 160;
   SelectObject(dc, GetStockObject(18));
   SetDCBrushColor(dc, 0x1E1E1E);
-  PatBlt(dc, 0, 0, w, hgt, 0xF00021);   // 铺底
-  // ===== 放大镜（BitBlt 版，无循环）：抓鼠标周围 9×9 再放大到 90×90 =====
+  PatBlt(dc, 0, 0, w, hgt, 0xF00021);        
+                                                       
   struct POINT pt;
   GetCursorPos(&pt);
   int *sdc = GetDC(0);
@@ -156,20 +156,20 @@ int draw(int *hwnd) {
     ReleaseDC(0, sdc);
   }
   if (sdc != 0) { ReleaseDC(0, sdc); }
-  // 放大镜边框（1px 深色，让它在同色背景上也有边界）
+                               
   SetDCBrushColor(dc, 0x3C3C3C);
   PatBlt(dc, 12, 12, 90, 1, 0xF00021);
   PatBlt(dc, 12, 101, 90, 1, 0xF00021);
   PatBlt(dc, 12, 12, 1, 90, 0xF00021);
   PatBlt(dc, 101, 12, 1, 90, 0xF00021);
-  // 中心十字（黑线 + 白线错位：任何底色下都看得见）
+                              
   SetDCBrushColor(dc, 0x000000);
   PatBlt(dc, 12 + 36, 12 + 45, 18, 1, 0xF00021);
   PatBlt(dc, 12 + 45, 12 + 36, 1, 18, 0xF00021);
   SetDCBrushColor(dc, 0xFFFFFF);
   PatBlt(dc, 12 + 36, 12 + 46, 18, 1, 0xF00021);
   PatBlt(dc, 12 + 46, 12 + 36, 1, 18, 0xF00021);
-  // ===== 色块 =====
+                   
   int br = 0;
   int bs = 0;
   int bb = 0;
@@ -177,7 +177,7 @@ int draw(int *hwnd) {
   int col = br | (bs * 256) | (bb * 65536);
   SetDCBrushColor(dc, col);
   PatBlt(dc, 116, 12, 56, 56, 0xF00021);
-  // ===== 文字 =====
+                   
   int *font = CreateFontA(0 - 18, 0, 0, 0, 700, 0, 0, 0, 1, 0, 0, 0, 0, "Consolas");
   if (font != 0) { SelectObject(dc, font); }
   SetBkMode(dc, 1);
@@ -207,19 +207,19 @@ int draw(int *hwnd) {
   return 0;
 }
 
-// 窗口过程
+       
 int wndproc(int *hwnd, int msg, int *wp, int *lp) {
-  if (msg == 0x000F) {                     // WM_PAINT
+  if (msg == 0x000F) {                                
     if (g_ready == 0) { pick_at_cursor(); }
     draw(hwnd);
     ValidateRect(hwnd, 0);
     return 0;
   }
-  if (msg == 0x0113) {                     // WM_TIMER
+  if (msg == 0x0113) {                                
     int old = g_r * 65536 + g_g * 256 + g_b;
     pick_at_cursor();
     int now = g_r * 65536 + g_g * 256 + g_b;
-    // 跟手但不挡鼠标：优先右下 20px，贴边时翻到另一侧
+                                 
     struct POINT pt;
     GetCursorPos(&pt);
     int sw = GetSystemMetrics(0);
@@ -234,20 +234,20 @@ int wndproc(int *hwnd, int msg, int *wp, int *lp) {
     if (now != old) {
       InvalidateRect(hwnd, 0, 0);
     } else {
-      InvalidateRect(hwnd, 0, 0);    // 放大镜每帧都要跟着鼠标重画
+      InvalidateRect(hwnd, 0, 0);                    
     }
     return 0;
   }
-  if (msg == 0x0201) {                     // WM_LBUTTONDOWN
+  if (msg == 0x0201) {                                      
     copy_hex();
     draw(hwnd);
     return 0;
   }
-  if (msg == 0x0100) {                     // WM_KEYDOWN
+  if (msg == 0x0100) {                                  
     if (wp % 65536 == 27) { ExitProcess(0); }
     return 0;
   }
-  if (msg == 0x0010) {                     // WM_CLOSE
+  if (msg == 0x0010) {                                
     ExitProcess(0);
     return 0;
   }
@@ -269,7 +269,7 @@ int main() {
   ShowWindow(h, 1);
   SetTimer(h, 1, 30, 0);
   struct MSG m;
-  // 阻塞取消息（Peek 版在无消息时会立刻退出循环 ⇒ 进程刚起来就没了）
+                                         
   while (GetMessageA(&m, 0, 0, 0) > 0) {
     DispatchMessageA(&m);
   }

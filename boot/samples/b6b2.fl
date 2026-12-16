@@ -1,8 +1,8 @@
-// b6b2.fl — 2026-09-27 正例：**128 字段 struct 能编、且跨全场的字段偏移正确**（上限 64 → 128）
-//   起因：FLGUI 的 GuiCtx 已 64/64 满（面板要加的阴影/二级色/焦点圈没地方放）；
-//   与 test\边界探针.ps1 的 struct_128fields（真 flint 侧正例）同源；负例 = 边界探针 fields_129
-//   与 boot 侧 nb35（129 字段）。断言不只"能编"：f1 / f64 / f128 落在偏移 4 / 252 / 508，
-//   三者相加必须 == 42（错偏移 / 错缩放 / 截断必然算错）。
+                                                                        
+                                                      
+                                                                           
+                                                                       
+                                      
 struct Big {
   int f1; int f2; int f3; int f4; int f5; int f6; int f7; int f8;
   int f9; int f10; int f11; int f12; int f13; int f14; int f15; int f16;

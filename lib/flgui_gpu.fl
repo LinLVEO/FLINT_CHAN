@@ -1,0 +1,40 @@
+                                                            
+                                                                               
+                                                                                    
+api "flgui_gpu.dll" int fgpu_init(ptr, int, int);
+api "flgui_gpu.dll" int fgpu_frame_ex(ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, int, ptr, ptr, ptr, ptr);
+api kernel32 int QueryPerformanceCounter(int);
+api kernel32 int QueryPerformanceFrequency(int);
+
+int g_gpu_cfg[24];
+
+int gui_gpu_start(struct GuiWin *g, struct Surf *s) {
+  s->cw = g->w;
+  s->ch = g->h;
+  return fgpu_init(g->hwnd, g->w, g->h);
+}
+
+int gui_gpu_render(struct Surf *s, struct GuiCtx *c, int *hf) {
+  g_gpu_cfg[0] = c->theme_bg;
+  g_gpu_cfg[1] = c->theme_panel;
+  g_gpu_cfg[2] = c->theme_btn;
+  g_gpu_cfg[3] = c->theme_btn_hot;
+  g_gpu_cfg[4] = c->theme_btn_down;
+  g_gpu_cfg[5] = c->theme_border;
+  g_gpu_cfg[6] = c->theme_box;
+  g_gpu_cfg[7] = c->theme_track;
+  g_gpu_cfg[8] = c->theme_fill;
+  g_gpu_cfg[9] = c->theme_text;
+  g_gpu_cfg[10] = c->theme_radius;
+  g_gpu_cfg[11] = c->theme_shadow;
+  g_gpu_cfg[12] = c->fx_shadow_blur;
+  g_gpu_cfg[13] = c->fx_shadow_dx;
+  g_gpu_cfg[14] = c->fx_shadow_dy;
+  g_gpu_cfg[15] = c->fx_shadow_spread;
+  g_gpu_cfg[16] = c->fx_shadow_color;
+  g_gpu_cfg[17] = c->fx_shadow_strength;
+  return fgpu_frame_ex(&gui_cmd_kind[0], &gui_cmd_x[0], &gui_cmd_y[0], &gui_cmd_w[0],
+                       &gui_cmd_h[0], &gui_cmd_toff[0], &gui_cmd_tlen[0], &gui_cmd_col[0],
+                       &gui_cmd_a[0], &gui_cmd_fx[0], &gui_text[0], gui_cmd_n,
+                       &g_gpu_cfg[0], hf, s->ft0, s->ft2);
+}

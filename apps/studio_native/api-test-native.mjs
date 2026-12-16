@@ -1,6 +1,6 @@
-// api-test-native.mjs -- 原生服务端的契约子集测试（对应 editor\api-test.mjs 的前 5 组）
-// 用法：node apps\studio_native\api-test-native.mjs
-// 说明：只测已落地的端点；未实现的端点（file/save/edit/compile/run/search）在报告里单列。
+                                                                     
+                                                 
+                                                               
 
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 const EXE = path.join(HERE, 'studio_server.exe');
-const PORT = 8899;   // 服务端固定监听 8899（与 capabilities.json 的 editorPort 一致）
+const PORT = 8899;                                                       
 const BASE = 'http://127.0.0.1:' + PORT;
 
 let pass = 0, fail = 0;
@@ -20,8 +20,8 @@ const ck = (name, cond, extra) => {
   else { fail++; console.log('  FAIL ' + name + (extra ? '   <-- ' + extra : '')); }
 };
 const jget = async (p) => (await fetch(BASE + p)).json();
-// SSE 用裸 http 连接（agent:false）：undici 的 fetch 在流被中断后会把连接池搞脏，
-// 后续同源请求全部 "other side closed"（实测：只有加了 SSE 订阅才复现）。
+                                                            
+                                                   
 function sseCollect(ms, untilRe) {
   return new Promise((resolve) => {
     let text = '';
@@ -66,7 +66,7 @@ try {
     ck('capabilities: editor 段可解析（' + impl + ' implemented / ' + req + ' required）', impl >= 17 && req === 0);
     ck('capabilities: debugger 段存在（≥16）', Array.isArray(cap.debugger) && cap.debugger.length >= 16);
 
-    // 状态镜像：POST 后 revision 递增，GET 读回原文
+                                       
     const b1 = await (await fetch('http://127.0.0.1:8899/api/editor/state')).json();
     const body = { tabs: [{ path: 'demo.fl', dirty: true, revision: 7 }], active: 'demo.fl', cursor: { line: 3, col: 5, offset: 42 }, selection: { start: 40, end: 42 } };
     const p1 = await (await fetch('http://127.0.0.1:8899/api/editor/state', {
@@ -84,12 +84,12 @@ try {
     const j404 = await r404.json();
     ck('未知路由: 404 + E-ROUTE', r404.status === 404 && j404.code === 'E-ROUTE', JSON.stringify(j404));
 
-    // ---------- 文件类 ----------
+                                
     const ws = await (await fetch('http://127.0.0.1:8899/api/workspace')).json();
     ck('workspace: 返回绝对根目录', ws.ok === true && /FLINT-lab/i.test(ws.root), JSON.stringify(ws));
 
-    const rd = await (await fetch('http://127.0.0.1:8899/api/file?path=README.md')).json();
-    ck('file: 读到 README.md 且带 bytes', rd.ok === true && typeof rd.src === 'string' && rd.src.length > 100 && rd.bytes > 100, JSON.stringify({ ok: rd.ok, bytes: rd.bytes }));
+    const rd = await (await fetch('http://127.0.0.1:8899/api/file?path=LICENSE')).json();
+    ck('file: 读到 LICENSE 且带 bytes', rd.ok === true && typeof rd.src === 'string' && rd.src.length > 100 && rd.bytes > 100, JSON.stringify({ ok: rd.ok, bytes: rd.bytes }));
 
     const target = 'tmp/studio-native-save.fl';
     const payload = { path: target, src: 'int main() { return 42; }\n' };
@@ -107,7 +107,7 @@ try {
     const nof = await (await fetch('http://127.0.0.1:8899/api/file?path=no_such_file.fl')).json();
     ck('file: 不存在报 E-NOFILE', nof.ok === false && nof.code === 'E-NOFILE', JSON.stringify(nof));
 
-    // ---------- 编辑器改文件（字节偏移）----------
+                                        
     const editRel = 'tmp/studio-native-edit.fl';
     const editAbs = path.join(ROOT, editRel);
     fs.mkdirSync(path.dirname(editAbs), { recursive: true });
@@ -131,13 +131,13 @@ try {
     const e5 = await post('/api/editor/edit', { path: editRel, start: 0, end: 0, text: 'X' });
     ck('edit: 文件脏时被拒（E-DIRTY，需 force）', e5.ok === false && e5.code === 'E-DIRTY', JSON.stringify(e5));
 
-    // ---------- 目录 ----------
+                               
     const dirs = await (await fetch(BASE + '/api/dirs')).json();
     ck('dirs: 列出子目录且跳过 .git', dirs.ok === true && dirs.count >= 3 && !JSON.stringify(dirs).includes('".git"'), JSON.stringify({ count: dirs.count }));
     const files = await (await fetch(BASE + '/api/files')).json();
     ck('files: 递归列出 .fl 文件', files.ok === true && files.count >= 50 && /\.fl"/.test(JSON.stringify(files.files || [])), JSON.stringify({ count: files.count }).slice(0, 80));
 
-    // ---------- 库 / 搜索 / 命令 ----------
+                                        
     const libs = await (await fetch(BASE + '/api/libs')).json();
     ck('libs: 列出 lib/*.fl', libs.ok === true && libs.count >= 10 && /lib\/flgui/.test(JSON.stringify(libs.libs || [])), JSON.stringify({ count: libs.count }));
 
@@ -151,7 +151,7 @@ try {
     const cmdBad = await post('/api/editor/command', { cmd: 'rm-rf' });
     ck('command: 未知命令报 E-CMD', cmdBad.ok === false && cmdBad.code === 'E-CMD', JSON.stringify(cmdBad));
 
-    // ---------- 编译 ----------
+                               
     const badSrc = 'int main() {\n  int_64 big = 1;\n  int small = big;\n  return small;\n}\n';
     const bad = await post('/api/compile', { src: badSrc, path: '' });
     ck('compile: 坏程序 ok=false', bad.ok === false, (bad.error || '').slice(0, 80));
@@ -160,7 +160,7 @@ try {
     ck('compile: 诊断带行列（第 3 行）', d0.line === 3 && d0.col > 0, JSON.stringify({ line: d0.line, col: d0.col }));
     ck('compile: 诊断带可执行改法（fix 非空）', typeof d0.fix === 'string' && d0.fix.length > 0, JSON.stringify(d0.fix));
 
-    // ---------- run / jobs ----------
+                                       
     const run1 = await post('/api/run', { path: 'hlc.exe', args: [], timeoutMs: 5000 });
     ck('run: 返回 jobId', run1.ok === true && typeof run1.jobId === 'string', JSON.stringify(run1));
     let job = null;
@@ -172,7 +172,7 @@ try {
     ck('jobs: 跑完且状态 done', !!job && job.status === 'done', JSON.stringify(job).slice(0, 120));
     ck('jobs: 捕获输出（flint 用法文本）', /用法/.test((job.stdout || '')), JSON.stringify((job.stdout || '').slice(0, 60)));
     ck('jobs: 有退出码与耗时', job.exitCode !== null && job.ms >= 0, String(job.exitCode));
-    const runBad = await post('/api/run', { path: 'README.md' });
+    const runBad = await post('/api/run', { path: 'LICENSE' });
     ck('run: 非 .exe 报 E-NOTEXE', runBad.ok === false && runBad.code === 'E-NOTEXE', JSON.stringify(runBad));
     const runEsc = await post('/api/run', { path: '../evil.exe' });
     ck('run: 越工作区报 E-PATH', runEsc.ok === false && runEsc.code === 'E-PATH', JSON.stringify(runEsc));
@@ -180,7 +180,7 @@ try {
 
     const dg = await (await fetch(BASE + '/api/diagnostics')).json();
     ck('diagnostics: 能读到刚才那次', dg.ok === true && dg.diagnostics.length >= 1, JSON.stringify(dg).slice(0, 120));
-    // ---------- 调试产物 ----------
+                                 
     const cj = await post('/api/compile', { src: 'int main() { int a = 7; return a; }\n', debug: true, keep: true });
     ck('compile: {debug:true,keep:true} 成功', cj.ok === true, JSON.stringify(cj).slice(0, 100));
     const allThere = !!cj.exePath && fs.existsSync(cj.exePath) && !!cj.mapPath && fs.existsSync(cj.mapPath) && !!cj.tsvPath && fs.existsSync(cj.tsvPath);
@@ -191,13 +191,13 @@ try {
     for (const f of [cj.exePath, cj.mapPath, cj.tsvPath]) { try { fs.unlinkSync(f); } catch {} }
 
 
-    // SSE：订阅后再编译，应收到 compileFinished
+                                     
     {
       const pending = sseCollect(2000, /compileFinished/);
       await sleep(150);
-      // 订阅期间再发编译：显式 Connection: close，避开 undici 的连接池复用
-      //   （手动 curl 验证过服务端没问题；失败的是测试客户端的 keep-alive 复用）
-      // 用裸 http 发（agent:false），与 SSE 走同一条"不池化"的路
+                                                       
+                                                       
+                                                 
       let okC = false;
       try {
         const jj = await new Promise((resolve) => {
@@ -228,7 +228,7 @@ try {
   try { child.kill(); } catch {}
 }
 
-// ---------- headless（主进程已退出，复用同一端口）----------
+                                               
 {
   const h = spawn(EXE, ['--headless'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
   let hlog = '';

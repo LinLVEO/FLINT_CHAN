@@ -1,160 +1,220 @@
 {
   "Schema": 1,
   "Tool": "budget-gate",
-  "Recorded": "2026-11-04 23:30:00",
-  "Reason": "10-28 \u4e4b\u540e lib \u591a\u6b21\u6269\u5bb9\uff08sys/net/http/json/image\uff09\uff0cboot \u8868 525->545\u3001api 109->119\u3001\u51fd\u6570 416->426\uff1b\u8fd9\u4e9b\u6269\u5bb9\u5df2\u968f\u5404\u81ea\u63d0\u4ea4\u540c\u6b65\u6587\u6863\u503c\uff0c\u53ea\u662f\u9884\u7b97\u57fa\u7ebf\u6ca1\u91cd\u5f55\u3002\u672c\u6b21\u91cd\u5f55\u4e3a\u73b0\u72b6\uff0c\u4e0e sizeof / api 64 \u4f4d\u4e24\u5200\u65e0\u5173\u3002",
+  "Recorded": "2026-12-12 18:01:36",
+  "Reason": "2026-12-12 boot \u8868 545->548\uff1alib\\flgui_win32.fl \u65b0\u589e 5 \u6761 api \u58f0\u660e\uff08GetWindow / IsWindowVisible / IsIconic / GetCapture / GetCurrentProcessId\uff09+ 1 \u4e2a\u51fd\u6570\uff08gui_win_hit_self\uff0c\u9762\u677f\u547d\u4e2d\u5224\u5b9a\uff09\u3002include \u95ed\u5305\u53bb\u91cd\u540e\u51c0\u589e api 119->121\u3001func 426->427\uff0c\u5408\u8ba1 +3\u3002\u5224\u636e\uff1a\u7b49\u4ef7\u95e8 220/244 \u4ea7\u7269\u9010\u5b57\u8282\u4e0e\u6307\u7eb9\u57fa\u7ebf\u4e00\u81f4\u3001wx 146/0\u3001regress 1279/0\uff0c\u6539\u540e\u5168\u7eff \u21d2 \u53ea\u52a8\u4e86\u8d26\u5c3a\uff0c\u4ea7\u7269\u6ca1\u81a8\u80c0\u3002",
   "ImportCaps": {
-    "MaxImports": 96,
-    "MaxGroups": 8,
+    "MaxImports": 128,
+    "MaxGroups": 12,
     "Source": "src\\pe.c"
   },
-  "Products": [
-    {
-      "Artifact": "apps\\chip8\\chip8_win.exe",
-      "Imports": 51,
-      "Groups": 4,
-      "Modules": "kernel32.dll user32.dll gdi32.dll dwmapi.dll"
-    },
-    {
-      "Artifact": "apps\\chip8\\chip8.exe",
-      "Imports": 1,
-      "Groups": 1,
-      "Modules": "kernel32.dll"
-    },
-    {
-      "Artifact": "apps\\chip8\\test_catch.exe",
-      "Imports": 7,
-      "Groups": 1,
-      "Modules": "kernel32.dll"
-    },
-    {
-      "Artifact": "apps\\dsh_home_launcher\\main.exe",
-      "Imports": 63,
-      "Groups": 4,
-      "Modules": "kernel32.dll user32.dll gdi32.dll dwmapi.dll"
-    },
-    {
-      "Artifact": "apps\\enginesnap\\enginesnap.exe",
-      "Imports": 48,
-      "Groups": 3,
-      "Modules": "kernel32.dll user32.dll gdi32.dll"
-    },
-    {
-      "Artifact": "apps\\fhash\\fhash.exe",
-      "Imports": 52,
-      "Groups": 3,
-      "Modules": "kernel32.dll advapi32.dll user32.dll"
-    },
-    {
-      "Artifact": "apps\\flgui_demo\\flgui_demo_boot.exe",
-      "Imports": 46,
-      "Groups": 3,
-      "Modules": "kernel32.dll user32.dll gdi32.dll"
-    },
-    {
-      "Artifact": "apps\\flgui_demo\\flgui_demo_flint.exe",
-      "Imports": 46,
-      "Groups": 3,
-      "Modules": "kernel32.dll user32.dll gdi32.dll"
-    },
-    {
-      "Artifact": "apps\\flgui_demo\\flgui_demo.exe",
-      "Imports": 52,
-      "Groups": 4,
-      "Modules": "kernel32.dll user32.dll gdi32.dll dwmapi.dll"
-    },
-    {
-      "Artifact": "apps\\inserter\\main.exe",
-      "Imports": 23,
-      "Groups": 3,
-      "Modules": "kernel32.dll user32.dll gdi32.dll"
-    },
-    {
-      "Artifact": "apps\\jsonq\\jsonq.exe",
-      "Imports": 11,
-      "Groups": 1,
-      "Modules": "kernel32.dll"
-    },
-    {
-      "Artifact": "apps\\m2_float\\m2_float.exe",
-      "Imports": 90,
-      "Groups": 8,
-      "Modules": "kernel32.dll HwBridge.dll user32.dll gdi32.dll dwmapi.dll atiadlxx.dll iphlpapi.dll ws2_32.dll"
-    },
-    {
-      "Artifact": "apps\\m2_float\\main.exe",
-      "Imports": 90,
-      "Groups": 8,
-      "Modules": "kernel32.dll HwBridge.dll user32.dll gdi32.dll dwmapi.dll atiadlxx.dll iphlpapi.dll ws2_32.dll"
-    },
-    {
-      "Artifact": "apps\\student\\student.exe",
-      "Imports": 8,
-      "Groups": 1,
-      "Modules": "kernel32.dll"
-    },
-    {
-      "Artifact": "apps\\student2\\student2.exe",
-      "Imports": 8,
-      "Groups": 1,
-      "Modules": "kernel32.dll"
-    },
-    {
-      "Artifact": "apps\\studio_native\\_studio_edit.exe",
-      "Imports": 32,
-      "Groups": 2,
-      "Modules": "kernel32.dll ws2_32.dll"
-    },
-    {
-      "Artifact": "apps\\studio_native\\_studio_run.exe",
-      "Imports": 32,
-      "Groups": 2,
-      "Modules": "kernel32.dll ws2_32.dll"
-    },
-    {
-      "Artifact": "apps\\studio_native\\studio_server.exe",
-      "Imports": 32,
-      "Groups": 2,
-      "Modules": "kernel32.dll ws2_32.dll"
-    },
-    {
-      "Artifact": "apps\\studio_native\\studio_win.exe",
-      "Imports": 103,
-      "Groups": 6,
-      "Modules": "kernel32.dll gdi32.dll user32.dll studio_text.dll dwmapi.dll imm32.dll"
-    },
-    {
-      "Artifact": "apps\\tower\\tower-video.exe",
-      "Imports": 69,
-      "Groups": 6,
-      "Modules": "kernel32.dll user32.dll gdi32.dll winmm.dll dwmapi.dll imm32.dll"
-    },
-    {
-      "Artifact": "apps\\ui_gallery\\main.exe",
-      "Imports": 52,
-      "Groups": 4,
-      "Modules": "kernel32.dll user32.dll gdi32.dll dwmapi.dll"
-    },
-    {
-      "Artifact": "apps\\ui_gallery\\ui_gallery.exe",
-      "Imports": 52,
-      "Groups": 4,
-      "Modules": "kernel32.dll user32.dll gdi32.dll dwmapi.dll"
-    },
-    {
-      "Artifact": "apps\\winpanel\\winpanel.exe",
-      "Imports": 79,
-      "Groups": 7,
-      "Modules": "kernel32.dll user32.dll gdi32.dll dwmapi.dll ws2_32.dll advapi32.dll shell32.dll"
-    }
-  ],
-  "BootTable": {
+  "Products":  [
+                     {
+                         "Artifact":  "apps\\chip8\\chip8.exe",
+                         "Imports":  1,
+                         "Groups":  1,
+                         "Modules":  "kernel32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\chip8\\chip8_win.exe",
+                         "Imports":  51,
+                         "Groups":  4,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll dwmapi.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\chip8\\test_catch.exe",
+                         "Imports":  7,
+                         "Groups":  1,
+                         "Modules":  "kernel32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\d3d_probe\\cube.exe",
+                         "Imports":  47,
+                         "Groups":  4,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll d3d9.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\d3d_probe\\d3d.exe",
+                         "Imports":  45,
+                         "Groups":  4,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll d3d9.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\d3d_probe\\iris.exe",
+                         "Imports":  55,
+                         "Groups":  4,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll d3d9.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\d3d_probe\\iris_shaded.exe",
+                         "Imports":  50,
+                         "Groups":  5,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll d3d9.dll d3dx9_43.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\dsh_home_launcher\\main.exe",
+                         "Imports":  63,
+                         "Groups":  4,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll dwmapi.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\enginesnap\\enginesnap.exe",
+                         "Imports":  48,
+                         "Groups":  3,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\fhash\\fhash.exe",
+                         "Imports":  52,
+                         "Groups":  3,
+                         "Modules":  "kernel32.dll advapi32.dll user32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\flgui_demo\\flgui_demo.exe",
+                         "Imports":  52,
+                         "Groups":  4,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll dwmapi.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\flgui_demo\\flgui_demo_boot.exe",
+                         "Imports":  46,
+                         "Groups":  3,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\flgui_demo\\flgui_demo_flint.exe",
+                         "Imports":  46,
+                         "Groups":  3,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\hunt\\main.exe",
+                         "Imports":  11,
+                         "Groups":  1,
+                         "Modules":  "kernel32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\inserter\\main.exe",
+                         "Imports":  23,
+                         "Groups":  3,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\jsonq\\jsonq.exe",
+                         "Imports":  11,
+                         "Groups":  1,
+                         "Modules":  "kernel32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\m2_float\\m2_float.exe",
+                         "Imports":  90,
+                         "Groups":  8,
+                         "Modules":  "kernel32.dll HwBridge.dll user32.dll gdi32.dll dwmapi.dll atiadlxx.dll iphlpapi.dll ws2_32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\m2_float\\main.exe",
+                         "Imports":  112,
+                         "Groups":  11,
+                         "Modules":  "kernel32.dll HwBridge.dll user32.dll gdi32.dll winmm.dll dwmapi.dll imm32.dll atiadlxx.dll iphlpapi.dll ws2_32.dll winhttp.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\pick\\main.exe",
+                         "Imports":  47,
+                         "Groups":  3,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\shoot\\main.exe",
+                         "Imports":  65,
+                         "Groups":  5,
+                         "Modules":  "kernel32.dll gdi32.dll dwmapi.dll winmm.dll user32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\skel\\main.exe",
+                         "Imports":  12,
+                         "Groups":  1,
+                         "Modules":  "kernel32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\student\\student.exe",
+                         "Imports":  8,
+                         "Groups":  1,
+                         "Modules":  "kernel32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\student2\\student2.exe",
+                         "Imports":  8,
+                         "Groups":  1,
+                         "Modules":  "kernel32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\studio_native\\_studio_edit.exe",
+                         "Imports":  32,
+                         "Groups":  2,
+                         "Modules":  "kernel32.dll ws2_32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\studio_native\\_studio_run.exe",
+                         "Imports":  32,
+                         "Groups":  2,
+                         "Modules":  "kernel32.dll ws2_32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\studio_native\\studio_server.exe",
+                         "Imports":  32,
+                         "Groups":  2,
+                         "Modules":  "kernel32.dll ws2_32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\studio_native\\studio_win.exe",
+                         "Imports":  105,
+                         "Groups":  7,
+                         "Modules":  "kernel32.dll gdi32.dll user32.dll studio_text.dll winmm.dll dwmapi.dll imm32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\tov\\main.exe",
+                         "Imports":  63,
+                         "Groups":  4,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll winmm.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\tower\\tower-video.exe",
+                         "Imports":  69,
+                         "Groups":  6,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll winmm.dll dwmapi.dll imm32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\ui_gallery\\main.exe",
+                         "Imports":  52,
+                         "Groups":  4,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll dwmapi.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\ui_gallery\\ui_gallery.exe",
+                         "Imports":  52,
+                         "Groups":  4,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll dwmapi.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\winpanel\\main.exe",
+                         "Imports":  98,
+                         "Groups":  10,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll winmm.dll dwmapi.dll imm32.dll ws2_32.dll winhttp.dll advapi32.dll shell32.dll"
+                     },
+                     {
+                         "Artifact":  "apps\\winpanel\\winpanel.exe",
+                         "Imports":  79,
+                         "Groups":  7,
+                         "Modules":  "kernel32.dll user32.dll gdi32.dll dwmapi.dll ws2_32.dll advapi32.dll shell32.dll"
+                     }
+                 ],
+    "BootTable": {
     "App": "apps\\m2_float\\main.fl",
-    "Occupied": 545,
+    "Occupied": 548,
     "Limit": 8192,
-    "Headroom": 7647,
-    "Api": 119,
-    "Func": 426,
+    "Headroom": 7644,
+    "Api": 121,
+    "Func": 427,
     "LimitSource": "boot\\lib_parse.fl:105"
   }
 }

@@ -1,43 +1,43 @@
-# run-font-classic.ps1 -- M4q (2026-09-28): the OLD-LIB vs NEW-LIB whole-surface pixel-identity witness
-# for the multi-font-tier batch ("off is really off").
-#
-# Why this exists: this batch touches the RENDER hot path (gwb_render_range gained a "pick the font for
-# the current tier" branch). Every command-stream dump is blind to "which font got selected", so the
-# only honest proof that a program which never pushes a tier still draws byte-identical pixels is:
-# compile ONE common-subset source against BOTH libraries (M4p's lib from git b610942, and this batch's
-# lib), hash the whole surface, and compare here.
-#
-#   oldlib/              = lib/flgui{,_widgets,_win32,_edit}.fl + ui_lib.fl + num_lib.fl taken verbatim
-#                          from git b610942 with `git show ... > file` (raw bytes, no BOM).
-#   font-classic-body.fl = the scenes. It may use ONLY APIs present in both libraries (no gui_font_push,
-#                          no gui_win_font_tier, no Surf.ft0/ft1/ft2) -- mechanically guaranteed, because
-#                          a new name would not compile against the old library.
-#   font-classic-{old,new}.fl = thin wrappers with different include paths.
-#
-# Scenes (all three are "no tier switched" shapes):
-#   base  = dark default theme + 14px font
-#   light = light-blue preset (M4j) + 14px font
-#   small = dark default theme + 12px font (the OLD way to change the font size: hand in another handle)
-#
-# Checks (the probe's own self-report is not trusted for the verdict):
-#   A. both builds compile and exit 42
-#   B. base / light / small: hash1 AND hash2 EQUAL old vs new -> pixel for pixel identical
-#   C. inside one run base != small AND base != light -> the digest can see a font-size change and a
-#      theme change (so the identity above is not a vacuous pass over a blind hash)
-#   D. command counts identical per scene in both runs -> this batch moved zero bytes of command stream
-# ASCII only on purpose (a .ps1 with non-ASCII needs a UTF-8 BOM; see the memory rule).
+                                                                                                       
+                                                      
+ 
+                                                                                                       
+                                                                                                    
+                                                                                                  
+                                                                                                       
+                                                 
+ 
+                                                                                                       
+                                                                                           
+                                                                                                        
+                                                                                                         
+                                                                                
+                                                                           
+ 
+                                                   
+                                          
+                                               
+                                                                                                        
+ 
+                                                                      
+                                      
+                                                                                          
+                                                                                                    
+                                                                                   
+                                                                                                       
+                                                                                       
 param(
   [string]$Root = "",
   [switch]$RebuildOldLib
 )
 $ErrorActionPreference = 'Stop'
-# Self-relative: this script lives next to the sources it drives (test\m4q-assets\).
-# $Root defaults to the repo root two levels up, so a clean clone works from anywhere.
+                                                                                    
+                                                                                      
 $here = $PSScriptRoot
 if (-not $Root) { $Root = Split-Path (Split-Path $here -Parent) -Parent }
 $old = Join-Path $here 'oldlib'
 $flint = Join-Path $Root 'hlc.exe'
-# All build products go to a throwaway dir under %TEMP% (never into the repo).
+                                                                              
 $work = Join-Path ([IO.Path]::GetTempPath()) ('flint-font-classic-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 
@@ -46,9 +46,9 @@ $fail = 0
 function Ok($m) { Write-Output "  OK   $m"; $script:pass++ }
 function Bad($m) { Write-Output "  FAIL $m"; $script:fail++ }
 
-# ---- 0. OPTIONAL: re-derive oldlib from git (raw bytes; cmd redirection keeps LF, adds no BOM) ----
-# The oldlib sources are committed next to this script, so a clean clone needs no git history.
-# Pass -RebuildOldLib only if you deliberately want to refresh them from b610942.
+                                                                                                     
+                                                                                              
+                                                                                 
 if ($RebuildOldLib) {
   New-Item -ItemType Directory -Force -Path $old | Out-Null
   Push-Location $Root
@@ -67,7 +67,7 @@ if ($RebuildOldLib) {
   else { Bad "$bad oldlib file(s) have a BOM or are empty" }
 }
 
-# ---- 1. compile the two wrappers ----
+                                       
 foreach ($tag in @('old', 'new')) {
   $src = Join-Path $here "font-classic-$tag.fl"
   $exe = Join-Path $work "font-classic-$tag.exe"
@@ -77,7 +77,7 @@ foreach ($tag in @('old', 'new')) {
 }
 Ok "both wrappers compiled (old lib b610942 + new lib)"
 
-# ---- 2. run both, parse the FONTCLASSIC lines ----
+                                                    
 function Run-Probe([string]$tag) {
   $exe = Join-Path $work "font-classic-$tag.exe"
   $out = & $exe 2>&1
@@ -103,7 +103,7 @@ Write-Output "new exit=$($n.code):"
 $n.out | ForEach-Object { Write-Output "    $_" }
 Write-Output ""
 
-# A. exit codes
+               
 if ($o.code -eq 42 -and $n.code -eq 42) { Ok "both products exit 42 (internal state checks green)" }
 else { Bad "exit codes: old=$($o.code) new=$($n.code) (want 42/42)" }
 
@@ -112,7 +112,7 @@ $missing = @($keys | Where-Object { -not $o.cases.ContainsKey($_) -or -not $n.ca
 if ($missing.Count -gt 0) { Bad "missing FONTCLASSIC lines: $($missing -join ',') -- cannot judge"; return }
 Ok "both runs printed all three scene lines"
 
-# B. identity where it is required (no tier is ever pushed)
+                                                           
 foreach ($k in $keys) {
   $a = $o.cases[$k]; $b = $n.cases[$k]
   if (($a.h1 -eq $b.h1) -and ($a.h2 -eq $b.h2)) {
@@ -122,7 +122,7 @@ foreach ($k in $keys) {
   }
 }
 
-# C. the digest must be able to see a font-size / theme change (otherwise B proves nothing)
+                                                                                           
 foreach ($r in @(@{ n = 'old'; t = $o.cases }, @{ n = 'new'; t = $n.cases })) {
   $ds = ($r.t['base'].h1 -ne $r.t['small'].h1) -and ($r.t['base'].h2 -ne $r.t['small'].h2)
   $dl = ($r.t['base'].h1 -ne $r.t['light'].h1) -and ($r.t['base'].h2 -ne $r.t['light'].h2)
@@ -130,7 +130,7 @@ foreach ($r in @(@{ n = 'old'; t = $o.cases }, @{ n = 'new'; t = $n.cases })) {
   else { Bad "$($r.n): digest blind somewhere (small=$ds light=$dl) -> identity checks prove nothing" }
 }
 
-# D. command count per scene (a renderer-only change must move zero bytes of command stream)
+                                                                                            
 foreach ($s in $keys) {
   $counts = @($o.cases[$s].cmdn, $n.cases[$s].cmdn)
   if (($counts | Select-Object -Unique).Count -eq 1) {

@@ -1,8 +1,8 @@
-// apps\kaguya_probe.fl -- NERO ·《虚妄之塔》辉夜版灰盒（M2 素材试做）：塔层 + 2 倍放大 + 三段斩
-//
-// 运行：hlc run apps\kaguya_probe.fl
-// 操作：←/→ 走、空格跳、J 斩（三段）、关窗退出。
-// 判据：建窗/加载各步 90..100；正常关窗退 0；运行 4 秒不崩。
+                                                                      
+  
+                                  
+                             
+                                       
 include "../lib/flgui_win32.fl"
 include "../lib/gfx.fl"
 include "../lib/grid.fl"
@@ -19,9 +19,9 @@ include "../lib/fx.fl"
 include "../lib/slashfx.fl"
 include "../lib/hitstun.fl"
 
-// 帧限速用 Sleep：gui_win_frame_wait 走 MsgWait(QS_ALLINPUT)，按住键时每帧都被
-// 消息唤醒 ⇒ 帧率变高、物理每帧固定步长 ⇒ 游戏整体加速（用户报的老问题）。
-// Sleep 不响应键盘消息，按住键也稳定等满一帧。
+                                                                
+                                          
+                            
 api kernel32 int Sleep(int);
 
 int main() {
@@ -84,7 +84,7 @@ int main() {
   int sy2 = 0;
   struct Particle ps[32];
   int SCALE = 2;
-  int GRAVITY = 32768;   // 0.5 格/帧²（16.16）：主角和敌人共用同一个值
+  int GRAVITY = 32768;                                 
 
   gui_init(&c);
   gui_frame_set(&c, 60);
@@ -122,13 +122,13 @@ int main() {
     frame_start = GetTickCount();
     if (gui_win_pump(&g, &in) == 0) { run = 0; }
     if (run == 1) {
-      // 演示：前 3 秒自动挥刀（方便截图/录屏看效果）
+                                 
       if (fc < 90) {
         if (fc % 30 == 0) { combo_press(&combo); }
       }
       hero.vx = 0;
       moving = 0;
-      // A/D 左右、W 跳、S 加速下落
+                          
       if ((GetAsyncKeyState(0x41) & 0x8000) != 0) {
         hero.vx = -3 * 65536;
         face = 0;
@@ -164,7 +164,7 @@ int main() {
       enemy_st = enemy_next_state(enemy_st, dist);
       foe.vx = 0;
       if (hitstun_tick(&foe_hurt) > 0) {
-        // 硬直中：被打断，不做 AI，按击退速度移动（现代动作游戏的"受击反应"）。
+                                                
         foe.vx = foe_hurt.vx;
         foe.vy = foe_hurt.vy;
       } else {
@@ -210,10 +210,10 @@ int main() {
       } else {
         sprite_blit_scale_flip(&b, hpx - cam_x, hpy, kbuf, 16, 16, frame, pal, 7, SCALE, 1);
       }
-      // 刀光特效完全交给引擎库（lib\slashfx.fl）：样例只调 draw，不碰弧参数/时序。
+                                                        
       slashfx_pool_draw(&b, sfx, 3, ps, 32, cam_x, 0);
       fx_draw_fade(&b, ps, 32, cam_x);
-      // 先画再 tick：释放当帧就能看到 st=0 的满弧，不丢第一帧（"点了就要出来"）。
+                                                    
       slashfx_pool_tick(sfx, 3);
       sprite_blit_scale(&b, enemy_x - cam_x, enemy_y, ebuf, 12, 12, 0, pal, 7, SCALE);
       if (fx.flash > 0) { gfx_flash(&b, 96); }

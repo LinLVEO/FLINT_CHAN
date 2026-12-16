@@ -1,0 +1,303 @@
+// f162 2026-12-14
+include "../../lib/fmt_lib.fl"
+
+int zfill(char *b, int n, int c) {
+  int i = 0;
+  while (i < n) { b[i] = c; i = i + 1; }
+  return 0;
+}
+
+int zlen(char *s) {
+  int i = 0;
+  while (s[i] != 0) { i = i + 1; }
+  return i;
+}
+
+int_64 zint(char *s) {
+  int i = 0;
+  int neg = 0;
+  int_64 v = 0;
+  if (s[0] == '-') { neg = 1; i = 1; }
+  while (s[i] != 0) { v = v * 10 + (s[i] - '0'); i = i + 1; }
+  if (neg != 0) { return 0 - v; }
+  return v;
+}
+
+int zdig(int n) {
+  int m = n;
+  int w = 1;
+  if (m < 0) { m = 0 - m; }
+  while (m >= 10) { m = m / 10; w = w + 1; }
+  return w;
+}
+
+int zhexl(int v) {
+  int i = 0;
+  int_64 t = v;
+  if (v < 0) { return 8; }
+  while (t != 0) { t = t >> 4; i = i + 1; }
+  if (i == 0) { return 1; }
+  return i;
+}
+
+int zhex(char *o, int v) {
+  char *hd = "0123456789abcdef";
+  char tmp[16];
+  int i = 0;
+  int j = 0;
+  int_64 t = v;
+  if (v < 0) { t = t + 4294967296; }
+  if (t == 0) { tmp[0] = '0'; i = 1; }
+  while (t != 0) { tmp[i] = hd[t & 15]; t = t >> 4; i = i + 1; }
+  while (i > 0) { i = i - 1; o[j] = tmp[i]; j = j + 1; }
+  o[j] = 0;
+  return j;
+}
+
+int zia(char *b, int n) {
+  int p = 0;
+  int w = 0;
+  zfill(b, 64, 35);
+  p = std::fmt_int(b, 0, n);
+  w = zdig(n);
+  if (n < 0) { w = w + 1; }
+  if (p != w) { return 0; }
+  if (b[p] != 35) { return 0; }
+  if (b[p - 1] == 35) { return 0; }
+  return 1;
+}
+
+int zib(char *b, int n) {
+  int p = 0;
+  zfill(b, 64, 35);
+  p = std::fmt_int(b, 0, n);
+  std::fmt_end(b, p);
+  if (zint(b) != n) { return 0; }
+  return 1;
+}
+
+int zic(char *b, int n) {
+  int p = 0;
+  zfill(b, 64, 35);
+  p = std::fmt_int(b, 0, n);
+  std::fmt_end(b, p);
+  if (b[0] != '-') { return 0; }
+  if (p != zdig(n) + 1) { return 0; }
+  if (zint(b) != n) { return 0; }
+  return 1;
+}
+
+int zid(char *b, int v) {
+  char e[32];
+  int p = 0;
+  int q = 0;
+  int i = 0;
+  zfill(b, 64, 35);
+  zfill(e, 32, 0);
+  p = std::fmt_hex(b, 0, v);
+  std::fmt_end(b, p);
+  q = zhex(e, v);
+  i = 0;
+  while (i < q) { if (b[i] != e[i]) { return 0; } i = i + 1; }
+  if (b[q] != 0) { return 0; }
+  return 1;
+}
+
+int zie(char *b, int v) {
+  int p = 0;
+  int q = 0;
+  zfill(b, 64, 35);
+  p = std::fmt_hex(b, 0, v);
+  q = zhexl(v);
+  if (p != q) { return 0; }
+  if (b[p] != 35) { return 0; }
+  return 1;
+}
+
+int b0(char *b) {
+  int ok = 1;
+  int p = 0;
+  zfill(b, 64, 35);
+  p = std::fmt_str(b, 0, "abc");
+  if (p != 3) { ok = 0; }
+  if (b[0] != 'a') { ok = 0; }
+  if (b[1] != 'b') { ok = 0; }
+  if (b[2] != 'c') { ok = 0; }
+  if (b[3] != 35) { ok = 0; }
+  zfill(b, 64, 35);
+  p = std::fmt_str(b, 4, "hello");
+  if (p != 9) { ok = 0; }
+  if (b[3] != 35) { ok = 0; }
+  if (b[4] != 'h') { ok = 0; }
+  if (b[8] != 'o') { ok = 0; }
+  if (b[9] != 35) { ok = 0; }
+  zfill(b, 64, 35);
+  p = std::fmt_str(b, 7, "");
+  if (p != 7) { ok = 0; }
+  if (b[6] != 35) { ok = 0; }
+  if (b[7] != 35) { ok = 0; }
+  return ok;
+}
+
+int b1(char *b) {
+  int ok = 1;
+  if (zia(b, 0) == 0) { ok = 0; }
+  if (zia(b, 7) == 0) { ok = 0; }
+  if (zia(b, 11) == 0) { ok = 0; }
+  if (zia(b, 99) == 0) { ok = 0; }
+  if (zia(b, 100) == 0) { ok = 0; }
+  if (zia(b, 1000) == 0) { ok = 0; }
+  if (zia(b, 123456789) == 0) { ok = 0; }
+  if (zia(b, 2147483647) == 0) { ok = 0; }
+  if (zia(b, -1) == 0) { ok = 0; }
+  if (zia(b, -7) == 0) { ok = 0; }
+  if (zia(b, -99) == 0) { ok = 0; }
+  if (zia(b, -123456789) == 0) { ok = 0; }
+  return ok;
+}
+
+int b2(char *b) {
+  int ok = 1;
+  if (zib(b, 0) == 0) { ok = 0; }
+  if (zib(b, 7) == 0) { ok = 0; }
+  if (zib(b, 11) == 0) { ok = 0; }
+  if (zib(b, 99) == 0) { ok = 0; }
+  if (zib(b, 100) == 0) { ok = 0; }
+  if (zib(b, 1000) == 0) { ok = 0; }
+  if (zib(b, 123456789) == 0) { ok = 0; }
+  if (zib(b, 2147483647) == 0) { ok = 0; }
+  if (zib(b, 42) == 0) { ok = 0; }
+  if (zib(b, 999999) == 0) { ok = 0; }
+  if (zib(b, 1000000000) == 0) { ok = 0; }
+  return ok;
+}
+
+int b3(char *b) {
+  int ok = 1;
+  if (zic(b, -1) == 0) { ok = 0; }
+  if (zic(b, -7) == 0) { ok = 0; }
+  if (zic(b, -42) == 0) { ok = 0; }
+  if (zic(b, -987654321) == 0) { ok = 0; }
+  if (zic(b, -2147483647) == 0) { ok = 0; }
+  return ok;
+}
+
+int b4(char *b) {
+  int ok = 1;
+  if (zid(b, 0) == 0) { ok = 0; }
+  if (zid(b, 15) == 0) { ok = 0; }
+  if (zid(b, 4660) == 0) { ok = 0; }
+  if (zid(b, 48879) == 0) { ok = 0; }
+  if (zid(b, 305419896) == 0) { ok = 0; }
+  if (zid(b, 0xabcdef01) == 0) { ok = 0; }
+  return ok;
+}
+
+int b5(char *b) {
+  int ok = 1;
+  if (zie(b, 0) == 0) { ok = 0; }
+  if (zie(b, 15) == 0) { ok = 0; }
+  if (zie(b, 16) == 0) { ok = 0; }
+  if (zie(b, 256) == 0) { ok = 0; }
+  if (zie(b, 48879) == 0) { ok = 0; }
+  if (zie(b, 268435455) == 0) { ok = 0; }
+  if (zie(b, -1) == 0) { ok = 0; }
+  if (zie(b, -2147483647 - 1) == 0) { ok = 0; }
+  if (zie(b, -2147483647) == 0) { ok = 0; }
+  return ok;
+}
+
+int b6(char *b) {
+  int ok = 1;
+  int p = 0;
+  zfill(b, 64, 35);
+  p = std::fmt_char(b, 5, 'A');
+  if (p != 6) { ok = 0; }
+  if (b[5] != 'A') { ok = 0; }
+  if (b[4] != 35) { ok = 0; }
+  if (b[6] != 35) { ok = 0; }
+  p = std::fmt_char(b, 9, 0);
+  if (p != 10) { ok = 0; }
+  if (b[9] != 0) { ok = 0; }
+  if (b[10] != 35) { ok = 0; }
+  zfill(b, 64, 35);
+  p = std::fmt_end(b, 6);
+  if (p != 6) { ok = 0; }
+  if (b[6] != 0) { ok = 0; }
+  if (b[5] != 35) { ok = 0; }
+  if (b[7] != 35) { ok = 0; }
+  return ok;
+}
+
+int zchain(char *b) {
+  char e[64];
+  int q = 0;
+  int m = 0;
+  int di = 0;
+  char db[12];
+  int p = 0;
+  zfill(b, 96, 35);
+  zfill(e, 64, 0);
+  p = std::fmt_str(b, 0, "x=");
+  p = std::fmt_int(b, p, -7);
+  p = std::fmt_char(b, p, '|');
+  p = std::fmt_hex(b, p, 255);
+  p = std::fmt_end(b, p);
+  q = 0;
+  e[q] = 'x'; q = q + 1;
+  e[q] = '='; q = q + 1;
+  e[q] = '-'; q = q + 1;
+  m = 7;
+  di = 0;
+  if (m == 0) { db[0] = '0'; di = 1; }
+  while (m != 0) { db[di] = '0' + m % 10; m = m / 10; di = di + 1; }
+  while (di > 0) { di = di - 1; e[q] = db[di]; q = q + 1; }
+  e[q] = '|'; q = q + 1;
+  q = q + zhex(e + q, 255);
+  if (p != q) { return 0; }
+  if (b[q] != 0) { return 0; }
+  if (b[q + 1] != 35) { return 0; }
+  m = 0;
+  while (m < q) { if (b[m] != e[m]) { return 0; } m = m + 1; }
+  return 1;
+}
+
+int b7(char *b) {
+  char c[96];
+  int p = 0;
+  int q = 0;
+  int i = 0;
+  if (zchain(b) == 0) { return 0; }
+  zfill(c, 96, 35);
+  p = std::fmt_str(c, 0, "x=");
+  p = std::fmt_int(c, p, -7);
+  p = std::fmt_char(c, p, '|');
+  p = std::fmt_hex(c, p, 255);
+  p = std::fmt_end(c, p);
+  if (p != 7) { return 0; }
+  i = 0;
+  while (i < 8) { if (b[i] != c[i]) { return 0; } i = i + 1; }
+  i = 0;
+  while (i < 7) {
+    p = std::fmt_str(b, i + 10, "ab");
+    if (p != i + 12) { return 0; }
+    i = i + 1;
+  }
+  return 1;
+}
+
+int main() {
+  char b[128];
+  int m = 0;
+  if (b0(b) != 0) { m = m | 1; }
+  if (b1(b) != 0) { m = m | 2; }
+  if (b2(b) != 0) { m = m | 4; }
+  if (b3(b) != 0) { m = m | 8; }
+  if (b4(b) != 0) { m = m | 16; }
+  if (b5(b) != 0) { m = m | 32; }
+  if (b6(b) != 0) { m = m | 64; }
+  if (b7(b) != 0) { m = m | 128; }
+  print(["f162 mask=", m, "\n"]);
+  if (m != 255) { return m; }
+  return 42;
+}

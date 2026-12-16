@@ -1,8 +1,8 @@
-// num_lib.fl — FLINT 标准库（第一批）：数字 ↔ 文本
-// 用法：include "../../lib/num_lib.fl"（路径相对本文件目录解析）
-// 命名：2026-09-09 用户定（原则 7 便利性第一）——惯用短名，见 SPEC「标准库」节
+                                      
+                                                 
+                                                   
 
-// 十进制（含负号）写入 buf 并补结尾 0，返回写入的字符数（不含结尾 0）；buf 至少 12 字节
+                                                      
 int std::itoa(int n, char *buf) {
   char tmp[12];
   int i = 0;
@@ -25,7 +25,7 @@ int std::itoa(int n, char *buf) {
   return j;
 }
 
-// 文本 → 十进制整数：跳过前导空白，识别 + / -，遇非数字停止
+                                    
 int std::atoi(char *s) {
   int i = 0;
   while (s[i] == ' ' || s[i] == 9) { i = i + 1; }
@@ -41,7 +41,7 @@ int std::atoi(char *s) {
   return v;
 }
 
-// 无符号 32 位十六进制小写（无 0x 前缀）写入 buf 并补结尾 0，返回字符数；buf 至少 9 字节
+                                                         
 int std::itohex(int n, char *buf) {
   char digits[16];
   digits[0] = '0'; digits[1] = '1'; digits[2] = '2'; digits[3] = '3';
@@ -67,7 +67,7 @@ int std::itohex(int n, char *buf) {
   return j;
 }
 
-// 十进制字符数（含负号；0 → 1）
+                    
 int std::numlen(int n) {
   char tmp[12];
   return std::itoa(n, tmp);

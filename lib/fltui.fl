@@ -1,0 +1,793 @@
+                                          
+                                                                               
+                      
+                                                     
+                                                      
+                                                            
+  
+                               
+                                                      
+                                            
+  
+                                                                                   
+                                                                     
+                                                   
+                                                                    
+                                                                  
+                                             
+                                                                     
+  
+                                                                             
+                                                          
+                                                                   
+                                                             
+                                                   
+                                                                            
+                                                               
+                                                           
+                                                                          
+                          
+                                                                  
+                                                                        
+  
+                                                               
+                                                             
+                                                      
+                                                                               
+
+include "flsvc.fl"                    
+
+api kernel32 ptr GetStdHandle(int);
+api kernel32 int WriteFile(int, int, int, int, int);
+api kernel32 int GetConsoleScreenBufferInfo(int, int);
+api kernel32 int GetConsoleMode(int, int);
+api kernel32 int SetConsoleMode(int, int);
+api kernel32 int ReadConsoleInputA(int, int, int, int);
+api kernel32 int GetNumberOfConsoleInputEvents(int, int);
+api kernel32 int SetConsoleOutputCP(int);
+api kernel32 int SetConsoleCP(int);
+
+                                                   
+int TU_WMAX() { return 120; }
+int TU_HMAX() { return 40; }
+int TU_CELL() { return 6; }
+
+                 
+int tu_w = 100;
+int tu_h = 30;
+int tu_ready = 0;
+int tu_iscon = 0;
+int tu_curfg = -1;
+int tu_curbg = -1;
+int tu_outn = 0;                     
+int *tu_hout;                                      
+int *tu_hin;
+
+char tu_cell[28800];
+char tu_prev[28800];
+char tu_eb[256];
+
+                             
+int tu_c_black() { return 0; }
+int tu_c_red() { return 1; }
+int tu_c_green() { return 2; }
+int tu_c_yellow() { return 3; }
+int tu_c_blue() { return 4; }
+int tu_c_magenta() { return 5; }
+int tu_c_cyan() { return 6; }
+int tu_c_gray() { return 7; }
+int tu_c_dgray() { return 8; }
+int tu_c_bred() { return 9; }
+int tu_c_bgreen() { return 10; }
+int tu_c_byellow() { return 11; }
+int tu_c_bblue() { return 12; }
+int tu_c_bmagenta() { return 13; }
+int tu_c_bcyan() { return 14; }
+int tu_c_white() { return 15; }
+
+                                
+int tu_k_up() { return 38; }
+int tu_k_down() { return 40; }
+int tu_k_left() { return 37; }
+int tu_k_right() { return 39; }
+int tu_k_enter() { return 13; }
+int tu_k_esc() { return 27; }
+int tu_k_tab() { return 9; }
+int tu_k_back() { return 8; }
+
+                   
+int tu_u8(int c) { if (c < 0) { return c + 256; } return c; }
+
+                  
+int tu_emit_byte(int c) {
+  int w = 0;
+  tu_eb[0] = c;
+  if (tu_hout == 0) { return 0; }
+  if (WriteFile(tu_hout, &tu_eb[0], 1, &w, 0) == 0) { return 0; }
+  tu_outn = tu_outn + w;
+  return w;
+}
+
+                  
+int tu_emit(int n) {
+  int w = 0;
+  if (n <= 0) { return 0; }
+  if (tu_hout == 0) { return 0; }
+  if (WriteFile(tu_hout, &tu_eb[0], n, &w, 0) == 0) { return 0; }
+  tu_outn = tu_outn + w;
+  return w;
+}
+
+int tu_putb(int n, int c) {
+  if (n >= 240) { return n; }
+  tu_eb[n] = c;
+  return n + 1;
+}
+
+int tu_putd(int n, int v) {
+  char t[16];
+  int k = svc_dec_out(v, &t[0], 16);
+  int i = 0;
+  if (k <= 0) { return n; }
+  while (i < k) { n = tu_putb(n, t[i]); i = i + 1; }
+  return n;
+}
+
+              
+int tu_emit_k() {
+  int n = 0;
+  n = tu_putb(n, 27);
+  n = tu_putb(n, 91);
+  n = tu_putb(n, 75);
+  return tu_emit(n);
+}
+
+                                                        
+int tu_emit_color(int fg, int bg) {
+  int n = 0;
+  int fc = 0;
+  int bc = 0;
+  if (fg == tu_curfg) { if (bg == tu_curbg) { return 0; } }
+  if (fg < 0) { fg = 7; }
+  if (bg < 0) { bg = 0; }
+  if (fg < 8) { fc = 30 + fg; } else { fc = 90 + fg - 8; }
+  if (bg < 8) { bc = 40 + bg; } else { bc = 100 + bg - 8; }
+  n = tu_putb(n, 27);
+  n = tu_putb(n, 91);
+  n = tu_putd(n, fc);
+  n = tu_putb(n, 59);                 
+  n = tu_putd(n, bc);
+  n = tu_putb(n, 109);                
+  tu_curfg = fg;
+  tu_curbg = bg;
+  return tu_emit(n);
+}
+
+                                 
+int tu_goto(int x, int y) {
+  int n = 0;
+  n = tu_putb(n, 27);
+  n = tu_putb(n, 91);
+  n = tu_putd(n, y + 1);
+  n = tu_putb(n, 59);
+  n = tu_putd(n, x + 1);
+  n = tu_putb(n, 72);                 
+  return tu_emit(n);
+}
+
+                       
+int tu_cls() {
+  int n = 0;
+  n = tu_putb(n, 27); n = tu_putb(n, 91); n = tu_putb(n, 50); n = tu_putb(n, 74);
+  n = tu_putb(n, 27); n = tu_putb(n, 91); n = tu_putb(n, 72);
+  tu_curfg = -1;
+  tu_curbg = -1;
+  return tu_emit(n);
+}
+
+                              
+int tu_cursor(int on) {
+  int n = 0;
+  n = tu_putb(n, 27); n = tu_putb(n, 91); n = tu_putb(n, 63);
+  n = tu_putb(n, 50); n = tu_putb(n, 53);
+  if (on == 1) { n = tu_putb(n, 104); } else { n = tu_putb(n, 108); }
+  return tu_emit(n);
+}
+
+                       
+                                  
+int tu_init() {
+  int *h = GetStdHandle(-11);
+  int *hi = 0;
+  char info[64];
+  char mode[8];
+  int ok = 0;
+  int m0 = 0;
+  int m1 = 0;
+  int m2 = 0;
+  int m3 = 0;
+  int modev = 0;
+  int cx = 0;
+  int cy = 0;
+  if (h == 0) { return 0; }
+  tu_hout = h;
+  hi = GetStdHandle(-10);
+  if (hi != 0) { tu_hin = hi; }
+  SetConsoleOutputCP(65001);                                        
+  SetConsoleCP(65001);
+  ok = GetConsoleScreenBufferInfo(h, &info[0]);
+  tu_iscon = ok;
+  if (ok == 1) {
+                                                        
+                                                                
+                                                
+                                                                 
+    cx = tu_s16(&info[0], 14) - tu_s16(&info[0], 10) + 1;
+    cy = tu_s16(&info[0], 16) - tu_s16(&info[0], 12) + 1;
+    if (cx > 0) {
+      if (cx <= TU_WMAX()) { tu_w = cx; } else { tu_w = TU_WMAX(); }
+    }
+    if (cy > 0) {
+      if (cy <= TU_HMAX()) { tu_h = cy; } else { tu_h = TU_HMAX(); }
+    }
+    if (GetConsoleMode(h, &mode[0]) == 1) {
+      m0 = tu_u8(mode[0]); m1 = tu_u8(mode[1]);
+      m2 = tu_u8(mode[2]); m3 = tu_u8(mode[3]);
+      modev = m0 + m1 * 256 + m2 * 65536 + m3 * 16777216;
+      SetConsoleMode(h, modev | 4);                                           
+    }
+                      
+                                                                                
+                                                   
+                                                                       
+    if (hi != 0) {
+      if (GetConsoleMode(hi, &mode[0]) == 1) {
+        m0 = tu_u8(mode[0]); m1 = tu_u8(mode[1]);
+        m2 = tu_u8(mode[2]); m3 = tu_u8(mode[3]);
+        modev = m0 + m1 * 256 + m2 * 65536 + m3 * 16777216;
+        modev = modev | 16;                                     
+        modev = modev & 16777151;                                    
+        SetConsoleMode(hi, modev);
+      }
+    }
+  }
+  tu_ready = 1;
+  tu_clear(tu_c_gray(), tu_c_black());
+  tu_cursor(0);
+  tu_cls();
+  return 1;
+}
+
+int tu_done() {
+  tu_emit_color(tu_c_gray(), tu_c_black());
+  tu_cursor(1);
+  if (tu_ready == 1) { tu_goto(0, tu_h - 1); }
+  return 1;
+}
+
+int tu_cols() { return tu_w; }
+int tu_rows() { return tu_h; }
+int tu_is_console() { return tu_iscon; }
+int tu_out_bytes() { return tu_outn; }
+int tu_ready_p() { return tu_ready; }
+
+                                                 
+                                                      
+                            
+int tu_probe() {
+  int *h = GetStdHandle(-11);
+  char info[64];
+  if (h == 0) { return 0; }
+  return GetConsoleScreenBufferInfo(h, &info[0]);
+}
+
+
+
+                  
+int tu_off(int x, int y) {
+  if (x < 0) { return -1; }
+  if (y < 0) { return -1; }
+  if (x >= tu_w) { return -1; }
+  if (y >= tu_h) { return -1; }
+  return (y * tu_w + x) * TU_CELL();
+}
+
+                                                                  
+int tu_s16(char *p, int off) {
+  int v = tu_u8(p[off]) + tu_u8(p[off + 1]) * 256;
+  if (v >= 32768) { v = v - 65536; }
+  return v;
+}
+
+int tu_u8len(int c) {
+  if (c < 192) { return 1; }
+  if (c < 224) { return 2; }
+  if (c < 240) { return 3; }
+  return 4;
+}
+
+int tu_u8cols(int c) {
+  if (c < 224) { return 1; }
+  return 2;
+}
+
+                               
+                                             
+                                                            
+                                               
+int tu_u8_cp(char *s, int i) {
+  int c = tu_u8(s[i]);
+  if (c < 0x80) { return c; }
+  if (c < 0xE0) {
+    return ((c & 0x1F) << 6) | (tu_u8(s[i + 1]) & 0x3F);
+  }
+  if (c < 0xF0) {
+    return ((c & 0x0F) << 12) | ((tu_u8(s[i + 1]) & 0x3F) << 6) | (tu_u8(s[i + 2]) & 0x3F);
+  }
+  return ((c & 0x07) << 18) | ((tu_u8(s[i + 1]) & 0x3F) << 12)
+       | ((tu_u8(s[i + 2]) & 0x3F) << 6) | (tu_u8(s[i + 3]) & 0x3F);
+}
+
+                                
+int tu_cp_cols(int cp) {
+  if (cp < 0x1100) { return 1; }
+  if (cp >= 0x1100) { if (cp <= 0x115F) { return 2; } }
+  if (cp >= 0x2E80) { if (cp <= 0xA4CF) { return 2; } }                       
+  if (cp >= 0xAC00) { if (cp <= 0xD7A3) { return 2; } }           
+  if (cp >= 0xF900) { if (cp <= 0xFAFF) { return 2; } }             
+  if (cp >= 0xFE30) { if (cp <= 0xFE6F) { return 2; } }               
+  if (cp >= 0xFF00) { if (cp <= 0xFF60) { return 2; } }         
+  if (cp >= 0xFFE0) { if (cp <= 0xFFE6) { return 2; } }
+  if (cp >= 0x1F300) { if (cp <= 0x1F9FF) { return 2; } }          
+  return 1;
+}
+
+                         
+int tu_cell_raw(int off, char *s, int n, int fg, int bg) {
+  int k = 0;
+  while (k < 4) { tu_cell[off + k] = 0; k = k + 1; }
+  k = 0;
+  while (k < 4) {
+    if (k >= n) { break; }
+    tu_cell[off + k] = s[k];
+    k = k + 1;
+  }
+  tu_cell[off + 4] = fg;
+  tu_cell[off + 5] = bg;
+  return 1;
+}
+
+                    
+int tu_cell_blank(int off, int fg, int bg) {
+  tu_cell[off] = 32;
+  tu_cell[off + 1] = 0;
+  tu_cell[off + 2] = 0;
+  tu_cell[off + 3] = 0;
+  tu_cell[off + 4] = fg;
+  tu_cell[off + 5] = bg;
+  return 1;
+}
+
+                                                
+                               
+                                            
+                                            
+                                             
+                                          
+int tu_cell_cont(int off, int fg, int bg) {
+  tu_cell[off] = 1;
+  tu_cell[off + 1] = 0;
+  tu_cell[off + 2] = 0;
+  tu_cell[off + 3] = 0;
+  tu_cell[off + 4] = fg;
+  tu_cell[off + 5] = bg;
+  return 1;
+}
+
+                                  
+                                                
+                                 
+int tu_cell_at(int x, int y, char *out, int cap) {
+  int off = tu_off(x, y);
+  int k = 0;
+  out[0] = 0;
+  if (off < 0) { return 0; }
+  if (tu_u8(tu_cell[off]) == 1) { return 0; }           
+  while (k < 4) {
+    if (tu_u8(tu_cell[off + k]) == 0) { break; }
+    if (k + 1 >= cap) { break; }
+    out[k] = tu_cell[off + k];
+    k = k + 1;
+  }
+  out[k] = 0;
+  return k;
+}
+
+int tu_fill(int x, int y, int w, int h, int fg, int bg) {
+  int i = 0;
+  int j = 0;
+  int off = 0;
+  while (j < h) {
+    i = 0;
+    while (i < w) {
+      off = tu_off(x + i, y + j);
+      if (off >= 0) { tu_cell_blank(off, fg, bg); }
+      i = i + 1;
+    }
+    j = j + 1;
+  }
+  return 1;
+}
+
+int tu_clear(int fg, int bg) { return tu_fill(0, 0, tu_w, tu_h, fg, bg); }
+
+                                              
+        
+int tu_text(int x, int y, char *s, int fg, int bg, int lim) {
+  int i = 0;
+  int cx = x;
+  int n = 0;
+  int cols = 0;
+  int maxc = tu_w - x;
+  int off = 0;
+  if (maxc < 0) { return x; }
+  if (lim > 0) { if (lim < maxc) { maxc = lim; } }
+  if (y < 0) { return x; }
+  if (y >= tu_h) { return x; }
+  while (s[i] != 0) {
+    n = tu_u8len(tu_u8(s[i]));
+    cols = tu_cp_cols(tu_u8_cp(s, i));
+    if (cx - x + cols > maxc) { break; }
+    off = tu_off(cx, y);
+    if (off >= 0) { tu_cell_raw(off, &s[i], n, fg, bg); }
+    if (cols == 2) {
+      off = tu_off(cx + 1, y);
+      if (off >= 0) { tu_cell_cont(off, fg, bg); }
+    }
+    cx = cx + cols;
+    i = i + n;
+  }
+  return cx;
+}
+
+int tu_ch(int x, int y, int c, int fg, int bg) {
+  int off = tu_off(x, y);
+  if (off < 0) { return x; }
+  tu_cell[off] = c;
+  tu_cell[off + 1] = 0;
+  tu_cell[off + 2] = 0;
+  tu_cell[off + 3] = 0;
+  tu_cell[off + 4] = fg;
+  tu_cell[off + 5] = bg;
+  return x + 1;
+}
+
+int tu_hline(int x, int y, int w, int fg, int bg) {
+  int i = 0;
+  while (i < w) { tu_ch(x + i, y, 45, fg, bg); i = i + 1; }
+  return 1;
+}
+
+int tu_vline(int x, int y, int h, int fg, int bg) {
+  int i = 0;
+  while (i < h) { tu_ch(x, y + i, 124, fg, bg); i = i + 1; }
+  return 1;
+}
+
+                    
+int tu_box(int x, int y, int w, int h, int fg, int bg) {
+  int i = 0;
+  if (w < 2) { return 0; }
+  if (h < 2) { return 0; }
+  tu_ch(x, y, 43, fg, bg);
+  tu_ch(x + w - 1, y, 43, fg, bg);
+  tu_ch(x, y + h - 1, 43, fg, bg);
+  tu_ch(x + w - 1, y + h - 1, 43, fg, bg);
+  i = 0;
+  while (i < w - 2) {
+    tu_ch(x + 1 + i, y, 45, fg, bg);
+    tu_ch(x + 1 + i, y + h - 1, 45, fg, bg);
+    i = i + 1;
+  }
+  i = 0;
+  while (i < h - 2) {
+    tu_ch(x, y + 1 + i, 124, fg, bg);
+    tu_ch(x + w - 1, y + 1 + i, 124, fg, bg);
+    i = i + 1;
+  }
+  return 1;
+}
+
+                      
+                                                       
+                                             
+               
+                                                   
+                                           
+                                          
+                                        
+                                             
+  
+                    
+                                    
+                      
+                                                    
+                                                
+                             
+int tu_flush() {
+  int y = 0;
+  int x = 0;
+  int k = 0;
+  int off = 0;
+  int fg = 0;
+  int bg = 0;
+  int base = 0;
+  int rb = 0;
+  int used = 0;
+  int cw = 0;
+  int lim = 0;
+  int n = 0;
+  if (tu_ready == 0) { return 0; }
+  rb = tu_w * TU_CELL();
+  lim = tu_w - 2;                                              
+          
+  n = tu_putb(n, 27);
+  n = tu_putb(n, 91);
+  n = tu_putb(n, 72);
+  tu_emit(n);
+  tu_curfg = -1;
+  tu_curbg = -1;
+  y = 0;
+  while (y < tu_h) {
+    base = y * rb;
+    used = 0;
+    x = 0;
+    while (x < tu_w) {
+      if (used >= lim) { break; }
+      off = base + x * TU_CELL();
+                                
+      if (tu_u8(tu_cell[off]) == 1) {
+        x = x + 1;
+        continue;
+      }
+      cw = tu_cp_cols(tu_u8_cp(&tu_cell[0], off));
+      if (used + cw > lim) { break; }
+      fg = tu_u8(tu_cell[off + 4]);
+      bg = tu_u8(tu_cell[off + 5]);
+      tu_emit_color(fg, bg);
+      if (tu_u8(tu_cell[off]) == 0) {
+        tu_emit_byte(32);               
+      } else {
+        k = 0;
+        while (k < 4) {
+          if (tu_u8(tu_cell[off + k]) == 0) { break; }
+          tu_emit_byte(tu_u8(tu_cell[off + k]));
+          k = k + 1;
+        }
+      }
+      used = used + cw;
+      x = x + 1;
+    }
+                                
+    while (used < lim) {
+      tu_emit_byte(32);
+      used = used + 1;
+    }
+                                
+    if (y < tu_h - 1) {
+      tu_emit_byte(13);
+      tu_emit_byte(10);
+    }
+    y = y + 1;
+  }
+                            
+  k = 0;
+  while (k < tu_h * rb) {
+    tu_prev[k] = tu_cell[k];
+    k = k + 1;
+  }
+  return 1;
+}
+                       
+int tu_invalidate() {
+  int k = 0;
+  while (k < 28800) { tu_prev[k] = 0 - 1; k = k + 1; }
+  return 1;
+}
+
+                     
+                          
+                                                          
+                                                            
+                                                                          
+                                                                  
+                              
+                                                                                    
+                                              
+                              
+int tu_ctrl = 0;
+int tu_ctrl_get() { return tu_ctrl; }
+
+int tu_key() {
+  char rec[24];
+  int nev = 0;
+  int nr = 0;
+  int i = 0;
+  int vk = 0;
+  int ch = 0;
+  int cs = 0;
+  tu_ctrl = 0;
+  if (tu_hin == 0) { return 0; }
+  if (GetNumberOfConsoleInputEvents(tu_hin, &nev) == 0) { return 0; }
+  i = 0;
+  while (i < 128) {
+    if (nev <= 0) { return 0; }
+    if (ReadConsoleInputA(tu_hin, &rec[0], 1, &nr) == 0) { return 0; }
+    i = i + 1;
+    if (GetNumberOfConsoleInputEvents(tu_hin, &nev) == 0) { nev = 0; }
+    if (tu_u8(rec[0]) != 1) {
+                                        
+                                                                                    
+                                                       
+                                                                                    
+                                                           
+      if (tu_u8(rec[0]) == 2) {
+        int ef = tu_u8(rec[16]) + tu_u8(rec[17]) * 256 + tu_u8(rec[18]) * 65536 + tu_u8(rec[19]) * 16777216;
+        int bs = tu_u8(rec[8]) + tu_u8(rec[9]) * 256 + tu_u8(rec[10]) * 65536 + tu_u8(rec[11]) * 16777216;
+        if ((ef & 4) != 0) {                                       
+          int hi2 = (bs >> 16) & 65535;
+          if (hi2 >= 32768) { hi2 = hi2 - 65536; }
+          if (hi2 > 0) { return 1001; }
+          if (hi2 < 0) { return 1002; }
+        }
+                                                
+                                
+                                                      
+                                                                       
+                                         
+        if ((ef & 15) == 0) {
+          if ((bs & 1) != 0) { return 13; }
+        }
+      }
+      continue;                                                
+    }
+    if (tu_u8(rec[4]) == 0) { continue; }                     
+    vk = tu_u8(rec[10]) + tu_u8(rec[11]) * 256;
+    ch = tu_u8(rec[14]) + tu_u8(rec[15]) * 256;
+    cs = tu_u8(rec[16]) + tu_u8(rec[17]) * 256 + tu_u8(rec[18]) * 65536 + tu_u8(rec[19]) * 16777216;
+    if ((cs & 12) != 0) { tu_ctrl = 1; }                                        
+    if (ch >= 32) { return ch; }
+    if (ch == 13) { return 13; }
+    if (ch == 27) { return 27; }
+    if (ch == 9) { return 9; }
+    if (ch == 8) { return 8; }
+    if (vk >= 37) { if (vk <= 40) { return vk; } }
+    if (vk >= 112) { if (vk <= 123) { return vk; } }
+    return vk;
+  }
+  return 0;
+}
+                                             
+int tu_drain() {
+  char rec[24];
+  int nev = 0;
+  int nr = 0;
+  int n = 0;
+  if (tu_hin == 0) { return 0; }
+  while (n < 128) {
+    if (GetNumberOfConsoleInputEvents(tu_hin, &nev) == 0) { return n; }
+    if (nev <= 0) { return n; }
+    if (ReadConsoleInputA(tu_hin, &rec[0], 1, &nr) == 0) { return n; }
+    n = n + 1;
+  }
+  return n;
+}
+
+                                                                     
+                        
+                                
+                                                               
+                                    
+                                                           
+                                                     
+                                            
+                                                              
+                     
+                           
+int tu_sync_size() {
+  int *h = 0;
+  char info[64];
+  int l = 0;
+  int t = 0;
+  int r = 0;
+  int b = 0;
+  int nw = 0;
+  int nh = 0;
+  if (tu_ready == 0) { return 0; }
+  h = GetStdHandle(-11);
+  if (h == 0) { return 0; }
+  if (GetConsoleScreenBufferInfo(h, &info[0]) == 0) { return 0; }
+  l = tu_s16(&info[0], 10);
+  t = tu_s16(&info[0], 12);
+  r = tu_s16(&info[0], 14);
+  b = tu_s16(&info[0], 16);
+  nw = r - l + 1;
+  nh = b - t + 1;
+  if (nw < 24) { nw = 24; }
+  if (nh < 8) { nh = 8; }
+  if (nw > TU_WMAX()) { nw = TU_WMAX(); }
+  if (nh > TU_HMAX()) { nh = TU_HMAX(); }
+  if (nw == tu_w) { if (nh == tu_h) { return 0; } }
+  tu_w = nw;
+  tu_h = nh;
+  tu_curfg = -1;
+  tu_curbg = -1;
+  tu_invalidate();
+  tu_clear(tu_c_gray(), tu_c_black());
+  tu_cls();
+  return 1;
+}
+
+                              
+                                       
+                                                   
+                                                            
+                                                                          
+  
+                                                          
+                                             
+                                                    
+  
+                                             
+                          
+int tu_scroll(int dy) {
+  int n = 0;
+  int y = 0;
+  int x = 0;
+  int rb = 0;
+  if (tu_ready == 0) { return 0; }
+  if (dy == 0) { return 0; }
+  if (dy > 20) { dy = 20; }
+  if (dy < 0 - 20) { dy = 0 - 20; }
+  rb = tu_w * TU_CELL();
+  n = 0;
+  n = tu_putb(n, 27);
+  n = tu_putb(n, 91);
+  if (dy > 0) {
+    n = tu_putd(n, dy);
+    n = tu_putb(n, 83);                        
+  } else {
+    n = tu_putd(n, 0 - dy);
+    n = tu_putb(n, 84);                        
+  }
+  tu_emit(n);
+                                                          
+  if (dy > 0) {
+    y = 0;
+    while (y + dy < tu_h) {
+      x = 0;
+      while (x < rb) { tu_prev[y * rb + x] = tu_prev[(y + dy) * rb + x]; x = x + 1; }
+      y = y + 1;
+    }
+    while (y < tu_h) {
+      x = 0;
+      while (x < rb) { tu_prev[y * rb + x] = 0 - 1; x = x + 1; }
+      y = y + 1;
+    }
+  } else {
+    y = tu_h - 1;
+    while (y + dy >= 0) {
+      x = 0;
+      while (x < rb) { tu_prev[y * rb + x] = tu_prev[(y + dy) * rb + x]; x = x + 1; }
+      y = y - 1;
+    }
+    while (y >= 0) {
+      x = 0;
+      while (x < rb) { tu_prev[y * rb + x] = 0 - 1; x = x + 1; }
+      y = y - 1;
+    }
+  }
+  tu_curfg = -1;
+  tu_curbg = -1;
+  return 1;
+}

@@ -1,9 +1,9 @@
-// glyph.fl — 字形探针：文本自证（不截图、不建窗口）
-// 目的：确认 NET 行的两个箭头字节（GBK A1FD ↓ / A1FC ↑）在 Consolas 16px 下**有真实字形宽度**。
-//   若宽=0 或与 "?" 同宽 → 渲染成缺字框，NET 行会难看（C# 用 Unicode DrawString 没有这个问题）。
-// 方法：同一 DC 下量「箭头串」与「同长度纯 ASCII 串」的宽度并对比；另用 GetGlyphIndicesA 查字形索引
-//   （0xFFFF = 该代码页没有这个字形）。
-// 输出：E:\FLINT-lab\tmp\row-probe\glyph.txt
+                                 
+                                                                       
+                                                                      
+                                                                  
+                           
+                                          
 api gdi32 ptr CreateCompatibleDC(int);
 api gdi32 ptr SelectObject(int, int);
 api gdi32 int GetTextExtentPoint32A(int, int, int, int);
@@ -46,10 +46,10 @@ int puthex(int v) {
   return gpos;
 }
 
-// 量一段字节串的宽度（返回 cx；cy 写进全局）
+                           
 int g_cy = 0;
-// 卡 T-20261012-210751（T1 第二刀）：DC 是地址类（CreateCompatibleDC 的返回值）⇒ 形参与持有者
-//   一律声明成 int *（SPEC 决策 17）。原先写成 int 形参 = 旧静默缺口，v1.4.27 起默认档硬错。
+                                                                       
+                                                                
 int width(int *dc, char *s, int n) {
   int sz[2];
   sz[0] = 0; sz[1] = 0;
@@ -76,7 +76,7 @@ int main() {
   int cc[2];
 
   face[0] = 0;
-  // 用屏幕 DC 建内存 DC（同 main.fl 的绘制路径）
+                                   
   dc = GetDC(0);
   memdc = CreateCompatibleDC(dc);
   hf = ui_font_make(16);
@@ -86,7 +86,7 @@ int main() {
   GetTextFaceA(memdc, 64, face);
   puts("font="); puts(face); putc_(10);
 
-  // 串：↓0K / ↑0K / ?0K / A0K
+                            
   down[0] = 0xA1; down[1] = 0xFD; down[2] = '0'; down[3] = 'K'; down[4] = 0;
   up[0] = 0xA1; up[1] = 0xFC; up[2] = '0'; up[3] = 'K'; up[4] = 0;
   qq[0] = '?'; qq[1] = '0'; qq[2] = 'K'; qq[3] = 0;
@@ -105,7 +105,7 @@ int main() {
   cw = width(memdc, aa, 3);
   puts("width(A0K)=      "); puti(cw); putc_(10);
 
-  // GetGlyphIndicesA(0xFFFF = 无此字形)；声明只给 4 参（FLINT 按声明个数传，少给就是少给）
+                                                                  
   gi[0] = 0; gi[1] = 0;
   cc[0] = 0xA1; cc[1] = 0xFD;
   cw = GetGlyphIndicesA(memdc, cc, 2, gi);

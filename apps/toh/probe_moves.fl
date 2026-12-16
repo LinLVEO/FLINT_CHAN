@@ -1,0 +1,89 @@
+                                   
+  
+        
+                                 
+                                                
+                                       
+
+include "../../lib/waudio.fl"
+include "world.fl"
+include "fx.fl"
+include "hero.fl"
+include "moves.fl"
+
+int g_fail = 0;
+int chk(int cond, int id) {
+    if (cond == 0) { print(["FAIL ", id], 1); g_fail = g_fail + 1; }
+    return 0;
+}
+
+int main() {
+    pal_init();
+    fx_init();
+    if (world_init() == 0) { return 2; }
+    hero_spawn();
+
+                      
+    int ok = moves_load("assets\\toh_moves.txt");
+    print(["load = ", ok, " atk1: total=", ATK1_FRAMES, " win=", ATK_HIT_FROM, "..", ATK_HIT_TO,
+           " box=", ATK1_BX, ",", ATK1_BY, " ", ATK1_BW, "x", ATK1_BH, " dmg=", ATK1_DMG], 1);
+    print(["        atk2: total=", ATK2_FRAMES, " win=", ATK2_HF, "..", ATK2_HT,
+           " box=", ATK2_BX, ",", ATK2_BY, " ", ATK2_BW, "x", ATK2_BH, " dmg=", ATK2_DMG], 1);
+    chk(ok == 1, 1);
+    chk(g_moves_loaded == 1, 2);
+                                                
+    chk(ATK1_FRAMES == 18, 3);
+    chk(ATK_HIT_FROM == 5, 4);
+    chk(ATK_HIT_TO == 10, 5);
+    chk(ATK1_BX == 14, 6);
+    chk(ATK1_BY == 6, 7);
+    chk(ATK1_BW == 30, 8);
+    chk(ATK1_BH == 24, 9);
+    chk(ATK1_DMG == 18, 10);
+    chk(ATK2_FRAMES == 20, 11);
+    chk(ATK2_HF == 5, 12);
+    chk(ATK2_HT == 12, 13);
+    chk(ATK2_BX == 12, 14);
+    chk(ATK2_BW == 30, 15);
+    chk(ATK2_BH == 30, 16);
+    chk(ATK2_DMG == 26, 17);
+
+                               
+    int before_total = ATK1_FRAMES;
+    int before_dmg = ATK1_DMG;
+    int ok2 = moves_load("assets\\no_such_table.txt");
+    print(["missing table load = ", ok2, " (expect 0), atk1 total still ", ATK1_FRAMES], 1);
+    chk(ok2 == 0, 18);
+    chk(ATK1_FRAMES == before_total, 19);
+    chk(ATK1_DMG == before_dmg, 20);
+
+                                             
+    {
+        int_64 fh = CreateFileA("tmp\\toh\\moves_edge.txt", 0x40000000, 0, 0, 2, 0x80, 0);
+        chk(fh != -1, 21);
+        if (fh != -1) {
+                                                         
+            char *txt = "\x23 test table\r\n\r\natk1   11  2   6   9   4   22  18  -7\r\natk2 30 1 20 0 0 44 44 55\r\n";
+            int wrote = 0;
+            WriteFile((int)fh, txt, 86, &wrote, 0);
+            CloseHandle((int)fh);
+            int ok3 = moves_load("tmp\\toh\\moves_edge.txt");
+            print(["edge table load = ", ok3, " atk1 total=", ATK1_FRAMES, " win=", ATK_HIT_FROM,
+                   "..", ATK_HIT_TO, " dmg=", ATK1_DMG, " atk2 dmg=", ATK2_DMG], 1);
+            chk(ok3 == 1, 22);
+            chk(ATK1_FRAMES == 11, 23);
+            chk(ATK_HIT_FROM == 2, 24);
+            chk(ATK_HIT_TO == 6, 25);
+            chk(ATK1_BX == 9, 26);
+            chk(ATK1_BW == 22, 27);
+            chk(ATK1_DMG == -7, 28);                  
+            chk(ATK2_FRAMES == 30, 29);
+            chk(ATK2_HT == 20, 30);
+            chk(ATK2_DMG == 55, 31);
+        }
+    }
+
+    if (g_fail == 0) { print(["probe_moves: ALL GREEN"], 1); return 42; }
+    print(["probe_moves: failures=", g_fail], 1);
+    return 1;
+}

@@ -1,0 +1,499 @@
+                                                          
+  
+                                                               
+                                                         
+                                                      
+  
+              
+                                                                
+                                                     
+                                                                
+  
+                                                   
+                                                         
+                                                            
+                                                            
+                                      
+                                                                  
+                                                                           
+  
+      
+                                              
+                    
+                                                   
+                   
+
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+api kernel32 int RtlZeroMemory(int, int);
+api winmm int waveOutGetNumDevs();
+api winmm int waveOutOpen(int, int, int, int, int, int);
+api winmm int waveOutPrepareHeader(int_64, int, int);
+api winmm int waveOutWrite(int_64, int, int);
+api winmm int waveOutReset(int_64);
+api winmm int waveOutUnprepareHeader(int_64, int, int);
+api winmm int waveOutClose(int_64);
+api kernel32 ptr CreateFileA(int, int, int, int, int, int, int);
+api kernel32 int WriteFile(int, int, int, int, int);
+api kernel32 int CloseHandle(int);
+
+                 
+int WA_RATE = 22050;                            
+int WA_NSAMP = 512;                               
+int WA_NBUF = 4;                                    
+int WA_NVOICE = 8;                      
+
+                 
+int WA_SFX_NONE = 0;
+int WA_SFX_BLIP = 1;                        
+int WA_SFX_SLASH = 2;                    
+int WA_SFX_HIT = 3;                          
+int WA_SFX_HEAVY = 4;                         
+int WA_SFX_HURT = 5;                      
+int WA_SFX_DASH = 6;                     
+int WA_SFX_DIE = 7;                           
+
+                 
+int g_wa_ok = 0;
+int_64 g_wa_h = 0;
+int *g_wa_fmt;
+int *g_h0;
+int *g_h1;
+int *g_h2;
+int *g_h3;
+int *g_p0;
+int *g_p1;
+int *g_p2;
+int *g_p3;
+int g_wa_frames = 0;                         
+int g_wa_mix_samples = 0;                    
+int g_wa_plays = 0;                                           
+
+                     
+int v_on[8];
+int v_kind[8];
+int v_t[8];                           
+int v_len[8];                        
+int v_ph[8];                                 
+int v_step[8];                       
+int v_amp[8];
+int v_seed[8];
+
+                
+int wput16(int *p, int off, int v) {
+    char *p2 = p;
+    p2[off] = v & 255;
+    p2[off + 1] = (v >> 8) & 255;
+    return 0;
+}
+int wput32(int *p, int off, int v) {
+    char *p2 = p;
+    p2[off] = v & 255;
+    p2[off + 1] = (v >> 8) & 255;
+    p2[off + 2] = (v >> 16) & 255;
+    p2[off + 3] = (v >> 24) & 255;
+    return 0;
+}
+int wget32(int *p, int off) {
+    char *p2 = p;
+    int v = (p2[off] & 255);
+    v = v | ((p2[off + 1] & 255) << 8);
+    v = v | ((p2[off + 2] & 255) << 16);
+    v = v | ((p2[off + 3] & 255) << 24);
+    return v;
+}
+int izget(int *dst, int *src) {
+    char *d = dst;
+    char *s = src;
+    int i = 0;
+    while (i < 8) { d[i] = s[i]; i = i + 1; }
+    return 0;
+}
+int izput(int *base, int off, int *srca) {
+    char *b = base;
+    char *s = srca;
+    int i = 0;
+    while (i < 8) { b[off + i] = s[i]; i = i + 1; }
+    return 0;
+}
+int wclamp16(int v) {
+    if (v > 32767) { return 32767; }
+    if (v < -32768) { return -32768; }
+    return v;
+}
+
+                                                            
+                                      
+int sfx_len_ms(int kind) {
+    if (kind == WA_SFX_BLIP) { return 70; }
+    if (kind == WA_SFX_SLASH) { return 110; }
+    if (kind == WA_SFX_HIT) { return 90; }
+    if (kind == WA_SFX_HEAVY) { return 260; }
+    if (kind == WA_SFX_HURT) { return 180; }
+    if (kind == WA_SFX_DASH) { return 140; }
+    if (kind == WA_SFX_DIE) { return 420; }
+    return 0;
+}
+int sfx_f0(int kind) {
+    if (kind == WA_SFX_BLIP) { return 620; }
+    if (kind == WA_SFX_SLASH) { return 1800; }
+    if (kind == WA_SFX_HIT) { return 900; }
+    if (kind == WA_SFX_HEAVY) { return 160; }
+    if (kind == WA_SFX_HURT) { return 520; }
+    if (kind == WA_SFX_DASH) { return 300; }
+    if (kind == WA_SFX_DIE) { return 700; }
+    return 440;
+}
+int sfx_f1(int kind) {
+    if (kind == WA_SFX_BLIP) { return 880; }
+    if (kind == WA_SFX_SLASH) { return 420; }
+    if (kind == WA_SFX_HIT) { return 300; }
+    if (kind == WA_SFX_HEAVY) { return 55; }
+    if (kind == WA_SFX_HURT) { return 190; }
+    if (kind == WA_SFX_DASH) { return 1400; }
+    if (kind == WA_SFX_DIE) { return 120; }
+    return 440;
+}
+int sfx_amp(int kind) {
+    if (kind == WA_SFX_BLIP) { return 5000; }
+    if (kind == WA_SFX_SLASH) { return 6000; }
+    if (kind == WA_SFX_HIT) { return 9000; }
+    if (kind == WA_SFX_HEAVY) { return 12000; }
+    if (kind == WA_SFX_HURT) { return 8000; }
+    if (kind == WA_SFX_DASH) { return 6000; }
+    if (kind == WA_SFX_DIE) { return 9000; }
+    return 5000;
+}
+int sfx_wave(int kind) {
+    if (kind == WA_SFX_BLIP) { return 0; }
+    if (kind == WA_SFX_SLASH) { return 1; }
+    if (kind == WA_SFX_HIT) { return 2; }
+    if (kind == WA_SFX_HEAVY) { return 4; }
+    if (kind == WA_SFX_HURT) { return 3; }
+    if (kind == WA_SFX_DASH) { return 0; }
+    if (kind == WA_SFX_DIE) { return 1; }
+    return 0;
+}
+
+                     
+int voice_reset_all() {
+    int i = 0;
+    while (i < 8) {
+        v_on[i] = 0;
+        v_kind[i] = 0;
+        v_t[i] = 0;
+        v_len[i] = 0;
+        v_ph[i] = 0;
+        v_step[i] = 0;
+        v_amp[i] = 0;
+        v_seed[i] = 12345 + i * 7919;
+        i = i + 1;
+    }
+    return 0;
+}
+
+                                              
+int wa_play(int kind, int vol) {
+    if (kind <= 0) { return -1; }
+    g_wa_plays = g_wa_plays + 1;
+    int ms = sfx_len_ms(kind);
+    int len = ms * WA_RATE / 1000;
+    int amp = sfx_amp(kind) * vol / 100;
+    int f0 = sfx_f0(kind);
+    int f1 = sfx_f1(kind);
+    int slot = -1;
+    int i = 0;
+    while (i < 8) {
+        if (v_on[i] == 0) { slot = i; i = 99; }
+        i = i + 1;
+    }
+    if (slot < 0) {
+                     
+        int best = 0;
+        int bestleft = 0x7FFFFFFF;
+        i = 0;
+        while (i < 8) {
+            int left = v_len[i] - v_t[i];
+            if (left < bestleft) { bestleft = left; best = i; }
+            i = i + 1;
+        }
+        slot = best;
+    }
+    v_on[slot] = 1;
+    v_kind[slot] = kind;
+    v_t[slot] = 0;
+    v_len[slot] = len;
+    v_ph[slot] = 0;
+                                          
+    v_step[slot] = f0 * 65536 / WA_RATE;
+    v_amp[slot] = amp;
+    v_seed[slot] = v_seed[slot] * 1103515245 + 12345;
+                                            
+    v_kind[slot] = kind;
+    return slot;
+}
+
+                         
+int voice_freq(int i) {
+    int kind = v_kind[i];
+    int f0 = sfx_f0(kind);
+    int f1 = sfx_f1(kind);
+    if (v_len[i] <= 0) { return f0; }
+    return f0 + (f1 - f0) * v_t[i] / v_len[i];
+}
+
+                             
+int voice_next(int i) {
+    if (v_on[i] == 0) { return 0; }
+    int kind = v_kind[i];
+    int wave = sfx_wave(kind);
+    int len = v_len[i];
+    int t = v_t[i];
+    if (t >= len) { v_on[i] = 0; return 0; }
+
+           
+    int f = voice_freq(i);
+    v_ph[i] = v_ph[i] + f * 65536 / WA_RATE;
+                                             
+                                                           
+                                                       
+    int cyc = v_ph[i] & 0xFFFF;
+
+                        
+    int amp = v_amp[i];
+    int attack = len / 50;
+    if (attack < 8) { attack = 8; }
+    if (t < attack) { amp = amp * t / attack; }
+    int r = len - t;
+    amp = amp * r / len;
+    amp = amp * r / len * 4 / 3;                 
+
+    int s = 0;
+    if (wave == 0) {
+             
+        if (cyc < 32768) { s = amp; } else { s = -amp; }
+    } else if (wave == 1) {
+             
+        s = (cyc - 32768) * amp / 32768;
+    } else if (wave == 2) {
+                       
+        int x = v_seed[i];
+        x = x ^ (x << 13);
+        x = x ^ (x >> 17);
+        x = x ^ (x << 5);
+        v_seed[i] = x;
+        s = (x & 0xFFFF) - 32768;
+        s = s * amp / 32768;
+    } else if (wave == 3) {
+             
+        int tri = cyc;
+        if (tri >= 32768) { tri = 65535 - tri; }
+        s = (tri * 2 - 32768) * amp / 32768;
+    } else {
+                                                   
+        int x = v_seed[i];
+        x = x ^ (x << 13);
+        x = x ^ (x >> 17);
+        x = x ^ (x << 5);
+        v_seed[i] = x;
+        int nz = (x & 0xFFFF) - 32768;
+        int sq = 0;
+        if (cyc < 32768) { sq = 32767; } else { sq = -32767; }
+        s = (nz * 2 / 3 + sq / 3) * amp / 32768;
+    }
+
+    v_t[i] = v_t[i] + 1;
+    if (v_t[i] >= len) { v_on[i] = 0; }
+    return s;
+}
+
+                                       
+int mix_into(int *pcm, int nsamp) {
+    char *p = pcm;
+    int i = 0;
+    while (i < nsamp) {
+        int acc = 0;
+        int v = 0;
+        while (v < 8) {
+            if (v_on[v] == 1) { acc = acc + voice_next(v); }
+            v = v + 1;
+        }
+        acc = wclamp16(acc);
+        p[i * 2] = acc & 255;
+        p[i * 2 + 1] = (acc >> 8) & 255;
+        i = i + 1;
+    }
+    g_wa_mix_samples = g_wa_mix_samples + nsamp;
+    return 0;
+}
+
+                                  
+int hdr_block() { return 48; }
+
+int make_buf(int *hdr, int *pcm, int_64 hw) {
+    RtlZeroMemory(hdr, 64);
+    RtlZeroMemory(pcm, WA_NSAMP * 2);
+    int *pv = pcm;
+    izput(hdr, 0, &pv);                       
+    wput32(hdr, 8, WA_NSAMP * 2);                     
+    wput32(hdr, 12, 0);                                
+    wput32(hdr, 16, 0);                          
+    wput32(hdr, 20, 0);                          
+    wput32(hdr, 24, 0);                        
+    wput32(hdr, 28, 0);                        
+    wput32(hdr, 32, 0);                       
+    wput32(hdr, 40, 0);                         
+    return waveOutPrepareHeader(hw, hdr, 48);
+}
+
+int wa_init() {
+    if (g_wa_ok == 1) { return 1; }
+    voice_reset_all();
+    if (waveOutGetNumDevs() <= 0) { return 0; }
+
+    g_wa_fmt = VirtualAlloc(0, 32, 0x3000, 0x04);
+    int *ph = VirtualAlloc(0, 16, 0x3000, 0x04);
+    if (g_wa_fmt == 0) { return 0; }
+    if (ph == 0) { return 0; }
+    RtlZeroMemory(g_wa_fmt, 32);
+    RtlZeroMemory(ph, 16);
+    wput16(g_wa_fmt, 0, 1);                     
+    wput16(g_wa_fmt, 2, 1);                      
+    wput32(g_wa_fmt, 4, WA_RATE);
+    wput32(g_wa_fmt, 8, WA_RATE * 2);                   
+    wput16(g_wa_fmt, 12, 2);                            
+    wput16(g_wa_fmt, 14, 16);                    
+    wput16(g_wa_fmt, 16, 0);                       
+
+    int rc = waveOutOpen(ph, -1, g_wa_fmt, 0, 0, 0);
+    if (rc != 0) { return 0; }
+    izget(&g_wa_h, ph);
+    if (g_wa_h == 0) { return 0; }
+
+    g_h0 = VirtualAlloc(0, 64, 0x3000, 0x04);
+    g_h1 = VirtualAlloc(0, 64, 0x3000, 0x04);
+    g_h2 = VirtualAlloc(0, 64, 0x3000, 0x04);
+    g_h3 = VirtualAlloc(0, 64, 0x3000, 0x04);
+    g_p0 = VirtualAlloc(0, WA_NSAMP * 2, 0x3000, 0x04);
+    g_p1 = VirtualAlloc(0, WA_NSAMP * 2, 0x3000, 0x04);
+    g_p2 = VirtualAlloc(0, WA_NSAMP * 2, 0x3000, 0x04);
+    g_p3 = VirtualAlloc(0, WA_NSAMP * 2, 0x3000, 0x04);
+    if (g_h0 == 0) { return 0; }
+    if (g_p0 == 0) { return 0; }
+
+    make_buf(g_h0, g_p0, g_wa_h);
+    make_buf(g_h1, g_p1, g_wa_h);
+    make_buf(g_h2, g_p2, g_wa_h);
+    make_buf(g_h3, g_p3, g_wa_h);
+
+                             
+    mix_into(g_p0, WA_NSAMP); waveOutWrite(g_wa_h, g_h0, 48);
+    mix_into(g_p1, WA_NSAMP); waveOutWrite(g_wa_h, g_h1, 48);
+    mix_into(g_p2, WA_NSAMP); waveOutWrite(g_wa_h, g_h2, 48);
+    mix_into(g_p3, WA_NSAMP); waveOutWrite(g_wa_h, g_h3, 48);
+
+    g_wa_ok = 1;
+    g_wa_frames = 4;
+    return 1;
+}
+
+int wa_alive() { return g_wa_ok; }
+int wa_frames() { return g_wa_frames; }
+int wa_mixed() { return g_wa_mix_samples; }
+int wa_plays() { return g_wa_plays; }
+
+                      
+int wa_update() {
+    if (g_wa_ok == 0) { return 0; }
+    int i = 0;
+    while (i < 4) {
+        int *hdr = g_h0;
+        int *pcm = g_p0;
+        if (i == 1) { hdr = g_h1; pcm = g_p1; }
+        if (i == 2) { hdr = g_h2; pcm = g_p2; }
+        if (i == 3) { hdr = g_h3; pcm = g_p3; }
+        int flags = wget32(hdr, 24);
+        if ((flags & 1) != 0) {                                  
+            wput32(hdr, 24, flags & 0xFFFFFFFE);                          
+            wput32(hdr, 8, WA_NSAMP * 2);
+            mix_into(pcm, WA_NSAMP);
+            waveOutWrite(g_wa_h, hdr, 48);
+            g_wa_frames = g_wa_frames + 1;
+        }
+        i = i + 1;
+    }
+    return 0;
+}
+
+int wa_stop_all() {
+    voice_reset_all();
+    return 0;
+}
+
+int wa_close() {
+    if (g_wa_ok == 0) { return 0; }
+    waveOutReset(g_wa_h);
+    waveOutUnprepareHeader(g_wa_h, g_h0, 48);
+    waveOutUnprepareHeader(g_wa_h, g_h1, 48);
+    waveOutUnprepareHeader(g_wa_h, g_h2, 48);
+    waveOutUnprepareHeader(g_wa_h, g_h3, 48);
+    waveOutClose(g_wa_h);
+    g_wa_ok = 0;
+    return 0;
+}
+
+                                                   
+                                  
+                                        
+int wa_render(int kind, int *pcm, int maxsamp) {
+    voice_reset_all();
+    int ms = sfx_len_ms(kind);
+    int want = ms * WA_RATE / 1000;
+    if (want > maxsamp) { want = maxsamp; }
+    wa_play(kind, 100);
+    char *p = pcm;
+    int i = 0;
+    while (i < want) {
+        int acc = 0;
+        int v = 0;
+        while (v < 8) {
+            if (v_on[v] == 1) { acc = acc + voice_next(v); }
+            v = v + 1;
+        }
+        acc = wclamp16(acc);
+        p[i * 2] = acc & 255;
+        p[i * 2 + 1] = (acc >> 8) & 255;
+        i = i + 1;
+    }
+    return want;
+}
+
+                  
+int wa_save_wav(int *pcm, int nsamp, char *path) {
+    int data = nsamp * 2;
+    int *hdr = VirtualAlloc(0, 64, 0x3000, 0x04);
+    if (hdr == 0) { return 0; }
+    char *h = hdr;
+    h[0] = 82; h[1] = 73; h[2] = 70; h[3] = 70;            
+    wput32(hdr, 4, 36 + data);
+    h[8] = 87; h[9] = 65; h[10] = 86; h[11] = 69;          
+    h[12] = 102; h[13] = 109; h[14] = 116; h[15] = 32;           
+    wput32(hdr, 16, 16);
+    wput16(hdr, 20, 1);                  
+    wput16(hdr, 22, 1);                   
+    wput32(hdr, 24, WA_RATE);
+    wput32(hdr, 28, WA_RATE * 2);
+    wput16(hdr, 32, 2);
+    wput16(hdr, 34, 16);
+    h[36] = 100; h[37] = 97; h[38] = 116; h[39] = 97;            
+    wput32(hdr, 40, data);
+
+    int_64 fh = CreateFileA(path, 0x40000000, 0, 0, 2, 0x80, 0);
+    if (fh == -1) { return 0; }
+    int wrote = 0;
+    WriteFile((int)fh, hdr, 44, &wrote, 0);
+    WriteFile((int)fh, pcm, data, &wrote, 0);
+    CloseHandle((int)fh);
+    return 1;
+}
+
+

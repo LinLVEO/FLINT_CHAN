@@ -1,11 +1,11 @@
-// apps/kaguya_slash.fl -- Kaguya double slash VFX demo (FLC pixel layer).
-//
-// Reference: 26x26 pixel grid (white = first slash, cyan = second slash).
-// Timeline: white sweeps in -> holds -> fades into particles ->
-//           cyan sweeps in -> holds -> fades into particles -> loop.
-//
-// Build: hlc build apps/kaguya_slash.fl
-// Controls: close the window to quit. It loops by itself.
+                                                                          
+  
+                                                                          
+                                                                
+                                                                     
+  
+                                        
+                                                          
 include "../lib/ui_lib.fl"
 include "../lib/gfx.fl"
 include "../lib/io_lib.fl"
@@ -33,7 +33,7 @@ int isqrt(int n) {
   return x;
 }
 
-// masks: bit gx of row gy = 1 means that cell is lit
+                                                     
 int wm[26];
 int cm[26];
 int wgx[120];
@@ -43,7 +43,7 @@ int cgy[120];
 int wn = 0;
 int cn = 0;
 
-// particle pool
+                
 int gpx[200];
 int gpy[200];
 int gvx[200];
@@ -143,7 +143,7 @@ int main() {
   i = 0;
   while (i < 200) { glife[i] = 0; i = i + 1; }
 
-  // expand masks into cell lists (for particle emission)
+                                                         
   wn = 0;
   cn = 0;
   gy = 0;
@@ -193,7 +193,7 @@ int main() {
       DispatchMessageA(&msg);
     }
     if (run == 1) {
-      // ---- background + grid ----
+                                    
       gfx_clear(&b, bg);
       gx = 0;
       while (gx <= 26) {
@@ -206,7 +206,7 @@ int main() {
         gy = gy + 1;
       }
 
-      // ---- timeline ----
+                           
       if (t < 8) { phase = 0; prog = t * 100 / 8; alpha = 255; }
       else if (t < 22) { phase = 1; prog = 100; alpha = 255; }
       else if (t < 40) { phase = 2; prog = 100; alpha = 255 - (t - 22) * 255 / 18; }
@@ -215,7 +215,7 @@ int main() {
       else if (t < 80) { phase = 5; prog = 100; alpha = 255 - (t - 62) * 255 / 18; }
       else { phase = 6; prog = 100; alpha = 0; }
 
-      // ---- emit particles while fading ----
+                                              
       if (phase == 2) {
         k = 0;
         while (k < 6) {
@@ -265,7 +265,7 @@ int main() {
         }
       }
 
-      // ---- white slash (phase 0..2) ----
+                                           
       if (phase <= 2) {
         gy = 0;
         while (gy < 26) {
@@ -287,7 +287,7 @@ int main() {
         }
       }
 
-      // ---- cyan slash (phase 3..5) ----
+                                          
       if (phase >= 3) {
         if (phase <= 5) {
           gy = 0;
@@ -311,7 +311,7 @@ int main() {
         }
       }
 
-      // ---- particles ----
+                            
       i = 0;
       while (i < 200) {
         if (glife[i] > 0) {

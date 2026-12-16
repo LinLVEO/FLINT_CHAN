@@ -1,105 +1,105 @@
-# budget-gate.ps1 -- the `budget` step's single entry point.
-#   (The file NAME is CJK -- "budget" + "gate" in Chinese -- and the CONTENT is pure ASCII on
-#    purpose, so the ASCII-contract gate test\verify-all.ps1 can call it. This script builds
-#    every CJK path it needs from code points; see the path block below.)
-#
-# WHY TWO LAYERS (2026-10-31: layer 2 added because layer 1 alone let a real overrun through):
-#   Layer 1 -- REGRESSION vs the recorded baseline (decided by the main agent, 2026-10-13):
-#   The two budget meters (tools\ "import budget" and tools\ "boot headroom") can each be RED for
-#   a state that is not a regression:
-#     * apps\m2_float\m2_float.exe currently sits at 96/96 imports and 8/8 modules -- a freshly
-#       rebuilt product of the current source measures the same, so it is a REAL exhaustion, but
-#       it is a pre-existing fact, not something a commit did.
-#     * boot's single function table for apps\m2_float\main.fl currently sits at 512/512
-#       (headroom 0) -- likewise pre-existing.
-#   A gate that is RED every run for the status quo is the worst product this project knows:
-#   "the most expensive false red is training people to read real reds as noise". So the gate
-#   judges REGRESSION, not status quo -- the same counting rule as the equivalence and
-#   differential gates, which compare against a recorded baseline and red on any change that was
-#   not explicitly re-recorded.
-#
-# RULES (deliberate; every one of them reds rather than staying quiet):
-#   * baseline missing or unreadable          -> RED, tells you to record it (-UpdateBaseline).
-#   * a recorder instrument exits 2           -> RED (the meter itself failed; never silently green).
-#   * boot meter exits 1 (occupied > limit)   -> RED (boot genuinely cannot compile the app).
-#   * any recorded number CHANGED             -> RED, in BOTH directions. Spending one more import
-#     / one more table slot is a real regression; spending one LESS is a counting-rule change that must be
-#     re-recorded too, otherwise a later "back to the old level" regression slips under the gate
-#     (same family as the archived lesson "after making it faster you must re-record the baseline").
-#   * import caps read from src\pe.c changed  -> RED (the budget itself was redefined).
-#   * boot table occupied / limit / headroom / api / func changed -> RED (that is the whole account).
-#   * module NAME list of a product changed   -> WARN only (the capped quantity is the module COUNT;
-#     the names are informational).
-#   * a recorded product is MISSING now, or a new FLINT-family product appeared -> WARN only.
-#     These .exe files are gitignored build products, and their presence depends on which gate or
-#     experiment last ran (test\loop-verify.ps1 leaves/restores apps\m2_float\main.exe), so their
-#     set is not a budget fact. They are still printed loudly with their numbers.
-#   * the status quo is ALWAYS printed loudly: an at-cap product and a 0-headroom boot table each
-#     get a WARN line, so "we are out of budget" stays visible without being a false red.
-#
-#   Layer 2 -- ABSOLUTE over-the-soft-budget check (2026-10-31). WHY IT HAD TO EXIST: layer 1 cannot
-#   see an over-budget status quo, because a baseline merely records whatever was true when it was
-#   written. Measured on 2026-10-31: apps\studio_native\studio_win.exe = 103 imports against the
-#   96 soft budget read from src\pe.c, and this gate was GREEN -- 103 was just what the baseline had
-#   recorded on 2026-10-28. "Nobody re-defined it" is not a verdict on whether it is acceptable.
-#   So: a FLINT-family product whose imports or module count EXCEEDS MAX_IMPORTS / MAX_GROUPS (those
-#   caps come from the import meter, which reads them out of src\pe.c on every run; the numbers
-#   quoted below are dated measurements, never thresholds) is
-#   RED unless an ATTRIBUTED exception in the whitelist below covers that exact count.
-#   AT the cap (== MAX_IMPORTS, or == MAX_GROUPS) is NOT over: it stays a loud WARN. Since
-#   2026-10-24 the compiler allocates the import table by actual use, so 96 is a ledger ruler, not a
-#   wall; a product at 96/96 still compiles. Only a product that spends MORE than the ledger says it
-#   may is a violation. Module overage and import overage are treated the same way.
-#
-# THE WHITELIST -- an exception LEDGER, not a silencer:
-#   file    : test\<CJK "budget whitelist">.json   (default; override with -Whitelist <path>)
-#   schema  : { "Schema": 1,
-#               "Entries": [ { "Artifact": "apps\\x\\y.exe", "Imports": 103, "Modules": 6,
-#                              "Why":   "why it is over and why this app cannot shrink alone",
-#                              "Owner": "who owns paying it back",
-#                              "Due":   "when it is paid back (a date, or a trigger such as
-#                                        'before the next API is added to this app')",
-#                              "Evidence": "optional pointer to the measurement / memo" } ] }
-#   Artifact is the same relative path the meter prints (backslashes). Why / Owner / Due are the
-#   "attribution comment" JSON cannot carry -- they are REQUIRED, and the gate refuses the file if
-#   any of them is empty. Edit this file by hand on purpose: writing the three fields is the point.
-#   RULES (all RED, none of them silent):
-#     * an over-cap product with no entry             -> RED (the case this layer exists for).
-#     * an entry whose counts differ from the product -> RED (grew = regression; shrank = re-record,
-#       the same both-directions rule as layer 1).
-#     * an entry whose product is back inside the cap -> RED (stale exception: delete it, otherwise
-#       it silently pre-authorises the next regression up to the old ceiling).
-#     * Why / Owner / Due empty, duplicate Artifact, unreadable / non-JSON file, no Entries array
-#                                                     -> RED (gate exits 1; a broken ledger is not
-#       "no exceptions" -- it must never be read as a green).
-#     * an entry whose artifact is absent now          -> WARN only (gitignored build products come
-#       and go, exactly like the baseline's "gone" rule).
-#     * whitelist file absent                          -> treated as empty; nothing is excused by
-#       accident, so if a product is over it is RED anyway.
-#   A whitelisted product is STILL printed loudly on every run with its numbers and its Why/Owner/
-#   Due, so the debt stays visible. Adding an entry is a recorded decision: say why in the commit.
-#
-# Recording / re-recording (a re-record is a counting-rule change -- say why, and say it in the commit):
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\<this file> -UpdateBaseline -Reason "why"
-#   Keep the reason ASCII if you want the baseline JSON to stay pure ASCII; non-ASCII characters
-#   are written as \uXXXX escapes (still valid JSON, still byte-ASCII on disk).
-#   Recording a baseline does NOT create a whitelist entry: a baseline says "this is the number",
-#   the whitelist says "and we accept that this number is over the ledger". They are different
-#   decisions and both must be made explicitly.
-#
-# Other switches:
-#   -Whitelist <path>   use another exception ledger (default: test\<CJK budget whitelist>.json).
-#                       Handy for the reverse self-test: point it at an empty file and the current
-#                       over-budget product must go RED.
-#   -Exe <path>...      meter only the given artifact(s) instead of every apps\**\*.exe. Use it to
-#                       ask "is THIS product over?", or to point the gate at a freshly built probe.
-#                       Products recorded in the baseline but not metered now are WARN ("gone"), and
-#                       whitelist entries for them are WARN ("unused") -- never a red.
-#
-# Exit codes: 0 = every recorded number matches the baseline AND no product is over the soft budget
-# unless whitelisted | 1 = a difference, a missing baseline, a broken whitelist, or a recorder
-# failure | 2 = this gate itself could not run.
-# ASCII only.
+                                                            
+                                                                                             
+                                                                                            
+                                                                         
+ 
+                                                                                              
+                                                                                           
+                                                                                                 
+                                     
+                                                                                               
+                                                                                                
+                                                              
+                                                                                        
+                                              
+                                                                                            
+                                                                                             
+                                                                                      
+                                                                                                
+                               
+ 
+                                                                       
+                                                                                               
+                                                                                                     
+                                                                                             
+                                                                                                  
+                                                                                                          
+                                                                                                
+                                                                                                    
+                                                                                       
+                                                                                                     
+                                                                                                    
+                                   
+                                                                                             
+                                                                                                 
+                                                                                                 
+                                                                                 
+                                                                                                 
+                                                                                         
+ 
+                                                                                                    
+                                                                                                  
+                                                                                                
+                                                                                                    
+                                                                                                
+                                                                                                    
+                                                                                               
+                                                             
+                                                                                      
+                                                                                          
+                                                                                                    
+                                                                                                    
+                                                                                   
+ 
+                                                       
+                                                                                             
+                            
+                                                                                          
+                                                                                              
+                                                                  
+                                                                                           
+                                                                                      
+                                                                                             
+                                                                                                
+                                                                                                  
+                                                                                                   
+                                         
+                                                                                              
+                                                                                                    
+                                                  
+                                                                                                   
+                                                                              
+                                                                                                 
+                                                                                                  
+                                                             
+                                                                                                   
+                                                         
+                                                                                                 
+                                                           
+                                                                                                  
+                                                                                                  
+ 
+                                                                                                        
+                                                                                                       
+                                                                                                
+                                                                               
+                                                                                                 
+                                                                                              
+                                               
+ 
+                 
+                                                                                                 
+                                                                                                  
+                                                        
+                                                                                                  
+                                                                                                   
+                                                                                                    
+                                                                                      
+ 
+                                                                                                   
+                                                                                              
+                                               
+             
 
 param(
   [string]$Root = '',
@@ -117,14 +117,14 @@ $ErrorActionPreference = 'Stop'
 if ($Root -eq '') { $Root = Split-Path $PSScriptRoot -Parent }
 $rootFull = [IO.Path]::GetFullPath($Root)
 
-# ---- CJK paths, built from code points so this file stays pure ASCII ----
-# tool file 1  = "tools\" + U+5BFC U+5165 U+9884 U+7B97 + ".ps1"      (CJK: import budget)
-# tool file 2  = "tools\boot" + U+4F59 U+91CF + ".ps1"                (CJK: headroom)
-# baseline     = "test\" + U+9884 U+7B97 U+57FA U+7EBF + ".json"      (CJK: budget baseline)
+                                                                           
+                                                                                          
+                                                                                     
+                                                                                            
 $importTool = Join-Path $rootFull ('tools\' + [char]0x5BFC + [char]0x5165 + [char]0x9884 + [char]0x7B97 + '.ps1')
 $bootTool = Join-Path $rootFull ('tools\boot' + [char]0x4F59 + [char]0x91CF + '.ps1')
 if ($Baseline -eq '') { $Baseline = Join-Path $rootFull ('test\' + [char]0x9884 + [char]0x7B97 + [char]0x57FA + [char]0x7EBF + '.json') }
-# whitelist = "test\" + U+9884 U+7B97 U+767D U+540D U+5355 + ".json"    (CJK: budget whitelist)
+                                                                                               
 if ($Whitelist -eq '') { $Whitelist = Join-Path $rootFull ('test\' + [char]0x9884 + [char]0x7B97 + [char]0x767D + [char]0x540D + [char]0x5355 + '.json') }
 $psArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File')
 
@@ -160,7 +160,7 @@ elseif ($boot.Exit -eq 2) { [void]$fatal.Add('boot-headroom meter failed (exit 2
 elseif ($null -eq $boot.Json) { [void]$fatal.Add('boot-headroom -Json output could not be parsed') }
 elseif ($boot.Exit -eq 1) { [void]$fatal.Add(('boot function table is OVER its limit: occupied {0} > limit {1} (boot reports parse err=-85 on this app)' -f $boot.Json.Occupied, $boot.Json.Limit)) }
 
-# ---- current state, reduced to the numbers the baseline records ----
+                                                                      
 $maxImports = 0
 $maxGroups = 0
 $products = @()
@@ -181,7 +181,7 @@ if ($imp.Json -ne $null) {
   $products = @($products | Sort-Object -Property Artifact)
 }
 
-# ---- layer 2 inputs: which FLINT products are OVER the soft budget, and the exception ledger ----
+                                                                                                   
 $prodByArt = @{}
 foreach ($p in $products) { $prodByArt[$p.Artifact] = $p }
 $overNow = @()
@@ -242,7 +242,7 @@ if ($boot.Json -ne $null) {
   }
 }
 
-# ---- loud status quo (printing it never decides the verdict; the checks below do) ----
+                                                                                        
 $status = New-Object System.Collections.ArrayList
 foreach ($p in $products) {
   $isOver = ($p.Imports -gt $maxImports -or $p.Groups -gt $maxGroups)
@@ -288,12 +288,12 @@ function New-BaselineObject([string]$why) {
 
 function ConvertTo-AsciiJson($obj) {
   $j = $obj | ConvertTo-Json -Depth 8
-  # keep the file byte-ASCII: escape every non-ASCII character as a JSON \uXXXX escape
+                                                                                      
   $j = [regex]::Replace($j, '[^\x00-\x7F]', { param($m) '\u' + ('{0:x4}' -f [int][char]$m.Value) })
   return $j
 }
 
-# ---- record mode ----
+                       
 if ($UpdateBaseline) {
   if ($fatal.Count -gt 0) {
     Write-Line ''
@@ -316,7 +316,7 @@ if ($UpdateBaseline) {
   exit 0
 }
 
-# ---- compare mode ----
+                        
 $diffs = New-Object System.Collections.ArrayList
 $warns = New-Object System.Collections.ArrayList
 if (-not (Test-Path -LiteralPath $Baseline -PathType Leaf)) {
@@ -380,7 +380,7 @@ if (-not (Test-Path -LiteralPath $Baseline -PathType Leaf)) {
   }
 }
 
-# ---- layer 2: OVER the soft budget is RED unless an attributed exception covers the exact count ----
+                                                                                                      
 $wlUsed = @{}
 if ($maxImports -gt 0) {
   foreach ($p in $overNow) {

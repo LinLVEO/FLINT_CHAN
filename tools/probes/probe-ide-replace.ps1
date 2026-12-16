@@ -1,19 +1,19 @@
-# probe-ide-replace.ps1 - FLINT Studio replace bar probe (Ctrl+H, Tab, type, Enter, Ctrl+Enter, Esc).
-#
-# Sandbox: tmp\ide-replace (the app's WORKING DIRECTORY). The probe (re)writes
-# apps\studio_native\main.fl with 4 lines, each containing exactly one "int" token
-# (4 matches total). Expected content is computed by the probe itself, never hardcoded.
-#
-# What it measures (all from files on disk after Ctrl+S, so no pixel guessing):
-#   1. Ctrl+H opens the two-row bar: the first editor text row moves down by 52 px
-#      (single-row Ctrl+F shifts 26) - band background #252526 must cover the 2nd row too
-#   2. typing "int" into the find row, Tab (focus -> replace row), typing "float",
-#      Enter -> exactly ONE "int" became "float" (file read back after Ctrl+S)
-#   3. Ctrl+Enter -> ALL remaining "int" became "float" (4 total, 0 left)
-#   4. Esc closes the bar and restores row 1 to its original y
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP (missing precondition / env contention).
-# ASCII only on purpose (avoid BOM / codepage traps).
+                                                                                                     
+ 
+                                                                              
+                                                                                  
+                                                                                       
+ 
+                                                                               
+                                                                                  
+                                                                                         
+                                                                                  
+                                                                              
+                                                                         
+                                                              
+ 
+                                                                                   
+                                                     
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 180,
@@ -100,13 +100,13 @@ try {
     Write-Check 'BEFORE' ("row1_glyph_y={0} srclen={1}" -f $rowY0, $st0.SrcLen)
     if ($rowY0 -lt 0) { throw 'no ink found at x 700..900 on the first text row' }
 
-    # ---- 1. Ctrl+H -> two-row bar (editor shifts by 52) ----
+                                                              
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:keyboard focus was stolen by a concurrent agent' }
     [Ide]::Key(0x48, $true, $false)
     Start-Sleep -Milliseconds 800
     $img1 = [Ide]::Grab($app.Hwnd)
-    # NOTE: scan from y=110 on purpose - the replace row's hint text ("Enter 替换 · ...") starts at
-    # x=420 and can reach into x 700..860 at y 67..105, which would be mistaken for editor text.
+                                                                                                 
+                                                                                                
     $rowY1 = First-InkY $img1 700 860 110 200
     $bar1 = $img1.CountNear(220, 36, $W, 86, 0x252526, 4)
     $barOk = ($bar1 -gt 12000)
@@ -114,10 +114,10 @@ try {
     Write-Check 'CTRL_H' ("band_bg_px={0} (need>12000, two rows) row1_y={1} (was {2}, need +52)" -f $bar1, $rowY1, $rowY0)
     [void](Save-Shot $img1 $Root 'ide-replace-1-bar')
 
-    # ---- 2. type find string, Tab, type replace string ----
+                                                             
     Type-Text $app.Hwnd $Find
     Start-Sleep -Milliseconds 250
-    [Ide]::Key(0x09, $false, $false)      # Tab -> replace field
+    [Ide]::Key(0x09, $false, $false)                            
     Start-Sleep -Milliseconds 250
     Type-Text $app.Hwnd $Rep
     Start-Sleep -Milliseconds 350
@@ -128,7 +128,7 @@ try {
     [void](Save-Shot $img2 $Root 'ide-replace-2-typed')
     Assert-Deadline $sw $TimeoutSec 'type'
 
-    # ---- 3. Enter -> replace exactly one ----
+                                               
     [Ide]::Key(0x0D, $false, $false)
     Start-Sleep -Milliseconds 600
     Save-Now $app.Hwnd $Sand
@@ -138,7 +138,7 @@ try {
     Write-Check 'REPLACE1' ("find {0}->{1} (need {2}) replace_count={3} (need 1)" -f $n0, $nFind1, ($n0 - 1), $nRep1)
     Assert-Deadline $sw $TimeoutSec 'replace1'
 
-    # ---- 4. Ctrl+Enter -> replace all ----
+                                            
     [Ide]::Key(0x0D, $true, $false)
     Start-Sleep -Milliseconds 700
     Save-Now $app.Hwnd $Sand
@@ -148,7 +148,7 @@ try {
     Write-Check 'REPLACE_ALL' ("find_count={0} (need 0) replace_count={1} (need {2})" -f $nFind2, $nRep2, $n0)
     Assert-Deadline $sw $TimeoutSec 'replaceall'
 
-    # ---- 5. Esc closes the bar ----
+                                     
     [Ide]::Key(0x1B, $false, $false)
     Start-Sleep -Milliseconds 700
     $img4 = [Ide]::Grab($app.Hwnd)

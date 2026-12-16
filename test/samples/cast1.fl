@@ -1,24 +1,24 @@
-// cast1.fl -- v1.8.0 C-style casts `(type)expr`, the part BOTH compilers share.
-//
-// SCOPE / WHY IT IS WRITTEN THIS WAY:
-//   boot\b1_emit.exe has no double and no int_64 type at all (8 dbl* samples are recorded
-//   BOOT_FAIL in test\差分门-baseline.txt). So this sample is the **common type universe**
-//   subset: (int) / (char) / (int*) / (char*) only. The (double)/(int_64) rows of the cast
-//   table are covered by the flint-only probes test\facts\f042..f046 and by the boundary
-//   probe test\边界探针.ps1 -- never by this file.
-//
-// EXPECTED VALUES (one bit per check; all 11 bits set -> mask 2047 -> exit 42):
-//   (char)300 = 300 mod 256 = 44          -- C: low 8 bits
-//   (int)char 200 = 200                   -- char is unsigned 0..255 in FLINT
-//   (char)(-1) = 255                      -- low 8 bits of 0xFFFFFFFF
-//   (int)42 = 42                          -- identity
-//   (int)3 * 2 + 1 = 7                    -- cast binds tighter than '*'
-//   (int)(1 + 2) * 3 = 9                  -- parentheses win
-//   ((int*)arr)[0] via p = 7, ((char*)p)[0] = 7, ((char*)p)[4] = 9   -- pointer cast = retype only
-//   (char*)"AB"[0] = 65                   -- string literal is char* already; cast is a no-op
-//   cast inside a call argument and in a return position
-//
-// ASCII only, no BOM. No includes needed (print is injected by the compiler).
+                                                                                
+  
+                                      
+                                                                                          
+                                                                                        
+                                                                                           
+                                                                                         
+                                               
+  
+                                                                                
+                                                           
+                                                                              
+                                                                      
+                                                      
+                                                                         
+                                                             
+                                                                                                   
+                                                                                              
+                                                         
+  
+                                                                              
 int add1(int x) { return x + 1; }
 
 int pick(char *s) { return s[1]; }

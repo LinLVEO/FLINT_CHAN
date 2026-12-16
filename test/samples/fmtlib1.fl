@@ -1,5 +1,5 @@
-// fmtlib1.fl — fmt_lib 验证：拼缓冲（字符串/十进制/十六进制/字符/结尾 + 位置游标）
-// 同时验证 fmt 与 str 两库可共存（include 无守卫下的组合）
+                                                         
+                                        
 include "../../lib/fmt_lib.fl"
 include "../../lib/str_lib.fl"
 

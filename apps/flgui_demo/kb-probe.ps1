@@ -1,20 +1,20 @@
-# kb-probe.ps1 -- real-keyboard gate for the FLGUI editable text field (M4c rework).
-#
-# WHY THIS FILE WAS REWRITTEN (2026-09-23, card T-20260923-010300 item 5):
-#   The M4b version read a 34-byte record that the app rewrote with CREATE_ALWAYS on EVERY frame.
-#   Two consequences, both measured:
-#     * the probe kept reading half-written records (reported focus=?) or empty files (TIMEOUT);
-#     * its focus check could never pass at all: the app encoded focus as (focus+10) so focus=0 came out
-#       as ':' while the probe matched F=(\d+) -- a judgement that was structurally unable to pass.
-#   So the app now appends ONE LINE PER STATE CHANGE to stdout, and this probe:
-#     * captures stdout (append-only, no truncation race) and reads the LAST complete record;
-#     * WAITS for the expected state instead of sampling once;
-#     * derives the click point from the app's own `BOX x y w h` line plus the real window rect;
-#     * separates the four questions the diagnosis needed: D (keydown arrived) / N (thread message?)
-#       / S,Z,Q (scan code + lParam sane?) / C,X (characters: WM_CHAR vs platform-layer ToAscii).
-#   ASCII only on purpose: a .ps1 with non-ASCII needs a UTF-8 BOM, and probes are the last place to
-#   gamble on encoding (m4c lesson: a probe that never ran was mistaken for a probe that failed).
-# Usage: pwsh -File apps\flgui_demo\kb-probe.ps1        (opens a real window, moves the cursor)
+                                                                                    
+ 
+                                                                          
+                                                                                                 
+                                    
+                                                                                                
+                                                                                                        
+                                                                                                   
+                                                                               
+                                                                                             
+                                                              
+                                                                                                
+                                                                                                    
+                                                                                                 
+                                                                                                    
+                                                                                                 
+                                                                                               
 param(
   [string]$Exe = "E:\FLINT-lab\apps\flgui_demo\flgui_demo.exe",
   [string]$Out = "E:\FLINT-lab\tmp\flgui\kb-stdout.txt"
@@ -37,7 +37,7 @@ public struct RECT { public int L; public int T; public int R; public int B; }
 
 function Get-Lines {
   if (-not (Test-Path $Out)) { return @() }
-  # redirected output is raw bytes; PS 5.1 would decode it as ANSI unless told otherwise
+                                                                                        
   return @(Get-Content -LiteralPath $Out -Encoding UTF8 -ErrorAction SilentlyContinue)
 }
 function Get-Last([string]$kind) {
@@ -46,8 +46,8 @@ function Get-Last([string]$kind) {
   return ""
 }
 function Parse-Kb([string]$l) {
-  # Read BY FIELD NAME, never by position: the app's ledger keeps gaining diagnostic columns
-  #   (L/F/P/D/C/X/Y/W/U/E/K/V/N/S/Z/Q/T), and a positional parser breaks every time one is added.
+                                                                                            
+                                                                                                  
   if (-not $l.StartsWith("KB ")) { return $null }
   $h = @{}
   foreach ($m in [regex]::Matches($l, '([A-Z])=(\S*)')) { $h[$m.Groups[1].Value] = $m.Groups[2].Value }
@@ -60,7 +60,7 @@ function Parse-Kb([string]$l) {
     Text = $h['T']
   }
 }
-# Poll until the last complete record satisfies $ok. Waiting (not sampling) is the fix for the old race.
+                                                                                                        
 function Wait-Kb([int]$ms, [scriptblock]$ok) {
   $deadline = (Get-Date).AddMilliseconds($ms)
   $last = $null
@@ -72,8 +72,8 @@ function Wait-Kb([int]$ms, [scriptblock]$ok) {
   return $last
 }
 function Type-Key([int]$vk) {
-  # scan code via MapVirtualKey(vk, MAPVK_VK_TO_VSC=0): TranslateMessage/ToUnicode index the layout
-  #   table by SCAN CODE, so injecting with scan=0 is not guaranteed to produce a WM_CHAR.
+                                                                                                   
+                                                                                          
   $sc = [W32.Kb]::MapVirtualKeyA([uint32]$vk, 0)
   [W32.Kb]::keybd_event([byte]$vk, [byte]$sc, 0, [UIntPtr]::Zero)
   Start-Sleep -Milliseconds 40
@@ -106,7 +106,7 @@ if ($h -eq [IntPtr]::Zero) {
   Stop-Process -Id $p.Id -Force; exit 1
 }
 
-# click point from the app's own geometry: window rect + client rect of the editable box
+                                                                                        
 $boxDeadline = (Get-Date).AddSeconds(6)
 $box = $null
 while ((Get-Date) -lt $boxDeadline -and $null -eq $box) {
@@ -120,7 +120,7 @@ while ((Get-Date) -lt $boxDeadline -and $null -eq $box) {
 if ($null -eq $box) { Write-Output "FAIL: no BOX line on stdout"; Stop-Process -Id $p.Id -Force; exit 1 }
 $r = New-Object W32.Kb+RECT
 [void][W32.Kb]::GetWindowRect($h, [ref]$r)
-# WS_POPUP window: client origin == window origin
+                                                 
 $cx = $r.L + $box[0] + [int]($box[2] / 2)
 $cy = $r.T + $box[1] + [int]($box[3] / 2)
 Write-Output ("window hwnd={0} rect={1},{2}-{3},{4} box={5} click={6},{7}" -f $h, $r.L, $r.T, $r.R, $r.B, ($box -join ","), $cx, $cy)
@@ -128,7 +128,7 @@ Write-Output ("window hwnd={0} rect={1},{2}-{3},{4} box={5} click={6},{7}" -f $h
 $before = Wait-Kb 3000 { param($x) $true }
 Write-Output ("record before   : {0}" -f $before.Raw)
 
-# STEP 1: real click on the editable box -> the field must take focus (F=0)
+                                                                           
 [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($cx, $cy)
 Start-Sleep -Milliseconds 250
 [W32.Kb]::mouse_event(0x0002, 0, 0, 0, 0)
@@ -145,7 +145,7 @@ Write-Output ("record clicked  : {0}" -f $clicked.Raw)
 Write-Output ("  foreground={0} (is window={1})  target thread focus window={2} (is window={3})" -f $fg, ($fg -eq $h), $focusWin, ($focusWin -eq $h))
 Check 'real click focused the field' ($clicked.Focus -eq 0) ("F=" + $clicked.Focus)
 
-# STEP 2: real typing 'O' 'K' -> text must reach the field
+                                                          
 Type-Key 0x4F
 Type-Key 0x4B
 $typed = Wait-Kb 3000 { param($x) $x.Len -ge 2 }
@@ -156,24 +156,24 @@ Check 'real typing reached the field' ($typed.Len -eq 2 -and $typed.Text -eq "OK
 Check 'WM_KEYDOWN messages arrived' ($typed.Down -ge 2) ("D=" + $typed.Down)
 Check 'characters were produced' (($typed.Char + $typed.Tr) -ge 2) ("C=" + $typed.Char + " X=" + $typed.Tr)
 
-# STEP 3: real backspace -> one char gone
+                                         
 Type-Key 0x08
 $backed = Wait-Kb 3000 { param($x) $x.Len -eq 1 }
 Write-Output ("record backspace: {0}" -f $backed.Raw)
 Check 'real backspace deleted a char' ($backed.Len -eq 1 -and $backed.Text -eq "O") ("L=" + $backed.Len + " T=" + $backed.Text)
 
-# STEP 4: real Enter -> commit (focus lost) and text kept
+                                                         
 Type-Key 0x0D
 $entered = Wait-Kb 3000 { param($x) $x.Focus -eq -1 }
 Write-Output ("record enter    : {0}" -f $entered.Raw)
 Check 'Enter committed (unfocused)' ($entered.Focus -eq -1) ("F=" + $entered.Focus)
 Check 'Enter kept the text' ($entered.Len -eq 1) ("L=" + $entered.Len)
 
-# STEP 5: platform-layer time channel. Since M4d the app's CV diagnostic line ends with "ms=<tick>",
-#   where the value comes from the platform layer (gui_win_input -> GetTickCount), NOT from the kernel
-#   (the kernel must never take time itself: byte-exact dump baselines would stop being deterministic).
-#   So: every CV line must carry ms > 0, the sequence must never go backwards, and it must really advance
-#   during the run -- a hard-coded or never-injected timestamp fails all three.
+                                                                                                    
+                                                                                                      
+                                                                                                       
+                                                                                                         
+                                                                               
 $cvlines = @(Get-Lines | Where-Object { $_.StartsWith("CV ") })
 $msList = @()
 foreach ($l in $cvlines) {

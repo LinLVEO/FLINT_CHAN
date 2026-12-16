@@ -1,39 +1,39 @@
-﻿# gui-smoke.ps1 -- GUI 冒烟门：一个窗口程序「起得来 / 有窗口 / 画出来 / 退得掉」的五连检。
-#
-# 为什么有这道门（2026-10-31，paintshop 崩了一整晚之后）：
-#   那一天连着 6 个错误方向的 commit，最后才发现是 CreateWindowExA 的 WndProc 参数写成 int
-#   截断了 64 位 lParam。根因不是难，而是「这个 exe 起得来吗、窗口出现了吗、画出来了吗」这个
-#   问题当时只能靠人手工双击 + 看屏幕回答。这道门把它变成一条命令，并且是按进程/窗口/像素
-#   三层独立取证，不读程序自己的任何输出（程序可能根本没输出、或者输出是假的）。
-#
-# 五项检查（顺序固定，逐项打印 PASS / FAIL / WARN / SKIP）：
-#   A 起身   Start-Process -PassThru 起进程，等 -Seconds（默认 3 秒），顺带记录窗口首次出现的时刻。
-#            判据：exe 存在且进程对象拿得到。
-#   B 存活   等够时间后 HasExited 必须为 false。这是最关键的一条：建窗失败的程序往往「起来 -> 秒退」，
-#            以前肉眼看屏幕只看到「没窗口」，其实是进程已经死了。FAIL 时打印真实 ExitCode（含 0x 形式）。
-#   C 有窗口 EnumWindows 枚举该 pid 的所有顶层窗口，逐个 GetWindowRect 判尺寸 > 0，
-#            要求至少一个「可见」窗口。打印每个窗口的 class / title / rect / iconic 状态。
-#            （见文件末尾「已知局限」：不要求有标题栏，也不要求主窗口句柄可用。）
-#   D 画出来 对最大的可见窗口截图（-Capture auto 时依次试 PrintWindow / 窗口 DC BitBlt / 屏幕抓取），
-#            存 PNG 到 -Shot 路径，并统计像素颜色多样性：至少 -MinColors 个不同颜色值（默认 8）。
-#            纯色 = 窗口在但没画东西，这是另一种失败，不能放过。截图存盘无论成败都做，留证。
-#   E 干净退出 先 CloseMainWindow()，没退出就发 WM_CLOSE，再等 -ExitWaitSec（默认 2 秒）；
-#            仍不退出则 Stop-Process 强杀，报告里标 WARN（默认不算 FAIL）——加 -WarnIsFail 则算 FAIL。
-#            为什么默认不红：这是「能画但关不掉的窗口」，属于资源回收缺陷，不等于程序不能用；
-#            但它是真缺陷，CI 里想收口就开 -WarnIsFail（实测 build\paintshop.exe 正是这一类）。
-#
-# 退出码：0 = 全部 PASS（WARN 不影响）；1 = 任一 FAIL；2 = 脚本自身异常（P/Invoke 编译失败等）。
-#
-# 用法：
-#   pwsh -NoProfile -File test\gui-smoke.ps1 -Exe build\paintshop2.exe
-#   pwsh -NoProfile -File test\gui-smoke.ps1 -Exe build\paintshop2.exe -Seconds 3 -Shot tmp\smoke.png
-#   pwsh -NoProfile -File test\gui-smoke.ps1 -Exe build\paintshop.exe      # 反向验证：旧版应当红
-#
-# 注意：这道门会真的弹一个窗口，并抢走前台焦点，所以 test\verify-all.ps1 默认的 -Only 列表里
-#       故意不含 gui；要单独跑就 -Only gui（见 verify-all.ps1 文件头）。
-#
-# 编码纪律：本文件有中文，必须 UTF-8 **带 BOM** 保存（PS 5.1 会把无 BOM 的 UTF-8 当 GBK 解码，
-# 中文注释被截断后报的语法错会指向无辜的行）。改完请回读首 3 字节确认 EF BB BF。
+﻿                                                             
+ 
+                                        
+                                                                   
+                                                        
+                                                 
+                                          
+ 
+                                            
+                                                                        
+                               
+                                                                  
+                                                                    
+                                                               
+                                                                   
+                                               
+                                                                           
+                                                                    
+                                                      
+                                                                      
+                                                                               
+                                                     
+                                                                        
+ 
+                                                                   
+ 
+     
+                                                                      
+                                                                                                     
+                                                                                       
+ 
+                                                             
+                                                       
+ 
+                                                                    
+                                               
 param(
   [Parameter(Mandatory=$true)][string]$Exe,
   [ValidateRange(1, 120)][int]$Seconds = 3,
@@ -47,7 +47,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-# 与 verify-all.ps1 一致：本进程输出 UTF-8，子门/父门互相解码才不会出现「关键字读不到」的假红。
+                                                            
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $OutputEncoding = [System.Text.Encoding]::UTF8
 
@@ -70,8 +70,8 @@ function Check([string]$id, [string]$name, [string]$verdict, [string]$detail) {
 }
 function Note([string]$s) { Write-Output ("     " + $s) }
 
-# ---- P/Invoke（与 test\winpixel.ps1、test\cfg-probe.ps1 同一套做法，换成 C# 辅助方法，
-#      避免 PowerShell 对 out/ref struct 参数不写回的老坑）----
+                                                                        
+                                                   
 Add-Type -AssemblyName System.Drawing
 if (-not ('GuiSmoke32' -as [type])) {
   Add-Type @'
@@ -130,7 +130,7 @@ public class GuiSmoke32 {
 '@
 }
 
-# ---- 参数规整 ----
+                
 $exePath = $Exe
 if (-not [System.IO.Path]::IsPathRooted($exePath)) { $exePath = Join-Path (Get-Location).Path $exePath }
 $exePath = [System.IO.Path]::GetFullPath($exePath)
@@ -151,7 +151,7 @@ if ($shotDir -and -not (Test-Path -LiteralPath $shotDir)) { New-Item -ItemType D
 Write-Output ("=== gui-smoke: {0} ===" -f $exePath)
 Note ("workdir={0}  wait={1}s  minColors={2}  capture={3}  shot={4}" -f $wd, $Seconds, $MinColors, $Capture, $Shot)
 
-# ---- 像素统计：LockBits 一次拷出来数颜色，不用 GetPixel（逐像素 30 万次会慢到不可用）----
+                                                              
 function Get-ImgStats([System.Drawing.Bitmap]$bmp, [int]$maxSamples) {
   $rect = New-Object System.Drawing.Rectangle -ArgumentList @(0, 0, $bmp.Width, $bmp.Height)
   $d = $bmp.LockBits($rect, [System.Drawing.Imaging.ImageLockMode]::ReadOnly, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
@@ -189,12 +189,12 @@ function New-ClientBitmap([int]$w, [int]$h) {
   return New-Object System.Drawing.Bitmap -ArgumentList @($w, $h, $fmt)
 }
 
-# 三条抓图路径，都只取「客户区」（程序画东西的地方；标题栏/边框不属于内容）
+                                       
 function Shot-Print([IntPtr]$hwnd, [int]$w, [int]$h) {
   $bmp = New-ClientBitmap $w $h
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $hdc = $g.GetHdc()
-  try { [void][GuiSmoke32]::PrintWindow($hwnd, $hdc, 3) }   # PW_CLIENTONLY | PW_RENDERFULLCONTENT
+  try { [void][GuiSmoke32]::PrintWindow($hwnd, $hdc, 3) }                                         
   finally { $g.ReleaseHdc($hdc); $g.Dispose() }
   return $bmp
 }
@@ -227,7 +227,7 @@ function Shot-Screen([IntPtr]$hwnd, [int]$w, [int]$h) {
 $shotBmp = $null
 $exitCode = 0
 try {
-  # ================= A 起身 =================
+                                            
   if (-not (Test-Path -LiteralPath $exePath -PathType Leaf)) {
     Check 'A' '起身' 'FAIL' ("找不到 exe: " + $exePath)
     Check 'B' '存活' 'SKIP' '没有进程可查'
@@ -254,7 +254,7 @@ try {
   $startMs = [int]$sw.Elapsed.TotalMilliseconds
   Check 'A' '起身' 'PASS' ("进程已创建 pid={0}，Start-Process 返回耗时 {1}ms" -f $proc.Id, $startMs)
 
-  # 等 -Seconds，同时每 100ms 探一次窗口：首次出现/首次可见的时刻比"睡够再看"更有诊断价值
+                                                        
   $firstWinMs = -1
   $firstVisMs = -1
   $probeErr = ''
@@ -272,7 +272,7 @@ try {
   $waitMs = [int]$sw.Elapsed.TotalMilliseconds
   if ($probeErr) { Note ("窗口轮询异常: " + $probeErr) }
 
-  # ================= B 存活 =================
+                                            
   $proc.Refresh()
   $alive = -not $proc.HasExited
   if ($alive) {
@@ -282,13 +282,13 @@ try {
     Check 'B' '存活' 'FAIL' ("进程已退出！exit={0} (0x{1:X8})，启动后约 {2}ms —— 典型的「建窗失败后秒退」" -f $ec, ($ec -band 0xFFFFFFFF), $waitMs)
   }
 
-  # ================= C 有窗口 =================
-  # 候选规则（2026-10-31 实测才补上，不是想当然）：hlc -o 编出来的 exe 是 console 子系统，
-  # 除了程序自己的窗口还会带一个 ConsoleWindowClass 控制台窗口，它往往比程序窗口更大。第一版
-  # 按「面积最大」取截图目标，结果截到控制台黑底 -> D 假红。所以按 rank 分层：
-  #   指定 -WindowClass 时：该类 rank=3，其余 rank=0（显式指定就是硬约束）；
-  #   未指定时：非控制台 rank=2，控制台 rank=1。同档内面积最大者胜。
-  # C 的判据只认 rank>=2 的窗口 ——「只有控制台窗口」不叫「GUI 起来了」。
+                                             
+                                                               
+                                                          
+                                               
+                                                       
+                                            
+                                               
   $cOk = $false
   $target = [IntPtr]::Zero
   $wins = @()
@@ -360,7 +360,7 @@ try {
     Check 'C' '有窗口' 'FAIL' $why
   }
 
-  # ================= D 画出来了 =================
+                                              
   if ($target -eq [IntPtr]::Zero) {
     Check 'D' '画出来了' 'FAIL' '没有可截图的可见窗口（见 C）'
   } else {
@@ -414,7 +414,7 @@ try {
     }
   }
 
-  # ================= E 干净退出 =================
+                                              
   if (-not $proc.HasExited) {
     $mode = 'CloseMainWindow'
     $closed = $false
@@ -422,7 +422,7 @@ try {
     $t0 = [Diagnostics.Stopwatch]::StartNew()
     $exited = $proc.WaitForExit($ExitWaitSec * 1000)
     if (-not $exited -and $target -ne [IntPtr]::Zero) {
-      [void][GuiSmoke32]::PostMessage($target, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)   # WM_CLOSE
+      [void][GuiSmoke32]::PostMessage($target, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)             
       $mode = 'CloseMainWindow + WM_CLOSE'
       $exited = $proc.WaitForExit($ExitWaitSec * 1000)
     }

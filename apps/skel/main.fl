@@ -1,20 +1,20 @@
-// skel.fl — 文件骨架提取器（给读的人/读的模型看）
-//
-// 为什么有它：读一个大文件（4000 行的 C、800 行的 FLINT、1200 行的 md）时，
-//   最贵的是"不知道里面有什么就整读"。skel 先给出「函数/结构体/标题/注意行 + 行号」，
-//   再定点读，省掉反复 grep 与全文读。
-//
-// 用法：skel <文件>
-// 输出：
-//   <path>: <bytes> bytes
-//     <line>  F  <首 56 字符>      函数定义
-//     <line>  S  <...>             结构体 / struct 定义
-//     <line>  H  <...>             markdown 标题
-//     <line>  D  <...>             #define
-//     <line>  !  <...>             TODO / FIXME / XXX / ⚠ 等注意行
-//
-// 判据（别把它当编译器）：只做"行首形态"判断，不做语法分析——它要的是"够快够准"，
-//   不是"完整 AST"。JSON/纯文本也能用（没有命中就只输出文件头）。
+                                
+  
+                                                    
+                                                    
+                         
+  
+               
+      
+                          
+                                     
+                                                   
+                                               
+                                           
+                                                               
+  
+                                             
+                                         
 
 api kernel32 ptr GetCommandLineA();
 api kernel32 ptr VirtualAlloc(int, int, int, int);
@@ -23,7 +23,7 @@ api kernel32 int ExitProcess(int);
 
 include "io_lib.fl"
 
-// ===== 参数：取第一个参数（去引号）=====
+                            
 int sk_args(char *out, int cap) {
   char *cmd = GetCommandLineA();
   int i = 0;
@@ -54,7 +54,7 @@ int sk_args(char *out, int cap) {
   return o;
 }
 
-// 在 [a,b) 里找子串 w（NUL 结尾）；命中返回 1
+                                
 int has(char *buf, int a, int b, char *w) {
   int n = 0;
   while (w[n] != 0) { n = n + 1; }
@@ -72,7 +72,7 @@ int has(char *buf, int a, int b, char *w) {
   return 0;
 }
 
-// 行首是否以 w 开头（w 是 NUL 结尾）
+                         
 int pref(char *buf, int a, int b, char *w) {
   int n = 0;
   while (w[n] != 0) { n = n + 1; }
@@ -85,7 +85,7 @@ int pref(char *buf, int a, int b, char *w) {
   return 1;
 }
 
-// 路径是否以 t 结尾
+             
 int ends(char *s, char *t) {
   int ls = 0;
   while (s[ls] != 0) { ls = ls + 1; }
@@ -100,7 +100,7 @@ int ends(char *s, char *t) {
   return 1;
 }
 
-// 行首（跳过空格/制表）位置
+                
 int first_nonspace(char *buf, int a, int b) {
   int i = a;
   while (i < b) {
@@ -110,7 +110,7 @@ int first_nonspace(char *buf, int a, int b) {
   return i;
 }
 
-// 打印一行：缩进 + 行号 + 标记 + 前 56 字符
+                              
 int emit(char *buf, int a, int b, int line, char *tag) {
   print(["  "]);
   print([line]);
@@ -160,10 +160,10 @@ int main() {
   int shown = 0;
   while (i <= got) {
     if (i == got || buf[i] == 10) {
-      // 处理 [ls, i)
+                   
       int a = first_nonspace(buf, ls, i);
       if (a < i) {
-        // md 的标题常写在引用块里（`> ## 标题`）——跳过 `>` 和空格再判断
+                                                  
         int a2 = a;
         if (buf[a2] == '>') {
           a2 = a2 + 1;
@@ -174,22 +174,22 @@ int main() {
         if (a2 + 1 < i) { c1 = buf[a2 + 1]; }
         int is_comment = 0;
         if (c0 == '/' && c1 == '/') { is_comment = 1; }
-        // 注意行优先（注释里的 TODO 也要报）
+                               
         if (has(buf, a, i, "TODO") == 1 || has(buf, a, i, "FIXME") == 1 || has(buf, a, i, "XXX") == 1) {
           if (shown < 400) { emit(buf, ls, i, line, "  !  "); shown = shown + 1; }
         } else if (is_comment == 0) {
-          // md 标题（任何文件都认）
+                          
           if (c0 == '#' && c1 == '#') {
             if (shown < 400) { emit(buf, ls, i, line, "  H  "); shown = shown + 1; }
           }
-          // 下面三类只对代码文件有意义（.md 里全是正文，误报率高）
+                                          
           else if (is_md == 0 && c0 == '#' && has(buf, a, a + 8, "#define") == 1) {
             if (shown < 400) { emit(buf, ls, i, line, "  D  "); shown = shown + 1; }
           }
           else if (is_md == 0 && has(buf, a, a + 8, "struct ") == 1 && has(buf, a, i, "{") == 1) {
             if (shown < 400) { emit(buf, ls, i, line, "  S  "); shown = shown + 1; }
           }
-          // 函数定义：有 '('、无 ';'、不是赋值行、不是控制流
+                                         
           else if (is_md == 0 && has(buf, a, i, "(") == 1 && has(buf, a, i, ";") == 0 && has(buf, a, i, "=") == 0) {
             int ctrl = pref(buf, a, i, "return") + pref(buf, a, i, "if") + pref(buf, a, i, "while") +
                        pref(buf, a, i, "for") + pref(buf, a, i, "switch") + pref(buf, a, i, "else") +

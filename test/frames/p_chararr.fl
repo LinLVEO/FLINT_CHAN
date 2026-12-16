@@ -1,4 +1,4 @@
-// p_chararr.fl — frame probe: char buffer local
+                                                
 int main() {
   char b[24];
   b[0] = 65;

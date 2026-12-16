@@ -1,5 +1,5 @@
-# probe-win-ctl.ps1 - end-to-end check of studio_win window controls (drag / minimize / close)
-# ASCII only on purpose (avoid BOM / codepage traps).
+                                                                                              
+                                                     
 $ErrorActionPreference = 'Stop'
 
 Add-Type -Namespace W -Name Api -MemberDefinition @'
@@ -70,10 +70,10 @@ public static class WinFind {
 }
 '@ -Language CSharp
 
-# ---- 1) start（隐藏它自带的控制台窗：否则它会盖在编辑器上面，点击全落到控制台） ----
-# NOTE (2026-10-27): the app now persists session state in studio.cfg on a NORMAL close (this
-# probe clicks [X]). Running from the repo root would leave a stray E:\FLINT-lab\studio.cfg,
-# so remember whether it existed and delete it in that case (probes must not dirty the tree).
+                                                     
+                                                                                             
+                                                                                            
+                                                                                             
 $repoRoot = Split-Path (Split-Path $PSScriptRoot)
 $hadRootCfg = Test-Path (Join-Path $repoRoot 'studio.cfg')
 $exe = Join-Path $repoRoot 'apps\studio_native\studio_win.exe'
@@ -92,7 +92,7 @@ Start-Sleep -Milliseconds 800
 $r0 = Get-Rect $hwnd
 "WINDOW  pid=$($p.Id)  hwnd=$hwnd  rect=$($r0.L),$($r0.T) $($r0.W)x$($r0.H)"
 
-# ---- 2) drag from title bar (500,12) by (+120,+80) ----
+                                                         
 $sp = Client-Screen $hwnd 500 12
 [void][W.Api]::SetCursorPos($sp.X, $sp.Y)
 Start-Sleep -Milliseconds 60
@@ -111,14 +111,14 @@ $dx = $r1.L - $r0.L; $dy = $r1.T - $r0.T
 $dragOk = ([Math]::Abs($dx - 120) -le 12) -and ([Math]::Abs($dy - 80) -le 12) -and ($r1.W -eq $r0.W) -and ($r1.H -eq $r0.H)
 "DRAG    OK=$dragOk"
 
-# ---- 3) minimize via [ - ] button (client 934..960 x 4..30) ----
+                                                                  
 Move-To $hwnd 947 17
 [W.Api]::Btn($DOWN); Start-Sleep -Milliseconds 70; [W.Api]::Btn($UP)
 Start-Sleep -Milliseconds 600
 $mini = [W.Api]::IsIconic($hwnd)
 "MINI    IsIconic=$mini"
 
-# ---- 4) restore, window must come back at the dragged rect (not off-screen) ----
+                                                                                  
 [void][W.Api]::ShowWindow($hwnd, 9)
 Start-Sleep -Milliseconds 700
 [void][W.Api]::SetForegroundWindow($hwnd)
@@ -126,7 +126,7 @@ $r2 = Get-Rect $hwnd
 $restoreOk = ([Math]::Abs($r2.L - $r1.L) -le 6) -and ([Math]::Abs($r2.T - $r1.T) -le 6) -and ($r2.L -gt -100) -and ($r2.T -gt -100)
 "RESTORE rect=$($r2.L),$($r2.T) $($r2.W)x$($r2.H)  OK=$restoreOk"
 
-# ---- 5) close via [ X ] button (client 966..992 x 4..30) ----
+                                                               
 Move-To $hwnd 979 17
 [W.Api]::Btn($DOWN); Start-Sleep -Milliseconds 70; [W.Api]::Btn($UP)
 $gone = $false

@@ -1,0 +1,264 @@
+                                                                             
+  
+                                                               
+                                                                          
+                                                                              
+                                                                             
+  
+                                                                                        
+                                                                                     
+
+int DOJO_FLOOR_Y = 210;
+int DOJO_LEFT = 16;
+int DOJO_RIGHT = 464;
+int g_dojo_tick = 0;
+
+int dojo_reset() {
+  g_dummy_hits = 0;
+  g_dummy_total = 0;
+  g_dojo_tick = 0;
+  stat_seed(20261110);
+  g_atk = 20;
+  g_dummy_def = 0;
+  hero_reset(DOJO_FLOOR_Y);
+  dummy_reset(DOJO_FLOOR_Y);
+  vfx_init();
+  return 0;
+}
+
+                                                                                
+int dojo_resolve_hit() {
+  int hb[4];
+  int db[4];
+  int crit = 0;
+  int dmg = 0;
+
+  if (hero_atk_active() == 0) { return 0; }
+  if (g_hatk_hit == 1) { return 0; }
+  hero_atk_box(hb);
+  dummy_box(db);
+  if (rect_overlap(hb, db) == 0) { return 0; }
+
+  crit = stat_roll_crit();
+  dmg = stat_damage(g_atk, g_dummy_def);
+  if (crit == 1) { dmg = stat_crit(dmg); }
+  g_hatk_hit = 1;
+  dummy_hit(dmg, crit);
+  return 1;
+}
+
+                                                                              
+                                                                          
+                                                                       
+int g_prev_on = 0;
+int g_prev_seg = 0;
+int g_prev_t = 0;
+int PREV_FRM = 100;
+
+int dojo_preview() {
+  g_prev_t = g_prev_t + 1;
+  if (g_prev_t >= PREV_FRM) {
+    g_prev_t = 0;
+    g_prev_seg = g_prev_seg + 1;
+    if (g_prev_seg > 3) { g_prev_seg = 0; }
+  }
+  g_hatk_f = g_prev_t;
+  if (g_prev_seg == 0) { g_hatk = AS_A1; }
+  if (g_prev_seg == 1) { g_hatk = AS_A2; }
+  if (g_prev_seg == 2) { g_hatk = AS_A3; }
+                                                                      
+                                                                       
+  if (g_prev_seg == 3) { g_hatk = AS_X2; g_hatk_f = 14 + (g_prev_t % 16); }
+  return 0;
+}
+
+int dojo_update() {
+  g_dojo_tick = g_dojo_tick + 1;
+  if (g_k_esc == 1) { app_goto(SC_TITLE); return 0; }
+
+  if (g_k_f8 == 1) {
+    if (g_prev_on == 1) { g_prev_on = 0; g_hatk = 0; } else { g_prev_on = 1; g_prev_seg = 0; g_prev_t = 0; }
+    g_hprev = g_prev_on;
+  }
+  if (g_prev_on == 1) {
+    dojo_preview();
+    dummy_update();
+    vfx_update();
+    return 0;
+  }
+
+  if (g_tune_atk_up == 1) { g_atk = stat_clamp_atk(g_atk + 5); }
+  if (g_tune_atk_dn == 1) { g_atk = stat_clamp_atk(g_atk - 5); }
+  if (g_tune_def_up == 1) { g_dummy_def = stat_clamp_def(g_dummy_def + 10); }
+  if (g_tune_def_dn == 1) { g_dummy_def = stat_clamp_def(g_dummy_def - 10); }
+
+  hero_update(DOJO_FLOOR_Y);
+  dummy_update();
+  dojo_resolve_hit();
+  vfx_update();
+  return 0;
+}
+
+                                                                             
+                                                                                
+                                                                                
+                                                                                 
+                     
+struct Surf g_bg;
+int g_bg_ready = 0;
+
+int dojo_paint_backdrop(struct GfxBuf *b) {
+  int i = 0;
+  int x = 0;
+  int y = 0;
+  int glow = 0;
+
+              
+  gfx_clear(b, 0x00120E0C);
+                     
+  y = 24;
+  while (y < DOJO_FLOOR_Y) {
+    gfx_rect(b, 0, y, 480, y + 1, 0x001A1512);
+    y = y + 26;
+  }
+                  
+  gfx_rect(b, 0, 0, 480, 10, 0x003A2A1C);
+  gfx_rect(b, 0, 10, 480, 12, 0x00241A12);
+            
+  gfx_rect(b, 36, 12, 50, DOJO_FLOOR_Y, 0x002E2118);
+  gfx_rect(b, 430, 12, 444, DOJO_FLOOR_Y, 0x002E2118);
+  gfx_rect(b, 36, 12, 40, DOJO_FLOOR_Y, 0x00402E20);
+  gfx_rect(b, 430, 12, 434, DOJO_FLOOR_Y, 0x00402E20);
+
+                                                        
+  glow = 0x00E8A050;
+  gfx_rect(b, 96, 22, 116, 42, glow);
+  gfx_rect(b, 96, 22, 116, 25, 0x00803020);
+  gfx_rect(b, 364, 22, 384, 42, glow);
+  gfx_rect(b, 364, 22, 384, 25, 0x00803020);
+
+                                  
+  gfx_rect(b, 396, 150, 424, 154, 0x00603E24);
+  gfx_rect(b, 396, 196, 424, 200, 0x00603E24);
+  i = 0;
+  while (i < 3) {
+    x = 400 + i * 8;
+    gfx_rect(b, x, 128, x + 2, 198, 0x00B8C6D0);
+    gfx_rect(b, x, 128, x + 2, 132, 0x00E8F0FF);
+    i = i + 1;
+  }
+
+                                         
+  gfx_rect(b, 74, 186, 98, 210, 0x004A3826);
+  gfx_rect(b, 74, 186, 98, 189, 0x00705A3E);
+  gfx_rect(b, 78, 190, 94, 206, 0x002A4A6A);
+  gfx_rect(b, 120, 202, 210, 210, 0x00382A1E);
+
+          
+  gfx_rect(b, 0, DOJO_FLOOR_Y, 480, 270, 0x003A2A1C);
+  gfx_rect(b, 0, DOJO_FLOOR_Y, 480, DOJO_FLOOR_Y + 3, 0x00503826);
+  i = 0;
+  while (i < 12) {
+    x = i * 40;
+    gfx_rect(b, x, DOJO_FLOOR_Y + 3, x + 1, 270, 0x002E2118);
+    i = i + 1;
+  }
+  return 0;
+}
+
+                                                                            
+                                                                         
+int dojo_hud(struct GfxBuf *b) {
+  int hpw = 0;
+  int mpw = 0;
+
+           
+  hpw = 140 * g_hp / g_hp_max;
+  gfx_rect(b, 12, 10, 152, 22, 0x00202830);
+  gfx_rect(b, 12, 10, 12 + hpw, 22, 0x00E8663C);
+  gfx_box(b, 12, 10, 152, 22, 0x00E8F0FF);
+  hud_text(b, 16, 12, "HP", 0x00FFFFFF, 1);
+  hud_num(b, 34, 12, g_hp, 0x00FFFFFF, 1);
+  hud_text(b, 62, 12, "/", 0x00A0A8B8, 1);
+  hud_num(b, 70, 12, g_hp_max, 0x00A0A8B8, 1);
+
+           
+  mpw = 140 * g_mp / g_mp_max;
+  gfx_rect(b, 12, 26, 152, 38, 0x00202830);
+  gfx_rect(b, 12, 26, 12 + mpw, 38, 0x004DABF7);
+  gfx_box(b, 12, 26, 152, 38, 0x00E8F0FF);
+  hud_text(b, 16, 28, "MP", 0x00FFFFFF, 1);
+  hud_num(b, 34, 28, g_mp, 0x00FFFFFF, 1);
+  hud_text(b, 62, 28, "/", 0x00A0A8B8, 1);
+  hud_num(b, 70, 28, g_mp_max, 0x00A0A8B8, 1);
+
+                       
+  hud_text(b, 348, 10, "ATK", 0x00F2C14E, 1);
+  hud_num(b, 380, 10, g_atk, 0x00F2C14E, 1);
+  hud_text(b, 348, 22, "DEF", 0x008FA6C8, 1);
+  hud_num(b, 380, 22, g_dummy_def, 0x008FA6C8, 1);
+  hud_text(b, 348, 34, "MR", 0x007FD8E8, 1);
+  hud_num(b, 380, 34, g_mr, 0x007FD8E8, 1);
+
+                                           
+  hud_text(b, 348, 50, "DMG", 0x0069DB7C, 1);
+  hud_num(b, 380, 50, g_dummy_total, 0x0069DB7C, 1);
+  hud_text(b, 348, 62, "HITS", 0x0069DB7C, 1);
+  hud_num(b, 386, 62, g_dummy_hits, 0x0069DB7C, 1);
+
+                                                                         
+  hud_text(b, 12, 50, "A", 0x00FFE9A8, 1);
+  gfx_rect(b, 24, 50, 104, 58, 0x00202830);
+  if (g_acd > 0) {
+    gfx_rect(b, 24, 50, 24 + 80 * g_acd / ATK_CD, 58, 0x00E8663C);
+  } else {
+    gfx_rect(b, 24, 50, 104, 58, 0x0069DB7C);
+  }
+  gfx_box(b, 24, 50, 104, 58, 0x00E8F0FF);
+
+  hud_text(b, 12, 62, "X2", 0x00A8E8FF, 1);
+  gfx_rect(b, 32, 62, 112, 70, 0x00202830);
+  if (g_x2cd > 0) {
+    gfx_rect(b, 32, 62, 32 + 80 * g_x2cd / X2_CD, 70, 0x00A8E8FF);
+  } else {
+    gfx_rect(b, 32, 62, 112, 70, 0x0069DB7C);
+  }
+  gfx_box(b, 32, 62, 112, 70, 0x00E8F0FF);
+
+  if (g_run == 1) { hud_text(b, 200, 50, "RUN", 0x00F2C14E, 1); }
+  else { hud_text(b, 200, 50, "WALK", 0x008FA6C8, 1); }
+
+              
+  hud_text(b, 12, 244, "A/D MOVE  CTRL RUN  K JUMP  L DASH  J ATK x3  U X2  F8 PREVIEW", 0x00455870, 1);
+  if (g_prev_on == 1) {
+    hud_text(b, 200, 232, "PREVIEW", 0x00FF6B6B, 1);
+    if (g_prev_seg == 0) { hud_text(b, 264, 232, "THRUST", 0x00FF6B6B, 1); }
+    if (g_prev_seg == 1) { hud_text(b, 264, 232, "LIFT", 0x00FF6B6B, 1); }
+    if (g_prev_seg == 2) { hud_text(b, 264, 232, "CHOP", 0x00FF6B6B, 1); }
+    if (g_prev_seg == 3) { hud_text(b, 264, 232, "DOUBLE", 0x00FF6B6B, 1); }
+  }
+  return 0;
+}
+
+int dojo_draw(struct GfxBuf *b, struct Surf *s, int tick) {
+  int ox = 0;
+  int oy = 0;
+
+  if (b == 0) { return 0; }
+  ox = vfx_shake_x();
+  if (g_bg_ready == 1) {
+    if (s != 0) {
+      BitBlt(s->dc, ox, 0, 480, 270, g_bg.dc, 0, 0, 0x00CC0020);
+    }
+  } else {
+    gfx_clear(b, 0x00120E0C);
+  }
+  dummy_draw(b, ox, oy);
+  hero_draw(b, ox, oy);
+  hero_draw_slash(b, ox, oy);
+  fx_draw_fade(b, &g_ps[0], HERO_PS_N, 0 - ox);
+  vfx_draw_world(b, ox, oy);
+  vfx_draw_text(b, ox, oy);
+  dojo_hud(b);
+  return 0;
+}

@@ -1,24 +1,24 @@
-﻿# 等价门.ps1 —— 编译器**行为等价**门：同源两次独立编译 → 产物**逐字节相同**
-# 立卡：T-20260919-010437（周期0「尺子与账本」）
-#
-# 为什么需要它：IR 小重构（把"变量访问"收敛成统一的 load/store 表示，为寄存器分配铺路）
-#   这类重构的正确性判据不是"回归还能过"，而是更强的一条：**重构前后同一份源编译出的产物逐字节相同**
-#   （行为不变的最硬形式；回归过了只能说明"测得的部分没变"，逐字节相同说明"发射的东西没变"）。
-#   本门是那条判据的**工具化**：平时它是重构的护栏；**有意改发射形状的那一轮**（如 M4 寄存器分配），
-#   它变成"变更清单"的生成器（`-UpdateFingerprint -Reason ...`，见 IR重构-设计与迁移计划.md §五）。
-#
-# 用法（任意目录）：
-#   & .\等价门.ps1                 # 全样本两遍编译 + 逐字节对账
-#   & .\等价门.ps1 -WriteBaseline  # 把"当前产物的逐样本 SHA256"存成指纹基线
-#   & .\等价门.ps1 -UpdateFingerprint -Reason "M4 寄存器分配第一档"   # 有意改发射时更新指纹（必须写理由）
-#   & .\等价门.ps1 -Only ctrl1,var1
-#
-# 判据（两层）：
-#   ① **同一次运行的两次编译**（同一份源、两个不同输出目录）必须逐字节相同 ⇒ 编译器输出是**确定的**（无随机/无路径依赖）
-#   ② 与**指纹基线**比：重构后指纹必须一致（除非该轮**有意**改变发射形状，那时更新基线并写明理由）
-#
-# ⚠️ 纪律：`-UpdateFingerprint` **必须**带 `-Reason`，且会把"哪些样本变了、旧→新指纹"写进基线文件头 ——
-#   更新指纹 = 宣布"发射形状有意改变"，不写理由的更新一律**拒绝**（exit 2）；有不确定性样本时也拒绝更新（先修输出确定性）。
+﻿                                                
+                                  
+ 
+                                                     
+                                                       
+                                                   
+                                                          
+                                                                         
+ 
+           
+                                                 
+                                                          
+                                                                              
+                                
+ 
+         
+                                                                     
+                                                        
+ 
+                                                                          
+                                                                       
 param(
   [switch]$WriteBaseline,
   [switch]$UpdateFingerprint,
@@ -35,13 +35,13 @@ $flint   = Join-Path $root 'hlc.exe'
 $work    = Join-Path $PSScriptRoot 'tmp\eqgate'
 if (-not $Baseline) { $Baseline = Join-Path $PSScriptRoot '等价门-指纹.txt' }
 
-# 排除：开窗（编译能过、但本门只编译不运行，故其实无害；为一致性仍排除会挂住的样本）
+                                           
 $SKIP = @('demo1','m1_float','m2_float','ui_seg','ui_text','ui_widgets','stack1','stack2')
 
 Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path (Join-Path $work 'A') -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $work 'B') -Force | Out-Null
-# `../../lib/...` 这类 include 按字面路径拼（`..` 不规范化）⇒ 两个输出目录都要能解析到 lib
+                                                                
 foreach ($d in 'A','B') {
   $link = Join-Path $work "$d\lib"
   cmd /c mklink /J "$link" "$root\lib" | Out-Null
@@ -67,7 +67,7 @@ foreach ($n in $names) {
   $o2 = (& $flint $src -o $b 2>&1 | Out-String)
   $c2 = $LASTEXITCODE
   if ($c1 -ne 0 -or $c2 -ne 0 -or -not (Test-Path $a) -or -not (Test-Path $b)) {
-    # 编译不过的样本（含故意报错的负例）不参与"逐字节"判据
+                                 
     $results += [pscustomobject]@{ name=$n; verdict='COMPILE_FAIL'; sha='' }
     continue
   }
@@ -88,7 +88,7 @@ if ($non.Count -gt 0) {
   $non | ForEach-Object { Write-Host ("      " + $_.name) }
 }
 
-# ---- 读现有指纹基线（更新与比对两种用途共用）----
+                               
 $base = @{}
 $baseExists = Test-Path $Baseline
 if ($baseExists) {
@@ -97,7 +97,7 @@ if ($baseExists) {
   }
 }
 
-# ---- 有意改发射形状时更新指纹（§五 第 1 条：必须写理由，变更清单写进文件头）----
+                                                 
 if ($UpdateFingerprint) {
   if (-not $Reason) {
     Write-Host '[!] -UpdateFingerprint 必须同时给 -Reason "<理由>" —— 更新指纹 = 宣布"发射形状有意改变"，不写理由一律拒绝'
@@ -166,7 +166,7 @@ if ($missing.Count -gt 0) { Write-Host ("  新增样本 {0} 项（不在基线�
 if ($gone.Count -gt 0) { Write-Host ("  基线里有、本次没有 {0} 项（样本被删/改名？）" -f $gone.Count) }
 if ($non.Count -gt 0) { Write-Host ("  FAIL 确定性破裂 {0} 项（同源两次编译产物不同）" -f $non.Count) }
 
-# summary line for test\verify-all.ps1 (its parser reads the last line's trailing two numbers)
+                                                                                              
 Write-Host ("等价门 确定性 {0} / 样本 {1}" -f $det.Count, $results.Count)
 if ($mismatch.Count -gt 0 -or $non.Count -gt 0) { exit 1 }
 exit 0

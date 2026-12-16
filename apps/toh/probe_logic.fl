@@ -1,0 +1,218 @@
+                                                     
+  
+                                                            
+                                                                 
+                       
+  
+                                        
+
+include "../../lib/waudio.fl"
+include "world.fl"
+include "fx.fl"
+include "hero.fl"
+include "mobs.fl"
+
+int g_fail = 0;
+int chk(int cond, int id) {
+    if (cond == 0) {
+        print(["FAIL ", id], 1);
+        g_fail = g_fail + 1;
+    }
+    return 0;
+}
+
+                     
+int place_hero(int x, int y, int face) {
+    h_x = x;
+    h_y = y;
+    h_vx = 0;
+    h_vy = 0;
+    h_face = face;
+    h_st = ST_FALL;
+    h_t = 0;
+    h_on_ground = 0;
+    h_inv = 0;
+    h_hitstop = 0;
+    h_coyote = 0;
+    h_jbuf = 0;
+    return 1;
+}
+
+int main() {
+    pal_init();
+    fx_init();
+    if (art_init() == 0) { print(["art_init failed"], 1); return 1; }
+    if (world_init() == 0) { print(["world_init failed"], 1); return 2; }
+    mobs_init();
+    hero_spawn();
+    camera_snap();
+
+                                               
+    chk(g_mapw == 160, 1);
+    chk(g_maph == 16, 2);
+    chk(g_world_w == 2560, 3);
+    chk(g_world_h == 256, 4);
+
+                            
+                                                                  
+    chk(hero_spawn_x() == 48, 5);
+    chk(hero_spawn_y() == 192, 6);
+    chk(h_y == 160, 7);
+    chk(solid_px(hero_left(), hero_bottom()) == 1, 8);
+    chk(h_on_ground == 1, 9);
+
+                                                      
+                                            
+    int x0 = h_x;
+    int f = 0;
+    while (f < 30) {
+        hero_tick(2);
+        f = f + 1;
+    }
+    print(["after 30 frames run: x=", h_x, " (from ", x0, ")"], 1);
+    chk(h_x - x0 > 100, 10);
+    chk(h_x - x0 < 200, 11);
+    chk(h_face == 1, 12);
+
+                                                       
+    hero_spawn();
+    camera_snap();
+    int y_start = h_y;
+    int min_y = h_y;
+    f = 0;
+    int landed = 0;
+    while (f < 40) {
+        int in = 0;
+        if (f == 0) { in = 4; }
+        hero_tick(in);
+        if (h_y < min_y) { min_y = h_y; }
+        if (f > 5) {
+            if (h_on_ground == 1) { landed = 1; }
+        }
+        f = f + 1;
+    }
+    print(["jump: apex=", y_start - min_y, "px, landed=", landed, " rest_y=", h_y], 1);
+    chk(y_start - min_y > 40, 13);
+    chk(y_start - min_y < 70, 14);
+    chk(landed == 1, 15);
+    chk(h_y == y_start, 16);
+
+                                                
+    place_hero(400, 160, 1);
+    h_st = ST_ATK1;
+    h_t = 0;
+    int bx = 0; int by = 0; int bw = 0; int bh = 0;
+    chk(hero_atk_box(&bx, &by, &bw, &bh) == 0, 17);            
+    h_t = 7;
+    chk(hero_atk_box(&bx, &by, &bw, &bh) == 1, 18);            
+    chk(bw == 30, 19);
+                                        
+    chk(bx == h_x + 14, 20);
+    h_face = -1;
+    hero_atk_box(&bx, &by, &bw, &bh);
+    chk(bx == h_x - 20, 21);
+    h_t = 12;
+    chk(hero_atk_box(&bx, &by, &bw, &bh) == 0, 22);         
+
+                                    
+    mobs_init();
+    h_kills = 0;
+    h_combo = 0;
+    h_dmg_dealt = 0;
+                                                        
+    int mi0 = 0;
+    chk(mob_kind_at(mi0) == 2, 23);
+    int mh0 = mob_hp_at(mi0);
+                           
+    h_x = mob_x_at(mi0) - 14;
+    h_y = mob_y_at(mi0) + 28 - 32;
+    h_face = 1;
+    h_st = ST_ATK1;
+    h_t = 6;
+    h_atk_id = 900;
+    int hits = mobs_check_hit();
+    print(["hit test: hits=", hits, " hp ", mh0, "->", mob_hp_at(mi0), " combo=", h_combo], 1);
+    chk(hits == 1, 24);
+    chk(mob_hp_at(mi0) < mh0, 25);
+    chk(h_combo == 1, 26);
+                  
+    int hits2 = mobs_check_hit();
+    chk(hits2 == 0, 27);
+             
+    h_atk_id = 901;
+    h_t = 7;
+    int hits3 = mobs_check_hit();
+    chk(hits3 == 1, 28);
+
+                                                          
+                                          
+    print(["kill check: alive=", mob_alive_at(mi0), " hp=", mob_hp_at(mi0), " kills=", h_kills], 1);
+    chk(mob_alive_at(mi0) == 0, 29);
+    chk(h_kills == 1, 30);
+    chk(g_boss_dead == 0, 31);                    
+
+                        
+    mobs_init();
+    hero_spawn();
+    h_dash_cd = 0;
+    h_inv = 0;
+    hero_tick(16);                          
+    print(["dash: st=", h_st, " inv=", h_inv], 1);
+    chk(h_st == ST_DASH, 32);
+    chk(h_inv == DASH_INV, 33);
+
+                                                                 
+    mobs_init();
+    hero_spawn();
+    int safe_x = h_safe_x;
+    place_hero(280, 100, 1);
+    h_hp = 100;
+    h_falls = 0;
+    f = 0;
+    while (f < 200) {
+        hero_tick(0);
+        if (h_falls > 0) { f = 900; }
+        f = f + 1;
+    }
+    print(["pit: falls=", h_falls, " hp=", h_hp, " x=", h_x], 1);
+    chk(h_falls == 1, 34);
+    chk(h_hp == 88, 35);                         
+    chk(h_x == safe_x, 36);                                             
+
+                         
+    hero_spawn();
+    camera_snap();
+    camera_update();
+    chk(g_camx >= 0, 37);
+    chk(g_camx <= g_world_w - SCR_W, 38);
+    h_x = g_world_w - 40;
+    camera_snap();
+    chk(g_camx == g_world_w - SCR_W, 39);
+    h_x = 0;
+    camera_snap();
+    chk(g_camx == 0, 40);
+
+                                                        
+    place_hero(g_world_w - 60, 160, 1);
+    x0 = h_x;
+    f = 0;
+    while (f < 40) {
+        hero_tick(2);
+        f = f + 1;
+    }
+    print(["wall: x=", h_x, " limit=", g_world_w], 1);
+    chk(h_x < g_world_w - 24, 41);
+    chk(h_x > x0, 42);
+
+                                               
+                                                      
+    chk(tile_platform(tile_at(90, 10)) == 1, 43);
+    chk(tile_solid(tile_at(90, 10)) == 0, 44);
+
+    if (g_fail == 0) { print(["probe_logic: ALL GREEN"], 1); return 42; }
+    print(["probe_logic: failures=", g_fail], 1);
+    return 1;
+}
+
+
+

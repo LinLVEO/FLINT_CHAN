@@ -1,7 +1,7 @@
-// file_routes.fl — Studio 服务端的文件类路由（被 main.fl include 在 handle_req 之前）
-// 依赖：ap / apnum / find_sub / path_is / send_plain / g_ws / g_out 由 main.fl 提供
+                                                                       
+                                                                              
 
-// —— 基础 ——
+           
 int sl(char *s) {
   int i = 0;
   while (s[i] != 0) { i = i + 1; }
@@ -15,7 +15,7 @@ int hexv(int c) {
   return 0 - 1;
 }
 
-// JSON 字符串转义（写进 d 的 p 位置，返回新位置）
+                                
 int json_esc(char *d, int p, char *s, int n) {
   int i = 0;
   int c = 0;
@@ -33,7 +33,7 @@ int json_esc(char *d, int p, char *s, int n) {
   return p;
 }
 
-// 从 JSON 文本取 "key":"value"（简单形态；\n \r \t \" \\ 反转义）
+                                                    
 int json_str(char *b, int off, int len, char *key, char *out, int cap) {
   int k = find_sub(b, off, len, key);
   int i = 0;
@@ -64,7 +64,7 @@ int json_str(char *b, int off, int len, char *key, char *out, int cap) {
   return n;
 }
 
-// 取 query 里 ?key=... 的值（percent-decode；'&' 或空格或行尾结束）
+                                                     
 int qs_get(char *b, int off, int len, char *key, char *out, int cap) {
   char pat[64];
   int pl = 0;
@@ -96,7 +96,7 @@ int qs_get(char *b, int off, int len, char *key, char *out, int cap) {
   return n;
 }
 
-// 路径安全：拒绝绝对路径 / 盘符 / ".."（与 Node 版 E-PATH 同口径的保守版）
+                                                   
 int path_bad(char *p) {
   int n = sl(p);
   if (n <= 0) { return 1; }
@@ -106,7 +106,7 @@ int path_bad(char *p) {
   return 0;
 }
 
-// 把相对路径拼到工作区根上（'/' 统一成 '\\'）
+                             
 int ws_join(char *out, char *rel) {
   int n = 0;
   int i = 0;
@@ -122,10 +122,10 @@ int ws_join(char *out, char *rel) {
   return n;
 }
 
-// 递归列 .fl 文件（返回写入 g_out 的条目数；条目形如 {"path":"a/b.fl"}）
+                                                     
 int list_fl(char *dir, int depth) {
   int n = 0;
   int i = 0;
-  // Win32 遍历：FindFirstFileA 需要 WIN32_FIND_DATA 结构体，先用 io_lib 的目录能力
+                                                                   
   return n;
 }

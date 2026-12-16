@@ -1,5 +1,5 @@
-// strlib1.fl — str_lib 第一批验证：len / eq / compare / copy / append / find / has_prefix
-// 逐项位掩码累加，全过 → 退出码 42
+                                                                                    
+                      
 include "../../lib/str_lib.fl"
 
 int main() {

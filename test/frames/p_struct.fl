@@ -1,4 +1,4 @@
-// p_struct.fl — frame probe: one struct local (4 int fields)
+                                                             
 struct RECT { int l; int t; int r; int b; }
 
 int main() {

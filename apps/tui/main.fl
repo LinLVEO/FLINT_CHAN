@@ -1,0 +1,1652 @@
+                                            
+                                                               
+                     
+                                              
+                                                         
+                                                
+                                                        
+  
+               
+                                               
+                                                 
+  
+                          
+                                   
+                                                         
+                                
+                                  
+                                                 
+                                                          
+                                   
+  
+                                                      
+                                                      
+  
+                                                                      
+                                                            
+                                                                          
+                                                               
+                                                              
+  
+                                                                              
+                                                            
+                                              
+                                                   
+                                
+                                                          
+                                 
+                                                         
+                                                       
+                                                              
+                                                         
+                                                
+include "fltui.fl"
+include "sys_lib.fl"
+
+api kernel32 int Sleep(int);
+
+                  
+int fl_n = 0;
+int fl_off[400];
+char fl_pool[42000];
+int fl_poff = 1;
+
+                   
+char fl_buf[60000];
+int fl_len = 0;
+int ui_cur = 0;                       
+int fl_lines = 0;
+int fl_syms = 0;
+char fl_name[128];
+
+                                      
+int sy_n = 0;
+int sy_line[256];
+int sy_kind[256];
+char sy_pool[12000];
+int sy_off[256];
+int sy_poff = 1;
+
+                    
+int ds_n = 0;
+int ds_src[512];
+int ds_bytes[512];
+int ds_offtext[512];
+int_64 ds_va[512];
+int ds_ready = 0;                                         
+
+                   
+int dbg_funcs = 0;
+int dbg_frame = 0;
+int dbg_ready = 0;
+
+                     
+int er_state = 0;                                     
+int er_line = 0;
+int er_col = 0;
+char er_code[64];
+char er_src[256];
+char er_fix[512];
+
+                   
+int fe_vn = 0;
+char fe_filter[64];
+int ui_page = 0;
+int fe_vidx[400];                        
+
+                  
+char *fl_path(int i) {
+  if (i < 0) { return &fl_pool[0]; }
+  if (i >= fl_n) { return &fl_pool[0]; }
+  return &fl_pool[fl_off[i]];
+}
+
+int fl_push(char *p) {
+  int i = 0;
+  if (fl_n >= 400) { return 0; }
+  if (fl_poff + 220 >= 42000) { return 0; }
+  fl_off[fl_n] = fl_poff;
+  while (p[i] != 0) {
+    fl_pool[fl_poff] = p[i];
+    fl_poff = fl_poff + 1;
+    i = i + 1;
+  }
+  fl_pool[fl_poff] = 0;
+  fl_poff = fl_poff + 1;
+  fl_n = fl_n + 1;
+  return 1;
+}
+
+int fl_scan(char *dir, int depth) {
+  struct Dir d;
+  char name[260];
+  char path[512];
+  char pat[520];
+  int r = 0;
+  if (svc_join(&pat[0], 520, dir, "*") < 0) { return fl_n; }
+  r = std::dir_open(&d, &pat[0]);
+  if (r != 1) { return fl_n; }
+  while (1) {
+    r = std::dir_next(&d, &name[0], 260);
+    if (r != 1) { break; }
+    if (name[0] == 46) { continue; }
+    if (svc_join(&path[0], 512, dir, &name[0]) < 0) { continue; }
+    if (svc_is_dir(&path[0]) == 1) {
+      if (depth > 0) { fl_scan(&path[0], depth - 1); }
+      continue;
+    }
+    if (svc_is_src(&name[0]) == 1) { fl_push(&path[0]); }
+  }
+  std::dir_close(&d);
+  return fl_n;
+}
+
+int fl_scan_all(char *dir, int depth) {
+  fl_n = 0;
+  fl_poff = 1;
+  fl_pool[0] = 0;
+  if (dir[0] != 0) { fl_scan(dir, depth); } else {
+    fl_scan("E:/FLINT-lab/apps", 1);
+    fl_scan("E:/FLINT-lab/lib", 0);
+    fl_scan("E:/FLINT-lab/src", 0);
+  }
+  return fl_n;
+}
+
+                                               
+int fl_refilter() {
+  int i = 0;
+  int k = 0;
+  fe_vn = 0;
+  while (i < fl_n) {
+    if (fe_filter[0] == 0) {
+      if (fe_vn < 400) { fe_vidx[fe_vn] = i; }
+      fe_vn = fe_vn + 1;
+    } else {
+      if (svc_find_line(fl_path(i), &fe_filter[0]) > 0) {
+        if (fe_vn < 400) { fe_vidx[fe_vn] = i; }
+        fe_vn = fe_vn + 1;
+      }
+    }
+    i = i + 1;
+  }
+  if (fe_vn > 400) { fe_vn = 400; }
+  return fe_vn;
+}
+
+         
+int fl_sym_cache() {
+  int i = 0;
+  char nm[80];
+  int kind = 0;
+  sy_n = 0;
+  sy_poff = 1;
+  sy_pool[0] = 0;
+  i = 0;
+  while (i < 256) {
+    if (svc_sym_at(&fl_buf[0], i, &nm[0], 80, &kind) != 1) { break; }
+    sy_line[sy_n] = svc_sym_line_of(&fl_buf[0], &nm[0]);
+    sy_kind[sy_n] = kind;
+    sy_off[sy_n] = sy_poff;
+    int k = 0;
+    while (nm[k] != 0) {
+      if (sy_poff + 2 >= 12000) { break; }
+      sy_pool[sy_poff] = nm[k];
+      sy_poff = sy_poff + 1;
+      k = k + 1;
+    }
+    sy_pool[sy_poff] = 0;
+    sy_poff = sy_poff + 1;
+    sy_n = sy_n + 1;
+    i = i + 1;
+  }
+  return sy_n;
+}
+
+int fl_load(char *path) {
+  int n = 0;
+  if (path[0] == 0) { return -1; }
+  n = svc_open(path, &fl_buf[0], 59000);
+  if (n <= 0) { return -1; }
+  fl_buf[n] = 0;
+  fl_len = n;
+  fl_lines = svc_line_at(&fl_buf[0], n);
+  if (n > 0) { if (fl_buf[n - 1] == 10) { fl_lines = fl_lines - 1; } }
+  fl_syms = svc_sym_count(&fl_buf[0]);
+  svc_base(path, &fl_name[0], 128);
+  fl_sym_cache();
+                    
+  ds_ready = 0;
+  ds_n = 0;
+  dbg_ready = 0;
+  er_state = 0;
+  ui_page = 0;
+  return n;
+}
+
+int fl_open_sel() {
+  if (fe_vn <= 0) { return 0; }
+  if (ui_cur >= fe_vn) { ui_cur = fe_vn - 1; }
+  if (ui_cur < 0) { ui_cur = 0; }
+  return fl_load(fl_path(fe_vidx[ui_cur]));
+}
+
+char *fl_kind(int k) {
+  char *s = str(["?"]);
+  if (k == 1) { s = str(["fn "]); }
+  if (k == 2) { s = str(["typ"]); }
+  if (k == 3) { s = str(["var"]); }
+  if (k == 4) { s = str(["api"]); }
+  return s;
+}
+
+               
+int fl_pad(int v, int w) {
+  char nb[16];
+  int k = svc_dec_out(v, &nb[0], 16);
+  int pad = w - k;
+  while (pad > 0) { svc_out(" "); pad = pad - 1; }
+  svc_out(&nb[0]);
+  return k;
+}
+
+                                                       
+int cmd_list(char *dir) {
+  int i = 0;
+  int n = fl_scan_all(dir, 1);
+  i = 0;
+  while (i < n) {
+    svc_out(fl_path(i));
+    svc_out("\n");
+    i = i + 1;
+  }
+  return 0;
+}
+
+int cmd_sym(char *path) {
+  int i = 0;
+  if (fl_load(path) < 0) { return 3; }
+  svc_out(path);
+  svc_out("\n");
+  i = 0;
+  while (i < sy_n) {
+    fl_pad(sy_line[i], 5);
+    svc_out("  ");
+    svc_out(fl_kind(sy_kind[i]));
+    svc_out("  ");
+    svc_out(&sy_pool[sy_off[i]]);
+    svc_out("\n");
+    i = i + 1;
+  }
+  return 0;
+}
+
+                                    
+int fl_build(char *path) {
+  char log[4096];
+  int t = 0;
+  int n = 0;
+  int i = 0;
+  char line[600];
+  er_state = 0;
+  er_line = 0;
+  er_col = 0;
+  er_code[0] = 0;
+  er_src[0] = 0;
+  er_fix[0] = 0;
+  if (path[0] == 0) { return 3; }
+  t = svc_build("E:/FLINT-lab/hlc.exe", path, "E:/FLINT-lab/tmp/flt_build.log");
+  n = svc_open("E:/FLINT-lab/tmp/flt_build.log", &log[0], 4000);
+  if (n <= 0) { return 3; }
+  log[n] = 0;
+  if (t == 0) { er_state = 1; return 0; }
+  er_state = 2;
+  er_line = svc_num_after_di(&log[0], 1);
+  er_col = svc_err_col(&log[0]);
+  svc_err_code(&log[0], &er_code[0], 64);
+  svc_line_text(&fl_buf[0], er_line, &er_src[0], 256);
+  i = svc_find_line(&log[0], "\xE6\x80\x8E\xE4\xB9\x88\xE6\x94\xB9");           
+  if (i > 0) {
+    svc_line_text(&log[0], i, &line[0], 600);
+    int k = 0;
+    while (line[k] != 0) { er_fix[k] = line[k]; k = k + 1; if (k >= 500) { break; } }
+    er_fix[k] = 0;
+  }
+  return 1;
+}
+
+int cmd_err(char *path) {
+  if (fl_load(path) < 0) { return 3; }
+  fl_build(path);
+  svc_out(path);
+  if (er_state == 1) { svc_out("  OK\n"); return 0; }
+  svc_out("  FAIL\n");
+  char nb[16];
+  svc_out("  at    ");
+  svc_dec_out(er_line, &nb[0], 16);
+  svc_out(&nb[0]);
+  svc_out(":");
+  svc_dec_out(er_col, &nb[0], 16);
+  svc_out(&nb[0]);
+  svc_out("\n  code  ");
+  svc_out(&er_code[0]);
+  svc_out("\n  src   ");
+  svc_out(&er_src[0]);
+  svc_out("\n  fix   ");
+  svc_out(&er_fix[0]);
+  svc_out("\n");
+  return 1;
+}
+
+               
+int fl_dis_cache(char *path) {
+  char tsv[60000];
+  char exe[512];
+  char lp[600];
+  int t = 0;
+  int n = 0;
+  int k = 0;
+  ds_n = 0;
+  ds_ready = 1;
+  if (path[0] == 0) { return 0; }
+  svc_join(&exe[0], 512, "E:/FLINT-lab/tmp", "flt_dis.exe");
+  svc_join(&lp[0], 600, "E:/FLINT-lab/tmp", "flt_dis.log");
+  t = svc_build_dbg("E:/FLINT-lab/hlc.exe", path, &exe[0], &lp[0]);
+  if (t != 0) { return 0; }
+  k = 0;
+  while (exe[k] != 0) { lp[k] = exe[k]; k = k + 1; }
+  lp[k] = 46; k = k + 1;
+  lp[k] = 116; k = k + 1;
+  lp[k] = 115; k = k + 1;
+  lp[k] = 118; k = k + 1;
+  lp[k] = 0;
+  n = svc_open(&lp[0], &tsv[0], 59000);
+  if (n <= 0) { return 0; }
+  tsv[n] = 0;
+  int i = 0;
+  int src = 0;
+  int nb = 0;
+  int off = 0;
+  int_64 va = 0;
+  while (i < 512) {
+    if (svc_tsv_at(&tsv[0], i, &src, &va, &nb, &off) != 1) { break; }
+    ds_src[i] = src;
+    ds_va[i] = va;
+    ds_bytes[i] = nb;
+    ds_offtext[i] = off;
+    i = i + 1;
+  }
+  ds_n = i;
+  return ds_n;
+}
+
+int cmd_dis(char *path) {
+  char nb[24];
+  int i = 0;
+  fl_dis_cache(path);
+  svc_out(path);
+  svc_out("\n  src        va          bytes  .text\n");
+  i = 0;
+  while (i < ds_n) {
+    fl_pad(ds_src[i], 5);
+    svc_out("  ");
+    svc_hex_out(ds_va[i], &nb[0], 24);
+    svc_out(&nb[0]);
+    svc_out("  ");
+    fl_pad(ds_bytes[i], 5);
+    svc_out("  ");
+    svc_hex_out(ds_offtext[i], &nb[0], 24);
+    svc_out(&nb[0]);
+    svc_out("\n");
+    i = i + 1;
+  }
+  fl_pad(ds_n, 5);
+  svc_out(" 条记录\n");
+  return 0;
+}
+
+        
+int fl_dbg_cache(char *path) {
+  char js[8000];
+  char exe[512];
+  char lp[600];
+  int t = 0;
+  int n = 0;
+  int k = 0;
+  dbg_funcs = 0;
+  dbg_frame = 0;
+  dbg_ready = 1;
+  if (path[0] == 0) { return 0; }
+  svc_join(&exe[0], 512, "E:/FLINT-lab/tmp", "flt_dbg.exe");
+  svc_join(&lp[0], 600, "E:/FLINT-lab/tmp", "flt_dbg.log");
+  t = svc_build_dbg("E:/FLINT-lab/hlc.exe", path, &exe[0], &lp[0]);
+  if (t != 0) { return 0; }
+  k = 0;
+  while (exe[k] != 0) { lp[k] = exe[k]; k = k + 1; }
+  lp[k] = 46; k = k + 1;
+  lp[k] = 100; k = k + 1;       
+  lp[k] = 98; k = k + 1;        
+  lp[k] = 103; k = k + 1;       
+  lp[k] = 46; k = k + 1;        
+  lp[k] = 106; k = k + 1;       
+  lp[k] = 115; k = k + 1;       
+  lp[k] = 111; k = k + 1;       
+  lp[k] = 110; k = k + 1;       
+  lp[k] = 0;
+  n = svc_open(&lp[0], &js[0], 8000);
+  if (n <= 0) { return 0; }
+  js[n] = 0;
+  dbg_funcs = svc_dbg_funcs(&js[0]);
+  dbg_frame = svc_dbg_frame_size(&js[0]);
+  return 1;
+}
+
+int cmd_dbg(char *path) {
+  char nb[24];
+  fl_dbg_cache(path);
+  svc_out(path);
+  svc_out("\n  funcs  ");
+  svc_dec_out(dbg_funcs, &nb[0], 24);
+  svc_out(&nb[0]);
+  svc_out("\n  frame  ");
+  svc_dec_out(dbg_frame, &nb[0], 24);
+  svc_out(&nb[0]);
+  svc_out("\n");
+  return 0;
+}
+
+int cmd_find(char *pat, char *dir) {
+  char line[256];
+  int hits[64];
+  int i = 0;
+  int k = 0;
+  int n = 0;
+  int total = 0;
+  int w = 0;
+  if (pat[0] == 0) { return 2; }
+  fl_scan_all(dir, 1);
+  i = 0;
+  while (i < fl_n) {
+    if (fl_load(fl_path(i)) > 0) {
+      n = svc_find_all(&fl_buf[0], pat, &hits[0], 64);
+      k = 0;
+      while (k < n) {
+        if (k < 64) {
+          svc_out(fl_path(i));
+          svc_out(":");
+          char nb[16];
+          svc_dec_out(hits[k], &nb[0], 16);
+          svc_out(&nb[0]);
+          svc_out(":");
+          svc_line_text(&fl_buf[0], hits[k], &line[0], 256);
+          w = 0;
+          while (line[w] == 32 || line[w] == 9) { w = w + 1; }
+          svc_out(&line[w]);
+          svc_out("\n");
+          total = total + 1;
+        }
+        k = k + 1;
+      }
+    }
+    i = i + 1;
+  }
+  if (total == 0) { return 1; }
+  return 0;
+}
+
+int cmd_stat(char *path) {
+  int blank = 0;
+  int cmt = 0;
+  int i = 0;
+  char nb[16];
+  if (fl_load(path) < 0) { return 3; }
+  while (fl_buf[i] != 0) {
+    while (fl_buf[i] == 32 || fl_buf[i] == 9) { i = i + 1; }
+    if (fl_buf[i] == 13) { i = i + 1; }
+    if (fl_buf[i] == 10) { blank = blank + 1; i = i + 1; continue; }
+    if (fl_buf[i] == 0) { break; }
+    if (fl_buf[i] == 47) { if (fl_buf[i + 1] == 47) { cmt = cmt + 1; } }
+    while (fl_buf[i] != 0 && fl_buf[i] != 10) { i = i + 1; }
+    if (fl_buf[i] == 10) { i = i + 1; }
+  }
+  svc_out(path);
+  svc_out("\n  行      ");
+  svc_dec_out(fl_lines, &nb[0], 16);
+  svc_out(&nb[0]);
+  svc_out("\n  空行    ");
+  svc_dec_out(blank, &nb[0], 16);
+  svc_out(&nb[0]);
+  svc_out("\n  注释行  ");
+  svc_dec_out(cmt, &nb[0], 16);
+  svc_out(&nb[0]);
+  svc_out("\n  符号    ");
+  svc_dec_out(fl_syms, &nb[0], 16);
+  svc_out(&nb[0]);
+  svc_out("\n");
+  return 0;
+}
+
+int fl_usage() {
+  svc_out("flt —— 审计工具（无参数进单栏交互；带命令走脚本模式）\n");
+  svc_out("  flt                  交互：1文件 2代码 3符号 4问题 5反汇编 6调试\n");
+  svc_out("  flt list  [目录]      文件清单\n");
+  svc_out("  flt sym   <文件>      符号表：行 / 种类 / 名字\n");
+  svc_out("  flt err   <文件>      编译诊断：位置 / 码 / 修法\n");
+  svc_out("  flt dis   <文件>      源码行 → va / 字节数 / .text 偏移\n");
+  svc_out("  flt dbg   <文件>      帧表：函数数 / 帧大小\n");
+  svc_out("  flt find  <子串> [目录] 全仓搜索：路径:行号:内容\n");
+  svc_out("  flt stat  <文件>      结构统计\n");
+  svc_out("  退出码：0 正常，1 有发现，2 用法错，3 文件打不开\n");
+  return 2;
+}
+
+                                                                         
+                                            
+                                               
+  
+           
+                                                  
+                                    
+                                                                            
+  
+              
+                                     
+                   
+                    
+                   
+                                          
+  
+                                                
+int ui_scroll = 0;
+int ui_ln = 0;
+
+                      
+int ui_is_kw(char *w) {
+  if (svc_eq(w, "int") == 1) { return 1; }
+  if (svc_eq(w, "int_64") == 1) { return 1; }
+  if (svc_eq(w, "uint_64") == 1) { return 1; }
+  if (svc_eq(w, "double") == 1) { return 1; }
+  if (svc_eq(w, "char") == 1) { return 1; }
+  if (svc_eq(w, "ptr") == 1) { return 1; }
+  if (svc_eq(w, "void") == 1) { return 1; }
+  if (svc_eq(w, "if") == 1) { return 1; }
+  if (svc_eq(w, "else") == 1) { return 1; }
+  if (svc_eq(w, "while") == 1) { return 1; }
+  if (svc_eq(w, "return") == 1) { return 1; }
+  if (svc_eq(w, "break") == 1) { return 1; }
+  if (svc_eq(w, "continue") == 1) { return 1; }
+  if (svc_eq(w, "struct") == 1) { return 1; }
+  if (svc_eq(w, "api") == 1) { return 1; }
+  if (svc_eq(w, "include") == 1) { return 1; }
+  if (svc_eq(w, "sizeof") == 1) { return 1; }
+  if (svc_eq(w, "own") == 1) { return 1; }
+  if (svc_eq(w, "new") == 1) { return 1; }
+  if (svc_eq(w, "true") == 1) { return 1; }
+  if (svc_eq(w, "false") == 1) { return 1; }
+  if (svc_eq(w, "null") == 1) { return 1; }
+  return 0;
+}
+
+                     
+                                                             
+                                                    
+                                          
+int ui_hl(int x, int y, int w, char *s, int bg) {
+  char seg[200];
+  char word[64];
+  int i = 0;
+  int j = 0;
+  int k = 0;
+  int cx = x;
+  int lim = x + w;
+  int fg = 0;
+  int bl = 0;
+  while (s[i] != 0) {
+    if (cx >= lim) { break; }
+    if (s[i] == 47 && s[i + 1] == 47) {                              
+      k = 0;
+      while (s[i + k] != 0) {
+        if (k >= 190) { break; }
+        seg[k] = s[i + k];
+        k = k + 1;
+      }
+      seg[k] = 0;
+      cx = tu_text(cx, y, &seg[0], tu_c_dgray(), bg, lim - cx);
+      return cx;
+    }
+    if (s[i] == 34) {                                            
+      j = i + 1;
+      while (s[j] != 0) {
+        if (s[j] == 34) { j = j + 1; break; }
+        j = j + 1;
+      }
+      k = 0;
+      while (i + k < j) {
+        if (k >= 190) { break; }
+        seg[k] = s[i + k];
+        k = k + 1;
+      }
+      seg[k] = 0;
+      cx = tu_text(cx, y, &seg[0], tu_c_yellow(), bg, lim - cx);
+      i = j;
+      continue;
+    }
+    if (svc_ident_ch(svc_u8(s[i])) == 1) {                                
+      j = i;
+      while (svc_ident_ch(svc_u8(s[j])) == 1) { j = j + 1; }
+      k = 0;
+      while (i + k < j) {
+        if (k >= 60) { break; }
+        word[k] = s[i + k];
+        k = k + 1;
+      }
+      word[k] = 0;
+      fg = tu_c_gray();
+      if (ui_is_kw(&word[0]) == 1) { fg = tu_c_bgreen(); }
+      int c0 = svc_u8(word[0]);
+      if (c0 >= 48) { if (c0 <= 57) { fg = tu_c_bblue(); } }
+      cx = tu_text(cx, y, &word[0], fg, bg, lim - cx);
+      i = j;
+      continue;
+    }
+    bl = svc_u8len(svc_u8(s[i]));
+    seg[0] = s[i]; seg[1] = 0; seg[2] = 0; seg[3] = 0;
+    if (bl > 1) { seg[1] = s[i + 1]; }
+    if (bl > 2) { seg[2] = s[i + 2]; }
+    seg[bl] = 0;
+    cx = tu_text(cx, y, &seg[0], tu_c_gray(), bg, lim - cx);
+    i = i + bl;
+  }
+  return cx;
+}
+
+                            
+                                                
+int ui_bar(char *left, char *right) {
+  int w = tu_cols();
+  int x = tu_text(1, 0, left, tu_c_byellow(), tu_c_black(), w - 2);
+  if (right[0] != 0) {
+    int rl = svc_len(right);                                   
+    int rx = w - rl - 3;
+    if (rx > x + 2) { tu_text(rx, 0, right, tu_c_dgray(), tu_c_black(), w - rx - 1); }
+  }
+  return 0;
+}
+
+int ui_rule(int y) {
+  int w = tu_cols();
+  int x = 1;
+                                                           
+  while (x < w - 1) {
+    tu_text(x, y, "─", tu_c_dgray(), tu_c_black(), 1);
+    x = x + 1;
+  }
+  return 0;
+}
+
+int ui_foot(char *keys, char *pos) {
+  int w = tu_cols();
+  int h = tu_rows() - 1;
+  int x = tu_text(1, h, keys, tu_c_dgray(), tu_c_black(), w - 2);
+  if (pos[0] != 0) {
+    int pl = svc_len(pos);
+    int px = w - pl - 3;
+    if (px > x + 1) { tu_text(px, h, pos, tu_c_gray(), tu_c_black(), w - px - 1); }
+  }
+  return 0;
+}
+
+                               
+                                         
+int ui_item(int y, int idx, char *text, char *desc) {
+  int w = tu_cols();
+  if (y >= tu_rows() - 3) { return 0; }
+                                            
+                                
+  if (idx == ui_ln) {
+    tu_text(2, y, "›", tu_c_byellow(), tu_c_black(), 2);
+    tu_text(5, y, text, tu_c_white(), tu_c_black(), 18);
+    ui_pad(tu_text(26, y, desc, tu_c_gray(), tu_c_black(), w - 27), y, tu_c_gray(), tu_c_black());
+  } else {
+    tu_ch(2, y, 32, tu_c_dgray(), tu_c_black());
+    tu_text(5, y, text, tu_c_dgray(), tu_c_black(), 18);
+    ui_pad(tu_text(26, y, desc, tu_c_dgray(), tu_c_black(), w - 27), y, tu_c_dgray(), tu_c_black());
+  }
+  return 0;
+}
+
+                             
+int ui_nav(int k, int total, int hh) {
+  int ctrl = tu_ctrl_get();
+  int step = 1;
+  if (ctrl == 1) { step = 20; }
+  if (k == 38) { ui_ln = ui_ln - step; }
+  if (k == 40) { ui_ln = ui_ln + step; }
+  if (k == 33) { ui_ln = ui_ln - hh; }
+  if (k == 34) { ui_ln = ui_ln + hh; }
+  if (k == 36) { ui_ln = 0; }
+  if (k == 35) { ui_ln = total - 1; }
+  if (ui_ln < 0) { ui_ln = 0; }
+  if (ui_ln > total - 1) { ui_ln = total - 1; }
+  if (ui_ln < ui_scroll) { ui_scroll = ui_ln; }
+  if (ui_ln >= ui_scroll + hh) { ui_scroll = ui_ln - hh + 1; }
+  if (ui_scroll < 0) { ui_scroll = 0; }
+  return ui_ln;
+}
+
+char *ui_pos(int ln, int total) {
+  char *s = str([ln + 1, "/", total]);
+  return s;
+}
+
+                     
+int ui_menu() {
+  int w = tu_cols();
+  int h = tu_rows();
+  int y = 3;
+  char *cur = str(["(无)"]);
+  char *stat = str([""]);
+  if (fe_vn > 0) {
+    cur = fl_path(fe_vidx[ui_cur]);
+    if (svc_at(cur, 0, "E:/FLINT-lab/") == 1) { cur = cur + 13; }
+    stat = str([fl_lines, " 行  ", fl_syms, " 符号"]);
+  }
+
+  ui_bar("FLINT 审计", stat);
+  ui_rule(1);
+  tu_text(2, 2, "当前文件", tu_c_dgray(), tu_c_black(), w);
+  tu_text(11, 2, cur, tu_c_white(), tu_c_black(), w - 12);
+  ui_item(y + 0, 0, "选择文件", "在全部源文件里挑一个（可 / 过滤）");
+  ui_item(y + 1, 1, "看代码", "当前文件源码，语法高亮 + 光标行");
+  ui_item(y + 2, 2, "符号表", "函数 / struct / 全局变量，带定义行号");
+  ui_item(y + 3, 3, "编译诊断", "真编译：位置 + 诊断码 + 修法");
+  ui_item(y + 4, 4, "反汇编对照", "源码行 → va / 字节数 / .text 偏移");
+  ui_item(y + 5, 5, "帧表", "函数帧大小与槽位（.dbg.json）");
+  ui_item(y + 6, 6, "退出", "");
+                                      
+                                                   
+                                               
+  int py = y + 8;
+  if (py < h - 5) {
+    ui_rule(py);
+    char *pt = str(["预览  ", fl_name]);
+    tu_text(1, py + 1, pt, tu_c_dgray(), tu_c_black(), w - 2);
+    char line[600];
+    char nb[24];
+    int k = 0;
+    int yy = py + 2;
+    int nl = 0;
+    int pp = 0;
+    while (yy < h - 2) {
+      if (k >= fl_lines) { break; }
+      if (svc_line_text(&fl_buf[0], k + 1, &line[0], 600) >= 0) {
+        svc_dec_out(k + 1, &nb[0], 24);
+        nl = 0;
+        while (nb[nl] != 0) { nl = nl + 1; }
+        pp = 5 - nl;
+        while (pp > 0) { tu_ch(pp + 1, yy, 32, tu_c_dgray(), tu_c_black()); pp = pp - 1; }
+        tu_text(6 - nl, yy, &nb[0], tu_c_dgray(), tu_c_black(), 0);
+        ui_hl(7, yy, w - 8, &line[0], tu_c_black());
+      }
+      k = k + 1;
+      yy = yy + 1;
+    }
+  }
+  ui_rule(h - 2);
+  ui_foot("↑↓/滚轮 选择   Enter/左键 打开   / 过滤   q 退出", "");
+  return 0;
+}
+
+                      
+int ui_files() {
+  int w = tu_cols();
+  int h = tu_rows();
+  int hh = h - 5;
+  int y = 0;
+  int i = ui_scroll;
+  char *stat = str([fe_vn, " 个文件"]);
+
+  ui_bar("选择文件", stat);
+  ui_rule(1);
+  y = 2;
+  while (y < 2 + hh) {
+        if (i >= fe_vn) { tu_fill(0, y, w, 1, tu_c_gray(), tu_c_black()); y = y + 1; continue; }
+    char *p = fl_path(fe_vidx[i]);
+    char *shown = p;
+    if (svc_at(p, 0, "E:/FLINT-lab/") == 1) { shown = p + 13; }
+                                         
+    if (i == ui_ln) {
+      tu_text(1, y, "›", tu_c_byellow(), tu_c_black(), 2);
+      tu_text(4, y, shown, tu_c_white(), tu_c_black(), w - 5);
+    } else {
+      tu_ch(1, y, 32, tu_c_dgray(), tu_c_black());
+      tu_text(4, y, shown, tu_c_dgray(), tu_c_black(), w - 5);
+    }
+    i = i + 1;
+    y = y + 1;
+  }
+  ui_rule(h - 2);
+  ui_foot("↑↓/滚轮 一行   Ctrl+↑↓ 20 行   PgUp/PgDn 一屏   Home/End 顶底   Enter/左键 打开   q 返回", ui_pos(ui_ln, fe_vn));
+  return 0;
+}
+
+                                    
+                                               
+int ui_code() {
+  char line[600];
+  char nb[24];
+  int w = tu_cols();
+  int h = tu_rows();
+  int hh = h - 5;
+  int y = 0;
+  int i = ui_scroll;
+  int nl = 0;
+  int p = 0;
+  char *stat = str([fl_name, "  ", fl_lines, " 行"]);
+
+  ui_bar("看代码", stat);
+  ui_rule(1);
+  y = 2;
+  while (y < 2 + hh) {
+        if (i >= fl_lines) { tu_fill(0, y, w, 1, tu_c_gray(), tu_c_black()); y = y + 1; continue; }
+    if (svc_line_text(&fl_buf[0], i + 1, &line[0], 600) < 0) {
+      tu_fill(0, y, w, 1, tu_c_gray(), tu_c_black());
+      y = y + 1;
+      continue;
+    }
+    svc_dec_out(i + 1, &nb[0], 24);
+    nl = 0;
+    while (nb[nl] != 0) { nl = nl + 1; }
+                                                   
+                                                 
+                                              
+    int start = 6 - nl;
+    int fgn = tu_c_dgray();
+    int c = 0;
+    if (i == ui_ln) {
+      tu_text(0, y, "▌", tu_c_byellow(), tu_c_black(), 1);
+      fgn = tu_c_bcyan();
+    } else {
+      tu_ch(0, y, 32, fgn, tu_c_black());
+    }
+    c = 1;
+    while (c < start) { tu_ch(c, y, 32, fgn, tu_c_black()); c = c + 1; }
+    tu_text(start, y, &nb[0], fgn, tu_c_black(), 0);
+    tu_ch(6, y, 32, fgn, tu_c_black());
+    ui_hl(7, y, w - 8, &line[0], tu_c_black());
+    i = i + 1;
+    y = y + 1;
+  }
+  ui_rule(h - 2);
+  ui_foot("↑↓/滚轮 一行   Ctrl+↑↓ 20 行   PgUp/PgDn 一屏   Home/End 顶底   q 返回", ui_pos(ui_ln, fl_lines));
+  return 0;
+}
+
+                     
+int ui_syms() {
+  char nb[24];
+  int w = tu_cols();
+  int h = tu_rows();
+  int hh = h - 5;
+  int y = 0;
+  int i = ui_scroll;
+  int nl = 0;
+  int p = 0;
+  char *stat = str([fl_name, "  ", sy_n, " 符号"]);
+
+  ui_bar("符号表", stat);
+  ui_rule(1);
+  y = 2;
+  while (y < 2 + hh) {
+        if (i >= sy_n) { tu_fill(0, y, w, 1, tu_c_gray(), tu_c_black()); y = y + 1; continue; }
+    svc_dec_out(sy_line[i], &nb[0], 24);
+    nl = 0;
+    while (nb[nl] != 0) { nl = nl + 1; }
+    int start = 6 - nl;
+    int fgn = tu_c_dgray();
+    int fgk = tu_c_dgray();
+    int fgw = tu_c_gray();
+    int c = 0;
+    if (i == ui_ln) {
+      tu_text(0, y, "▌", tu_c_byellow(), tu_c_black(), 1);
+      fgn = tu_c_bcyan();
+      fgk = tu_c_byellow();
+      fgw = tu_c_white();
+    } else {
+      tu_ch(0, y, 32, fgn, tu_c_black());
+    }
+    c = 1;
+    while (c < start) { tu_ch(c, y, 32, fgn, tu_c_black()); c = c + 1; }
+    tu_text(start, y, &nb[0], fgn, tu_c_black(), 0);
+    tu_text(7, y, " ", fgn, tu_c_black(), 1);
+    tu_text(8, y, fl_kind(sy_kind[i]), fgk, tu_c_black(), 0);
+    ui_pad(tu_text(12, y, &sy_pool[sy_off[i]], fgw, tu_c_black(), w - 13), y, fgw, tu_c_black());
+    i = i + 1;
+    y = y + 1;
+  }
+  ui_rule(h - 2);
+  ui_foot("↑↓/滚轮 一行   Ctrl+↑↓ 20 行   PgUp/PgDn 一屏   Home/End 顶底   q 返回", ui_pos(ui_ln, sy_n));
+  return 0;
+}
+
+                    
+int ui_err() {
+  char nb[24];
+  char seg[8];
+  int w = tu_cols();
+  int h = tu_rows();
+  char *stat = str(["hlc 一次只报第一条"]);
+
+  ui_bar("编译诊断", stat);
+  ui_rule(1);
+  if (er_state == 0) {
+    tu_text(2, 3, "（还没编译）", tu_c_dgray(), tu_c_black(), w);
+    ui_rule(h - 2);
+    ui_foot("q 返回", "");
+    return 0;
+  }
+  if (er_state == 1) {
+    tu_text(2, 3, "✓", tu_c_bgreen(), tu_c_black(), w);
+    tu_text(4, 3, "编译通过", tu_c_gray(), tu_c_black(), w);
+    ui_rule(h - 2);
+    ui_foot("q 返回", "");
+    return 0;
+  }
+  tu_text(2, 3, "✗", tu_c_bred(), tu_c_black(), w);
+  tu_text(4, 3, "编译失败", tu_c_bred(), tu_c_black(), w);
+  svc_dec_out(er_line, &nb[0], 24);
+  tu_text(2, 5, "位置", tu_c_dgray(), tu_c_black(), w);
+  tu_text(8, 5, "第", tu_c_dgray(), tu_c_black(), w);
+  tu_text(10, 5, &nb[0], tu_c_byellow(), tu_c_black(), w);
+  int nl = 0;
+  while (nb[nl] != 0) { nl = nl + 1; }
+  tu_text(10 + nl, 5, "行", tu_c_dgray(), tu_c_black(), w);
+  svc_dec_out(er_col, &nb[0], 24);
+  tu_text(13 + nl, 5, "第", tu_c_dgray(), tu_c_black(), w);
+  tu_text(15 + nl, 5, &nb[0], tu_c_byellow(), tu_c_black(), w);
+  nl = 0;
+  while (nb[nl] != 0) { nl = nl + 1; }
+  tu_text(15 + nl, 5, "列", tu_c_dgray(), tu_c_black(), w);
+  tu_text(2, 7, "码", tu_c_dgray(), tu_c_black(), w);
+  tu_text(8, 7, &er_code[0], tu_c_bred(), tu_c_black(), w);
+  tu_text(2, 9, "源码", tu_c_dgray(), tu_c_black(), w);
+  ui_hl(8, 9, w - 9, &er_src[0], tu_c_black());
+  tu_text(2, 11, "修法", tu_c_dgray(), tu_c_black(), w);
+                              
+  int i = 0;
+  int y = 11;
+  int col = 0;
+  while (er_fix[i] != 0) {
+    int c = svc_u8(er_fix[i]);
+    int bl = svc_u8len(c);
+    int cw = tu_cp_cols(tu_u8_cp(&er_fix[0], i));
+    if (8 + col + cw > w - 1) {
+      y = y + 1;
+      col = 0;
+      if (y >= h - 3) { break; }
+      continue;
+    }
+    seg[0] = er_fix[i]; seg[1] = 0; seg[2] = 0; seg[3] = 0;
+    if (bl > 1) { seg[1] = er_fix[i + 1]; }
+    if (bl > 2) { seg[2] = er_fix[i + 2]; }
+    seg[bl] = 0;
+    tu_text(8 + col, y, &seg[0], tu_c_gray(), tu_c_black(), 0);
+    col = col + cw;
+    i = i + bl;
+  }
+  ui_rule(h - 2);
+  ui_foot("q 返回", "");
+  return 0;
+}
+
+                       
+int ui_dis() {
+  char nb[24];
+  int w = tu_cols();
+  int h = tu_rows();
+  int hh = h - 6;
+  int y = 0;
+  int i = ui_scroll;
+  int nl = 0;
+  int p = 0;
+  char *stat = str(["记录 ", ds_n]);
+
+  ui_bar("反汇编对照", stat);
+  ui_rule(1);
+  tu_text(1, 2, "行", tu_c_dgray(), tu_c_black(), w);
+  tu_text(9, 2, "va", tu_c_dgray(), tu_c_black(), w);
+  tu_text(27, 2, "字节", tu_c_dgray(), tu_c_black(), w);
+  tu_text(34, 2, ".text", tu_c_dgray(), tu_c_black(), w);
+  y = 3;
+  while (y < 3 + hh) {
+        if (i >= ds_n) { tu_fill(0, y, w, 1, tu_c_gray(), tu_c_black()); y = y + 1; continue; }
+    svc_dec_out(ds_src[i], &nb[0], 24);
+    nl = 0;
+    while (nb[nl] != 0) { nl = nl + 1; }
+    int start = 6 - nl;
+    int fgn = tu_c_dgray();
+    int fgw = tu_c_gray();
+    int fgv = tu_c_bcyan();
+    int fgo = tu_c_dgray();
+    int c = 0;
+    if (i == ui_ln) {
+      tu_text(0, y, "▌", tu_c_byellow(), tu_c_black(), 1);
+      fgn = tu_c_bcyan();
+      fgw = tu_c_white();
+      fgv = tu_c_white();
+      fgo = tu_c_byellow();
+    } else {
+      tu_ch(0, y, 32, fgn, tu_c_black());
+    }
+    c = 1;
+    while (c < start) { tu_ch(c, y, 32, fgn, tu_c_black()); c = c + 1; }
+    tu_text(start, y, &nb[0], fgn, tu_c_black(), 0);
+    tu_ch(7, y, 32, fgn, tu_c_black());
+    svc_hex_out(ds_va[i], &nb[0], 24);
+    tu_text(9, y, &nb[0], fgv, tu_c_black(), 0);
+    svc_dec_out(ds_bytes[i], &nb[0], 24);
+    tu_text(27, y, &nb[0], fgw, tu_c_black(), 0);
+    svc_hex_out(ds_offtext[i], &nb[0], 24);
+    ui_pad(tu_text(34, y, &nb[0], fgo, tu_c_black(), 0), y, fgo, tu_c_black());
+    i = i + 1;
+    y = y + 1;
+  }
+  ui_rule(h - 2);
+  ui_foot("↑↓/滚轮 一行   Ctrl+↑↓ 20 行   PgUp/PgDn 一屏   Home/End 顶底   q 返回", ui_pos(ui_ln, ds_n));
+  return 0;
+}
+
+                    
+int ui_dbg() {
+  char nb[24];
+  int w = tu_cols();
+  int h = tu_rows();
+  char *dbs = str(["hlc -debug 的 .dbg.json"]);
+
+  ui_bar("帧表", dbs);
+  ui_rule(1);
+  if (dbg_ready == 0) {
+    tu_text(2, 3, "（还没读取）", tu_c_dgray(), tu_c_black(), w);
+  } else {
+    tu_text(2, 3, "函数数", tu_c_dgray(), tu_c_black(), w);
+    svc_dec_out(dbg_funcs, &nb[0], 24);
+    tu_text(12, 3, &nb[0], tu_c_white(), tu_c_black(), w);
+    tu_text(2, 5, "首帧大小", tu_c_dgray(), tu_c_black(), w);
+    svc_dec_out(dbg_frame, &nb[0], 24);
+    tu_text(14, 5, &nb[0], tu_c_bcyan(), tu_c_black(), w);
+    tu_text(2, 8, "来源：<exe>.dbg.json（与产物内 DWARF 同源）", tu_c_dgray(), tu_c_black(), w);
+    tu_text(2, 9, "序言/尾声区间、局部量槽位都在里面；单步执行要另立卡", tu_c_dgray(), tu_c_black(), w);
+  }
+  ui_rule(h - 2);
+  ui_foot("q 返回", "");
+  return 0;
+}
+
+
+                                                   
+int ui_top_scr = 0;
+int ui_dirty = 1;
+                                   
+                                                             
+                                                     
+                                                      
+                                        
+int ui_draw() {
+                     
+                                                
+                                                      
+                                                      
+  tu_cls();
+  tu_clear(tu_c_gray(), tu_c_black());
+  ui_dirty = 0;
+  if (ui_top_scr == 0) { ui_menu(); }
+  if (ui_top_scr == 1) { ui_files(); }
+  if (ui_top_scr == 2) { ui_code(); }
+  if (ui_top_scr == 3) { ui_syms(); }
+  if (ui_top_scr == 4) { ui_err(); }
+  if (ui_top_scr == 5) { ui_dis(); }
+  if (ui_top_scr == 6) { ui_dbg(); }
+  return 0;
+}
+
+                          
+int ui_total() {
+  if (ui_top_scr == 0) { return 7; }
+  if (ui_top_scr == 1) { return fe_vn; }
+  if (ui_top_scr == 2) { return fl_lines; }
+  if (ui_top_scr == 3) { return sy_n; }
+  if (ui_top_scr == 5) { return ds_n; }
+  return 0;
+}
+
+           
+int ui_warm() {
+                                                         
+                                              
+                                               
+                                          
+  ui_dirty = 1;
+  ui_scroll = 0;
+  ui_ln = 0;
+  if (ui_top_scr == 2) { if (fl_len == 0) { fl_open_sel(); } }
+  if (ui_top_scr == 3) { if (sy_n == 0) { fl_open_sel(); } }
+  if (ui_top_scr == 4) { er_state = 0; fl_build(fl_path(fe_vidx[ui_cur])); }
+  if (ui_top_scr == 5) { ds_ready = 0; fl_dis_cache(fl_path(fe_vidx[ui_cur])); }
+  if (ui_top_scr == 6) { dbg_ready = 0; fl_dbg_cache(fl_path(fe_vidx[ui_cur])); }
+  return 0;
+}
+
+int ui_waitkey() {
+  int k = 0;
+  while (1) {
+    k = tu_key();
+    if (k != 0) { return k; }
+    Sleep(15);
+  }
+  return 0;
+}
+
+int fe_main() {
+  int k = 0;
+  int hh = 0;
+  if (tu_probe() == 0) { return fl_usage(); }                   
+  fl_scan_all("", 1);
+  fl_refilter();
+  ui_cur = 0;
+  if (tu_init() == 0) { return 90; }
+  tu_drain();
+  fl_open_sel();
+  ui_top_scr = 0;
+  ui_warm();
+  trn = 0;
+  fe_frame = 0;
+  while (1) {
+                                              
+                                                      
+    int sy_now = 0;                                       
+    ui_draw();
+    int pre = tu_out_bytes();
+    tu_flush();
+                                                  
+    trace_frame(fe_frame, 0, tu_out_bytes() - pre, sy_now);
+    fe_frame = fe_frame + 1;
+                                          
+                                         
+    svc_save("E:/FLINT-lab/tmp/tui/last.txt", &trbuf[0], trn);
+    hh = tu_rows() - 5;
+    k = ui_waitkey();
+                                                      
+    if (k == 1001) {
+      ui_nav(38, ui_total(), hh);
+      ui_nav(38, ui_total(), hh);
+      ui_nav(38, ui_total(), hh);
+      continue;
+    }
+    if (k == 1002) {
+      ui_nav(40, ui_total(), hh);
+      ui_nav(40, ui_total(), hh);
+      ui_nav(40, ui_total(), hh);
+      continue;
+    }
+    if (k == 27) {                                            
+      if (ui_top_scr == 0) { break; }
+      ui_top_scr = 0;
+      ui_warm();
+      continue;
+    }
+    if (k == 113) {                                         
+      if (ui_top_scr == 0) { break; }
+      ui_top_scr = 0;
+      ui_warm();
+      continue;
+    }
+                                        
+                                          
+    ui_nav(k, ui_total(), hh);
+    if (k == 13) {                                              
+      if (ui_top_scr == 0) {
+        if (ui_ln == 6) { break; }
+        if (ui_ln == 0) { ui_top_scr = 1; ui_warm(); continue; }
+        if (ui_ln == 1) { fl_open_sel(); ui_top_scr = 2; ui_warm(); continue; }
+        if (ui_ln == 2) { ui_top_scr = 3; ui_warm(); continue; }
+        if (ui_ln == 3) { ui_top_scr = 4; ui_warm(); continue; }
+        if (ui_ln == 4) { ui_top_scr = 5; ui_warm(); continue; }
+        if (ui_ln == 5) { ui_top_scr = 6; ui_warm(); continue; }
+      }
+      if (ui_top_scr == 1) {
+        ui_cur = ui_ln;
+        fl_open_sel();
+        ui_top_scr = 2;
+        ui_warm();
+        continue;
+      }
+    }
+  }
+  svc_save("E:/FLINT-lab/tmp/tui/last.txt", &trbuf[0], trn);
+  tu_done();
+  return 0;
+}
+
+                                                    
+                            
+int fe_cell_text(int y, char *out, int cap) {
+  char one[8];
+  int x = 0;
+  int k = 0;
+  out[0] = 0;
+  while (x < tu_cols()) {
+    int n = tu_cell_at(x, y, &one[0], 8);
+    if (n == 0) { x = x + 1; continue; }
+    int i = 0;
+    while (i < n) {
+      if (k + 1 < cap) { out[k] = one[i]; k = k + 1; }
+      i = i + 1;
+    }
+    x = x + 1;
+  }
+  out[k] = 0;
+  return k;
+}
+
+                   
+int fe_rows_text(int from, int n, char *out, int cap) {
+  int i = from;
+  int len = 0;
+  out[0] = 0;
+  while (i < from + n) {
+    if (len + 1 >= cap) { break; }
+    fe_cell_text(i, &out[len], cap - len);
+    while (out[len] != 0) { len = len + 1; }
+    i = i + 1;
+  }
+  return len;
+}
+                                     
+int fe_selftest() {
+  char row[4096];
+  int i = 0;
+  int idx = -1;
+  fl_scan_all("", 1);
+  fl_refilter();
+  if (fl_n < 150) { return 71; }
+  if (fe_vn != fl_n) { return 72; }
+  i = 0;
+  while (i < fe_vn) {
+    if (svc_eq(fl_path(fe_vidx[i]), "E:/FLINT-lab/apps/ide/main.fl") == 1) { idx = i; }
+    i = i + 1;
+  }
+  if (idx < 0) { return 73; }
+  ui_cur = idx;
+  if (fl_open_sel() < 1000) { return 74; }
+  if (fl_lines < 400) { return 75; }
+  if (sy_n < 20) { return 76; }
+  if (tu_init() == 0) { return 77; }
+  tu_drain();
+                     
+  ui_top_scr = 0;
+  ui_warm();
+  ui_draw();
+  tu_flush();
+  fe_rows_text(0, tu_rows() - 1, &row[0], 4000);
+  if (svc_find_line(&row[0], "选择文件") < 1) { return 78; }
+  if (svc_find_line(&row[0], "反汇编") < 1) { return 79; }
+  if (svc_find_line(&row[0], "main.fl") < 1) { return 80; }
+           
+  ui_top_scr = 1;
+  ui_warm();
+  ui_draw();
+  tu_flush();
+  fe_rows_text(2, 5, &row[0], 4000);
+  if (svc_find_line(&row[0], "apps/") < 1) { return 81; }
+                   
+  ui_top_scr = 2;
+  ui_warm();
+  ui_draw();
+  tu_flush();
+  fe_rows_text(2, 4, &row[0], 4000);
+  if (svc_find_line(&row[0], "1") < 1) { return 82; }
+              
+  ui_top_scr = 3;
+  ui_warm();
+  ui_draw();
+  tu_flush();
+  fe_rows_text(2, 10, &row[0], 4000);
+  int has_kind = 0;
+  if (svc_find_line(&row[0], "api") > 0) { has_kind = 1; }
+  if (svc_find_line(&row[0], "var") > 0) { has_kind = 1; }
+  if (svc_find_line(&row[0], "fn") > 0) { has_kind = 1; }
+  if (has_kind == 0) { return 83; }
+             
+  ui_top_scr = 4;
+  ui_warm();
+  ui_draw();
+  tu_flush();
+  fe_rows_text(2, 3, &row[0], 4000);
+  if (svc_find_line(&row[0], "编译通过") < 1) { return 84; }
+               
+  ui_top_scr = 5;
+  ui_warm();
+  ui_draw();
+  tu_flush();
+  fe_rows_text(3, 3, &row[0], 4000);
+  if (svc_find_line(&row[0], "0x14") < 1) { return 85; }
+         
+  ui_top_scr = 6;
+  ui_warm();
+  ui_draw();
+  tu_flush();
+  fe_rows_text(2, 3, &row[0], 4000);
+  if (svc_find_line(&row[0], "函数数") < 1) { return 86; }
+                                                 
+                                            
+  int b1 = tu_out_bytes();
+  tu_flush();
+  int b2a = tu_out_bytes();
+  tu_flush();
+  if (tu_out_bytes() - b2a != b2a - b1) { return 87; }
+  tu_ctrl = 0;
+  ui_nav(40, ds_n, 10);
+  if (ui_ln != 1) { return 88; }
+  ui_nav(40, ds_n, 10);
+  if (ui_ln != 2) { return 89; }
+  ui_nav(38, ds_n, 10);
+  if (ui_ln != 1) { return 90; }
+  ui_nav(36, ds_n, 10);
+  if (ui_ln != 0) { return 91; }
+  ui_nav(35, ds_n, 10);
+  if (ui_ln != ds_n - 1) { return 92; }
+  ui_nav(40, ds_n, 10);                                   
+  if (ui_ln != ds_n - 1) { return 93; }
+  ui_nav(36, ds_n, 10);
+  tu_ctrl = 1;
+  ui_nav(40, ds_n, 10);                                     
+  if (ui_ln != 20) { return 94; }
+  tu_ctrl = 0;
+  ui_nav(34, ds_n, 10);                                     
+  if (ui_ln != 30) { return 95; }
+                            
+  ui_scroll = 0;
+  ui_ln = 0;
+                                            
+  ui_nav(40, ds_n, 10); ui_nav(40, ds_n, 10); ui_nav(40, ds_n, 10);
+  ui_nav(40, ds_n, 10); ui_nav(40, ds_n, 10); ui_nav(40, ds_n, 10);
+  ui_nav(40, ds_n, 10); ui_nav(40, ds_n, 10); ui_nav(40, ds_n, 10);
+  if (ui_ln != 9) { return 96; }
+  if (ui_scroll != 0) { return 97; }
+  ui_nav(40, ds_n, 10);                                                    
+  if (ui_scroll != 1) { return 98; }
+                                                        
+                                                   
+                                                 
+                                        
+                                                            
+  ui_top_scr = 2;
+  ui_warm();                                                     
+  int p0 = tu_out_bytes();
+  ui_draw();
+  tu_flush();
+  int full = tu_out_bytes() - p0;                     
+  int p1 = tu_out_bytes();
+  ui_nav(40, fl_lines, 20);
+  ui_draw();
+  tu_flush();
+  int one = tu_out_bytes() - p1;                         
+  if (full <= 0) { return 100; }
+  if (one <= 0) { return 101; }                          
+  if (one <= 0) { return 102; }
+                                             
+                                          
+                                           
+                                     
+  ui_top_scr = 2;
+  ui_warm();
+  int n5 = 0;
+  char mc[8];
+  while (n5 < 5) {
+    ui_nav(40, fl_lines, 20);
+    ui_draw();
+    tu_flush();
+    n5 = n5 + 1;
+  }
+  int marks = 0;
+  int yy = 0;
+  while (yy < tu_rows()) {
+    if (tu_cell_at(0, yy, &mc[0], 8) >= 3) {
+      if (svc_u8(mc[0]) == 0xE2) {
+        if (svc_u8(mc[1]) == 0x96) { marks = marks + 1; }
+      }
+    }
+    yy = yy + 1;
+  }
+  if (marks != 1) { return 103; }
+                                           
+                                                           
+                                                         
+  ui_top_scr = 2;
+  ui_warm();
+  ui_draw();
+  tu_flush();
+  int p5 = tu_out_bytes();
+  int n6 = 0;
+  while (n6 < 25) {
+    int sc0 = ui_scroll;
+    ui_nav(40, fl_lines, tu_rows() - 5);
+    if (ui_scroll != sc0) { tu_scroll(ui_scroll - sc0); }
+    ui_draw();
+    tu_flush();
+    n6 = n6 + 1;
+  }
+  int cross = tu_out_bytes() - p5;
+                                                 
+  if (cross > 500000) { return 105; }
+                                                  
+  ui_top_scr = 2;
+  ui_warm();
+  ui_draw();
+  char cur_line[600];
+  if (svc_line_text(&fl_buf[0], ui_scroll + 1, &cur_line[0], 600) < 0) { return 104; }
+  int want = 32;
+  if (cur_line[0] != 0 && cur_line[0] != 32 && cur_line[0] != 9) { want = svc_u8(cur_line[0]); }
+  char c7[8];
+  tu_cell_at(7, 2, &c7[0], 8);
+  if (svc_u8(c7[0]) != want) { return 104; }
+                                                     
+                                                   
+  ui_top_scr = 2;
+  ui_warm();
+  ui_scroll = 0;
+  ui_ln = 0;
+  ui_draw();
+  int yb2 = 2;
+  char cb[8];
+  while (yb2 < tu_rows() - 3) {
+    tu_cell_at(tu_cols() - 1, yb2, &cb[0], 8);
+    if (svc_u8(cb[0]) != 32) { return 106; }
+    yb2 = yb2 + 1;
+  }
+  tu_done();
+  return 42;
+}
+
+int main() {
+  char cmd[32];
+  char a1[256];
+  char a2[256];
+  int argc = std::env_argc();
+  cmd[0] = 0;
+  a1[0] = 0;
+  a2[0] = 0;
+  if (argc < 2) { return fe_main(); }                          
+  std::env_arg(1, &cmd[0], 32);
+  if (argc >= 3) { std::env_arg(2, &a1[0], 256); }
+  if (argc >= 4) { std::env_arg(3, &a2[0], 256); }
+
+  if (svc_eq(&cmd[0], "-selftest") == 1) { return fe_selftest(); }
+  if (svc_eq(&cmd[0], "-trace") == 1) { return fe_trace(&a1[0]); }
+  if (svc_eq(&cmd[0], "-dump") == 1) {
+                                          
+                                               
+    int v = 1;
+    if (a1[0] != 0) { v = svc_read_dec(&a1[0], 0); }
+    fl_scan_all("", 1);
+    fl_refilter();
+                                    
+    if (a2[0] != 0) {
+      int i = 0;
+      while (i < fe_vn) {
+        if (svc_find_line(fl_path(fe_vidx[i]), &a2[0]) > 0) { ui_cur = i; }
+        i = i + 1;
+      }
+    }
+    if (tu_init() == 0) { return 91; }
+    tu_drain();
+    fl_open_sel();
+                                                
+    ui_top_scr = v - 1;
+    if (ui_top_scr < 0) { ui_top_scr = 0; }
+    if (ui_top_scr > 6) { ui_top_scr = 6; }
+    ui_warm();
+    ui_draw();
+    tu_flush();
+    tu_done();
+    return 42;
+  }
+  if (svc_eq(&cmd[0], "list") == 1) { return cmd_list(&a1[0]); }
+  if (svc_eq(&cmd[0], "sym") == 1) { return cmd_sym(&a1[0]); }
+  if (svc_eq(&cmd[0], "err") == 1) { return cmd_err(&a1[0]); }
+  if (svc_eq(&cmd[0], "dis") == 1) { return cmd_dis(&a1[0]); }
+  if (svc_eq(&cmd[0], "dbg") == 1) { return cmd_dbg(&a1[0]); }
+  if (svc_eq(&cmd[0], "find") == 1) { return cmd_find(&a1[0], &a2[0]); }
+  if (svc_eq(&cmd[0], "stat") == 1) { return cmd_stat(&a1[0]); }
+  return fl_usage();
+}
+
+                                                                  
+                               
+                                                 
+                                    
+                                            
+int fe_frame = 0;
+char trbuf[60000];
+int trn = 0;
+
+int tr_put(char *s) {
+  int i = 0;
+  while (s[i] != 0) {
+    if (trn + 2 >= 59990) { return 0; }
+    trbuf[trn] = s[i];
+    trn = trn + 1;
+    i = i + 1;
+  }
+  return 0;
+}
+
+int tr_putn(int v) {
+  char nb[24];
+  svc_dec_out(v, &nb[0], 24);
+  return tr_put(&nb[0]);
+}
+
+int trace_frame(int st, int k, int delta, int sy) {
+  char one[8];
+  int y = 0;
+  int x = 0;
+  int last = 0;
+  tr_put("=== F");
+  tr_putn(st);
+  tr_put(" key=");
+  tr_putn(k);
+  tr_put(" view=");
+  tr_putn(ui_top_scr);
+  tr_put(" ln=");
+  tr_putn(ui_ln);
+  tr_put(" sc=");
+  tr_putn(ui_scroll);
+  tr_put(" dirty=");
+  tr_putn(ui_dirty);
+  tr_put(" delta=");
+  tr_putn(delta);
+  tr_put("\n");
+  while (y < tu_h) {
+    x = 0;
+    last = 0;
+    while (x < tu_w) {
+      if (tu_cell_at(x, y, &one[0], 8) > 0) { last = x; }
+      x = x + 1;
+    }
+    x = 0;
+    while (x <= last) {
+      if (tu_cell_at(x, y, &one[0], 8) > 0) { tr_put(&one[0]); }
+      else { tr_put(" "); }
+      x = x + 1;
+    }
+    tr_put("\n");
+    y = y + 1;
+  }
+  return 0;
+}
+
+                                      
+int fe_trace(char *outpath) {
+  int st = 0;
+  int kk = 0;
+  int hh2 = 0;
+  int b0 = 0;
+  int sc0 = 0;
+  fl_scan_all("", 1);
+  fl_refilter();
+  ui_cur = 0;
+  if (tu_init() == 0) { return 90; }
+  tu_drain();
+  fl_open_sel();
+  ui_top_scr = 0;
+  ui_warm();
+  trn = 0;
+  while (st < 40) {
+    kk = 40;
+    if (st == 3) { kk = 13; }
+    hh2 = tu_rows() - 5;
+    sc0 = ui_scroll;
+    ui_nav(kk, ui_total(), hh2);
+    if (ui_scroll != sc0) { tu_scroll(ui_scroll - sc0); }
+    if (kk == 13) {
+      if (ui_top_scr == 0) {
+        fl_open_sel();
+        ui_top_scr = 2;
+        ui_warm();
+      }
+    }
+    int syr = tu_sync_size();
+    ui_draw();
+    b0 = tu_out_bytes();
+    tu_flush();
+    trace_frame(st, kk, tu_out_bytes() - b0, syr);
+    st = st + 1;
+  }
+  svc_save(outpath, &trbuf[0], trn);
+  tu_done();
+  return 42;
+}
+
+                        
+                                                    
+                                             
+                                         
+                                           
+int ui_pad(int x, int y, int fg, int bg) {
+  int w = tu_cols();
+  while (x < w) {
+    tu_ch(x, y, 32, fg, bg);
+    x = x + 1;
+  }
+  return x;
+}
+
+                                            
+int ui_pad_raw(int x, int y, int lim, int fg, int bg) {
+  while (x < lim) {
+    tu_ch(x, y, 32, fg, bg);
+    x = x + 1;
+  }
+  return x;
+}

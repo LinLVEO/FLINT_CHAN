@@ -1,7 +1,7 @@
-﻿# loop-flake-probe.ps1 -- measure the boot product's run-to-run behaviour on the real app
-# (card T-20260922-201155). Writes NOTHING into the repo tree except tmp\loopflake evidence.
+                                                                                         
+                                                                                            
 $ErrorActionPreference = 'Continue'
-$root = 'E:\FLINT-lab'
+$root = Split-Path $PSScriptRoot -Parent
 $appDir = Join-Path $root 'apps\m2_float'
 $work = Join-Path $root 'tmp\loopflake'
 $scDir = Join-Path $root 'tmp\row-probe\selfcheck'
@@ -10,7 +10,7 @@ $bootOut = Join-Path $appDir 'main.exe'
 
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 Get-ChildItem $work -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-# make the switches definitely on
+                                 
 New-Item -ItemType Directory -Force -Path $scDir | Out-Null
 Set-Content -LiteralPath (Join-Path $scDir 'dump.on') -Value 'on' -Encoding ASCII
 Set-Content -LiteralPath (Join-Path $scDir 'demo.on') -Value 'on' -Encoding ASCII

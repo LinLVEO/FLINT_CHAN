@@ -1,13 +1,13 @@
-# hero_attack.py -- 从侧面站立帧派生拔刀二连斩（4 帧）
-#
-# 背景（2026-11-02）：角色只有站姿 + 行走，没有攻击姿态。刀本身是第二张 AI 参考图
-# （斜 45° 的武士刀），但像素旋转会糊，所以刀用程序画：刀身取调色板 3/4（深蓝/亮蓝），
-# 刃口 7（浅灰），护手 6（金），柄绳 9（深红）。
-#
-# 用法：python tools\hero_attack.py            # 追加 4 帧到 sprites\hero4.txt
-#       python tools\hero_attack.py --preview  # 只出预览
-#
-# 帧序：拔刀（刀出鞘下压）-> 第一斩（右横斩 + 刀光）-> 第二斩（反手回斩 + 刀光）-> 收刀
+                                      
+ 
+                                                  
+                                                 
+                            
+ 
+                                                                       
+                                                     
+ 
+                                                    
 
 import io
 import os
@@ -23,10 +23,10 @@ PAL = [(0, 0, 0), (0x07, 0x07, 0x0A), (0x23, 0x23, 0x2B), (0x28, 0x2B, 0x4A),
        (0x3E, 0x43, 0x68), (0x5A, 0x58, 0x60), (0xC3, 0xB0, 0xA2), (0xD8, 0xD1, 0xD7),
        (0xFB, 0xEA, 0xCE), (0xB0, 0x3A, 0x3A)]
 
-BLADE = 4      # 刀身亮色（和服亮蓝，视觉上像冷钢）
-EDGE = 7       # 刃口浅灰
-GUARD = 6      # 护手金
-GRIP = 9       # 柄绳深红
+BLADE = 4                         
+EDGE = 7             
+GUARD = 6           
+GRIP = 9             
 
 
 def load(path):
@@ -74,21 +74,21 @@ def line(g, x0, y0, x1, y1, val, w=1):
 
 def katana(g, hx, hy, tx, ty):
     """在 (hx,hy) 画一把指向 (tx,ty) 的刀：刀身 + 刃口 + 护手 + 柄"""
-    # 归一化方向
+           
     dx = tx - hx
     dy = ty - hy
     L = max(1.0, (dx * dx + dy * dy) ** 0.5)
     ux, uy = dx / L, dy / L
-    # 柄（向后 5px，深红）
+                  
     line(g, hx - int(ux * 5), hy - int(uy * 5), hx, hy, GRIP, 2)
-    # 护手（垂直方向一小段金）
+                  
     gx, gy = hx + int(ux * 1), hy + int(uy * 1)
     for s in (-2, -1, 0, 1, 2):
         yy = gy + int(-uy * s) + int(-ux * s)
         xx = gx + int(ux * s) + int(-uy * s)
         if 0 <= yy < g.shape[0] and 0 <= xx < g.shape[1]:
             g[yy, xx] = GUARD
-    # 刀身：先深色描边（宽 3），再亮蓝（宽 2），最后刃口浅灰（宽 1）
+                                        
     line(g, gx, gy, tx, ty, 1, 3)
     line(g, gx, gy, tx, ty, BLADE, 2)
     ex = gx + int(-uy * 1)
@@ -116,29 +116,29 @@ def attack_frame(side, phase):
     """phase: 0 拔刀 / 1 一斩 / 2 二斩 / 3 收刀"""
     g = side.copy()
     h, w = g.shape
-    # 清掉原手（y44..50, x18..38）
+                            
     g[44:50, 18:38] = 0
-    hx, hy = 26, 46           # 持刀手位置
+    hx, hy = 26, 46                  
     if phase == 0:
-        # 拔刀：刀还没出鞘，手按柄，刀斜向下（刀鞘）
-        line(g, 24, 47, 34, 56, 2, 3)      # 刀鞘（深蓝）
-        g[47:49, 25:27] = 8                 # 手
-        g[46:48, 23:25] = GUARD             # 护手
-        line(g, 23, 45, 20, 42, GRIP, 2)    # 柄
+                               
+        line(g, 24, 47, 34, 56, 2, 3)              
+        g[47:49, 25:27] = 8                    
+        g[46:48, 23:25] = GUARD                 
+        line(g, 23, 45, 20, 42, GRIP, 2)       
     elif phase == 1:
-        # 一斩：刀从右上挥到右下；刀光 = 两条同心弧（内白外青）
+                                      
         katana(g, hx, hy, 46, 56)
-        slash(g, hx, hy - 2, 20, -75, 25, 4)     # 外弧：青
-        slash(g, hx, hy - 2, 17, -70, 20, 7)     # 内弧：白
+        slash(g, hx, hy - 2, 20, -75, 25, 4)           
+        slash(g, hx, hy - 2, 17, -70, 20, 7)           
         g[45:48, 24:27] = 8
     elif phase == 2:
-        # 二斩：反手从下往上撩；刀光反向、半径更大
+                              
         katana(g, hx, hy, 48, 26)
         slash(g, hx, hy - 4, 22, 20, -70, 4)
         slash(g, hx, hy - 4, 19, 15, -65, 7)
         g[45:48, 24:27] = 8
     else:
-        # 收刀：刀回到鞘，手收在腰侧
+                       
         line(g, 24, 47, 32, 55, 2, 3)
         g[47:49, 25:27] = 8
         line(g, 23, 45, 21, 43, GRIP, 2)

@@ -1,28 +1,28 @@
-// wbg.fl — 世界观图谱（World-Building Graph）
-// ---------------------------------------------------------------------------
-// 目的：把"设定"变成一张可查、可改、**AI 能全权操作**的图。
-//
-// 为什么这样设计（不是复刻某个产品，是同样的目的换一种做法）：
-//   1. 数据用**行式文本**（world.txt）：一行一条。AI 直接读写、git diff 友好、
-//      出错有行号。不用 JSON —— 那要多一层解析器和转义，收益不成正比。
-//   2. **命令行就是 API**：每个子命令都是一次完整事务（读 → 改 → 写），
-//      AI 不需要长连接、不需要协议握手；失败就是非 0 退出码 + 一句人话。
-//   3. **GUI 只读不改**：人看图，AI 改数据，两边不抢同一份状态。
-//
-// 格式（UTF-8，一行一条）：
-//   @<kind> <name> | <note>        节点。kind 是任意词（人/地/势力/事件/物品…）
-//   -> <from> <rel> <to>            关系
-//   # 开头 = 注释
-//
-// 用法：
-//   wbg                        GUI（默认）
-//   wbg ls [kind]              列节点；给 kind 就只列这一类
-//   wbg show <name>            一个节点的全部关系（进和出都列）
-//   wbg add <kind> <name> [note]   加节点（重名拒绝）
-//   wbg link <from> <rel> <to>     加关系（两端必须已存在）
-//   wbg rm <name>              删节点，连带删掉它所有的边
-//   wbg check                  校验：断裂引用 / 重名 / 孤立节点
-// ---------------------------------------------------------------------------
+                                       
+                                                                              
+                                    
+  
+                                 
+                                                        
+                                            
+                                               
+                                             
+                                          
+  
+                  
+                                                               
+                                       
+              
+  
+      
+                                       
+                                                 
+                                                
+                                             
+                                                
+                                             
+                                                   
+                                                                              
 
 include "../lib/sys_lib.fl"
 include "../lib/io_lib.fl"
@@ -32,11 +32,11 @@ api kernel32 ptr GetCommandLineA();
 api kernel32 int MultiByteToWideChar(int, int, ptr, int, ptr, int);
 api kernel32 int WideCharToMultiByte(int, int, ptr, int, ptr, int, ptr, ptr);
 
-// ===== 命令行：走宽字符转 UTF-8 =====
-// 为什么不用 sys_lib 的 env_arg：它基于 GetCommandLineA（系统 ANSI = GBK），
-// 中文参数一进来就是 GBK 字节，跟 UTF-8 的数据文件和控制台对不上（实测全乱码）。
-// 这里从 GetCommandLineW 拿 UTF-16，再 WideCharToMultiByte(65001) 转成 UTF-8 ——
-// 参数、数据文件、控制台输出三处编码统一，AI 侧也是干净的 UTF-8。
+                              
+                                                              
+                                                
+                                                                        
+                                       
 char g_cmd[8192];
 char g_wbuf[16384];
 
@@ -103,40 +103,40 @@ int get_argc() {
   return cur;
 }
 
-// ===== 数据 =====
-char g_buf[262144];        // 整个 world.txt
+                 
+char g_buf[262144];                       
 int  g_len = 0;
 char g_path[1024];
-char g_tmp[8192];          // 输出用的 0 结尾缓冲
+char g_tmp[8192];                        
 
-// 节点：所有字段都是"g_buf 里的偏移 + 长度"，不复制字符串
+                                    
 struct WNode {
-  int noff; int nlen;      // name
-  int koff; int klen;      // kind
-  int toff; int tlen;      // note（没有 = 0）
+  int noff; int nlen;             
+  int koff; int klen;             
+  int toff; int tlen;                     
   int line;
 }
 struct WNode g_n[512];
 int g_nn = 0;
 
-// 边
+    
 struct WEdge {
-  int aoff; int alen;      // from
-  int roff; int rlen;      // rel
-  int boff; int blen;      // to
+  int aoff; int alen;             
+  int roff; int rlen;            
+  int boff; int blen;           
   int line;
 }
 struct WEdge g_e[1024];
 int g_ne = 0;
 
-// ===== 小工具 =====
+                  
 int slen(char *s) {
   int i = 0;
   while (s[i] != 0) { i = i + 1; }
   return i;
 }
 
-// 长度 n 的字节是否等于 s（s 必须 0 结尾）
+                            
 int seq(char *a, int alen, char *s) {
   int n = slen(s);
   int i = 0;
@@ -145,7 +145,7 @@ int seq(char *a, int alen, char *s) {
   return 1;
 }
 
-// 两段字节比长短版
+           
 int blen_eq(char *a, int an, char *b, int bn) {
   int i = 0;
   if (an != bn) { return 0; }
@@ -153,7 +153,7 @@ int blen_eq(char *a, int an, char *b, int bn) {
   return 1;
 }
 
-// 输出不保证 0 结尾的一段字节
+                  
 int outn(char *p, int n) {
   int i = 0;
   if (n <= 0) { return 0; }
@@ -164,7 +164,7 @@ int outn(char *p, int n) {
   return 0;
 }
 
-// ===== 载入与解析 =====
+                    
 int load_file() {
   struct FileSt f;
   g_len = 0;
@@ -175,7 +175,7 @@ int load_file() {
   return 1;
 }
 
-// 从 st 开始找空格（返回下标；没有则 r）
+                         
 int skip_to_space(int st, int r) {
   int i = st;
   while (i < r && g_buf[i] != 32 && g_buf[i] != 9) { i = i + 1; }
@@ -194,17 +194,17 @@ int parse_all() {
     st = i;
     while (i < g_len && g_buf[i] != 10) { i = i + 1; }
     r = i;
-    // 去掉行尾 \r
+              
     if (r > st && g_buf[r - 1] == 13) { r = r - 1; }
     if (r > st && g_buf[st] == 64) {
-      // @kind name | note
+                          
       p = st + 1;
       int k0 = p;
       p = skip_to_space(p, r);
       int k1 = p;
       while (p < r && (g_buf[p] == 32 || g_buf[p] == 9)) { p = p + 1; }
       int n0 = p;
-      // name 到 " | " 或行尾
+                         
       while (p < r && g_buf[p] != 124) { p = p + 1; }
       int n1 = p;
       while (n1 > n0 && (g_buf[n1 - 1] == 32 || g_buf[n1 - 1] == 9)) { n1 = n1 - 1; }
@@ -224,7 +224,7 @@ int parse_all() {
         g_nn = g_nn + 1;
       }
     } else if (r > st + 2 && g_buf[st] == 45 && g_buf[st + 1] == 62) {
-      // -> from rel to
+                       
       p = st + 2;
       while (p < r && (g_buf[p] == 32 || g_buf[p] == 9)) { p = p + 1; }
       int a0 = p;
@@ -252,7 +252,7 @@ int parse_all() {
   return 1;
 }
 
-// 按名字找节点下标；-1 = 没有
+                   
 int find_node(char *name) {
   int i = 0;
   int n = slen(name);
@@ -263,7 +263,7 @@ int find_node(char *name) {
   return 0 - 1;
 }
 
-// ===== 子命令 =====
+                  
 int cmd_ls(char *kind) {
   int i = 0;
   int n = 0;
@@ -331,7 +331,7 @@ int cmd_show(char *name) {
   return 0;
 }
 
-// 拼字符串到 dst（从偏移 o 开始），返回新的末尾偏移
+                               
 int put_str(char *dst, int o, char *s) {
   int i = 0;
   while (s[i] != 0) { dst[o + i] = s[i]; i = i + 1; }
@@ -339,7 +339,7 @@ int put_str(char *dst, int o, char *s) {
   return o + i;
 }
 
-// 把一整行追加到 world.txt（mode 2 = 追加）—— 一行只调一次，别拆两行
+                                               
 int write_line(char *line) {
   struct FileSt f;
   if (std::open(&f, &g_path[0], 2) == 0) {
@@ -425,7 +425,7 @@ int cmd_check() {
   return 0;
 }
 
-// 按缓冲里的偏移找节点（check 用）
+                      
 int find_node_in_buf(int off, int len) {
   int i = 0;
   while (i < g_nn) {
@@ -461,7 +461,7 @@ int cmd_rm(char *name) {
       while (j < st) { if (g_buf[j] == 10) { curline = curline + 1; } j = j + 1; }
       curline = curline + 1;
       if (curline == ln_del) { k = 0; }
-      // 边行里出现这个名字也一起删
+                      
       if (k != 0 && r > st + 2 && g_buf[st] == 45 && g_buf[st + 1] == 62) {
         int q = st + 2;
         while (q < r) {
@@ -511,7 +511,7 @@ api gdi32 int DeleteObject(int);
 api gdi32 ptr SelectObject(int, int);
 struct WNDCLASS { int style; int *fn; int cb1; int cb2; int *inst; int *icon; int *cur; int *brush; int *menu; int *cls; }
 struct MSG { int *hwnd; int message; int *wparam; int *lparam; int time; int px; int py; }
-// ===== GUI：图谱视图（只读；改数据走 CLI）=====
+                                   
 api gdi32 int MoveToEx(int, int, int, int);
 api gdi32 int LineTo(int, int, int);
 api gdi32 int Ellipse(int, int, int, int, int);
@@ -548,7 +548,7 @@ int node_at(int x, int y) {
   return 0 - 1;
 }
 
-// 简单力导向：斥力(150px 内) + 弹簧(有边拉近) + 夹回窗口
+                                      
 int layout_graph() {
   int i = 0;
   int j = 0;
@@ -622,7 +622,7 @@ int draw_graph(int *hwnd) {
   SetDCBrushColor(dc, 0x1E1E1E);
   PatBlt(dc, 0, 0, 1000, 700, 0xF00021);
   SetBkMode(dc, 1);
-  // 边
+      
   SelectObject(dc, GetStockObject(7));
   SetDCBrushColor(dc, 0x505050);
   i = 0;
@@ -639,7 +639,7 @@ int draw_graph(int *hwnd) {
     }
     i = i + 1;
   }
-  // 节点
+       
   i = 0;
   while (i < g_nn) {
     int col = kind_color(g_n[i].koff, g_n[i].klen);
@@ -716,7 +716,7 @@ int gui_main() {
   }
   return 0;
 }
-// ===== main =====
+                   
 int main() {
   char a[512];
   char b[512];
@@ -745,7 +745,7 @@ int main() {
 
   get_arg(1, &a[0], 512);
   if (load_file() == 0) {
-    // 没有 world.txt：只有 add 能创建
+                              
     if (seq(&a[0], slen(&a[0]), "add") != 0) {
       print(["找不到 world.txt（先用 add 建一个）\n"]);
       return 1;

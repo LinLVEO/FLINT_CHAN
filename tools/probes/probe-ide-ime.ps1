@@ -1,22 +1,22 @@
-# probe-ide-ime.ps1 - FLINT Studio: backspace while an IME composition is active.
-#
-# What the user reported (2026-10-27): with the Chinese IME, backspace deleted the IME's own
-# pinyin first, and the letters that the auto-IME path had already inserted into the buffer were
-# left behind. The fix rolls the app buffer back together with the IME's pinyin (lib
-# flgui_win32.fl, auto branch of the VK_PROCESSKEY case).
-#
-# How it is measured without a real IME session: post WM_KEYDOWN with wParam = VK_PROCESSKEY(229)
-# and a REAL scan code in lParam -- that is byte-for-byte what a Chinese-IME keystroke delivers
-# on this machine (see tmp\dbg-ime.ps1 history; the app inserts the letter through the auto path).
-#   LETTER   two IME keystrokes (a, b) -> srclen +2, caret +2
-#   BACKSP   one IME backspace            -> srclen -1, caret -1 (the letter is rolled back too)
-#   AGAIN    a new letter after that      -> +1 again (the ledger did not get out of sync)
-#
-# This probe needs the IME in native (Chinese) mode: if gui_ime_cn is 0 the letters never enter
-# the auto path and LETTER fails -> that is reported as SKIP, not FAIL.
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP.
-# ASCII only on purpose (BOM / codepage traps).
+                                                                                 
+ 
+                                                                                            
+                                                                                                
+                                                                                    
+                                                         
+ 
+                                                                                                 
+                                                                                               
+                                                                                                  
+                                                             
+                                                                                                
+                                                                                          
+ 
+                                                                                               
+                                                                       
+ 
+                                           
+                                               
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 120,
@@ -39,7 +39,7 @@ function Check([string]$Tag, [bool]$Cond, [string]$Detail) {
     if (-not $Cond) { $script:Ok = $false; $script:Fails += $Tag }
 }
 
-# WM_KEYDOWN as the IME delivers it: wParam = 229, lParam bits 16..23 = hardware scan code.
+                                                                                           
 function Send-Ime([IntPtr]$Hwnd, [int]$Scan) {
     [void][Ide]::PostMessage($Hwnd, 0x0100, [IntPtr]229, [IntPtr]($Scan * 65536))
     Start-Sleep -Milliseconds 450
@@ -64,12 +64,12 @@ try {
     if ($null -eq $st0) { throw 'ai.state has no ST line' }
     $len0 = $st0.SrcLen; $cur0 = $st0.Cur
 
-    Send-Ime $app.Hwnd 0x1E      # 'a'
-    Send-Ime $app.Hwnd 0x30      # 'b'
+    Send-Ime $app.Hwnd 0x1E           
+    Send-Ime $app.Hwnd 0x30           
     $st1 = Read-StudioState $Sand
     $add = $st1.SrcLen - $len0
     if ($add -ne 2) {
-        # 没有真的中文态（gui_ime_cn=0）⇒ auto 档不记字母，这条探针没东西可测
+                                                     
         Write-Host ("SKIP       auto-IME letters did not land (srclen {0} -> {1}); IME not in native mode?" -f $len0, $st1.SrcLen)
         Write-Host "RESULT     ime=SKIP(no-native-ime)"
         $code = 2
@@ -77,12 +77,12 @@ try {
     }
     Check 'LETTER' ($add -eq 2 -and $st1.Cur -eq $cur0 + 2) ("2 IME letters -> srclen +{0}, caret +{1}" -f $add, ($st1.Cur - $cur0))
 
-    Send-Ime $app.Hwnd 0x0E      # backspace scan code
+    Send-Ime $app.Hwnd 0x0E                           
     $st2 = Read-StudioState $Sand
     Check 'BACKSP' (($st2.SrcLen -eq $st1.SrcLen - 1) -and ($st2.Cur -eq $st1.Cur - 1)) `
         ("IME backspace -> srclen {0} -> {1}, caret {2} -> {3} (one auto letter rolled back)" -f $st1.SrcLen, $st2.SrcLen, $st1.Cur, $st2.Cur)
 
-    Send-Ime $app.Hwnd 0x1E      # 'a' again
+    Send-Ime $app.Hwnd 0x1E                 
     $st3 = Read-StudioState $Sand
     Check 'AGAIN' (($st3.SrcLen -eq $st2.SrcLen + 1) -and ($st3.Cur -eq $st2.Cur + 1)) `
         ("next letter still lands: srclen {0} -> {1}" -f $st2.SrcLen, $st3.SrcLen)

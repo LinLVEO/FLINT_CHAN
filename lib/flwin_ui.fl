@@ -1,0 +1,2376 @@
+                                         
+  
+                                                                           
+                                                          
+                                                
+                                    
+                                                   
+                                                               
+  
+                                                                            
+                                                                        
+                                                                   
+                                                                       
+         
+                                                                                       
+                                                                                   
+                                                    
+                                     
+  
+                                                                       
+                                                    
+                               
+                                                      
+                                                                
+  
+                                                                  
+                                        
+                                              
+                                                                                 
+
+                             
+int fw_panel() { return 1; }                 
+int fw_row() { return 2; }                    
+int fw_label() { return 3; }            
+int fw_button() { return 4; }         
+int fw_check() { return 5; }           
+int fw_edit() { return 6; }                       
+int fw_gap() { return 7; }            
+int fw_sep() { return 8; }             
+
+                                            
+                                                
+                                            
+                                                    
+int fw_scroll() { return 9; }                       
+int fw_list() { return 10; }                                
+int fw_rowitem() { return 11; }        
+int fw_tree() { return 12; }                               
+int fw_node() { return 13; }                        
+int fw_tabs() { return 14; }                             
+int fw_page() { return 15; }                                
+int fw_splitter() { return 16; }                  
+int fw_splitter_after() { return 33; }                          
+                                                           
+                                               
+int fw_switch() { return 17; }                           
+int fw_segment() { return 18; }                                         
+int fw_segitem() { return 19; }             
+int fw_progress() { return 20; }                       
+int fw_badge() { return 21; }                       
+int fw_table() { return 22; }                                              
+int fw_td() { return 23; }               
+int fw_combo() { return 24; }                                    
+int fw_avatar() { return 25; }                  
+int fw_toolbar() { return 26; }                                          
+int fw_statusbar() { return 27; }                    
+int fw_menu() { return 28; }                               
+int fw_menuitem() { return 29; }                                   
+int fw_dialog() { return 30; }                                      
+int fw_toast() { return 31; }                    
+                           
+                                                      
+                                                      
+                                                          
+int fw_dockb() { return 34; }                                             
+int fw_dockr() { return 35; }                                 
+int fw_stack() { return 36; }                                                 
+int fw_view() { return 37; }                                    
+
+                  
+int fw_vis() { return 1; }
+int fw_stretch() { return 2; }
+int fw_title() { return 4; }             
+int fw_note() { return 8; }              
+
+                   
+                                                                     
+int fw_click() { return 1; }
+int fw_toggle() { return 2; }
+int fw_pick() { return 3; }                     
+int fw_expand() { return 4; }                                      
+int fw_tab() { return 5; }               
+
+                            
+int fw_kind[512];
+int fw_parent[512];
+int fw_first[512];
+int fw_last[512];
+int fw_next[512];
+int fw_biz[512];
+int fw_flag[512];
+int fw_w[512];
+int fw_h[512];
+int fw_st[512];
+                                                                 
+char fw_arena[16384];
+int fw_arena_n = 1;
+int fw_txt[512];                                
+int fw_n = 0;
+                          
+                                   
+                              
+                                      
+                                                  
+                                                       
+                                                      
+int fw_sel[512];
+int fw_scroll_y[512];                     
+int fw_indent[512];                      
+                                           
+int fw_focus_h = 0;
+                                         
+                                                        
+                         
+int fw_cur[8];
+                                            
+int fw_arr_l = 0;
+int fw_arr_r = 0;
+int fw_arr_home = 0;
+int fw_arr_end = 0;
+                                    
+char fw_u16[8];
+
+                         
+                                                    
+                                           
+                                                
+                                                  
+int fw_open_h = 0;
+int fw_open_x = 0;
+int fw_open_y = 0;
+int fw_open_w = 0;
+
+                            
+                                       
+int fw_root_w = 0;                                             
+int fw_root_h = 0;
+int fw_dlg_h = 0;                            
+int fw_toast_h = 0;                     
+                                                
+int fw_toast_t = 0;
+int fw_last_ms = 0;
+int fw_dt_ms = 16;
+
+                           
+int fw_evkind[64];
+int fw_evid[64];
+int fw_evh[64];
+int fw_evn = 0;
+int fw_evover = 0;
+
+int fw_reset() {
+  int i = 0;
+  fw_n = 0;
+  fw_evn = 0;
+  fw_evover = 0;
+  while (i < 512) {
+    fw_kind[i] = 0;
+    fw_parent[i] = 0;
+    fw_first[i] = 0;
+    fw_last[i] = 0;
+    fw_next[i] = 0;
+    fw_biz[i] = 0;
+    fw_flag[i] = 1;
+    fw_w[i] = 0;
+    fw_h[i] = 0;
+    fw_st[i] = 0;
+    fw_txt[i] = 0;
+    fw_sel[i] = 0;
+    fw_scroll_y[i] = 0;
+    fw_indent[i] = 0;
+    i = i + 1;
+  }
+  return 0;
+}
+
+                                                
+int fw_add(int kind, int parent) {
+  int h = 0;
+  if (fw_n >= 511) { return 0; }
+  fw_n = fw_n + 1;
+  h = fw_n;
+  fw_kind[h] = kind;
+  fw_parent[h] = parent;
+  fw_first[h] = 0;
+  fw_last[h] = 0;
+  fw_next[h] = 0;
+  fw_biz[h] = 0;
+  fw_flag[h] = 1;
+  fw_w[h] = 0;
+  fw_h[h] = 0;
+  fw_st[h] = 0;
+  fw_txt[h] = 0;
+  fw_sel[h] = 0;
+  fw_scroll_y[h] = 0;
+  fw_indent[h] = 0;
+  if (parent > 0) {
+                                               
+                                             
+    if (fw_kind[parent] == fw_node()) { fw_indent[h] = fw_indent[parent] + 1; }
+    if (fw_last[parent] == 0) { fw_first[parent] = h; }
+    else { fw_next[fw_last[parent]] = h; }
+    fw_last[parent] = h;
+  }
+  return h;
+}
+
+                                                                       
+api kernel32 int MultiByteToWideChar(int, int, int, int, int, int);
+api kernel32 int WideCharToMultiByte(int, int, int, int, int, int, int, int);
+char fw_wbuf[8192];
+char fw_tmp[2048];
+
+                                    
+                                                            
+                                                  
+int fw_text(int h, char *s) {
+  int off = 0;
+  int need = 0;
+  int got = 0;
+  int i = 0;
+  if (h <= 0) { return 0; }
+  if (fw_arena_n >= 15000) { return 0; }
+  off = fw_arena_n;
+  need = MultiByteToWideChar(65001, 0, s, 0 - 1, 0, 0);
+  if (need <= 0) {
+    fw_arena[fw_arena_n] = 0;
+    fw_arena_n = fw_arena_n + 1;
+    fw_txt[h] = off;
+    return 0;
+  }
+  if (need > 4000) { need = 4000; }
+  MultiByteToWideChar(65001, 0, s, 0 - 1, fw_wbuf, need);
+  got = WideCharToMultiByte(0, 0, fw_wbuf, 0 - 1, fw_tmp, 2048, 0, 0);
+  if (got <= 0) { got = 1; fw_tmp[0] = 0; }
+  i = 0;
+  while (i < got) {
+    if (fw_arena_n >= 15990) { break; }
+    fw_arena[fw_arena_n] = fw_tmp[i];
+    fw_arena_n = fw_arena_n + 1;
+    i = i + 1;
+  }
+  if (fw_arena_n >= 15990) {
+    fw_arena[fw_arena_n] = 0;
+    fw_arena_n = fw_arena_n + 1;
+  }
+  if (fw_arena_n >= 16000) { fw_arena_n = 16000; }
+  fw_txt[h] = off;
+  return 0;
+}
+
+                           
+                                                              
+                                                                            
+int fw_text_raw(int h, char *s) {
+  int i = 0;
+  if (h <= 0) { return 0; }
+  if (fw_arena_n >= 15000) { return 0; }
+  fw_txt[h] = fw_arena_n;
+  i = 0;
+  while (s[i] != 0) {
+    if (fw_arena_n >= 15990) { break; }
+    fw_arena[fw_arena_n] = s[i];
+    fw_arena_n = fw_arena_n + 1;
+    i = i + 1;
+  }
+  fw_arena[fw_arena_n] = 0;
+  fw_arena_n = fw_arena_n + 1;
+  if (fw_arena_n >= 16000) { fw_arena_n = 16000; }
+  return 0;
+}
+
+                               
+char *fw_s(int h) {
+  if (h <= 0) { return &fw_arena[0]; }
+  if (fw_txt[h] <= 0) { return &fw_arena[0]; }
+  return &fw_arena[fw_txt[h]];
+}
+
+                            
+int fw_text_reset() {
+  fw_arena_n = 1;
+  fw_arena[0] = 0;
+  return 0;
+}
+int fw_setid(int h, int v) { if (h <= 0) { return 0; } fw_biz[h] = v; return 0; }
+int fw_setflag(int h, int f) { if (h <= 0) { return 0; } fw_flag[h] = f; return 0; }
+int fw_orflag(int h, int f) { if (h <= 0) { return 0; } fw_flag[h] = fw_flag[h] | f; return 0; }
+int fw_size(int h, int w, int hh) { if (h <= 0) { return 0; } fw_w[h] = w; fw_h[h] = hh; return 0; }
+int fw_state(int h) { if (h <= 0) { return 0; } return fw_st[h]; }
+int fw_state_set(int h, int v) { if (h <= 0) { return 0; } fw_st[h] = v; return 0; }
+
+                                               
+                                                     
+                             
+                                                        
+                                                  
+int fw_edit_slot(int h, int slot) {
+  if (h <= 0) { return 0; }
+  if (slot < 0) { return 0; }
+  if (slot > 7) { return 0; }
+  fw_st[h] = slot + 1;
+  gui_edit_init(slot, fw_s(h), 64);
+  return 0;
+}
+
+int fw_edit_focus(int h) {
+  if (h <= 0) { return 0; }
+  fw_focus_h = h;
+  return 0;
+}
+int fw_edit_blur() {
+  fw_focus_h = 0;
+  return 0;
+}
+
+                                                           
+                                                   
+int fw_nav(int l, int r, int h, int e) {
+  fw_arr_l = l;
+  fw_arr_r = r;
+  fw_arr_home = h;
+  fw_arr_end = e;
+  return 0;
+}
+
+                               
+                                                 
+                                                       
+                                    
+int fw_ins(int slot, int pos, int b) {
+  int n = 0;
+  int off = 0;
+  int i = 0;
+  int cap = 0;
+  if (slot < 0) { return 0; }
+  if (slot > 7) { return 0; }
+  n = gui_edit_len[slot];
+  cap = gui_edit_cap(slot);
+  if (n + 1 > cap) { return 0; }
+  if (pos < 0) { pos = 0; }
+  if (pos > n) { pos = n; }
+  off = gui_edit_offset(slot);
+  i = n;
+  while (i > pos) {
+    gui_edit_buf[off + i] = gui_edit_buf[off + i - 1];
+    i = i - 1;
+  }
+  gui_edit_buf[off + pos] = b;
+  gui_edit_len[slot] = n + 1;
+  gui_edit_buf[off + n + 1] = 0;
+  return 1;
+}
+
+int fw_del(int slot, int pos, int cnt) {
+  int n = 0;
+  int off = 0;
+  int i = 0;
+  if (slot < 0) { return 0; }
+  if (slot > 7) { return 0; }
+  n = gui_edit_len[slot];
+  off = gui_edit_offset(slot);
+  if (pos < 0) { pos = 0; }
+  if (pos >= n) { return 0; }
+  if (pos + cnt > n) { cnt = n - pos; }
+  if (cnt <= 0) { return 0; }
+  i = pos;
+  while (i + cnt < n) {
+    gui_edit_buf[off + i] = gui_edit_buf[off + i + cnt];
+    i = i + 1;
+  }
+  gui_edit_len[slot] = n - cnt;
+  gui_edit_buf[off + n - cnt] = 0;
+  return 1;
+}
+
+                                         
+int fw_prev_ch(int slot, int pos) {
+  int off = 0;
+  int a = 0;
+  int b = 0;
+  if (pos <= 0) { return 0; }
+  off = gui_edit_offset(slot);
+  a = gui_edit_buf[off + pos - 1];
+  if (a < 0) { a = a + 256; }
+  if (a >= 64) {
+    if (a != 127) {
+      if (pos >= 2) {
+        b = gui_edit_buf[off + pos - 2];
+        if (b < 0) { b = b + 256; }
+        if (b >= 129) { if (b <= 254) { return pos - 2; } }
+      }
+    }
+  }
+  return pos - 1;
+}
+char *fw_edit_get(int h) {
+  int slot = 0;
+  if (h <= 0) { return &fw_arena[0]; }
+  slot = fw_st[h] - 1;
+  if (slot < 0) { return fw_s(h); }
+  return gui_edit_text(slot);
+}
+
+                                            
+                                                                   
+                                                              
+                                              
+                                  
+                                                         
+                                                
+int fw_edit_key(int h, int key) {
+  int slot = 0;
+  int got = 0;
+  int i = 0;
+  int p0 = 0;
+  if (h <= 0) { return 0; }
+  slot = fw_st[h] - 1;
+  if (slot < 0) { return 0; }
+  if (key > 31) {
+    if (gui_key_pending > 0) { gui_key_pending = gui_key_pending - 1; }
+  }
+                                          
+  if (key == 8) {
+    p0 = fw_cur[slot];
+    if (p0 > 0) {
+      p0 = fw_prev_ch(slot, p0);
+      fw_del(slot, p0, fw_cur[slot] - p0);
+      fw_cur[slot] = p0;
+    }
+    return 1;
+  }
+  if (key < 32) { return 0; }
+  fw_u16[0] = 0;
+  fw_u16[1] = 0;
+  fw_u16[2] = 0;
+  fw_u16[3] = 0;
+                          
+  fw_u16[0] = key - (key / 256) * 256;
+  fw_u16[1] = key / 256;
+  got = WideCharToMultiByte(936, 0, fw_u16, 0 - 1, fw_tmp, 16, 0, 0);
+  if (got <= 0) { return 0; }
+  i = 0;
+  while (i < got) {
+    if (fw_tmp[i] != 0) {
+      if (fw_ins(slot, fw_cur[slot], 0 + fw_tmp[i]) == 1) {
+        fw_cur[slot] = fw_cur[slot] + 1;
+      }
+    }
+    i = i + 1;
+  }
+  return 1;
+}
+int fw_count() { return fw_n; }
+                                           
+int fw_dbg = 0;
+int fw_dbg_on(int v) { fw_dbg = v; return 0; }
+
+int fw_push_ev(int kind, int h) {
+  if (fw_evn >= 64) { fw_evover = fw_evover + 1; return 0; }
+  fw_evkind[fw_evn] = kind;
+  fw_evh[fw_evn] = h;
+  fw_evid[fw_evn] = fw_biz[h];
+  fw_evn = fw_evn + 1;
+  return 0;
+}
+
+int fw_ev_n() { return fw_evn; }
+int fw_ev_kind(int i) { if (i < 0) { return 0; } if (i >= fw_evn) { return 0; } return fw_evkind[i]; }
+int fw_ev_id(int i) { if (i < 0) { return 0; } if (i >= fw_evn) { return 0; } return fw_evid[i]; }
+int fw_ev_h(int i) { if (i < 0) { return 0; } if (i >= fw_evn) { return 0; } return fw_evh[i]; }
+int fw_ev_over() { return fw_evover; }
+
+                           
+int fw_def_h(struct GuiCtx *c, int k) {
+  if (k == fw_button()) { return 26; }
+  if (k == fw_edit()) { return 24; }
+  if (k == fw_check()) { return c->line_h; }
+  if (k == fw_label()) { return c->line_h; }
+  if (k == fw_gap()) { return 8; }
+  if (k == fw_sep()) { return 1; }
+  if (k == fw_rowitem()) { return 26; }
+  if (k == fw_node()) { return 24; }
+  if (k == fw_splitter()) { return 5; }
+  if (k == fw_splitter_after()) { return 5; }
+  if (k == fw_switch()) { return 22; }
+  if (k == fw_segitem()) { return c->btn_h; }
+  if (k == fw_segment()) { return c->btn_h; }
+  if (k == fw_progress()) { return 10; }
+  if (k == fw_badge()) { return c->line_h + 6; }
+  if (k == fw_td()) { return c->line_h + 8; }
+  if (k == fw_combo()) { return c->btn_h; }
+  if (k == fw_avatar()) { return 28; }
+  if (k == fw_toolbar()) { return c->btn_h + 8; }
+  if (k == fw_statusbar()) { return c->line_h + 8; }
+  if (k == fw_menuitem()) { return 26; }
+  if (k == fw_toast()) { return 40; }
+  return 0;                                                                                              
+}
+
+                                           
+                                                                               
+                                                                              
+                                                           
+                                                                   
+                                                              
+                                              
+                     
+int fw_lw[512];
+int fw_lh[512];
+                                       
+                                         
+int fw_lx[512];
+int fw_ly[512];
+
+                                    
+                                             
+                                                                
+                                                                      
+                                                  
+int fw_res_h[512];
+int fw_res_w[512];
+
+int fw_scan_dock(struct GuiCtx *c, int h) {
+  int i = 0;
+  int sh = 0;
+  int sw = 0;
+  if (h <= 0) { return 0; }
+  i = fw_first[h];
+  while (i != 0) {
+    if (fw_kind[i] == fw_dockb()) {
+      sh = sh + fw_sum_h(c, i) + c->pad * 2 + c->spacing;
+    }
+    if (fw_kind[i] == fw_dockr()) {
+      sw = sw + fw_sum_w(c, i) + c->pad * 2 + c->spacing;
+    }
+    i = fw_next[i];
+  }
+  fw_res_h[h] = sh;
+  fw_res_w[h] = sw;
+  return 0;
+}
+
+int fw_item(struct GuiCtx *c, int h, int w, int ht) {
+  struct LayRect r;
+  int hh = 0;
+  int ww = 0;
+  int pp = 0;
+  hh = ht;
+  ww = w;
+  if (h > 0) { pp = fw_parent[h]; }
+  if (pp > 0) {
+                               
+                                                  
+    if (hh == 0 && fw_res_h[pp] > 0) {
+      hh = lay_free(0) - fw_res_h[pp];
+      if (hh < 20) { hh = 20; }
+    }
+    if (ww == 0 && fw_res_w[pp] > 0) {
+      ww = lay_free(1) - fw_res_w[pp];
+      if (ww < 20) { ww = 20; }
+    }
+  }
+  lay_next(ww, hh);
+  lay_last(&r);
+  layg_place(c);
+  gui_item_rect(c, r.w, r.h);
+  if (h > 0) {
+    fw_lw[h] = c->cur_iw;
+    fw_lh[h] = c->cur_ih;
+    fw_lx[h] = c->cur_ix;
+    fw_ly[h] = c->cur_iy;
+  }
+  return 0;
+}
+
+                                            
+                                              
+                                              
+                                           
+int fw_item_end(struct GuiCtx *c, int h, int w, int ht) {
+  struct LayRect r;
+  lay_next_end(w, ht);
+  lay_last(&r);
+  layg_place(c);
+  gui_item_rect(c, r.w, r.h);
+  if (h > 0) {
+    fw_lw[h] = c->cur_iw;
+    fw_lh[h] = c->cur_ih;
+    fw_lx[h] = c->cur_ix;
+    fw_ly[h] = c->cur_iy;
+  }
+  return 0;
+}
+
+                                          
+                                                                
+                            
+                                                              
+                                                  
+int fw_sum_h(struct GuiCtx *c, int h) {
+  int s = 0;
+  int n = 0;
+  int i = 0;
+  int hh = 0;
+  i = fw_first[h];
+  while (i != 0) {
+    hh = fw_h[i];
+    if (hh <= 0) { hh = fw_def_h(c, fw_kind[i]); }
+    s = s + hh;
+    n = n + 1;
+    i = fw_next[i];
+  }
+  if (n > 1) { s = s + c->spacing * (n - 1); }
+  return s;
+}
+
+int fw_sum_w(struct GuiCtx *c, int h) {
+  int s = 0;
+  int n = 0;
+  int i = 0;
+  int ww = 0;
+  i = fw_first[h];
+  while (i != 0) {
+    ww = fw_w[i];
+    if (ww <= 0) { ww = 0; }
+    s = s + ww;
+    n = n + 1;
+    i = fw_next[i];
+  }
+  if (n > 1) { s = s + c->spacing * (n - 1); }
+  return s;
+}
+
+                                                   
+int fw_stack_index(int st, int idx) {
+  int i = 0;
+  int n = 0;
+  if (st <= 0) { return 0; }
+  if (idx < 0) { return 0; }
+  i = fw_first[st];
+  while (i != 0) {
+    if (n == idx) {
+      fw_sel[st] = i;
+      return i;
+    }
+    n = n + 1;
+    i = fw_next[i];
+  }
+  return 0;
+}
+
+                    
+int fw_stack_curidx(int st) {
+  int i = 0;
+  int n = 0;
+  int cur = 0;
+  if (st <= 0) { return 0; }
+  cur = fw_sel[st];
+  if (cur == 0) { cur = fw_first[st]; }
+  i = fw_first[st];
+  while (i != 0) {
+    if (i == cur) { return n; }
+    n = n + 1;
+    i = fw_next[i];
+  }
+  return 0;
+}
+
+                                                           
+                                
+int fw_tabs_cur_h = 0;
+
+                                          
+               
+int fw_fx_dlg_prev = 0;
+int fw_fx_toast_prev = 0;
+int fw_fx_open_prev = 0;
+
+int fw_draw_button(struct GuiCtx *c, int h, int hh) {
+  int kind = 2;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int clicked = 0;
+  int fw_twk = 0;
+  int fw_tgt = 0;
+  int fw_sc = 256;
+  int fw_ty = 0;
+  int fw_on = 0;
+  fw_item(c, h, fw_w[h], hh);
+  gui_text_put(c, fw_s(h));
+  clicked = gui_control(c, h);
+  if (c->hot == h) { kind = 3; }
+  if (c->active == h) { kind = 4; }
+  if (gui_clip_visible(c) == 1) {
+    ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+    if (c->fx_tween > 0) {
+      fw_twk = gui_tw_key(h, 1); gui_tw_ease(fw_twk, 1); gui_tw_ensure(fw_twk, 256);
+      fw_tgt = 256;
+      if (c->hot == h) { fw_tgt = 266; }
+      if (c->active == h) { fw_tgt = 246; }
+      gui_tw_to(c, fw_twk, fw_tgt, 120);
+      fw_sc = gui_tw_val(c, fw_twk);
+      fw_twk = gui_tw_key(h, 2); gui_tw_ease(fw_twk, 1); gui_tw_ensure(fw_twk, 0);
+      fw_tgt = 0;
+      if (c->hot == h) { fw_tgt = -2; }
+      if (c->active == h) { fw_tgt = 1; }
+      gui_tw_to(c, fw_twk, fw_tgt, 120);
+      fw_ty = gui_tw_val(c, fw_twk);
+    }
+    if (fw_sc != 256 || fw_ty != 0) {
+      struct GuiXform xf;
+      struct GuiRect cl;
+      xf.tx = 0; xf.ty = fw_ty; xf.sx = fw_sc; xf.sy = fw_sc; xf.rot = 0;
+      cl.x = ix - 16; cl.y = iy - 16; cl.w = iw + 32; cl.h = ih + 32;
+      gui_fx_xform_begin(c, &xf, &cl);
+      fw_on = 1;
+    }
+    gui_push(c, kind);
+    c->cur_ix = ix + c->pad;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = gui_text_w(fw_s(h));
+    c->cur_ih = c->line_h;
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+    if (fw_on == 1) { gui_fx_xform_end(c); }
+  }
+  return clicked;
+}
+
+int fw_draw_label(struct GuiCtx *c, int h, int hh) {
+  int tier = 1;
+  if ((fw_flag[h] & fw_title()) != 0) { tier = 0; }
+  if ((fw_flag[h] & fw_note()) != 0) { tier = 2; }
+  fw_item(c, h, fw_w[h], hh);
+  gui_font_push(c, tier);
+  gui_text_put(c, fw_s(h));
+  if (gui_clip_visible(c) == 1) { gui_push(c, 5); }
+  gui_font_pop(c);
+  return 0;
+}
+
+                                                           
+int fw_draw_check(struct GuiCtx *c, int h, int hh) {
+  int on = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int bw = 0;
+  int clicked = 0;
+  fw_item(c, h, fw_w[h], hh);
+  clicked = gui_control(c, h);
+  if (clicked == 1) {
+    fw_focus_h = 0;
+    fw_st[h] = 1 - fw_st[h];
+    fw_push_ev(fw_toggle(), h);
+  }
+  on = fw_st[h];
+  if (gui_clip_visible(c) == 1) {
+    ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+    bw = c->box_w;
+                                                                            
+                                                         
+    gui_text_put(c, fw_s(h));
+                      
+    c->cur_ix = ix;
+    c->cur_iy = iy + (ih - bw) / 2;
+    c->cur_iw = bw;
+    c->cur_ih = bw;
+    if (on == 0) { gui_push(c, 8); }
+    else { gui_push(c, 9); }
+         
+    c->cur_ix = ix + bw + c->spacing + 2;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = gui_text_w(fw_s(h));
+    c->cur_ih = c->line_h;
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  return clicked;
+}
+
+                                           
+                                                           
+int fw_draw_edit(struct GuiCtx *c, int h, int hh) {
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int slot = 0;
+  int clicked = 0;
+  int foc = 0;
+  int off0 = 0;
+  int wcp = 0;
+  char *s = 0;
+  fw_item(c, h, fw_w[h], hh);
+  ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+  slot = fw_st[h] - 1;
+  clicked = gui_control(c, h);
+  if (clicked == 1) { fw_focus_h = h; }
+  foc = 0;
+  if (fw_focus_h == h) { foc = 1; }
+                                         
+                                                
+  if (foc == 1 && slot >= 0) {
+                                                         
+    if (fw_arr_home == 1) { fw_cur[slot] = 0; fw_arr_home = 0; }
+    if (fw_arr_end == 1) { fw_cur[slot] = gui_edit_len[slot]; fw_arr_end = 0; }
+    if (fw_arr_l == 1) {
+      fw_cur[slot] = fw_prev_ch(slot, fw_cur[slot]);
+      fw_arr_l = 0;
+    }
+    if (fw_arr_r == 1) {
+      if (fw_cur[slot] < gui_edit_len[slot]) {
+        fw_cur[slot] = fw_cur[slot] + gui_edit_chlen(gui_edit_text(slot), fw_cur[slot]);
+      }
+      fw_arr_r = 0;
+    }
+    if (c->key != 0) {
+      fw_edit_key(h, c->key);
+      c->key = 0;
+    }
+  }
+  s = fw_s(h);
+  if (slot >= 0) { s = gui_edit_text(slot); }
+  if (gui_clip_visible(c) == 1) {
+    gui_text_put(c, s);
+    gui_push(c, 14);                              
+    c->cur_ix = ix + c->pad;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = iw - c->pad * 2;
+    c->cur_ih = c->line_h;
+    gui_push(c, 5);
+                                        
+                                                          
+                              
+    if (foc == 1 && slot >= 0) {
+      off0 = gui_edit_offset(slot);
+      wcp = 0;
+      while (wcp < fw_cur[slot]) {
+        if (wcp < 8190) { fw_wbuf[wcp] = gui_edit_buf[off0 + wcp]; }
+        wcp = wcp + 1;
+      }
+      fw_wbuf[wcp] = 0;
+      c->cur_ix = ix + c->pad + gui_text_w(fw_wbuf);
+      c->cur_iy = iy + (ih - c->line_h) / 2;
+      c->cur_iw = 2;
+      c->cur_ih = c->line_h;
+      gui_push(c, 9);
+    }
+    if (c->fx_tween > 0) {
+      int fk = gui_tw_key(h, 5);
+      int ft = 0;
+      int fa = 0;
+      gui_tw_ease(fk, 1);
+      gui_tw_ensure(fk, 0);
+      if (foc == 1) { ft = 255; }
+      gui_tw_to(c, fk, ft, 140);
+      fa = gui_tw_val(c, fk);
+      if (fa > 4) {
+        c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+        gui_alpha_push(c, fa);
+        gui_focus_mark(c);
+        gui_alpha_pop(c);
+      }
+    }
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  return 0;
+}
+
+                                                               
+                                                
+                                                               
+
+                    
+int fw_prev_sib(int h) {
+  int p = 0;
+  int c = 0;
+  int prev = 0;
+  p = fw_parent[h];
+  if (p <= 0) { return 0; }
+  c = fw_first[p];
+  prev = 0;
+  while (c != 0) {
+    if (c == h) { return prev; }
+    prev = c;
+    c = fw_next[c];
+  }
+  return 0;
+}
+
+                                                 
+                                                                 
+                                        
+                                     
+                                   
+                                 
+                                                                     
+                                                             
+                                               
+                                                               
+int fw_sx[12];
+int fw_sy[12];
+int fw_sw[12];
+int fw_sh[12];
+int fw_sof[12];                                                
+int fw_sn = 0;
+
+int fw_scroll_begin(struct GuiCtx *c, int h) {
+  struct GuiRect cr;
+  struct LayRect lr;
+  int over = 0;
+  int t = 0;
+  fw_item(c, h, fw_w[h], 0);
+  t = fw_sn;
+  if (t < 0) { t = 0; }
+  if (t > 11) { t = 11; }
+  fw_sx[t] = c->cur_ix;
+  fw_sy[t] = c->cur_iy;
+  fw_sw[t] = c->cur_iw;
+  fw_sh[t] = c->cur_ih;
+  fw_sof[t] = 0;
+  fw_sn = t + 1;
+  if (t >= 11) { return 0; }                                
+  fw_sof[t] = 1;
+  over = gui_hit(c);
+  if (over == 1) {
+    c->hot = h;
+    if (c->wheel != 0) {
+      fw_scroll_y[h] = fw_scroll_y[h] - c->wheel * c->wheel_step;
+      if (fw_scroll_y[h] < 0) { fw_scroll_y[h] = 0; }
+    }
+  }
+  cr.x = fw_sx[t]; cr.y = fw_sy[t]; cr.w = fw_sw[t]; cr.h = fw_sh[t];
+  gui_clip_push(c, &cr);
+  lr.x = fw_sx[t];
+  lr.y = fw_sy[t] - fw_scroll_y[h];
+  if (c->fx_tween > 0) {
+    int sk = gui_tw_key(h, 9);
+    int sd = 0;
+    gui_tw_ease(sk, 1);
+    gui_tw_ensure(sk, 0);
+    gui_tw_to(c, sk, fw_scroll_y[h], 160);
+    sd = gui_tw_val(c, sk);
+    if (sd < 0) { sd = 0; }
+    lr.y = fw_sy[t] - sd;
+  }
+  lr.w = fw_sw[t];
+  lr.h = 4000 + fw_scroll_y[h];                              
+  lay_open(&lr, 0, c->spacing);
+  return 0;
+}
+
+                                    
+                                           
+                                 
+                                                         
+                                          
+int fw_scroll_end(struct GuiCtx *c, int h) {
+  int t = 0;
+  int used = 0;
+  int maxs = 0;
+  if (fw_sn <= 0) { return 0; }
+  if (fw_sof[fw_sn - 1] == 0) {                             
+    fw_sn = fw_sn - 1;
+    return 0;
+  }
+  t = lay_n - 1;
+  if (t >= 0) {
+    used = lay_cur[t] - lay_cy[t];
+    maxs = used - fw_sh[fw_sn - 1];
+    if (maxs < 0) { maxs = 0; }
+    if (fw_scroll_y[h] > maxs) { fw_scroll_y[h] = maxs; }
+  }
+  lay_pop();
+  gui_clip_pop(c);
+  fw_sn = fw_sn - 1;
+  return 0;
+}
+
+                  
+                                                     
+                                   
+int fw_draw_rowitem(struct GuiCtx *c, int h, int hh) {
+  int par = 0;
+  int sel = 0;
+  int clicked = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  fw_item(c, h, fw_w[h], hh);
+  ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+  par = fw_parent[h];
+  sel = 0;
+  if (par > 0) { if (fw_sel[par] == h) { sel = 1; } }
+  gui_text_put(c, fw_s(h));
+  clicked = gui_control(c, h);
+  if (gui_clip_visible(c) == 1) {
+    if (sel == 1) { gui_push(c, 4); }
+    else if (c->hot == h) { gui_push(c, 3); }
+    else { gui_push(c, 2); }
+    c->cur_ix = ix + c->pad;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = gui_text_w(fw_s(h));
+    c->cur_ih = c->line_h;
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  if (clicked == 1) { fw_focus_h = 0; }
+  if (clicked == 1 && par > 0) {
+    fw_sel[par] = h;
+    fw_push_ev(fw_pick(), h);
+  }
+  return 0;
+}
+
+                  
+                                                        
+                                           
+int fw_draw_node(struct GuiCtx *c, int h, int hh) {
+  int haskid = 0;
+  int ex = 0;
+  int par = 0;
+  int sel = 0;
+  int ind = 0;
+  int bx = 0;
+  int tri = 14;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int clicked = 0;
+  int over_tri = 0;
+  fw_item(c, h, fw_w[h], hh);
+  ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+  haskid = 0;
+  if (fw_first[h] != 0) { haskid = 1; }
+  ex = 0;
+  if ((fw_st[h] & 1) != 0) { ex = 1; }
+  par = fw_parent[h];
+  sel = 0;
+  if (par > 0) { if (fw_sel[par] == h) { sel = 1; } }
+  ind = fw_indent[h];
+  bx = ix + ind * 14;
+  gui_text_put(c, fw_s(h));
+  clicked = gui_control(c, h);
+  over_tri = 0;
+  if (c->mx >= bx) { if (c->mx < bx + tri) { if (c->my >= iy) { if (c->my < iy + ih) { over_tri = 1; } } } }
+  if (gui_clip_visible(c) == 1) {
+    if (sel == 1) { gui_push(c, 4); }
+    else if (c->hot == h) { gui_push(c, 3); }
+    else { gui_push(c, 2); }
+    if (haskid == 1) {
+      c->cur_ix = bx + 3;
+      c->cur_iy = iy + (ih - 8) / 2;
+      c->cur_iw = 8;
+      c->cur_ih = 8;
+      if (ex == 1) { gui_push(c, 9); } else { gui_push(c, 8); }
+    }
+    c->cur_ix = bx + tri;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = gui_text_w(fw_s(h));
+    c->cur_ih = c->line_h;
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  if (clicked == 1 && par > 0) {
+    if (haskid == 1 && over_tri == 1) {
+      if (ex == 1) { fw_st[h] = fw_st[h] - 1; }
+      else { fw_st[h] = fw_st[h] + 1; }
+      fw_push_ev(fw_expand(), h);
+    } else if (haskid == 1) {
+                                              
+      fw_sel[par] = h;
+      if (ex == 0) { fw_st[h] = fw_st[h] + 1; fw_push_ev(fw_expand(), h); }
+      fw_push_ev(fw_pick(), h);
+    } else {
+      fw_sel[par] = h;
+      fw_push_ev(fw_pick(), h);
+    }
+  }
+  return 0;
+}
+
+                  
+                                                   
+int fw_sp_h = 0;
+int fw_sp_a = 0;
+int fw_sp_v = 0;
+
+int fw_draw_splitter(struct GuiCtx *c, int h, int d) {
+  int over = 0;
+  int prev = 0;
+  int nv = 0;
+  if (d == 1) { fw_item(c, h, 5, 0); }
+  else { fw_item(c, h, 0, 5); }
+  if (gui_clip_visible(c) == 1) { gui_push(c, 10); }
+  over = gui_hit(c);
+  prev = fw_prev_sib(h);
+  if (over == 1) { c->hot = h; }
+  if (c->pressed == 1 && over == 1 && prev > 0) {
+    fw_sp_h = h;
+    if (d == 1) { fw_sp_a = c->mx; fw_sp_v = fw_lw[prev]; }
+    else { fw_sp_a = c->my; fw_sp_v = fw_lh[prev]; }
+  }
+  if (fw_sp_h == h && prev > 0) {
+    if (c->down == 0) { fw_sp_h = 0; }
+    else {
+      if (d == 1) {
+        nv = fw_sp_v + (c->mx - fw_sp_a);
+        if (nv < 60) { nv = 60; }
+        fw_w[prev] = nv;
+      } else {
+        nv = fw_sp_v + (c->my - fw_sp_a);
+        if (nv < 60) { nv = 60; }
+        fw_h[prev] = nv;
+      }
+    }
+  }
+  return 0;
+}
+
+                                                
+                                          
+int fw_draw_splitter2(struct GuiCtx *c, int h, int d) {
+  int over = 0;
+  int nxt = 0;
+  int nv = 0;
+  if (d == 1) { fw_item(c, h, 5, 0); }
+  else { fw_item(c, h, 0, 5); }
+  if (gui_clip_visible(c) == 1) { gui_push(c, 10); }
+  over = gui_hit(c);
+  if (over == 1) { c->hot = h; }
+  nxt = fw_next[h];
+  if (c->pressed == 1 && over == 1 && nxt > 0) {
+    fw_sp_h = h;
+    if (d == 1) { fw_sp_a = c->mx; fw_sp_v = fw_lw[nxt]; }
+    else { fw_sp_a = c->my; fw_sp_v = fw_lh[nxt]; }
+  }
+  if (fw_sp_h == h && nxt > 0) {
+    if (c->down == 0) { fw_sp_h = 0; }
+    else {
+      if (d == 1) {
+        nv = fw_sp_v - (c->mx - fw_sp_a);
+        if (nv < 60) { nv = 60; }
+        fw_w[nxt] = nv;
+      } else {
+        nv = fw_sp_v - (c->my - fw_sp_a);
+        if (nv < 40) { nv = 40; }
+        fw_h[nxt] = nv;
+      }
+    }
+  }
+  return 0;
+}
+
+                 
+                                                         
+                                                
+int fw_draw_switch(struct GuiCtx *c, int h) {
+  int on = 0;
+  int clicked = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int kw = 44;
+  int kh = 22;
+  fw_item(c, h, kw, kh);
+  ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+  clicked = gui_control(c, h);
+  if (clicked == 1) {
+    fw_focus_h = 0;
+    fw_st[h] = 1 - fw_st[h];
+    fw_push_ev(fw_toggle(), h);
+  }
+  on = 0;
+  if (fw_st[h] != 0) { on = 1; }
+  if (gui_clip_visible(c) == 1) {
+    if (on == 1) { gui_push(c, 4); }
+    else { gui_push(c, 8); }
+    if (iw > kh) {
+      c->cur_ix = ix + 2;
+      if (on == 1) { c->cur_ix = ix + iw - ih + 2; }
+      c->cur_iy = iy + 2;
+      c->cur_iw = ih - 4;
+      c->cur_ih = ih - 4;
+    }
+    gui_push(c, 9);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  return 0;
+}
+
+                       
+int fw_draw_segitem(struct GuiCtx *c, int h, int hh) {
+  int par = 0;
+  int sel = 0;
+  int clicked = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  fw_item(c, h, fw_w[h], hh);
+  ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+  par = fw_parent[h];
+  sel = 0;
+  if (par > 0) { if (fw_sel[par] == h) { sel = 1; } }
+  gui_text_put(c, fw_s(h));
+  clicked = gui_control(c, h);
+  if (gui_clip_visible(c) == 1) {
+    if (sel == 1) { gui_push(c, 4); }
+    else if (c->hot == h) { gui_push(c, 3); }
+    else { gui_push(c, 2); }
+    c->cur_ix = ix + c->pad;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = gui_text_w(fw_s(h));
+    c->cur_ih = c->line_h;
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  if (clicked == 1) { fw_focus_h = 0; }
+  if (clicked == 1 && par > 0) {
+    fw_sel[par] = h;
+    fw_push_ev(fw_pick(), h);
+  }
+  return 0;
+}
+
+                  
+                                                   
+int fw_draw_progress(struct GuiCtx *c, int h, int hh) {
+  int v = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  fw_item(c, h, fw_w[h], hh);
+  ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+  v = fw_st[h];
+  if (v < 0) { v = 0; }
+  if (v > 100) { v = 100; }
+  if (gui_clip_visible(c) == 1) {
+    gui_push(c, 8);
+    if (v > 0) {
+      c->cur_iw = iw * v / 100;
+      gui_push(c, 4);
+    }
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  return 0;
+}
+
+                 
+                                                              
+                          
+int fw_draw_badge(struct GuiCtx *c, int h, int hh) {
+  int w = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  w = gui_text_w(fw_s(h)) + 16;
+  fw_item(c, h, w, hh);
+  ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+  gui_text_put(c, fw_s(h));
+  if (gui_clip_visible(c) == 1) {
+    gui_push(c, 3);
+    c->cur_ix = ix + 8;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = gui_text_w(fw_s(h));
+    c->cur_ih = c->line_h;
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  return 0;
+}
+
+                 
+                                                                         
+                                                        
+                                                      
+                                                                
+                                                    
+                                                             
+                                                             
+int fw_colp[64];
+int fw_col_pct(int h, int i, int pct) {
+  int b = (h - (h / 8) * 8) * 8 + i;
+  if (b < 0) { return 0; }
+  if (b >= 64) { return 0; }
+  fw_colp[b] = pct;
+  return 0;
+}
+
+int fw_apply_cols(int t, int iw, int cols, int gap) {
+  int r = 0;
+  int d = 0;
+  int i = 0;
+  int rest = 0;
+  int cwid = 0;
+  int b = 0;
+  if (cols < 1) { cols = 1; }
+  rest = iw - gap * (cols - 1);
+  if (rest < 0) { rest = 0; }
+  r = fw_first[t];
+  while (r != 0) {
+    d = fw_first[r];
+    i = 0;
+    while (d != 0) {
+      b = (t - (t / 8) * 8) * 8 + i;
+      cwid = 0;
+      if (b >= 0) { if (b < 64) { cwid = fw_colp[b]; } }
+      if (cwid > 0) { cwid = rest * cwid / 1000; }
+      else { cwid = rest / cols; }
+      if (cwid < 24) { cwid = 24; }
+      fw_w[d] = cwid;
+      d = fw_next[d];
+      i = i + 1;
+    }
+    r = fw_next[r];
+  }
+  return 0;
+}
+
+                                                              
+int fw_draw_td(struct GuiCtx *c, int h, int hh) {
+  int tier = 1;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  if ((fw_flag[h] & fw_title()) != 0) { tier = 0; }
+  fw_item(c, h, fw_w[h], hh);
+  ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+                                                                        
+                                                        
+  gui_font_push(c, tier);
+  gui_text_put(c, fw_s(h));
+  if (gui_clip_visible(c) == 1) {
+    if ((fw_flag[h] & fw_title()) != 0) { gui_push(c, 3); }
+    else { gui_push(c, 2); }
+    c->cur_ix = ix + c->pad;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = iw - c->pad * 2;
+    c->cur_ih = c->line_h;
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  gui_font_pop(c);
+  return 0;
+}
+
+                  
+                                                   
+                                  
+int fw_draw_avatar(struct GuiCtx *c, int h, int hh) {
+  int sz = 28;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  if (hh > 0) { sz = hh; }
+  fw_item(c, h, sz, sz);
+  ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+  if (gui_clip_visible(c) == 1) {
+    gui_text_put(c, fw_s(h));
+    gui_push(c, 3);
+    c->cur_ix = ix + 4;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = iw - 8;
+    c->cur_ih = c->line_h;
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  return 0;
+}
+
+                   
+                                                   
+                                             
+int fw_draw_combo(struct GuiCtx *c, int h, int hh) {
+  int sel = 0;
+  int clicked = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  if (hh <= 0) { hh = c->btn_h; }
+  fw_item(c, h, fw_w[h], hh);
+  ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+  sel = fw_sel[h];
+  if (sel == 0) { sel = fw_first[h]; }
+  clicked = gui_control(c, h);
+  if (gui_clip_visible(c) == 1) {
+    gui_text_put(c, fw_s(sel));
+    gui_push(c, 14);                               
+    c->cur_ix = ix + iw - 16;                                 
+    c->cur_iy = iy + (ih - 8) / 2;
+    c->cur_iw = 8;
+    c->cur_ih = 8;
+    gui_push(c, 8);
+    c->cur_ix = ix + c->pad;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = iw - c->pad - 20;
+    c->cur_ih = c->line_h;
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  if (clicked == 1) {
+    if (fw_open_h == h) { fw_open_h = 0; }
+    else {
+      fw_open_h = h;
+      fw_open_x = ix;
+      fw_open_y = iy + ih + 2;
+      fw_open_w = iw;
+    }
+  }
+  return 0;
+}
+
+                                    
+                                                             
+                                                 
+                                              
+int fw_menu_open(int h, int x, int y) {
+  if (h <= 0) { return 0; }
+  fw_open_h = h;
+  fw_open_x = x;
+  fw_open_y = y;
+  fw_open_w = 0;
+  return 0;
+}
+int fw_menu_close() {
+  fw_open_h = 0;
+  return 0;
+}
+
+                                                    
+                                                
+int fw_toast_show(int h, int ms) {
+  fw_toast_h = h;
+  fw_toast_t = ms;
+  if (fw_toast_t < 1) { fw_toast_t = 1; }
+  return 0;
+}
+int fw_toast_hide() {
+  fw_toast_h = 0;
+  fw_toast_t = 0;
+  return 0;
+}
+
+                   
+int fw_draw_popup(struct GuiCtx *c) {
+  struct GuiRect r;
+  int h = 0;
+  int p = 0;
+  int y = 0;
+  int n = 0;
+  int iw = 0;
+  int over = 0;
+  int sel = 0;
+  int tw = 0;
+  int pon = 0;
+  int pa = 0;
+  if (fw_open_h == 0) { fw_fx_open_prev = 0; return 0; }
+  h = fw_open_h;
+  iw = fw_open_w;
+  if (iw <= 0) {
+    tw = 0;
+    p = fw_first[h];
+    while (p != 0) {
+      if (gui_text_w(fw_s(p)) > tw) { tw = gui_text_w(fw_s(p)); }
+      p = fw_next[p];
+    }
+    iw = tw + c->pad * 2 + 20;
+  }
+  if (iw < 96) { iw = 96; }
+  n = 0;
+  p = fw_first[h];
+  while (p != 0) { n = n + 1; p = fw_next[p]; }
+  if (n <= 0) { fw_open_h = 0; return 0; }
+  if (c->fx_tween > 0) {
+    int pk = gui_tw_key(h, 7);
+    if (fw_fx_open_prev != h) { gui_tw_set(c, pk, 0); fw_fx_open_prev = h; }
+    gui_tw_ease(pk, 1);
+    gui_tw_to(c, pk, 255, 160);
+    pa = gui_tw_val(c, pk);
+    gui_alpha_push(c, pa);
+    pon = 1;
+  }
+  r.x = fw_open_x; r.y = fw_open_y; r.w = iw; r.h = n * 26 + 8;
+  if (c->fx_tween > 0 && c->fx_blur_radius > 0) {
+    gui_fx_blur(c, &r, c->fx_blur_radius);
+  }
+  gui_item_at(c, &r);
+  gui_text_put(c, "");
+  if (c->fx_tween > 0) {
+    gui_alpha_push(c, 236);
+    gui_push(c, 1);
+    gui_alpha_pop(c);
+  } else {
+    gui_push(c, 1);
+  }
+  sel = fw_sel[h];
+  p = fw_first[h];
+  y = fw_open_y + 4;
+  while (p != 0) {
+    r.x = fw_open_x + 4;
+    r.y = y;
+    r.w = iw - 8;
+    r.h = 26;
+    gui_item_at(c, &r);
+    over = gui_hit(c);
+    if (over == 1) {
+      c->hot = p;
+      if (c->pressed == 1) { c->active = p; }
+    }
+    if (c->active == p && c->released == 1) {
+      if (over == 1) {
+        fw_sel[h] = p;
+        fw_open_h = 0;
+        fw_push_ev(fw_pick(), p);
+        if (pon == 1) { gui_alpha_pop(c); }
+        return 0;
+      }
+      c->active = 0;
+    }
+    gui_text_put(c, fw_s(p));
+    if (sel == p) { gui_push(c, 4); }
+    else if (over == 1) { gui_push(c, 3); }
+    else { gui_push(c, 2); }
+    c->cur_ix = c->cur_ix + c->pad;
+    c->cur_iy = c->cur_iy + (26 - c->line_h) / 2;
+    c->cur_iw = gui_text_w(fw_s(p));
+    c->cur_ih = c->line_h;
+    gui_push(c, 5);
+    y = y + 26;
+    p = fw_next[p];
+  }
+  if (c->pressed == 1) {
+    r.x = fw_open_x;
+    r.y = fw_open_y;
+    r.w = iw;
+    r.h = n * 26 + 8;
+    gui_item_at(c, &r);
+    if (gui_hit(c) == 0) { fw_open_h = 0; }
+  }
+  if (pon == 1) { gui_alpha_pop(c); }
+  return 0;
+}
+
+                                         
+                                                       
+int fw_draw_dialog(struct GuiCtx *c) {
+  struct GuiRect r;
+  struct LayRect lr;
+  int h = 0;
+  int w = 0;
+  int ht = 0;
+  int dw = 0;
+  int dh = 0;
+  int pon = 0;
+  int pa = 0;
+  h = fw_dlg_h;
+  if (h <= 0) { return 0; }
+  if (fw_state(h) == 0) { fw_fx_dlg_prev = 0; return 0; }
+  w = fw_root_w;
+  ht = fw_root_h;
+  if (w <= 0) { return 0; }
+  if (c->fx_tween > 0) {
+    int pk = gui_tw_key(h, 3);
+    if (fw_fx_dlg_prev != h) { gui_tw_set(c, pk, 0); fw_fx_dlg_prev = h; }
+    gui_tw_ease(pk, 1);
+    gui_tw_to(c, pk, 255, 180);
+    pa = gui_tw_val(c, pk);
+    gui_alpha_push(c, pa);
+    pon = 1;
+  }
+  r.x = 0; r.y = 0; r.w = w; r.h = ht;
+  gui_item_at(c, &r);
+  gui_text_put(c, "");
+  if (c->fx_tween > 0) {
+    gui_alpha_push(c, 96);
+    gui_push(c, 8);
+    gui_alpha_pop(c);
+  } else {
+    gui_push(c, 8);
+  }
+  dw = fw_w[h];
+  dh = fw_h[h];
+  if (dw <= 0) { dw = 360; }
+  if (dh <= 0) { dh = 200; }
+  r.x = (w - dw) / 2;
+  r.y = (ht - dh) / 2;
+  r.w = dw;
+  r.h = dh;
+  if (c->fx_tween > 0 && c->fx_blur_radius > 0) {
+    gui_fx_blur(c, &r, c->fx_blur_radius);
+  }
+  gui_item_at(c, &r);
+  if (c->fx_tween > 0) {
+    gui_alpha_push(c, 236);
+    gui_push(c, 1);
+    gui_alpha_pop(c);
+  } else {
+    gui_push(c, 1);
+  }
+                
+  lr.x = r.x + 12;
+  lr.y = r.y + 12;
+  lr.w = dw - 24;
+  lr.h = dh - 24;
+  lay_open(&lr, 0, c->spacing);
+  fw_draw(c, h);
+  lay_pop();
+  if (pon == 1) { gui_alpha_pop(c); }
+  return 0;
+}
+
+                                        
+int fw_draw_toast(struct GuiCtx *c) {
+  struct GuiRect r;
+  int h = 0;
+  int w = 0;
+  int ht = 0;
+  int tw = 0;
+  int pon = 0;
+  int pa = 0;
+  int tg = 0;
+  h = fw_toast_h;
+  if (h <= 0) { fw_fx_toast_prev = 0; return 0; }
+  fw_toast_t = fw_toast_t - fw_dt_ms;
+  if (fw_toast_t <= 0) { fw_toast_h = 0; fw_toast_t = 0; fw_fx_toast_prev = 0; return 0; }
+  w = fw_root_w;
+  ht = fw_root_h;
+  tw = gui_text_w(fw_s(h)) + 32;
+  if (tw < 160) { tw = 160; }
+  if (tw > w - 40) { tw = w - 40; }
+  r.x = w - tw - 20;
+  r.y = ht - 62;
+  r.w = tw;
+  r.h = 40;
+  if (c->fx_tween > 0) {
+    int pk = gui_tw_key(h, 13);
+    if (fw_fx_toast_prev != h) { gui_tw_set(c, pk, 0); fw_fx_toast_prev = h; }
+    gui_tw_ease(pk, 1);
+    tg = 255;
+    if (fw_toast_t < 140) { tg = 0; }
+    gui_tw_to(c, pk, tg, 140);
+    pa = gui_tw_val(c, pk);
+    gui_alpha_push(c, pa);
+    pon = 1;
+  }
+  if (c->fx_tween > 0 && c->fx_blur_radius > 0) {
+    gui_fx_blur(c, &r, c->fx_blur_radius);
+  }
+  gui_item_at(c, &r);
+  gui_text_put(c, "");
+  if (c->fx_tween > 0) {
+    gui_alpha_push(c, 236);
+    gui_push(c, 1);
+    gui_alpha_pop(c);
+  } else {
+    gui_push(c, 1);
+  }
+  c->cur_ix = r.x + 16;
+  c->cur_iy = r.y + (40 - c->line_h) / 2;
+  c->cur_iw = tw - 32;
+  c->cur_ih = c->line_h;
+  gui_text_put(c, fw_s(h));
+  gui_push(c, 5);
+  if (pon == 1) { gui_alpha_pop(c); }
+  return 0;
+}
+
+                                                               
+                                  
+                                                               
+                                                           
+                                                
+                                                         
+                                      
+                                           
+int fw_textarea() { return 32; }
+
+char fw_ta_buf[65536];
+int fw_ta_len = 0;
+int fw_ta_ls[4096];                         
+int fw_ta_nl = 1;                         
+int fw_ta_cur = 0;                 
+int fw_ta_want = -1;                                         
+int fw_ta_sy = 0;                  
+int fw_ta_focus = 0;                    
+int fw_ta_gut = 46;              
+int fw_ta_dirty = 0;                               
+char fw_nbuf[16];
+
+                                       
+int fw_ta_reindex() {
+  int i = 0;
+  int n = 1;
+  fw_ta_ls[0] = 0;
+  while (i < fw_ta_len) {
+    if (fw_ta_buf[i] == 10) {
+      if (n >= 4096) { break; }
+      fw_ta_ls[n] = i + 1;
+      n = n + 1;
+    }
+    i = i + 1;
+  }
+  fw_ta_nl = n;
+  return n;
+}
+
+int fw_ta_row_end(int r) {
+  if (r + 1 < fw_ta_nl) { return fw_ta_ls[r + 1] - 1; }
+  return fw_ta_len;
+}
+
+                       
+int fw_ta_chlen(int i) {
+  int hi = 0;
+  if (i >= fw_ta_len) { return 0; }
+  hi = fw_ta_buf[i];
+  if (hi < 0) { hi = hi + 256; }
+  if (hi >= 129) {
+    if (hi <= 254) {
+      if (i + 1 < fw_ta_len) { return 2; }
+    }
+  }
+  return 1;
+}
+
+int fw_ta_prev(int pos) {
+  int a = 0;
+  int b = 0;
+  if (pos <= 0) { return 0; }
+  a = fw_ta_buf[pos - 1];
+  if (a < 0) { a = a + 256; }
+  if (a >= 64) {
+    if (a != 127) {
+      if (pos >= 2) {
+        b = fw_ta_buf[pos - 2];
+        if (b < 0) { b = b + 256; }
+        if (b >= 129) { if (b <= 254) { return pos - 2; } }
+      }
+    }
+  }
+  return pos - 1;
+}
+
+                                 
+int fw_ta_row(int pos) {
+  int i = 0;
+  int r = 0;
+  while (i < fw_ta_nl) {
+    if (fw_ta_ls[i] <= pos) { r = i; }
+    i = i + 1;
+  }
+  return r;
+}
+
+                              
+int fw_ta_colpos(int r, int want) {
+  int p = 0;
+  int e = 0;
+  int acc = 0;
+  int step = 0;
+  if (want < 0) { want = 0; }
+  p = fw_ta_ls[r];
+  e = fw_ta_row_end(r);
+  while (p < e) {
+    step = fw_ta_chlen(p);
+    if (step == 0) { break; }
+    if (acc + step > want) { break; }
+    acc = acc + step;
+    p = p + step;
+  }
+  return p;
+}
+
+int fw_ta_ins(int pos, int b) {
+  int i = 0;
+  if (fw_ta_len + 1 >= 65500) { return 0; }
+  if (pos < 0) { pos = 0; }
+  if (pos > fw_ta_len) { pos = fw_ta_len; }
+  i = fw_ta_len;
+  while (i > pos) { fw_ta_buf[i] = fw_ta_buf[i - 1]; i = i - 1; }
+  fw_ta_buf[pos] = b;
+  fw_ta_len = fw_ta_len + 1;
+  fw_ta_buf[fw_ta_len] = 0;
+  return 1;
+}
+
+int fw_ta_del(int pos, int cnt) {
+  int i = 0;
+  if (pos < 0) { pos = 0; }
+  if (pos >= fw_ta_len) { return 0; }
+  if (pos + cnt > fw_ta_len) { cnt = fw_ta_len - pos; }
+  if (cnt <= 0) { return 0; }
+  i = pos;
+  while (i + cnt < fw_ta_len) { fw_ta_buf[i] = fw_ta_buf[i + cnt]; i = i + 1; }
+  fw_ta_len = fw_ta_len - cnt;
+  fw_ta_buf[fw_ta_len] = 0;
+  return 1;
+}
+
+                                            
+int fw_ta_set_raw(char *s) {
+  int i = 0;
+  fw_ta_len = 0;
+  while (s[i] != 0) {
+    if (fw_ta_len < 65500) {
+      fw_ta_buf[fw_ta_len] = s[i];
+      fw_ta_len = fw_ta_len + 1;
+    }
+    i = i + 1;
+  }
+  fw_ta_buf[fw_ta_len] = 0;
+  fw_ta_reindex();
+  fw_ta_cur = 0;
+  fw_ta_want = 0 - 1;
+  fw_ta_sy = 0;
+  fw_ta_dirty = 0;
+  return fw_ta_len;
+}
+
+                                                  
+                                                    
+                                                                   
+                                                                         
+int fw_ta_set(char *s) {
+  int need = 0;
+  int n = 0;
+  int i = 0;
+  need = MultiByteToWideChar(65001, 0, s, 0 - 1, 0, 0);
+  if (need <= 0) { return fw_ta_set_raw(s); }
+  if (need > 2000) { need = 2000; }
+  MultiByteToWideChar(65001, 0, s, 0 - 1, fw_wbuf, need);
+  n = WideCharToMultiByte(0, 0, fw_wbuf, 0 - 1, fw_tmp, 2048, 0, 0);
+  if (n <= 0) { return fw_ta_set_raw(s); }
+  fw_ta_len = 0;
+  i = 0;
+  while (i < n) {
+    if (fw_ta_len < 65500) {
+      fw_ta_buf[fw_ta_len] = fw_tmp[i];
+      fw_ta_len = fw_ta_len + 1;
+    }
+    i = i + 1;
+  }
+  fw_ta_buf[fw_ta_len] = 0;
+  fw_ta_reindex();
+  fw_ta_cur = 0;
+  fw_ta_want = 0 - 1;
+  fw_ta_sy = 0;
+  fw_ta_dirty = 0;
+  return fw_ta_len;
+}
+
+char *fw_ta_text() { return &fw_ta_buf[0]; }
+int fw_ta_size() { return fw_ta_len; }
+int fw_ta_curpos() { return fw_ta_cur; }
+
+                                     
+                                                     
+int fw_ta_key(int key) {
+  int p0 = 0;
+  int got = 0;
+  int i = 0;
+  if (fw_ta_focus == 0) { return 0; }
+  if (key == 8) {
+    if (fw_ta_cur > 0) {
+      p0 = fw_ta_prev(fw_ta_cur);
+      fw_ta_del(p0, fw_ta_cur - p0);
+      fw_ta_cur = p0;
+      fw_ta_reindex();
+      fw_ta_want = 0 - 1;
+      fw_ta_dirty = 1;
+    }
+    return 1;
+  }
+  if (key == 13) {
+    if (fw_ta_ins(fw_ta_cur, 10) == 1) {
+      fw_ta_cur = fw_ta_cur + 1;
+      fw_ta_reindex();
+      fw_ta_want = 0 - 1;
+      fw_ta_dirty = 1;
+    }
+    return 1;
+  }
+  if (key < 32) { return 0; }
+  if (key == 127) { return 0; }
+  fw_u16[0] = 0;
+  fw_u16[1] = 0;
+  fw_u16[2] = 0;
+  fw_u16[3] = 0;
+  fw_u16[0] = key - (key / 256) * 256;
+  fw_u16[1] = key / 256;
+  got = WideCharToMultiByte(936, 0, fw_u16, 0 - 1, fw_tmp, 16, 0, 0);
+  if (got <= 0) { return 0; }
+  i = 0;
+  while (i < got) {
+    if (fw_tmp[i] != 0) {
+      if (fw_ta_ins(fw_ta_cur, 0 + fw_tmp[i]) == 1) { fw_ta_cur = fw_ta_cur + 1; }
+    }
+    i = i + 1;
+  }
+  fw_ta_reindex();
+  fw_ta_want = 0 - 1;
+  fw_ta_dirty = 1;
+  return 1;
+}
+
+                                                       
+int fw_ta_left() {
+  if (fw_ta_focus == 0) { return 0; }
+  fw_ta_cur = fw_ta_prev(fw_ta_cur);
+  fw_ta_want = 0 - 1;
+  return 0;
+}
+int fw_ta_right() {
+  int e = 0;
+  if (fw_ta_focus == 0) { return 0; }
+  e = fw_ta_row_end(fw_ta_row(fw_ta_cur));
+  if (fw_ta_cur < e) { fw_ta_cur = fw_ta_cur + fw_ta_chlen(fw_ta_cur); }
+  fw_ta_want = 0 - 1;
+  return 0;
+}
+int fw_ta_home() {
+  if (fw_ta_focus == 0) { return 0; }
+  fw_ta_cur = fw_ta_ls[fw_ta_row(fw_ta_cur)];
+  fw_ta_want = 0 - 1;
+  return 0;
+}
+int fw_ta_endline() {
+  int r = 0;
+  if (fw_ta_focus == 0) { return 0; }
+  r = fw_ta_row(fw_ta_cur);
+  fw_ta_cur = fw_ta_row_end(r);
+  fw_ta_want = 0 - 1;
+  return 0;
+}
+int fw_ta_up() {
+  int r = 0;
+  if (fw_ta_focus == 0) { return 0; }
+  r = fw_ta_row(fw_ta_cur);
+  if (fw_ta_want < 0) { fw_ta_want = fw_ta_cur - fw_ta_ls[r]; }
+  if (r <= 0) { fw_ta_cur = 0; return 0; }
+  fw_ta_cur = fw_ta_colpos(r - 1, fw_ta_want);
+  return 0;
+}
+int fw_ta_down() {
+  int r = 0;
+  if (fw_ta_focus == 0) { return 0; }
+  r = fw_ta_row(fw_ta_cur);
+  if (fw_ta_want < 0) { fw_ta_want = fw_ta_cur - fw_ta_ls[r]; }
+  if (r + 1 >= fw_ta_nl) { fw_ta_cur = fw_ta_row_end(r); return 0; }
+  fw_ta_cur = fw_ta_colpos(r + 1, fw_ta_want);
+  return 0;
+}
+
+                            
+char *fw_ta_num(int v) {
+  int n = 0;
+  int d = 0;
+  int a = 0;
+  int b = 0;
+  int t = 0;
+  if (v <= 0) { fw_nbuf[0] = 48; fw_nbuf[1] = 0; return &fw_nbuf[0]; }
+  while (v > 0) {
+    d = v - (v / 10) * 10;
+    if (n < 8) { fw_nbuf[n] = 48 + d; }
+    n = n + 1;
+    v = v / 10;
+  }
+  a = 0;
+  b = n - 1;
+  while (a < b) {
+    t = fw_nbuf[a];
+    fw_nbuf[a] = fw_nbuf[b];
+    fw_nbuf[b] = t;
+    a = a + 1;
+    b = b - 1;
+  }
+  fw_nbuf[n] = 0;
+  return &fw_nbuf[0];
+}
+
+                                                
+int fw_draw_textarea(struct GuiCtx *c, int h) {
+  struct GuiRect cr;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int lh = 0;
+  int gut = 0;
+  int tx = 0;
+  int ty = 0;
+  int r = 0;
+  int p = 0;
+  int e = 0;
+  int n = 0;
+  int y = 0;
+  int fy = 0;
+  int currow = 0;
+  int clk = 0;
+  int col = 0;
+
+  fw_item(c, h, fw_w[h], 0);
+  ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+  clk = gui_control(c, h);
+  if (clk == 1) { fw_ta_focus = h; }
+  if (fw_ta_focus != h) { fw_ta_focus = fw_ta_focus; }
+  lh = c->line_h + 2;
+  gut = fw_ta_gut;
+  tx = ix + gut + 6;
+  ty = iy + 2;
+                        
+  if (fw_ta_focus == h) {
+    currow = fw_ta_row(fw_ta_cur);
+    fy = currow * lh - fw_ta_sy;
+    if (fy < 0) { fw_ta_sy = currow * lh; }
+    if (fy > ih - lh * 2) { fw_ta_sy = currow * lh - ih + lh * 2; }
+    if (fw_ta_sy < 0) { fw_ta_sy = 0; }
+  }
+       
+  cr.x = ix; cr.y = iy; cr.w = iw; cr.h = ih;
+  c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  if (gui_clip_visible(c) == 1) { gui_push(c, 1); }
+                                   
+                                                                    
+                                                                   
+                                         
+  c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = gut; c->cur_ih = ih;
+  if (gui_clip_visible(c) == 1) { gui_push(c, 1); }
+  c->cur_ix = ix + gut - 1; c->cur_iy = iy; c->cur_iw = 1; c->cur_ih = ih;
+  if (gui_clip_visible(c) == 1) { gui_push(c, 10); }
+  gui_clip_push(c, &cr);
+                       
+  if (fw_ta_focus == h) {
+    currow = fw_ta_row(fw_ta_cur);
+    y = ty + currow * lh - fw_ta_sy;
+    if (y + lh > iy && y < iy + ih) {
+      c->cur_ix = ix + gut; c->cur_iy = y; c->cur_iw = iw - gut; c->cur_ih = lh;
+      if (gui_clip_visible(c) == 1) { gui_push(c, 3); }                                          
+    }
+  }
+       
+  r = 0;
+  while (r < fw_ta_nl) {
+    y = ty + r * lh - fw_ta_sy;
+    if (y + lh > iy) {
+      if (y > iy + ih) { break; }
+      p = fw_ta_ls[r];
+      e = fw_ta_row_end(r);
+      n = e - p;
+      if (n > 300) { n = 300; }
+                      
+      c->cur_ix = ix + 2; c->cur_iy = y; c->cur_iw = gut - 8; c->cur_ih = lh;
+      gui_text_put(c, fw_ta_num(r + 1));
+      if (gui_clip_visible(c) == 1) { gui_push(c, 5); }
+            
+      if (n > 0) {
+        c->cur_ix = tx; c->cur_iy = y; c->cur_iw = iw - gut - 10; c->cur_ih = lh;
+        gui_text_put_col_n(c, &fw_ta_buf[p], n, 0);
+        if (gui_clip_visible(c) == 1) { gui_push(c, 5); }
+      }
+    }
+    r = r + 1;
+  }
+                                   
+  if (fw_ta_focus == h) {
+    currow = fw_ta_row(fw_ta_cur);
+    y = ty + currow * lh - fw_ta_sy;
+    p = fw_ta_ls[currow];
+    col = fw_ta_cur - p;
+    if (col < 0) { col = 0; }
+    c->cur_ix = tx + col * 8;
+    c->cur_iy = y;
+    c->cur_iw = 2;
+    c->cur_ih = lh;
+                                                                  
+                                                          
+    if (gui_clip_visible(c) == 1) { gui_push(c, 9); }
+  }
+  gui_clip_pop(c);
+  return 0;
+}
+
+                                 
+                   
+                                                                 
+                                                                          
+                                      
+int fw_draw(struct GuiCtx *c, int root) {
+  int h = 0;
+  int k = 0;
+  int hh = 0;
+  int d2 = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int p = 0;
+  int cur = 0;
+  int tw = 0;
+  int txf = 0;
+  int twv = 0;
+  int tk = 0;
+  int tg = 0;
+  struct GuiXform txfm;
+  struct GuiRect txcl;
+  struct LayRect lr2;
+  h = fw_first[root];
+  while (h != 0) {
+    k = fw_kind[h];
+    hh = fw_h[h];
+    if (hh <= 0) { hh = fw_def_h(c, k); }
+                                   
+    d2 = 0;
+    if (fw_kind[root] == fw_row()) { d2 = 1; }
+    if (k == fw_gap()) {
+      lay_skip(hh);
+    } else if (k == fw_sep()) {
+      fw_item(c, h, 0, 1);
+      if (gui_clip_visible(c) == 1) { gui_push(c, 10); }
+    } else if (k == fw_scroll()) {
+      fw_scroll_begin(c, h);
+      fw_draw(c, h);
+      fw_scroll_end(c, h);
+    } else if (k == fw_list()) {
+      fw_scroll_begin(c, h);
+      fw_draw(c, h);
+      fw_scroll_end(c, h);
+    } else if (k == fw_tree()) {
+      fw_scroll_begin(c, h);
+      fw_draw(c, h);
+      fw_scroll_end(c, h);
+    } else if (k == fw_tabs()) {
+      fw_item(c, h, fw_w[h], hh);
+      ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+      cur = fw_sel[h];
+      if (cur == 0) { cur = fw_first[h]; }
+      fw_tabs_cur_h = cur;
+                      
+      lr2.x = ix; lr2.y = iy; lr2.w = iw; lr2.h = 28;
+      lay_open(&lr2, 1, 2);
+      p = fw_first[h];
+      while (p != 0) {
+        tw = gui_text_w(fw_s(p)) + c->pad * 2;
+        if (tw < 56) { tw = 56; }
+        lay_next(tw, 28);
+        lay_last(&lr2);
+        if (lr2.x + lr2.w > ix + iw) { break; }
+        c->cur_ix = lr2.x; c->cur_iy = lr2.y; c->cur_iw = lr2.w; c->cur_ih = lr2.h;
+        gui_text_put(c, fw_s(p));
+        if (gui_hit(c) == 1) {
+          c->hot = p;
+          if (c->pressed == 1) { c->active = p; }
+        }
+        if (c->active == p && c->released == 1) {
+          if (gui_hit(c) == 1) {
+            fw_sel[h] = p;
+            cur = p;
+            fw_push_ev(fw_tab(), p);
+          }
+          c->active = 0;
+        }
+        txf = 0; twv = 256;
+        if (c->fx_tween > 0) {
+          tk = gui_tw_key(p, 6); tg = 256;
+          gui_tw_ease(tk, 1); gui_tw_ensure(tk, 256);
+          if (c->hot == p) { tg = 260; }
+          gui_tw_to(c, tk, tg, 120);
+          twv = gui_tw_val(c, tk);
+          if (twv != 256) {
+            txfm.tx = 0; txfm.ty = 0; txfm.sx = twv; txfm.sy = twv; txfm.rot = 0;
+            txcl.x = lr2.x - 8; txcl.y = lr2.y - 8; txcl.w = lr2.w + 16; txcl.h = lr2.h + 16;
+            gui_fx_xform_begin(c, &txfm, &txcl);
+            txf = 1;
+          }
+        }
+        if (cur == p) { gui_push(c, 4); }
+        else if (c->hot == p) { gui_push(c, 3); }
+        else { gui_push(c, 1); }
+        c->cur_ix = lr2.x + c->pad;
+        c->cur_iy = lr2.y + (lr2.h - c->line_h) / 2;
+        c->cur_iw = gui_text_w(fw_s(p));
+        c->cur_ih = c->line_h;
+        gui_push(c, 5);
+        if (txf == 1) { gui_fx_xform_end(c); }
+        p = fw_next[p];
+      }
+      lay_pop();
+                            
+      lr2.x = ix; lr2.y = iy + 28; lr2.w = iw; lr2.h = ih - 28;
+      lay_open(&lr2, 0, c->spacing);
+      if (cur != 0) { fw_draw(c, cur); }
+      lay_pop();
+      c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+    } else if (k == fw_rowitem()) {
+      fw_draw_rowitem(c, h, hh);
+    } else if (k == fw_node()) {
+      fw_draw_node(c, h, hh);
+                                                          
+      if ((fw_st[h] & 1) != 0) { fw_draw(c, h); }
+    } else if (k == fw_splitter()) {
+      fw_draw_splitter(c, h, d2);
+    } else if (k == fw_splitter_after()) {
+      fw_draw_splitter2(c, h, d2);
+    } else if (k == fw_switch()) {
+      fw_draw_switch(c, h);
+    } else if (k == fw_segitem()) {
+      fw_draw_segitem(c, h, hh);
+    } else if (k == fw_progress()) {
+      fw_draw_progress(c, h, hh);
+    } else if (k == fw_badge()) {
+      fw_draw_badge(c, h, hh);
+    } else if (k == fw_table()) {
+      fw_item(c, h, fw_w[h], hh);
+      ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+      cur = fw_st[h];
+      if (cur < 1) { cur = 1; }
+      tw = (iw - c->spacing * (cur - 1)) / cur;
+      if (tw < 24) { tw = 24; }
+      fw_apply_cols(h, iw, cur, c->spacing);
+                                              
+                                                   
+                                    
+      lr2.x = ix; lr2.y = iy; lr2.w = iw; lr2.h = ih;
+      lay_open(&lr2, 0, c->spacing);
+      fw_draw(c, h);
+      lay_pop();
+      c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+    } else if (k == fw_td()) {
+      fw_draw_td(c, h, hh);
+    } else if (k == fw_combo()) {
+      fw_draw_combo(c, h, hh);
+    } else if (k == fw_avatar()) {
+      fw_draw_avatar(c, h, hh);
+    } else if (k == fw_menu()) {
+                          
+    } else if (k == fw_dialog()) {
+      if (fw_state(h) == 1) { fw_dlg_h = h; }
+    } else if (k == fw_toast()) {
+                  
+    } else if (k == fw_dockb()) {
+                                 
+                                                         
+                                                      
+      tw = fw_sum_h(c, h) + c->pad * 2;
+      fw_item_end(c, h, fw_w[h], tw);
+      if (gui_clip_visible(c) == 1) { gui_push(c, 1); }
+      layg_push(0, c->spacing);
+      lay_pad(c->pad);
+      fw_draw(c, h);
+      lay_pop();
+    } else if (k == fw_dockr()) {
+      tw = fw_sum_w(c, h) + c->pad * 2;
+      fw_item_end(c, h, tw, 0);
+      if (gui_clip_visible(c) == 1) { gui_push(c, 1); }
+      layg_push(1, c->spacing);
+      lay_pad(c->pad);
+      fw_draw(c, h);
+      lay_pop();
+    } else if (k == fw_stack()) {
+                                                    
+      fw_item(c, h, fw_w[h], hh);
+      ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+      cur = fw_sel[h];
+      if (cur == 0) { cur = fw_first[h]; }
+      lr2.x = ix; lr2.y = iy; lr2.w = iw; lr2.h = ih;
+      lay_open(&lr2, 0, c->spacing);
+      if (cur != 0) { fw_draw(c, cur); }
+      lay_pop();
+      c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+    } else if (fw_first[h] != 0) {
+                                        
+                                                
+                                                            
+      if (k == fw_statusbar()) { fw_item_end(c, h, fw_w[h], hh); }
+      else { fw_item(c, h, fw_w[h], hh); }
+      if (k == fw_panel() || k == fw_toolbar() || k == fw_statusbar() || k == fw_view()) {
+                                                        
+                                             
+        if (gui_clip_visible(c) == 1) { gui_push(c, 1); }
+      }
+      d2 = 0;
+      if (k == fw_row() || k == fw_segment() || k == fw_toolbar() || k == fw_statusbar()) { d2 = 1; }
+      fw_scan_dock(c, h);
+      layg_push(d2, c->spacing);
+      lay_pad(6);
+      fw_draw(c, h);
+      lay_pop();
+    } else if (k == fw_button()) {
+      if (fw_draw_button(c, h, hh) == 1) { fw_push_ev(fw_click(), h); }
+    } else if (k == fw_check()) {
+      fw_draw_check(c, h, hh);
+    } else if (k == fw_edit()) {
+      fw_draw_edit(c, h, hh);
+    } else if (k == fw_textarea()) {
+      fw_draw_textarea(c, h);
+    } else if (k == fw_label()) {
+      fw_draw_label(c, h, hh);
+    } else if (k == fw_panel()) {
+      fw_item(c, h, fw_w[h], hh);
+      if (gui_clip_visible(c) == 1) { gui_push(c, 1); }
+    } else if (k == fw_row()) {
+      fw_item(c, h, fw_w[h], hh);
+    }
+    if (fw_dbg == 1) { if (k >= 22) { print(["TB h=", h, " k=", k, " rect ", c->cur_ix, ",", c->cur_iy, " ", c->cur_iw, "x", c->cur_ih, "\n"]); } }
+    h = fw_next[h];
+  }
+  return 0;
+}
+
+                                               
+                                                       
+                                                   
+                                      
+int fw_frame(struct GuiCtx *c, int root) {
+  fw_evn = 0;
+  fw_evover = 0;
+  fw_sn = 0;                                                                           
+  fw_dlg_h = 0;                                                   
+                                                         
+                                                       
+  if (c->ms > 0) {
+    if (fw_last_ms > 0) {
+      fw_dt_ms = c->ms - fw_last_ms;
+      if (fw_dt_ms < 0) { fw_dt_ms = 0; }
+      if (fw_dt_ms > 200) { fw_dt_ms = 200; }
+    }
+    fw_last_ms = c->ms;
+  }
+  if (root <= 0) { return 0; }
+  if (fw_kind[root] == fw_panel()) {
+    fw_item(c, root, fw_w[root], 0);                                 
+    fw_root_w = c->cur_iw;
+    fw_root_h = c->cur_ih;
+    fw_root_h = fw_root_h + c->cur_iy;                                       
+    if (fw_dbg == 1) { print(["ROOT h=", root, " rect ", c->cur_ix, ",", c->cur_iy, " ", c->cur_iw, "x", c->cur_ih, " clip=", c->clip_n, "\n"]); }
+    if (gui_clip_visible(c) == 1) { gui_push(c, 1); }      
+    fw_scan_dock(c, root);
+    layg_push(0, c->spacing);
+    lay_pad(6);
+    fw_draw(c, root);
+    fw_draw_popup(c);                                      
+    fw_draw_dialog(c);
+    fw_draw_toast(c);
+    lay_pop();
+    return 0;
+  }
+  fw_draw(c, root);
+  fw_draw_popup(c);
+  fw_draw_dialog(c);
+  fw_draw_toast(c);
+  return 0;
+}

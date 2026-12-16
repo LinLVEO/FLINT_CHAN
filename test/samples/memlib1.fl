@@ -1,5 +1,5 @@
-// memlib1.fl — mem_lib 验证：copy / set / eq（含 n=0、未触碰字节隔离）
-// 注意：FLINT 局部变量无默认值，缓冲先清零再断言「未触碰」位
+                                                         
+                                   
 include "../../lib/mem_lib.fl"
 
 int main() {

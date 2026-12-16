@@ -1,19 +1,19 @@
-# probe-ide-scroll.ps1 - FLINT Studio scrollbar / scrolling probe.
-#
-# What it measures (all from PrintWindow screenshots, no desktop coordinates):
-#   1. does a scrollbar exist at the right edge of the editor?  We scan the 14px
-#      column band at x = W-14..W-1 for a contiguous vertical run whose color is
-#      NOT bg (#1E1E1E) / current-line (#2A2D2E) / separator (#2B2B2B).
-#   2. mouse wheel over the editor: does the content shift?  by how many px?
-#   3. PageDown: does the content shift by ~20 lines?  does the slider move?
-#
-# Verdict:
-#   PASS  = scrollbar found AND slider moved after PageDown AND content scrolled
-#   SKIP  = scrollbar not implemented in this build (exit 2) - still prints all numbers
-#   FAIL  = scrollbar exists but does not react / content does not scroll
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP (not implemented / env contention).
-# ASCII only on purpose (avoid BOM / codepage traps).
+                                                                  
+ 
+                                                                              
+                                                                                
+                                                                                
+                                                                       
+                                                                            
+                                                                            
+ 
+          
+                                                                                
+                                                                                       
+                                                                         
+ 
+                                                                              
+                                                     
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 120,
@@ -26,10 +26,10 @@ $app = $null
 $code = 2
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 
-# Editor geometry used by studio_win.fl (see main()): sidebar 220, gutter right edge 240,
-# text starts at x=268, title bar 34+6, status bar 26.
+                                                                                         
+                                                      
 function Get-LineHeight([string]$Root) {
-    $lh = 20   # default: studio.cfg absent -> fsz=14 -> lh = fsz + 6
+    $lh = 20                                                         
     $cfg = Join-Path $Root 'studio.cfg'
     if (Test-Path $cfg) {
         $line = Select-String -Path $cfg -Pattern '^\s*size\s*=\s*(\d+)' | Select-Object -First 1
@@ -41,8 +41,8 @@ function Get-LineHeight([string]$Root) {
     return $lh
 }
 
-# The output panel, when present, ends the editor 168px above the status bar: find the
-# horizontal separator row (#2B2B2B) between y=420 and the status bar.
+                                                                                      
+                                                                      
 function Find-EditorBottom([Frame]$img) {
     $W = $img.W; $H = $img.H
     $sbTop = $H - 26
@@ -74,23 +74,23 @@ try {
     $sl0 = Measure-Slider $img0
     Write-Check 'SLIDER0' ("found={0} rows={1} y={2}..{3} color={4}" -f $sl0.Found, $sl0.RowCount, $sl0.Y0, $sl0.Y1, (Format-Rgb $sl0.Color))
 
-    # ---- mouse wheel over the editor (3 notches down) ----
+                                                            
     [void](Grab-Focus $app.Hwnd 10)
     [Ide]::MoveClient($app.Hwnd, [int]($W / 2), [int](($edb + 40) / 2))
     [Ide]::Wheel(-3)
     Start-Sleep -Milliseconds 600
     $img1 = [Ide]::Grab($app.Hwnd)
     $wheelDiff = $img1.Diff($img0, 268, 42, $W - 40, $edb - 8, 2)
-    # correlate the line-number gutter only, and only on glyph ("ink") pixels - see
-    # BestShiftInk in IdeProbe.ps1 for why plain correlation picks the wrong line.
+                                                                                   
+                                                                                  
     $wheelShift = $img1.BestShiftInk($img0, 222, 240, 42, $edb - 8, $lh * 14, 1, 0x1E1E1E)
     [void](Save-Shot $img1 $Root 'ide-scroll-1-wheel')
     Assert-Deadline $sw $TimeoutSec 'wheel'
     Write-Check 'WHEEL' ("notches=-3 content_diff_px={0} shift_px={1}" -f $wheelDiff, $wheelShift)
 
-    # ---- PageDown (app: g_scroll += 20 lines) ----
+                                                    
     if (-not (Grab-Focus $app.Hwnd 20)) { throw 'PROBE_SKIP:keyboard focus was stolen by a concurrent agent' }
-    [Ide]::Key(0x22, $false, $false)   # VK_NEXT / PageDown
+    [Ide]::Key(0x22, $false, $false)                       
     Start-Sleep -Milliseconds 700
     $img2 = [Ide]::Grab($app.Hwnd)
     $pgDiff = $img2.Diff($img1, 268, 42, $W - 40, $edb - 8, 2)
@@ -105,7 +105,7 @@ try {
     $contentScrolled = (($pgShift -ge ($lh * 10)) -or ($pgDiff -ge 3000))
     $result = ''
     if (-not $sl0.Found) {
-        # feature not implemented yet: still report every number, exit SKIP
+                                                                           
         $result = 'SKIP(not implemented)'
         $code = 2
     }

@@ -1,22 +1,22 @@
-# probe-ide-settings.ps1 - FLINT Studio settings page probe.
-#
-# Sandbox: tmp\ide-settings (the app's WORKING DIRECTORY), so studio.cfg / ai.state
-# land inside the sandbox and the probe never touches the real user config.
-#
-# What it measures:
-#   1. OPEN      clicking the sliders icon in the title bar (client x W-119, y 17)
-#                paints the card: #303236 fill in the card box AND the #3C3C3C header
-#   2. SELECTED  row 0 is highlighted with #2A2D2E (the panel's own selection colour)
-#   3. FONT      Right arrow on row 0 cycles the code font and writes studio.cfg
-#                (the probe compares font= before/after instead of trusting a name)
-#   4. SIZE      Down + Right changes size= from its old value to old+1
-#   5. NOEDIT    a letter posted while the panel is open must NOT reach the buffer
-#                (ai.state srclen unchanged) - this is the modal guarantee
-#   6. CLOSE     Esc closes the card (card colour gone, editor background back)
-#   7. F9KEY     F9 now opens the panel instead of blind-cycling fonts
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP (missing precondition / env contention).
-# ASCII only on purpose (BOM / codepage traps).
+                                                            
+ 
+                                                                                   
+                                                                           
+ 
+                   
+                                                                                  
+                                                                                     
+                                                                                     
+                                                                                
+                                                                                   
+                                                                       
+                                                                                  
+                                                                          
+                                                                               
+                                                                      
+ 
+                                                                                   
+                                               
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 120,
@@ -82,7 +82,7 @@ try {
     if ($null -eq $st0) { throw 'ai.state has no ST line after 6s (oracle channel broken)' }
     Write-Check 'STATE0' $st0.Raw
 
-    # card geometry, same formula as the app (520 x 366, centred)
+                                                                 
     $cw = 520; $ch = 410
     $cx = [int](($W - $cw) / 2)
     $cy = [int](($H - $ch) / 2)
@@ -91,7 +91,7 @@ try {
     Write-Check 'BEFORE' ("card_px={0} (need 0) editor_px_at_center={1}" -f $card0, (Format-Rgb $img0.At(($cx + 100), ($cy + 300))))
     if ($card0 -gt 2000) { throw 'PROBE_SKIP:card already on screen at startup (stale studio.cfg?)' }
 
-    # ---- 1. open via the title-bar icon ----
+                                              
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:keyboard focus was stolen by a concurrent agent' }
     Click-Client $app.Hwnd ($W - 119) 17
     Start-Sleep -Milliseconds 250
@@ -102,15 +102,15 @@ try {
     Write-Check 'OPEN' ("card_px={0} (need>20000) header={1} (need #3C3C3C)" -f $card1, $head1)
     [void](Save-Shot $img1 $Root 'ide-settings-1-open')
 
-    # ---- 2. row 0 is the selected row ----
+                                            
     $selPx = $img1.CountNear($cx, $rowY, ($cx + $cw), ($rowY + 42), 0x2A2D2E, 4)
     $selOk = ($selPx -gt 1000)
     Write-Check 'SELECTED' ("row0_selected_px={0} (need>1000)" -f $selPx)
 
-    # ---- 3. Right on row 0 cycles the code font and persists it ----
+                                                                      
     $cfg0 = Read-Cfg $Cfg
     $font0 = if ($cfg0.ContainsKey('font')) { $cfg0['font'] } else { '(none)' }
-    [Ide]::Key(0x27, $false, $false)          # Right
+    [Ide]::Key(0x27, $false, $false)                 
     Start-Sleep -Milliseconds 600
     $cfg1 = Read-Cfg $Cfg
     $font1 = if ($cfg1.ContainsKey('font')) { $cfg1['font'] } else { '(none)' }
@@ -118,27 +118,27 @@ try {
     Write-Check 'FONT' ("font '{0}' -> '{1}' (need a different persisted face)" -f $font0, $font1)
     Assert-Deadline $sw $TimeoutSec 'font'
 
-    # ---- 4. Down + Right changes the size ----
-    [Ide]::Key(0x28, $false, $false)          # Down -> row 1 (size)
+                                                
+    [Ide]::Key(0x28, $false, $false)                                
     Start-Sleep -Milliseconds 250
     $size0 = if ($cfg1.ContainsKey('size')) { [int]$cfg1['size'] } else { 0 }
-    [Ide]::Key(0x27, $false, $false)          # Right
+    [Ide]::Key(0x27, $false, $false)                 
     Start-Sleep -Milliseconds 600
     $cfg2 = Read-Cfg $Cfg
     $size1 = if ($cfg2.ContainsKey('size')) { [int]$cfg2['size'] } else { -1 }
     $sizeOk = ($size1 -eq $size0 + 1 -or ($size0 -eq 0 -and $size1 -eq 16))
     Write-Check 'SIZE' ("size {0} -> {1} (need +1)" -f $size0, $size1)
 
-    # ---- 5. typing must NOT reach the buffer while the panel is open ----
+                                                                           
     $len0 = $st0.SrcLen
-    [Ide]::KeyDownSc($app.Hwnd, 0x5A, [Ide]::Scan(0x5A))   # 'Z'
+    [Ide]::KeyDownSc($app.Hwnd, 0x5A, [Ide]::Scan(0x5A))        
     Start-Sleep -Milliseconds 500
     $st5 = Read-StudioState $Sand
     $noEditOk = ($null -ne $st5 -and $st5.SrcLen -eq $len0)
     Write-Check 'NOEDIT' ("srclen {0} -> {1} (need unchanged)" -f $len0, $(if ($st5) { $st5.SrcLen } else { 'n/a' }))
     Assert-Deadline $sw $TimeoutSec 'noedit'
 
-    # ---- 6. Esc closes it ----
+                                
     [Ide]::Key(0x1B, $false, $false)
     Start-Sleep -Milliseconds 600
     $img2 = [Ide]::Grab($app.Hwnd)
@@ -149,7 +149,7 @@ try {
     [void](Save-Shot $img2 $Root 'ide-settings-2-closed')
     Assert-Deadline $sw $TimeoutSec 'close'
 
-    # ---- 7. F9 opens the panel (it used to blind-cycle fonts) ----
+                                                                    
     [Ide]::Key(0x78, $false, $false)
     Start-Sleep -Milliseconds 600
     $img3 = [Ide]::Grab($app.Hwnd)

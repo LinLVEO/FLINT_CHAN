@@ -1,0 +1,1265 @@
+                                                                                      
+                                                                                            
+                                                                                           
+                                                                                          
+                                                                       
+
+api d3d11 int D3D11CreateDeviceAndSwapChain(int, int, int, int, int, int, int, int, int, int, int, int);
+api d2d1 int D2D1CreateFactory(int, int, int, int);
+api dwrite int DWriteCreateFactory(int, int, int);
+api kernel32 int QueryPerformanceCounter(int);
+api kernel32 int QueryPerformanceFrequency(int);
+api kernel32 int MultiByteToWideChar(int, int, int, int, int, int);
+api gdi32 int GetObjectW(int, int, int);
+api gdi32 ptr CreateCompatibleDC(int);
+api gdi32 int DeleteDC(int);
+api gdi32 int GetTextExtentPoint32W(int, int, int, int);
+api user32 int GetClientRect(int, int);
+
+struct NgGpu {
+  int *hwnd;
+  int w;
+  int h;
+  int tearing;
+  int *dev;
+  int *ctx;
+  int *swap;
+  int *d2f;
+  int *rt;
+  int *dw;
+}
+struct NgTheme {
+  int bg; int panel; int btn; int btn_hot; int btn_down; int border;
+  int box; int track; int fill; int text; int radius; int shadow;
+}
+struct NgShadow { int blur; int dx; int dy; int spread; int color; int strength; }
+struct NgBrushCache { int key; int *obj; }
+struct NgGradCache {
+  int mode; int dir; int c0; int c1; int c2; int a0; int a1; int ca;
+  int x; int y; int w; int h; int *obj;
+}
+struct NgFmtCache { int *hf; int *fmt; }
+struct NgLayoutCache { int *hf; int len; int hash; int age; int *lay; }
+struct NgColor { int r; int g; int b; int a; }
+struct NgRect { int l; int t; int r; int b; }
+struct NgRR { struct NgRect rect; int rx; int ry; }
+struct NgEllipse { int x; int y; int rx; int ry; }
+struct NgPt { int x; int y; }
+struct NgStop { int pos; struct NgColor col; }
+struct NgProps { int type; int fmt; int alpha; int dpiX; int dpiY; int usage; int minLevel; }
+struct NgRational { int num; int den; }
+struct NgMode { int w; int h; struct NgRational rate; int format; int scan; int scale; }
+struct NgSample { int count; int quality; }
+struct NgSwapDesc {
+  struct NgMode mode;
+  struct NgSample sample;
+  int usage;
+  int bufferCount;
+  int *outputWindow;
+  int windowed;
+  int swapEffect;
+  int flags;
+}
+struct NgSize { int cx; int cy; }
+
+struct NgGpu g_ng_gpu;
+struct NgTheme g_ng_theme;
+struct NgShadow g_ng_shadow;
+struct NgBrushCache g_ng_br[256];
+int g_ng_nbr;
+struct NgGradCache g_ng_grad[128];
+int g_ng_ngrad;
+struct NgFmtCache g_ng_fmt[8];
+int g_ng_nfmt;
+struct NgLayoutCache g_ng_lc[128];
+int g_ng_nlc;
+int g_ng_lc_tick;
+int g_ng_f255[256];
+int g_ng_levels[3];
+int g_ng_iid_factory[4];
+int g_ng_iid_dwrite[4];
+int g_ng_iid_surface[4];
+int g_ng_wbuf[4096];
+int g_ng_wremember[16];
+int g_ng_metrics[64];
+int g_ng_segoe[16];
+int g_ng_emptyw[2];
+int *g_ng_font_base;
+int *g_ng_font_t0;
+int *g_ng_font_t2;
+
+                                            
+int g_ng_pxf;
+int g_ng_ptx;
+int g_ng_pty;
+int g_ng_psx;
+int g_ng_psy;
+int g_ng_prot;
+int g_ng_xf_sp;
+int g_ng_xf_clip[8];
+int g_ng_xf_old[48];
+
+int ng_clamp255(int v) {
+  if (v < 0) { return 0; }
+  if (v > 255) { return 255; }
+  return v;
+}
+
+int ng_signbit() { return 0 - 0x7fffffff - 1; }
+
+                                                                           
+int ng_ib(int v) {
+  int sign = 0;
+  int e = 0;
+  int m = 0;
+  int rest = 0;
+  int mant = 0;
+  if (v == 0) { return 0; }
+  if (v < 0) { sign = ng_signbit(); v = -v; }
+  m = v;
+  while (m >= 2) { m = m / 2; e = e + 1; }
+  rest = v - (1 << e);
+  if (e <= 23) { mant = rest << (23 - e); }
+  else { mant = rest >> (e - 23); }
+  return sign | ((e + 127) << 23) | (mant & 0x7fffff);
+}
+
+                                                                   
+int ng_f32(double x) {
+  int sign = 0;
+  int e = 0;
+  int i = 0;
+  int mant = 0;
+  int expbits = 0;
+  double f = 0.0;
+  if (x == 0.0) { return 0; }
+  if (x < 0.0) { sign = ng_signbit(); x = -x; }
+  while (x >= 2.0) { x = x / 2.0; e = e + 1; }
+  while (x < 1.0) { x = x * 2.0; e = e - 1; }
+  f = x - 1.0;
+  while (i < 23) {
+    f = f * 2.0;
+    mant = mant * 2;
+    if (f >= 1.0) { mant = mant + 1; f = f - 1.0; }
+    i = i + 1;
+  }
+  if (f >= 0.5) { mant = mant + 1; }
+  if (mant >= 8388608) { mant = mant / 2; e = e + 1; }
+  expbits = e + 127;
+  if (expbits <= 0) { return sign; }
+  if (expbits >= 255) { return sign | 0x7f800000; }
+  return sign | (expbits << 23) | (mant & 0x7fffff);
+}
+
+                                                                                     
+double ng_f2d(int bits) {
+  int sign = 0;
+  int exp = 0;
+  int mant = 0;
+  int e = 0;
+  double v = 0.0;
+  if ((bits & 0x7fffffff) == 0) { return 0.0; }
+  if (bits < 0) { sign = 1; }
+  exp = (bits >> 23) & 255;
+  mant = bits & 0x7fffff;
+  if (exp == 0) { v = (double)mant / 8388608.0; e = -126; }
+  else { v = 1.0 + (double)mant / 8388608.0; e = exp - 127; }
+  while (e > 0) { v = v * 2.0; e = e - 1; }
+  while (e < 0) { v = v * 0.5; e = e + 1; }
+  if (sign == 1) { v = -v; }
+  return v;
+}
+
+                                                                                          
+double ng_sin(double deg) {
+  double x = deg * 0.017453292519943295;
+  double x2 = 0.0;
+  double term = 0.0;
+  double sum = 0.0;
+  int k = 1;
+  while (x > 3.141592653589793) { x = x - 6.283185307179586; }
+  while (x < -3.141592653589793) { x = x + 6.283185307179586; }
+  x2 = x * x;
+  term = x;
+  sum = x;
+  while (k <= 8) {
+    term = -(term * x2) / ((2.0 * k) * (2.0 * k + 1.0));
+    sum = sum + term;
+    k = k + 1;
+  }
+  return sum;
+}
+
+double ng_cos(double deg) {
+  double x = deg * 0.017453292519943295;
+  double x2 = 0.0;
+  double term = 1.0;
+  double sum = 1.0;
+  int k = 1;
+  while (x > 3.141592653589793) { x = x - 6.283185307179586; }
+  while (x < -3.141592653589793) { x = x + 6.283185307179586; }
+  x2 = x * x;
+  while (k <= 8) {
+    term = -(term * x2) / ((2.0 * k - 1.0) * (2.0 * k));
+    sum = sum + term;
+    k = k + 1;
+  }
+  return sum;
+}
+
+                                                       
+double ng_fd(int bits) {
+  double d = 0.0;
+  int *p = 0;
+  p = (int *)&d;
+  p[0] = bits;
+  p[1] = 0;
+  return d;
+}
+
+                                                                              
+int_64 ng_pt(int xbits, int ybits) {
+  int_64 v = 0;
+  int *p = 0;
+  p = (int *)&v;
+  p[0] = xbits;
+  p[1] = ybits;
+  return v;
+}
+
+int ng_release(int *obj) {
+  int_64 *o = 0;
+  int_64 *vt = 0;
+  int (*Release)(int *);
+  if (obj == 0) { return 0; }
+  o = obj;
+  vt = (int_64 *)o[0];
+  Release = vt[2];
+  return Release(obj);
+}
+
+int ng_to_wide(char *s, int len, int *out) {
+  int n = 0;
+  n = MultiByteToWideChar(65001, 0, s, len, out, 4096);
+  if (n <= 0) { n = MultiByteToWideChar(0, 0, s, len, out, 4096); }
+  return n;
+}
+
+void ng_set_color(struct NgColor *c, int rgb, int alpha) {
+  c->r = g_ng_f255[rgb & 255];
+  c->g = g_ng_f255[(rgb >> 8) & 255];
+  c->b = g_ng_f255[(rgb >> 16) & 255];
+  c->a = g_ng_f255[ng_clamp255(alpha)];
+}
+
+void ng_stop_set(int *st, int index, int posbits, int rgb, int alpha) {
+  int o = index * 5;
+  st[o] = posbits;
+  st[o + 1] = g_ng_f255[rgb & 255];
+  st[o + 2] = g_ng_f255[(rgb >> 8) & 255];
+  st[o + 3] = g_ng_f255[(rgb >> 16) & 255];
+  st[o + 4] = g_ng_f255[ng_clamp255(alpha)];
+}
+
+int *ng_brush(int rgb, int alpha) {
+  int i = 0;
+  int key = 0;
+  int hr = 0;
+  int *b = 0;
+  struct NgColor col;
+  int_64 *ro = 0;
+  int_64 *rvt = 0;
+  int (*CreateBrush)(int *, int *, int *, int *);
+  alpha = ng_clamp255(alpha);
+  if (alpha <= 0) { return 0; }
+  key = (rgb & 0xFFFFFF) | (alpha << 24);
+  i = 0;
+  while (i < g_ng_nbr) {
+    if (g_ng_br[i].key == key) { return g_ng_br[i].obj; }
+    i = i + 1;
+  }
+  if (g_ng_nbr >= 256) {
+    i = 0;
+    while (i < g_ng_nbr) { ng_release(g_ng_br[i].obj); g_ng_br[i].obj = 0; i = i + 1; }
+    g_ng_nbr = 0;
+  }
+  ng_set_color(&col, rgb, alpha);
+  ro = g_ng_gpu.rt;
+  rvt = (int_64 *)ro[0];
+  CreateBrush = rvt[8];
+  hr = CreateBrush(g_ng_gpu.rt, &col, 0, &b);
+  if (hr < 0 || b == 0) { return 0; }
+  g_ng_br[g_ng_nbr].key = key;
+  g_ng_br[g_ng_nbr].obj = b;
+  g_ng_nbr = g_ng_nbr + 1;
+  return b;
+}
+
+void ng_clear_brush_cache() {
+  int i = 0;
+  while (i < g_ng_nbr) {
+    ng_release(g_ng_br[i].obj);
+    g_ng_br[i].obj = 0;
+    i = i + 1;
+  }
+  g_ng_nbr = 0;
+}
+
+void ng_clear_grad_cache() {
+  int i = 0;
+  while (i < g_ng_ngrad) {
+    ng_release(g_ng_grad[i].obj);
+    g_ng_grad[i].obj = 0;
+    i = i + 1;
+  }
+  g_ng_ngrad = 0;
+}
+
+int *ng_gradient_brush(int idx, int alpha) {
+  int mode = 0, dir = 0, c0 = 0, c1 = 0, c2 = 0, a0 = 0, a1 = 0;
+  int gx = 0, gy = 0, gw = 0, gh = 0;
+  int i = 0, j = 0, nst = 2, hr = 0, sa = 0;
+  int *gsc = 0;
+  int *b = 0;
+  int lp[4];
+  int rp[6];
+  int m[6];
+  int st[15];
+  int_64 *ro = 0;
+  int_64 *rvt = 0;
+  int (*CreateStops)(int *, int *, int, int, int, int *);
+  int (*CreateLin)(int *, int *, int *, int *, int *);
+  int (*CreateRad)(int *, int *, int *, int *, int *);
+  mode = gui_cmd_fx[idx * 8];
+  dir = gui_cmd_fx[idx * 8 + 1];
+  c0 = gui_cmd_fx[idx * 8 + 2];
+  c1 = gui_cmd_fx[idx * 8 + 3];
+  c2 = gui_cmd_fx[idx * 8 + 4];
+  a0 = gui_cmd_fx[idx * 8 + 5];
+  a1 = gui_cmd_fx[idx * 8 + 6];
+  gx = gui_cmd_x[idx]; gy = gui_cmd_y[idx]; gw = gui_cmd_w[idx]; gh = gui_cmd_h[idx];
+  if (a0 == 0 && a1 == 0) { a0 = 255; a1 = 255; }
+  alpha = ng_clamp255(alpha);
+  if (alpha <= 0 || gw <= 0 || gh <= 0) { return 0; }
+  i = 0;
+  while (i < g_ng_ngrad) {
+    if (g_ng_grad[i].mode == mode && g_ng_grad[i].dir == dir &&
+        g_ng_grad[i].c0 == c0 && g_ng_grad[i].c1 == c1 && g_ng_grad[i].c2 == c2 &&
+        g_ng_grad[i].a0 == a0 && g_ng_grad[i].a1 == a1 && g_ng_grad[i].ca == alpha &&
+        g_ng_grad[i].x == gx && g_ng_grad[i].y == gy && g_ng_grad[i].w == gw && g_ng_grad[i].h == gh) {
+      return g_ng_grad[i].obj;
+    }
+    i = i + 1;
+  }
+  if (g_ng_ngrad >= 128) { ng_clear_grad_cache(); }
+  ro = g_ng_gpu.rt;
+  rvt = (int_64 *)ro[0];
+  CreateStops = rvt[9];
+  CreateLin = rvt[10];
+  CreateRad = rvt[11];
+
+  st[0] = 0; st[1] = 0; st[2] = 0; st[3] = 0; st[4] = 0;
+  st[5] = 0; st[6] = 0; st[7] = 0; st[8] = 0; st[9] = 0;
+  st[10] = 0; st[11] = 0; st[12] = 0; st[13] = 0; st[14] = 0;
+  sa = a0 * alpha / 255;
+  ng_stop_set(&st[0], 0, 0, c0, sa);
+  if (mode == 2) {
+    sa = ((a0 + a1) / 2) * alpha / 255;
+    ng_stop_set(&st[0], 1, 0x3f000000, c2, sa);
+    sa = a1 * alpha / 255;
+    ng_stop_set(&st[0], 2, 0x3f800000, c1, sa);
+    nst = 3;
+  } else {
+    sa = a1 * alpha / 255;
+    ng_stop_set(&st[0], 1, 0x3f800000, c1, sa);
+    nst = 2;
+  }
+  hr = CreateStops(g_ng_gpu.rt, &st[0], nst, 0, 0, &gsc);
+  if (hr < 0 || gsc == 0) { return 0; }
+  if (mode == 3) {
+    rp[0] = ng_f32((double)gx + (double)gw / 2.0);
+    rp[1] = ng_f32((double)gy + (double)gh / 2.0);
+    rp[2] = 0; rp[3] = 0;
+    rp[4] = ng_f32(0.5 * ((double)gw + (double)gh));
+    rp[5] = rp[4];
+    hr = CreateRad(g_ng_gpu.rt, &rp[0], 0, gsc, &b);
+  } else {
+    int x0 = ng_ib(gx), y0 = ng_ib(gy), x1 = ng_ib(gx + gw), y1 = ng_ib(gy + gh);
+    if (dir == 0) { lp[0] = x0; lp[1] = y0; lp[2] = x1; lp[3] = y0; }
+    else if (dir == 1) { lp[0] = x0; lp[1] = y0; lp[2] = x0; lp[3] = y1; }
+    else if (dir == 2) { lp[0] = x0; lp[1] = y0; lp[2] = x1; lp[3] = y1; }
+    else { lp[0] = x1; lp[1] = y0; lp[2] = x0; lp[3] = y1; }
+    hr = CreateLin(g_ng_gpu.rt, &lp[0], 0, gsc, &b);
+  }
+  ng_release(gsc);
+  if (hr < 0 || b == 0) { return 0; }
+  j = g_ng_ngrad;
+  g_ng_grad[j].mode = mode; g_ng_grad[j].dir = dir;
+  g_ng_grad[j].c0 = c0; g_ng_grad[j].c1 = c1; g_ng_grad[j].c2 = c2;
+  g_ng_grad[j].a0 = a0; g_ng_grad[j].a1 = a1; g_ng_grad[j].ca = alpha;
+  g_ng_grad[j].x = gx; g_ng_grad[j].y = gy; g_ng_grad[j].w = gw; g_ng_grad[j].h = gh;
+  g_ng_grad[j].obj = b;
+  g_ng_ngrad = g_ng_ngrad + 1;
+  return b;
+}
+
+int ng_gdi_width(int *hf, int *wstr, int n) {
+  int *scr = 0;
+  int *mem = 0;
+  int *old = 0;
+  struct NgSize sz;
+  int w = 0;
+  scr = GetDC(0);
+  if (scr == 0) { return 0; }
+  mem = CreateCompatibleDC(scr);
+  if (mem != 0) {
+    old = SelectObject(mem, hf);
+    sz.cx = 0; sz.cy = 0;
+    if (GetTextExtentPoint32W(mem, wstr, n, &sz) != 0) { w = sz.cx; }
+    SelectObject(mem, old);
+    DeleteDC(mem);
+  }
+  ReleaseDC(0, scr);
+  return w;
+}
+
+int ng_text_hash(int toff, int len) {
+  int h = -2128831035;
+  int i = 0;
+  while (i < len) {
+    h = (h ^ (gui_text[toff + i] & 255)) * 16777619;
+    i = i + 1;
+  }
+  return h;
+}
+
+void ng_clear_layout_cache() {
+  int i = 0;
+  while (i < g_ng_nlc) {
+    if (g_ng_lc[i].lay != 0) { ng_release(g_ng_lc[i].lay); }
+    g_ng_lc[i].lay = 0;
+    i = i + 1;
+  }
+  g_ng_nlc = 0;
+}
+
+int *ng_layout_get(int *hf, int toff, int len, int *fmt) {
+  int h = 0;
+  int i = 0;
+  int j = 0;
+  int n = 0;
+  int hr = 0;
+  int oldest = 0;
+  int slot = 0;
+  int *lay = 0;
+  double f4096 = 0.0;
+  int_64 *dwo = 0;
+  int_64 *dvt = 0;
+  int (*CreateTextLayout)(int *, int *, int, int *, double, double, int *);
+  if (hf == 0 || fmt == 0 || len <= 0 || g_ng_gpu.dw == 0) { return 0; }
+  h = ng_text_hash(toff, len);
+  i = 0;
+  while (i < g_ng_nlc) {
+    if (g_ng_lc[i].hf == hf && g_ng_lc[i].len == len && g_ng_lc[i].hash == h) {
+      g_ng_lc_tick = g_ng_lc_tick + 1;
+      g_ng_lc[i].age = g_ng_lc_tick;
+      return g_ng_lc[i].lay;
+    }
+    i = i + 1;
+  }
+  n = ng_to_wide(&gui_text[toff], len, &g_ng_wbuf[0]);
+  if (n <= 0) { return 0; }
+  f4096 = ng_fd(ng_f32(4096.0));
+  dwo = g_ng_gpu.dw;
+  dvt = (int_64 *)dwo[0];
+  CreateTextLayout = dvt[18];
+  hr = CreateTextLayout(g_ng_gpu.dw, &g_ng_wbuf[0], n, fmt, f4096, f4096, &lay);
+  if (hr < 0 || lay == 0) { return 0; }
+  if (g_ng_nlc >= 128) {
+    slot = 0;
+    oldest = g_ng_lc[0].age;
+    j = 1;
+    while (j < g_ng_nlc) {
+      if (g_ng_lc[j].age < oldest) { oldest = g_ng_lc[j].age; slot = j; }
+      j = j + 1;
+    }
+    if (g_ng_lc[slot].lay != 0) { ng_release(g_ng_lc[slot].lay); }
+  } else {
+    slot = g_ng_nlc;
+    g_ng_nlc = g_ng_nlc + 1;
+  }
+  g_ng_lc_tick = g_ng_lc_tick + 1;
+  g_ng_lc[slot].hf = hf;
+  g_ng_lc[slot].len = len;
+  g_ng_lc[slot].hash = h;
+  g_ng_lc[slot].age = g_ng_lc_tick;
+  g_ng_lc[slot].lay = lay;
+  return lay;
+}
+
+int *ng_font_format(int *hf) {
+  int i = 0;
+  int lf[24];
+  int px = 0, weight = 0, gw = 0, hr = 0, j = 0;
+  int *face = 0;
+  int *tmp = 0;
+  int *tl = 0;
+  int *fmt = 0;
+  int *fmt2 = 0;
+  double fpx = 0.0;
+  double ratio = 0.0;
+  double dw = 0.0;
+  double fsize = 0.0;
+  double f4096 = 0.0;
+  int fbits = 0;
+  int_64 *dwo = 0;
+  int_64 *dvt = 0;
+  int_64 *tvt = 0;
+  int_64 *lvt = 0;
+  int_64 *tvo = 0;
+  int_64 *lvo = 0;
+  int (*CreateTextFormat)(int *, int *, int *, int, int, int, double, int *, int *);
+  int (*CreateTextLayout)(int *, int *, int, int *, double, double, int *);
+  int (*SetWrap)(int *, int);
+  int (*SetAlign)(int *, int);
+  int (*SetPara)(int *, int);
+  void (*GetMetrics)(int *, int *);
+  if (hf == 0 || g_ng_gpu.dw == 0) { return 0; }
+  i = 0;
+  while (i < g_ng_nfmt) {
+    if (g_ng_fmt[i].hf == hf) { return g_ng_fmt[i].fmt; }
+    i = i + 1;
+  }
+  lf[0] = 0; lf[1] = 0; lf[2] = 0; lf[3] = 0; lf[4] = 0;
+  lf[5] = 0; lf[6] = 0; lf[7] = 0; lf[8] = 0; lf[9] = 0;
+  lf[10] = 0; lf[11] = 0; lf[12] = 0; lf[13] = 0; lf[14] = 0;
+  lf[15] = 0; lf[16] = 0; lf[17] = 0; lf[18] = 0; lf[19] = 0;
+  lf[20] = 0; lf[21] = 0; lf[22] = 0; lf[23] = 0;
+  if (GetObjectW(hf, 92, &lf[0]) == 0) { return 0; }
+  px = lf[0];
+  weight = lf[4];
+  face = &lf[7];
+  if ((lf[7] & 0xFFFF) == 0) { face = &g_ng_segoe[0]; }
+  if (px > 0) { fpx = (double)px * 0.8; }
+  else { fpx = (double)(-px); }
+  if (fpx < 4.0) { fpx = 4.0; }
+  if (weight < 100) { weight = 400; }
+  gw = ng_gdi_width(hf, &g_ng_wremember[0], 11);
+
+  dwo = g_ng_gpu.dw;
+  dvt = (int_64 *)dwo[0];
+  CreateTextFormat = dvt[15];
+  CreateTextLayout = dvt[18];
+  fbits = ng_f32(fpx);
+  fsize = ng_fd(fbits);
+  f4096 = ng_fd(ng_f32(4096.0));
+  hr = CreateTextFormat(g_ng_gpu.dw, face, 0, weight, 0, 5,
+                        fsize, &g_ng_emptyw[0], &tmp);
+  if (hr < 0 || tmp == 0) { return 0; }
+  tvo = tmp;
+  tvt = (int_64 *)tvo[0];
+  SetWrap = tvt[5];
+  SetWrap(tmp, 1);
+  hr = CreateTextLayout(g_ng_gpu.dw, &g_ng_wremember[0], 11, tmp,
+                        f4096, f4096, &tl);
+  if (hr >= 0 && tl != 0) {
+    lvo = tl;
+    lvt = (int_64 *)lvo[0];
+    GetMetrics = lvt[60];
+    g_ng_metrics[0] = 0; g_ng_metrics[1] = 0; g_ng_metrics[2] = 0; g_ng_metrics[3] = 0;
+    g_ng_metrics[4] = 0; g_ng_metrics[5] = 0; g_ng_metrics[6] = 0; g_ng_metrics[7] = 0;
+    GetMetrics(tl, &g_ng_metrics[0]);
+    dw = ng_f2d(g_ng_metrics[2]);
+    if (dw > 0.1 && gw > 0) {
+      ratio = (double)gw / dw;
+      if (ratio > 0.4 && ratio < 2.0) { fpx = fpx * ratio; }
+    }
+    ng_release(tl);
+  }
+  ng_release(tmp);
+  if (fpx < 4.0) { fpx = 4.0; }
+  if (fpx > 512.0) { fpx = 512.0; }
+  fbits = ng_f32(fpx);
+  fsize = ng_fd(fbits);
+  hr = CreateTextFormat(g_ng_gpu.dw, face, 0, weight, 0, 5,
+                        fsize, &g_ng_emptyw[0], &fmt);
+  if (hr < 0 || fmt == 0) { return 0; }
+  tvo = fmt;
+  tvt = (int_64 *)tvo[0];
+  SetWrap = tvt[5];
+  SetAlign = tvt[3];
+  SetPara = tvt[4];
+  SetWrap(fmt, 1);
+  SetAlign(fmt, 0);
+  SetPara(fmt, 0);
+  if (g_ng_nfmt >= 8) {
+    ng_clear_layout_cache();
+    i = 0;
+    while (i < g_ng_nfmt) { ng_release(g_ng_fmt[i].fmt); g_ng_fmt[i].fmt = 0; i = i + 1; }
+    g_ng_nfmt = 0;
+  }
+  j = g_ng_nfmt;
+  g_ng_fmt[j].hf = hf;
+  g_ng_fmt[j].fmt = fmt;
+  g_ng_nfmt = g_ng_nfmt + 1;
+  fmt2 = fmt;
+  return fmt2;
+}
+
+void ng_draw_text(int x, int y, int rgb, int alpha, int *hf, int toff, int tlen) {
+  int *fmt = 0;
+  int *b = 0;
+  int *lay = 0;
+  int_64 pt = 0;
+  int_64 *ro = 0;
+  int_64 *rvt = 0;
+  void (*DrawTextLayout)(int *, int *, int *, int *, int);
+  int use_tlen = tlen;
+  int use_toff = toff;
+  int *use_hf = hf;
+  if (alpha <= 0 || use_hf == 0 || use_tlen <= 0) { return; }
+  fmt = ng_font_format(use_hf);
+  if (fmt == 0) { return; }
+  b = ng_brush(rgb, alpha);
+  if (b == 0) { return; }
+  lay = ng_layout_get(use_hf, use_toff, use_tlen, fmt);
+  if (lay == 0) { return; }
+  pt = ng_pt(ng_ib(x), ng_ib(y));
+  ro = g_ng_gpu.rt;
+  rvt = (int_64 *)ro[0];
+  DrawTextLayout = rvt[28];
+  DrawTextLayout(g_ng_gpu.rt, (int *)pt, lay, b, 0);
+}
+
+                               
+
+void ng_fill_rr(int *b, int x, int y, int w, int h, int r) {
+  struct NgRect rc;
+  struct NgRR rr;
+  int_64 *ro = 0;
+  int_64 *rvt = 0;
+  void (*FillRect)(int *, int *, int *);
+  void (*FillRR)(int *, int *, int *);
+  if (b == 0 || w <= 0 || h <= 0) { return; }
+  rc.l = ng_ib(x); rc.t = ng_ib(y); rc.r = ng_ib(x + w); rc.b = ng_ib(y + h);
+  ro = g_ng_gpu.rt;
+  rvt = (int_64 *)ro[0];
+  if (r <= 0) {
+    FillRect = rvt[17];
+    FillRect(g_ng_gpu.rt, &rc, b);
+  } else {
+    rr.rect.l = rc.l; rr.rect.t = rc.t; rr.rect.r = rc.r; rr.rect.b = rc.b;
+    rr.rx = ng_ib(r); rr.ry = rr.rx;
+    FillRR = rvt[19];
+    FillRR(g_ng_gpu.rt, &rr, b);
+  }
+}
+
+void ng_stroke_rr(int *b, int x, int y, int w, int h, int r) {
+  struct NgRect rc;
+  struct NgRR rr;
+  int_64 *ro = 0;
+  int_64 *rvt = 0;
+  double left = 0.0, top = 0.0, right = 0.0, bottom = 0.0, rad = 0.0;
+  void (*DrawRect)(int *, int *, int *, double, int *);
+  void (*DrawRR)(int *, int *, int *, double, int *);
+  if (b == 0 || w <= 0 || h <= 0) { return; }
+  left = (double)x + 0.5; top = (double)y + 0.5;
+  right = (double)(x + w) - 0.5; bottom = (double)(y + h) - 0.5;
+  if (right <= left || bottom <= top) { return; }
+  rc.l = ng_f32(left); rc.t = ng_f32(top); rc.r = ng_f32(right); rc.b = ng_f32(bottom);
+  ro = g_ng_gpu.rt;
+  rvt = (int_64 *)ro[0];
+  if (r <= 0) {
+    DrawRect = rvt[16];
+    DrawRect(g_ng_gpu.rt, &rc, b, ng_fd(0x3f800000), 0);
+  } else {
+    rad = (double)r - 0.5;
+    if (rad < 0.0) { rad = 0.0; }
+    rr.rect.l = rc.l; rr.rect.t = rc.t; rr.rect.r = rc.r; rr.rect.b = rc.b;
+    rr.rx = ng_f32(rad); rr.ry = rr.rx;
+    DrawRR = rvt[18];
+    DrawRR(g_ng_gpu.rt, &rr, b, ng_fd(0x3f800000), 0);
+  }
+}
+
+void ng_disc(int x, int y, int w, int h, int rgb, int a, int ring) {
+  int *b = 0;
+  struct NgEllipse el;
+  int_64 *ro = 0;
+  int_64 *rvt = 0;
+  void (*FillEllipse)(int *, int *, int *);
+  void (*DrawEllipse)(int *, int *, int *, double, int *);
+  double rx = 0.0, ry = 0.0;
+  if (a <= 0 || w <= 0 || h <= 0) { return; }
+  b = ng_brush(rgb, a);
+  if (b == 0) { return; }
+  el.x = ng_f32((double)x + (double)w / 2.0);
+  el.y = ng_f32((double)y + (double)h / 2.0);
+  rx = (double)w / 2.0; ry = (double)h / 2.0;
+  if (ring) {
+    rx = rx - 0.5; ry = ry - 0.5;
+    if (rx > 0.0 && ry > 0.0) {
+      el.rx = ng_f32(rx); el.ry = ng_f32(ry);
+      ro = g_ng_gpu.rt; rvt = (int_64 *)ro[0];
+      DrawEllipse = rvt[20];
+      DrawEllipse(g_ng_gpu.rt, &el, b, ng_fd(0x3f800000), 0);
+    }
+  } else {
+    el.rx = ng_f32(rx); el.ry = ng_f32(ry);
+    ro = g_ng_gpu.rt; rvt = (int_64 *)ro[0];
+    FillEllipse = rvt[21];
+    FillEllipse(g_ng_gpu.rt, &el, b);
+  }
+}
+
+void ng_line(int x0, int y0, int x1, int y1, int rgb, int width, int a) {
+  int *b = 0;
+  int_64 p0 = 0, p1 = 0;
+  int_64 *ro = 0;
+  int_64 *rvt = 0;
+  void (*DrawLine)(int *, int *, int *, int *, double, int *);
+  if (a <= 0 || width <= 0) { return; }
+  b = ng_brush(rgb, a);
+  if (b == 0) { return; }
+  p0 = ng_pt(ng_ib(x0), ng_ib(y0));
+  p1 = ng_pt(ng_ib(x1), ng_ib(y1));
+  ro = g_ng_gpu.rt; rvt = (int_64 *)ro[0];
+  DrawLine = rvt[15];
+  DrawLine(g_ng_gpu.rt, (int *)p0, (int *)p1, b, ng_fd(ng_ib(width)), 0);
+}
+
+void ng_shadow(int x, int y, int w, int h, int a) {
+  int weights[4];
+  int i = 3;
+  int grow = 0, al = 0, radius = 0;
+  int *b = 0;
+  if (g_ng_shadow.blur <= 0 || g_ng_shadow.strength <= 0 || a <= 0) { return; }
+  weights[0] = 5; weights[1] = 10; weights[2] = 20; weights[3] = 35;
+  while (i >= 0) {
+    grow = g_ng_shadow.spread + (g_ng_shadow.blur * i) / 4;
+    al = g_ng_shadow.strength * weights[i] / 100;
+    al = al * a / 255;
+    if (al > 0) {
+      b = ng_brush(g_ng_shadow.color, al);
+      if (b != 0) {
+        radius = g_ng_theme.radius;
+        if (radius > 8) { radius = 8; }
+        radius = radius + grow;
+        ng_fill_rr(b, x + g_ng_shadow.dx - grow, y + g_ng_shadow.dy - grow,
+                   w + grow * 2, h + grow * 2, radius);
+      }
+    }
+    i = i - 1;
+  }
+}
+
+int ng_box_radius(int k, int w, int h) {
+  int r = g_ng_theme.radius;
+  if (r <= 0) { return 0; }
+  if (k == 1 || k == 2 || k == 3 || k == 4 || k == 9 || k == 12 || k == 13 || k == 14) {
+    if (r > 8) { r = 8; }
+    if (r > w / 2) { r = w / 2; }
+    if (r > h / 2) { r = h / 2; }
+    if (r < 0) { r = 0; }
+    return r;
+  }
+  return 0;
+}
+
+int ng_kind_color(int k) {
+  if (k == 2) { return g_ng_theme.btn; }
+  if (k == 3) { return g_ng_theme.btn_hot; }
+  if (k == 4) { return g_ng_theme.btn_down; }
+  if (k == 8) { return g_ng_theme.border; }
+  if (k == 9) { return g_ng_theme.box; }
+  if (k == 10) { return g_ng_theme.border; }
+  if (k == 11) { return g_ng_theme.track; }
+  if (k == 12) { return g_ng_theme.fill; }
+  if (k == 13) { return g_ng_theme.btn; }
+  if (k == 14) { return g_ng_theme.btn; }
+  if (k == 15) { return g_ng_theme.text; }
+  return g_ng_theme.panel;
+}
+
+int ng_kind_border(int k) {
+  if (k == 2 || k == 3 || k == 4 || k == 14) { return 1; }
+  return 0;
+}
+
+void ng_draw_box(int k, int x, int y, int w, int h, int col, int a, int circle) {
+  int r = 0, rgb = 0;
+  int *b = 0;
+  if (a <= 0 || w <= 0 || h <= 0) { return; }
+  if ((k == 8 || k == 9) && circle) {
+    if (k == 8) { ng_disc(x, y, w, h, g_ng_theme.border, a, 1); }
+    else { ng_disc(x, y, w, h, g_ng_theme.box, a, 0); }
+    return;
+  }
+  if (k == 1) { ng_shadow(x, y, w, h, a); }
+  r = ng_box_radius(k, w, h);
+  rgb = ng_kind_color(k);
+  b = ng_brush(rgb, a);
+  if (b == 0) { return; }
+  ng_fill_rr(b, x, y, w, h, r);
+  if (ng_kind_border(k) && r > 0) {
+    if (a > 0) {
+      b = ng_brush(g_ng_theme.border, a);
+      if (b != 0) { ng_stroke_rr(b, x, y, w, h, r); }
+    }
+  }
+}
+
+void ng_draw_gradient(int idx, int a) {
+  int *b = 0;
+  int r = 0;
+  if (a <= 0 || gui_cmd_w[idx] <= 0 || gui_cmd_h[idx] <= 0) { return; }
+  b = ng_gradient_brush(idx, a);
+  if (b == 0) { return; }
+  r = ng_box_radius(gui_cmd_kind[idx], gui_cmd_w[idx], gui_cmd_h[idx]);
+  ng_fill_rr(b, gui_cmd_x[idx], gui_cmd_y[idx], gui_cmd_w[idx], gui_cmd_h[idx], r);
+}
+
+                             
+
+int ng_find_group_end(int start) {
+  int depth = 0;
+  int j = start;
+  while (j < gui_cmd_n) {
+    if (gui_cmd_fx[j * 8] == 7) { depth = depth + 1; }
+    if (gui_cmd_fx[j * 8] == 8) {
+      depth = depth - 1;
+      if (depth == 0) { return j; }
+    }
+    j = j + 1;
+  }
+  return -1;
+}
+
+int ng_xform_push(int start, int end) {
+  int i = 0, j = 0, k = 0;
+  int bx0 = 0, by0 = 0, bx1 = 0, by1 = 0, any = 0;
+  int gx0 = 0, gy0 = 0, gx1 = 0, gy1 = 0;
+  int sp = 0;
+  int *rt = 0;
+  int_64 *ro = 0;
+  int_64 *rvt = 0;
+  struct NgRect rc;
+  int m[6];
+  double sx = 0.0, sy = 0.0, cx = 0.0, cy = 0.0;
+  double c = 0.0, s = 0.0, m0 = 0.0, m1 = 0.0, m2 = 0.0, m3 = 0.0, m4 = 0.0, m5 = 0.0;
+  void (*PushClip)(int *, int *, int);
+  void (*GetTransform)(int *, int *);
+  void (*SetTransform)(int *, int *);
+  if (g_ng_pxf == 0) { g_ng_psx = 256; g_ng_psy = 256; g_ng_ptx = 0; g_ng_pty = 0; g_ng_prot = 0; }
+  i = start + 1;
+  while (i < end) {
+    int qf = gui_cmd_fx[i * 8];
+    int qk = gui_cmd_kind[i];
+    if (qk < 20 && qf != 4 && qf != 5 && qf != 6 && qf != 7 && qf != 8) {
+      int ax0 = gui_cmd_x[i], ay0 = gui_cmd_y[i];
+      int ax1 = ax0 + gui_cmd_w[i], ay1 = ay0 + gui_cmd_h[i];
+      if (any == 0) { bx0 = ax0; by0 = ay0; bx1 = ax1; by1 = ay1; any = 1; }
+      else {
+        if (ax0 < bx0) { bx0 = ax0; }
+        if (ay0 < by0) { by0 = ay0; }
+        if (ax1 > bx1) { bx1 = ax1; }
+        if (ay1 > by1) { by1 = ay1; }
+      }
+    }
+    i = i + 1;
+  }
+  if (any == 0) { return 0; }
+  gx0 = gui_cmd_x[start]; gy0 = gui_cmd_y[start];
+  gx1 = gx0 + gui_cmd_w[start]; gy1 = gy0 + gui_cmd_h[start];
+  if (bx0 < gx0) { bx0 = gx0; }
+  if (by0 < gy0) { by0 = gy0; }
+  if (bx1 > gx1) { bx1 = gx1; }
+  if (by1 > gy1) { by1 = gy1; }
+  if (bx0 < 0) { bx0 = 0; }
+  if (by0 < 0) { by0 = 0; }
+  if (bx1 > g_ng_gpu.w) { bx1 = g_ng_gpu.w; }
+  if (by1 > g_ng_gpu.h) { by1 = g_ng_gpu.h; }
+  if (bx1 <= bx0 || by1 <= by0) { return 0; }
+  if (g_ng_xf_sp >= 4) { return 0; }
+  sp = g_ng_xf_sp;
+  ro = g_ng_gpu.rt;
+  rvt = (int_64 *)ro[0];
+  g_ng_xf_clip[sp] = 0;
+  if (gui_cmd_w[start] > 0 && gui_cmd_h[start] > 0) {
+    rc.l = ng_ib(gx0); rc.t = ng_ib(gy0); rc.r = ng_ib(gx1); rc.b = ng_ib(gy1);
+    PushClip = rvt[45];
+    PushClip(g_ng_gpu.rt, &rc, 0);
+    g_ng_xf_clip[sp] = 1;
+  }
+  GetTransform = rvt[31];
+  GetTransform(g_ng_gpu.rt, &g_ng_xf_old[sp * 6]);
+  if (g_ng_psx <= 0) { g_ng_psx = 256; }
+  if (g_ng_psy <= 0) { g_ng_psy = 256; }
+  sx = (double)g_ng_psx / 256.0;
+  sy = (double)g_ng_psy / 256.0;
+  cx = ((double)bx0 + (double)bx1) / 2.0;
+  cy = ((double)by0 + (double)by1) / 2.0;
+  c = ng_cos((double)g_ng_prot);
+  s = ng_sin((double)g_ng_prot);
+  m0 = sx * c; m1 = sx * s; m2 = -(sy * s); m3 = sy * c;
+  m4 = cx - (cx * m0 + cy * m2) + (double)g_ng_ptx;
+  m5 = cy - (cx * m1 + cy * m3) + (double)g_ng_pty;
+  m[0] = ng_f32(m0); m[1] = ng_f32(m1); m[2] = ng_f32(m2);
+  m[3] = ng_f32(m3); m[4] = ng_f32(m4); m[5] = ng_f32(m5);
+  SetTransform = rvt[30];
+  SetTransform(g_ng_gpu.rt, &m[0]);
+  g_ng_xf_sp = sp + 1;
+  return 1;
+}
+
+void ng_xform_pop() {
+  int sp = 0;
+  int *rt = 0;
+  int_64 *ro = 0;
+  int_64 *rvt = 0;
+  void (*SetTransform)(int *, int *);
+  void (*PopClip)(int *);
+  if (g_ng_xf_sp <= 0) { return; }
+  sp = g_ng_xf_sp - 1;
+  g_ng_xf_sp = sp;
+  rt = g_ng_gpu.rt; ro = rt; rvt = (int_64 *)ro[0];
+  SetTransform = rvt[30];
+  SetTransform(rt, &g_ng_xf_old[sp * 6]);
+  if (g_ng_xf_clip[sp] != 0) {
+    PopClip = rvt[46];
+    PopClip(rt);
+  }
+}
+
+                                             
+
+int ng_make_rt() {
+  int *surf = 0;
+  int hr = 0;
+  struct NgProps props;
+  int_64 *swo = 0;
+  int_64 *svt = 0;
+  int_64 *fo = 0;
+  int_64 *fvt = 0;
+  int (*GetBuffer)(int *, int, int *, int *);
+  int (*CreateRT)(int *, int *, int *, int *);
+  void (*SetAA)(int *, int);
+  void (*SetTextAA)(int *, int);
+  if (g_ng_gpu.swap == 0) { return 0; }
+  swo = g_ng_gpu.swap; svt = (int_64 *)swo[0];
+  GetBuffer = svt[9];
+  hr = GetBuffer(g_ng_gpu.swap, 0, &g_ng_iid_surface[0], &surf);
+  if (hr < 0 || surf == 0) { return 0; }
+  props.type = 0;
+  props.fmt = 87;
+  props.alpha = 1;
+  props.dpiX = 0x42c00000;
+  props.dpiY = 0x42c00000;
+  props.usage = 0;
+  props.minLevel = 0;
+  fo = g_ng_gpu.d2f; fvt = (int_64 *)fo[0];
+  CreateRT = fvt[15];
+  hr = CreateRT(g_ng_gpu.d2f, surf, &props, &g_ng_gpu.rt);
+  ng_release(surf);
+  if (hr < 0 || g_ng_gpu.rt == 0) { return 0; }
+  fo = g_ng_gpu.rt; fvt = (int_64 *)fo[0];
+  SetAA = fvt[32];
+  SetTextAA = fvt[34];
+  SetAA(g_ng_gpu.rt, 0);
+  SetTextAA(g_ng_gpu.rt, 2);
+  return 1;
+}
+
+void ng_drop_rt() {
+  ng_clear_brush_cache();
+  ng_clear_grad_cache();
+  if (g_ng_gpu.rt != 0) {
+    ng_release(g_ng_gpu.rt);
+    g_ng_gpu.rt = 0;
+  }
+}
+
+int ng_resize(int w, int h) {
+  int hr = 0;
+  int flags = 0;
+  int_64 *swo = 0;
+  int_64 *svt = 0;
+  int (*ResizeBuffers)(int *, int, int, int, int, int);
+  if (w < 1 || h < 1) { return 0; }
+  if (g_ng_gpu.swap == 0) { return -1; }
+  if (w == g_ng_gpu.w && h == g_ng_gpu.h && g_ng_gpu.rt != 0) { return 0; }
+  ng_drop_rt();
+  swo = g_ng_gpu.swap; svt = (int_64 *)swo[0];
+  ResizeBuffers = svt[13];
+  flags = 0;
+  if (g_ng_gpu.tearing != 0) { flags = 0x800; }
+  hr = ResizeBuffers(g_ng_gpu.swap, 0, w, h, 0, flags);
+  if (hr < 0) { return hr; }
+  g_ng_gpu.w = w;
+  g_ng_gpu.h = h;
+  if (ng_make_rt() == 0) { return -3; }
+  return 0;
+}
+
+int ng_init(int *hwnd, int w, int h) {
+  int hr = 0;
+  int feat = 0;
+  int i = 0;
+  struct NgSwapDesc sd;
+  if (hwnd == 0 || w < 1 || h < 1) { return -1; }
+  g_ng_gpu.hwnd = hwnd;
+  g_ng_gpu.w = w;
+  g_ng_gpu.h = h;
+  g_ng_gpu.dev = 0;
+  g_ng_gpu.ctx = 0;
+  g_ng_gpu.swap = 0;
+  g_ng_gpu.d2f = 0;
+  g_ng_gpu.rt = 0;
+  g_ng_gpu.dw = 0;
+  g_ng_gpu.tearing = 1;
+  g_ng_levels[0] = 0xb000;
+  g_ng_levels[1] = 0xa100;
+  g_ng_levels[2] = 0xa000;
+  g_ng_iid_factory[0] = 102048327;
+  g_ng_iid_factory[1] = 1180331856;
+  g_ng_iid_factory[2] = -1961802350;
+  g_ng_iid_factory[3] = 123747325;
+  g_ng_iid_dwrite[0] = -1202065830;
+  g_ng_iid_dwrite[1] = 1264310328;
+  g_ng_iid_dwrite[2] = -602216286;
+  g_ng_iid_dwrite[3] = 1222349693;
+  g_ng_iid_surface[0] = -889408148;
+  g_ng_iid_surface[1] = 1216965315;
+  g_ng_iid_surface[2] = 597575615;
+  g_ng_iid_surface[3] = -329198917;
+  i = 0;
+  while (i < 256) { g_ng_f255[i] = ng_f32((double)i / 255.0); i = i + 1; }
+  g_ng_wremember[0] = 0; g_ng_wremember[1] = 0;
+  g_ng_segoe[0] = 0; g_ng_segoe[1] = 0;
+  ng_to_wide("Remember me", 11, &g_ng_wremember[0]);
+  ng_to_wide("Segoe UI", 8, &g_ng_segoe[0]);
+  g_ng_emptyw[0] = 0; g_ng_emptyw[1] = 0;
+
+  sd.mode.w = w; sd.mode.h = h;
+  sd.mode.rate.num = 0; sd.mode.rate.den = 0;
+  sd.mode.format = 87; sd.mode.scan = 0; sd.mode.scale = 0;
+  sd.sample.count = 1; sd.sample.quality = 0;
+  sd.usage = 0x20; sd.bufferCount = 2;
+  sd.outputWindow = hwnd; sd.windowed = 1;
+  sd.swapEffect = 4; sd.flags = 0x800;
+  hr = D3D11CreateDeviceAndSwapChain(0, 1, 0, 0x20, &g_ng_levels[0], 3, 7,
+                                     &sd, &g_ng_gpu.swap, &g_ng_gpu.dev, &feat, &g_ng_gpu.ctx);
+  if (hr < 0 || g_ng_gpu.swap == 0) { return hr; }
+  hr = D2D1CreateFactory(0, &g_ng_iid_factory[0], 0, &g_ng_gpu.d2f);
+  if (hr < 0 || g_ng_gpu.d2f == 0) { return hr; }
+  hr = DWriteCreateFactory(0, &g_ng_iid_dwrite[0], &g_ng_gpu.dw);
+  if (hr < 0 || g_ng_gpu.dw == 0) { return hr; }
+  g_ng_nbr = 0; g_ng_ngrad = 0; g_ng_nfmt = 0;
+  g_ng_nlc = 0; g_ng_lc_tick = 0;
+  if (ng_make_rt() == 0) { return -2; }
+  return 0;
+}
+
+int ng_present() {
+  int hr = 0;
+  int flags = 0;
+  int_64 *swo = 0;
+  int_64 *svt = 0;
+  int (*Present)(int *, int, int);
+  if (g_ng_gpu.swap == 0) { return -1; }
+  swo = g_ng_gpu.swap; svt = (int_64 *)swo[0];
+  Present = svt[8];
+  if (g_ng_gpu.tearing != 0) { flags = 0x200; }
+  hr = Present(g_ng_gpu.swap, 0, flags);
+  if (hr < 0 && g_ng_gpu.tearing != 0) {
+    g_ng_gpu.tearing = 0;
+    hr = Present(g_ng_gpu.swap, 0, 0);
+  }
+  if (hr < 0) { return hr; }
+  return 0;
+}
+
+void ng_copy_cfg(struct GuiCtx *c) {
+  g_ng_theme.bg = c->theme_bg;
+  g_ng_theme.panel = c->theme_panel;
+  g_ng_theme.btn = c->theme_btn;
+  g_ng_theme.btn_hot = c->theme_btn_hot;
+  g_ng_theme.btn_down = c->theme_btn_down;
+  g_ng_theme.border = c->theme_border;
+  g_ng_theme.box = c->theme_box;
+  g_ng_theme.track = c->theme_track;
+  g_ng_theme.fill = c->theme_fill;
+  g_ng_theme.text = c->theme_text;
+  g_ng_theme.radius = c->theme_radius;
+  g_ng_theme.shadow = c->theme_shadow;
+  g_ng_shadow.blur = c->fx_shadow_blur;
+  g_ng_shadow.dx = c->fx_shadow_dx;
+  g_ng_shadow.dy = c->fx_shadow_dy;
+  g_ng_shadow.spread = c->fx_shadow_spread;
+  g_ng_shadow.color = c->fx_shadow_color;
+  g_ng_shadow.strength = c->fx_shadow_strength;
+}
+
+int ng_frame_render() {
+  int i = 0, n = 0, k = 0, a = 0, fm = 0;
+  int clip_depth = 0;
+  int j = 0;
+  int *cur_font = 0;
+  int *rt = 0;
+  int *swap = 0;
+  int rgb = 0;
+  int tier = 1;
+  int *b = 0;
+  struct NgColor bg;
+  struct NgRect cr;
+  int_64 *ro = 0;
+  int_64 *rvt = 0;
+  int (*BeginDraw)(int *);
+  void (*Clear)(int *, int *);
+  int (*EndDraw)(int *, int *, int *);
+  void (*PushClip)(int *, int *, int);
+  void (*PopClip)(int *);
+  if (g_ng_gpu.rt == 0) { if (ng_make_rt() == 0) { return -1; } }
+  if (g_ng_gpu.swap != 0) {
+    if (GetClientRect(g_ng_gpu.hwnd, &cr) != 0) {
+      int cw = cr.r - cr.l;
+      int ch = cr.b - cr.t;
+      if (cw > 0 && ch > 0 && (cw != g_ng_gpu.w || ch != g_ng_gpu.h)) {
+        ng_resize(cw, ch);
+      }
+    }
+  }
+  n = gui_cmd_n;
+  if (n < 0) { n = 0; }
+  if (n > 256) { n = 256; }
+  rt = g_ng_gpu.rt;
+  ro = rt; rvt = (int_64 *)ro[0];
+  BeginDraw = rvt[48];
+  Clear = rvt[47];
+  EndDraw = rvt[49];
+  PushClip = rvt[45];
+  PopClip = rvt[46];
+  BeginDraw(rt);
+  ng_set_color(&bg, g_ng_theme.bg, 255);
+  Clear(rt, &bg);
+
+  g_ng_xf_sp = 0;
+  g_ng_pxf = 0;
+  g_ng_ptx = 0; g_ng_pty = 0;
+  g_ng_psx = 256; g_ng_psy = 256; g_ng_prot = 0;
+  cur_font = g_ng_font_base;
+
+  i = 0;
+  while (i < n) {
+    k = gui_cmd_kind[i];
+    a = gui_cmd_a[i];
+    fm = gui_cmd_fx[i * 8];
+    if (k == 22 || k == 23) {
+      tier = gui_cmd_w[i];
+      if (tier < 0 || tier > 2) { tier = 1; }
+      cur_font = g_ng_font_base;
+      if (tier == 0 && g_ng_font_t0 != 0) { cur_font = g_ng_font_t0; }
+      if (tier == 2 && g_ng_font_t2 != 0) { cur_font = g_ng_font_t2; }
+      i = i + 1;
+      continue;
+    }
+    if (fm == 6) {
+      g_ng_pxf = 1;
+      g_ng_ptx = gui_cmd_fx[i * 8 + 2];
+      g_ng_pty = gui_cmd_fx[i * 8 + 3];
+      g_ng_psx = gui_cmd_fx[i * 8 + 4];
+      g_ng_psy = gui_cmd_fx[i * 8 + 5];
+      g_ng_prot = gui_cmd_fx[i * 8 + 6];
+      i = i + 1;
+      continue;
+    }
+    if (fm == 7) {
+      j = ng_find_group_end(i);
+      if (j < 0) { i = i + 1; continue; }
+      if (ng_xform_push(i, j) == 0) { i = j + 1; continue; }
+      i = i + 1;
+      continue;
+    }
+    if (fm == 8) {
+      ng_xform_pop();
+      g_ng_pxf = 0;
+      i = i + 1;
+      continue;
+    }
+    if (fm == 4) { i = i + 1; continue; }
+    if (fm == 5) {
+      ng_line(gui_cmd_x[i], gui_cmd_y[i], gui_cmd_x[i] + gui_cmd_w[i] - 1,
+              gui_cmd_y[i] + gui_cmd_h[i] - 1,
+              gui_cmd_fx[i * 8 + 2], gui_cmd_fx[i * 8 + 3], a);
+      i = i + 1;
+      continue;
+    }
+    if (fm >= 1 && fm <= 3) {
+      ng_draw_gradient(i, a);
+      i = i + 1;
+      continue;
+    }
+    if (k == 5) {
+      if (a > 0) {
+        rgb = gui_cmd_col[i];
+        if (rgb == 0) { rgb = g_ng_theme.text; }
+        ng_draw_text(gui_cmd_x[i], gui_cmd_y[i], rgb, a, cur_font,
+                     gui_cmd_toff[i], gui_cmd_tlen[i]);
+      }
+      i = i + 1;
+      continue;
+    }
+    if (k == 6) {
+      if (gui_cmd_w[i] > 0 && gui_cmd_h[i] > 0) {
+        cr.l = ng_ib(gui_cmd_x[i]); cr.t = ng_ib(gui_cmd_y[i]);
+        cr.r = ng_ib(gui_cmd_x[i] + gui_cmd_w[i]);
+        cr.b = ng_ib(gui_cmd_y[i] + gui_cmd_h[i]);
+        PushClip(rt, &cr, 0);
+        clip_depth = clip_depth + 1;
+      }
+      i = i + 1;
+      continue;
+    }
+    if (k == 7) {
+      if (clip_depth > 0) { PopClip(rt); clip_depth = clip_depth - 1; }
+      i = i + 1;
+      continue;
+    }
+    if (k == 20 || k == 21) { i = i + 1; continue; }
+    if (k < 1 || k > 15) { i = i + 1; continue; }
+    ng_draw_box(k, gui_cmd_x[i], gui_cmd_y[i], gui_cmd_w[i], gui_cmd_h[i],
+                gui_cmd_col[i], a, (gui_cmd_col[i] == 0x43495243));
+    i = i + 1;
+  }
+  while (g_ng_xf_sp > 0) { ng_xform_pop(); }
+  while (clip_depth > 0) { PopClip(rt); clip_depth = clip_depth - 1; }
+  {
+    int hr = 0;
+    hr = EndDraw(rt, 0, 0);
+    if (hr == -2003238900) { ng_drop_rt(); return 0; }
+    if (hr < 0) { return hr; }
+  }
+  return ng_present();
+}
+
+int gui_gpu_start(struct GuiWin *g, struct Surf *s) {
+  int rc = 0;
+  if (s != 0) {
+    s->cw = g->w;
+    s->ch = g->h;
+  }
+  g_ng_font_base = 0; g_ng_font_t0 = 0; g_ng_font_t2 = 0;
+  rc = ng_init(g->hwnd, g->w, g->h);
+  return rc;
+}
+
+int gui_gpu_render(struct Surf *s, struct GuiCtx *c, int *hf) {
+  g_ng_font_base = hf;
+  g_ng_font_t0 = 0; g_ng_font_t2 = 0;
+  if (s != 0) { g_ng_font_t0 = s->ft0; g_ng_font_t2 = s->ft2; }
+  ng_copy_cfg(c);
+  return ng_frame_render();
+}
+
+

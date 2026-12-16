@@ -1,25 +1,25 @@
-# silent-gate.ps1 -- run a command on a PRIVATE, INVISIBLE desktop so nothing it creates can
-# ever steal the user's foreground or pop up on top of whatever they are doing.
-#
-# Why this exists (measured 2026-10-20): any child that creates a window takes the foreground.
-#   Probe: foreground hwnd moved from the user's app to the probe's dialog the moment a
-#   MessageBox existed.  Inside the gate set that means:
-#     * test\debug-verify.ps1 used to RUN api1.fl, whose MessageBoxA stole the foreground and
-#       blocked for the 8 s timeout (fixed separately: the run sample is now api2.fl);
-#     * test\loop-verify.ps1 runs apps\m2_float\main.exe, a real ULW window that floats on top
-#       (its window is WS_EX_NOACTIVATE, so no keyboard focus, but it is still visible).
-#   Fixing those two does not protect us from the NEXT window-creating sample, so the durable
-#   answer is this wrapper: CreateDesktop + CreateProcessW with lpDesktop = that desktop.
-#   Windows created there are never painted on the interactive desktop and never get focus.
-#
-# Usage (ASCII-only on purpose -- see test\debug-verify.ps1 header for the BOM rationale):
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\silent-gate.ps1 `
-#     -Exe powershell.exe -Argv "-NoProfile","-ExecutionPolicy","Bypass","-File","test\verify-all.ps1"
-#   ... -OutFile tmp\silent\verify-all.out.log -ErrFile tmp\silent\verify-all.err.log -TimeoutSec 1800
-#
-# Exit code = the child's exit code.  125 = the wrapper itself failed (message on stderr).
-# The child always sees CREATE_NO_WINDOW plus redirected stdio; a job object kills any leftover
-# child tree when this wrapper exits.
+                                                                                            
+                                                                               
+ 
+                                                                                              
+                                                                                       
+                                                        
+                                                                                             
+                                                                                      
+                                                                                              
+                                                                                        
+                                                                                             
+                                                                                         
+                                                                                           
+ 
+                                                                                          
+                                                                               
+                                                                                                      
+                                                                                                      
+ 
+                                                                                          
+                                                                                               
+                                     
 param(
   [Parameter(Mandatory = $true)][string]$Exe,
   [string[]]$Argv = @(),
@@ -252,7 +252,7 @@ Add-Type -TypeDefinition $src -Language CSharp
 $msg = ''
 $code = [FlintSilentDesk]::Run($deskName, $exeFull, $argvStr, $WorkDir, $OutFile, $ErrFile, $PidFile, $TimeoutSec, $Stream.IsPresent, [ref]$msg)
 if ($msg -ne '') { [Console]::Error.WriteLine('silent-gate: ' + $msg) }
-# One trailer line, deliberately ending with ')' so that test\verify-all.ps1's "N / M" summary
-# parser (regex: digits at end of line) can never mistake this line for a result line.
+                                                                                              
+                                                                                      
 Write-Host ('silent-gate: exit ' + $code + ', desktop closed (out: ' + $OutFile + ' | err: ' + $ErrFile + ')')
 exit $code

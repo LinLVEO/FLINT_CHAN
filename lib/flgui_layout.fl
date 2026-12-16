@@ -1,0 +1,298 @@
+                                                          
+  
+                                                                              
+                                                                       
+                                  
+                                                             
+                                                                
+                                                        
+                                
+                                                                             
+                                                                           
+                                                                             
+                                                         
+                                            
+  
+                                                                 
+                                                         
+                                         
+                     
+                                                        
+                                                        
+                                                              
+                                                            
+                                         
+  
+                                                                          
+                                                                           
+              
+                                                                                               
+                                                                     
+                                                     
+                                                     
+  
+                                          
+                                                          
+
+                                             
+struct LayRect { int x; int y; int w; int h; }
+
+                                                               
+int lay_col() { return 0; }              
+int lay_row() { return 1; }              
+
+                      
+                                                  
+                                                                                    
+                                                                     
+                                     
+int lay_n = 0;
+int lay_ovf = 0;                                                              
+int lay_dir[24];                     
+int lay_x[24];            
+int lay_y[24];
+int lay_w[24];
+int lay_h[24];
+int lay_cx[24];                               
+int lay_cy[24];
+int lay_cw[24];
+int lay_ch[24];
+int lay_padv[24];                
+int lay_gapv[24];              
+int lay_cur[24];                  
+int lay_line[24];                                      
+int lay_thick[24];                         
+
+                          
+int lay_gx = 0;
+int lay_gy = 0;
+int lay_gw = 0;
+int lay_gh = 0;
+
+             
+int lay_fix(int t) {
+  lay_cx[t] = lay_x[t] + lay_padv[t];
+  lay_cy[t] = lay_y[t] + lay_padv[t];
+  lay_cw[t] = lay_w[t] - lay_padv[t] * 2;
+  lay_ch[t] = lay_h[t] - lay_padv[t] * 2;
+  if (lay_cw[t] < 0) { lay_cw[t] = 0; }
+  if (lay_ch[t] < 0) { lay_ch[t] = 0; }
+  return 0;
+}
+
+             
+int lay_rewind(int t) {
+  if (lay_dir[t] == 1) {
+    lay_cur[t] = lay_cx[t];
+    lay_line[t] = lay_cy[t];
+  } else {
+    lay_cur[t] = lay_cy[t];
+    lay_line[t] = lay_cx[t];
+  }
+  return 0;
+}
+
+                    
+                                  
+int lay_root(struct LayRect *r, int dir, int gap) {
+  lay_n = 0;
+  lay_ovf = 0;
+  return lay_open(r, dir, gap);
+}
+
+                                                  
+                                          
+int lay_open(struct LayRect *r, int dir, int gap) {
+  int t = lay_n;
+  if (t >= 24) { lay_ovf = lay_ovf + 1; return 0 - 1; }
+  lay_dir[t] = dir;
+  lay_x[t] = r->x;
+  lay_y[t] = r->y;
+  lay_w[t] = r->w;
+  lay_h[t] = r->h;
+  lay_padv[t] = 0;
+  lay_gapv[t] = gap;
+  lay_thick[t] = 0;
+  lay_fix(t);
+  lay_rewind(t);
+  lay_n = t + 1;
+  return 0;
+}
+
+                            
+int lay_open_fill(int dir, int gap) {
+  int t = lay_n - 1;
+  struct LayRect r;
+  if (t < 0) { r.x = 0; r.y = 0; r.w = 0; r.h = 0; return lay_open(&r, dir, gap); }
+  if (lay_dir[t] == 1) {
+    r.x = lay_cur[t];
+    r.y = lay_cy[t];
+    r.w = lay_cx[t] + lay_cw[t] - lay_cur[t];
+    r.h = lay_ch[t];
+  } else {
+    r.x = lay_cx[t];
+    r.y = lay_cur[t];
+    r.w = lay_cw[t];
+    r.h = lay_cy[t] + lay_ch[t] - lay_cur[t];
+  }
+  if (r.w < 0) { r.w = 0; }
+  if (r.h < 0) { r.h = 0; }
+  return lay_open(&r, dir, gap);
+}
+
+                                
+                                            
+int lay_pop() {
+  if (lay_ovf > 0) { lay_ovf = lay_ovf - 1; return 0; }
+  if (lay_n <= 0) { return 0; }
+  lay_n = lay_n - 1;
+  return 0;
+}
+
+                     
+int lay_pad(int v) {
+  int t = lay_n - 1;
+  if (t < 0) { return 0; }
+  lay_padv[t] = v;
+  lay_fix(t);
+  lay_rewind(t);
+  return 0;
+}
+
+                  
+int lay_gapset(int v) {
+  int t = lay_n - 1;
+  if (t < 0) { return 0; }
+  lay_gapv[t] = v;
+  return 0;
+}
+
+                  
+int lay_next(int w, int h) {
+  int t = lay_n - 1;
+  int iw = 0;
+  int ih = 0;
+  int ix = 0;
+  int iy = 0;
+  if (t < 0) { return 0; }
+  if (w > 0) {
+    iw = w;
+  } else if (w == 0) {
+    if (lay_dir[t] == 1) { iw = lay_cx[t] + lay_cw[t] - lay_cur[t]; }
+    else { iw = lay_cw[t]; }
+  } else {
+    iw = lay_cw[t] * (0 - w) / 1000;
+  }
+  if (h > 0) {
+    ih = h;
+  } else if (h == 0) {
+    if (lay_dir[t] == 0) { ih = lay_cy[t] + lay_ch[t] - lay_cur[t]; }
+    else { ih = lay_ch[t]; }
+  } else {
+    ih = lay_ch[t] * (0 - h) / 1000;
+  }
+  if (iw < 0) { iw = 0; }
+  if (ih < 0) { ih = 0; }
+  if (lay_dir[t] == 1) {
+    ix = lay_cur[t];
+    iy = lay_line[t];
+  } else {
+    ix = lay_line[t];
+    iy = lay_cur[t];
+  }
+  if (lay_dir[t] == 1) {
+    lay_cur[t] = lay_cur[t] + iw + lay_gapv[t];
+    if (ih > lay_thick[t]) { lay_thick[t] = ih; }
+  } else {
+    lay_cur[t] = lay_cur[t] + ih + lay_gapv[t];
+    if (iw > lay_thick[t]) { lay_thick[t] = iw; }
+  }
+  lay_gx = ix;
+  lay_gy = iy;
+  lay_gw = iw;
+  lay_gh = ih;
+  return 0;
+}
+
+                               
+int lay_next_end(int w, int h) {
+  int t = lay_n - 1;
+  int iw = 0;
+  int ih = 0;
+  int ix = 0;
+  int iy = 0;
+  if (t < 0) { return 0; }
+  if (w > 0) {
+    iw = w;
+  } else if (w == 0) {
+    iw = lay_cw[t];
+  } else {
+    iw = lay_cw[t] * (0 - w) / 1000;
+  }
+  if (h > 0) {
+    ih = h;
+  } else if (h == 0) {
+    ih = lay_ch[t];
+  } else {
+    ih = lay_ch[t] * (0 - h) / 1000;
+  }
+  if (iw < 0) { iw = 0; }
+  if (ih < 0) { ih = 0; }
+  if (lay_dir[t] == 0) {
+    ix = lay_cx[t];
+    iy = lay_cy[t] + lay_ch[t] - ih;
+    lay_ch[t] = lay_ch[t] - ih - lay_gapv[t];
+    if (lay_ch[t] < 0) { lay_ch[t] = 0; }
+  } else {
+    ix = lay_cx[t] + lay_cw[t] - iw;
+    iy = lay_cy[t];
+    lay_cw[t] = lay_cw[t] - iw - lay_gapv[t];
+    if (lay_cw[t] < 0) { lay_cw[t] = 0; }
+  }
+  lay_gx = ix;
+  lay_gy = iy;
+  lay_gw = iw;
+  lay_gh = ih;
+  return 0;
+}
+
+                             
+int lay_skip(int n) {
+  int t = lay_n - 1;
+  if (t < 0) { return 0; }
+  lay_cur[t] = lay_cur[t] + n;
+  return 0;
+}
+
+             
+int lay_last(struct LayRect *r) {
+  r->x = lay_gx;
+  r->y = lay_gy;
+  r->w = lay_gw;
+  r->h = lay_gh;
+  return 0;
+}
+
+                     
+int lay_box(struct LayRect *r) {
+  int t = lay_n - 1;
+  if (t < 0) { r->x = 0; r->y = 0; r->w = 0; r->h = 0; return 0; }
+  r->x = lay_cx[t];
+  r->y = lay_cy[t];
+  r->w = lay_cw[t];
+  r->h = lay_ch[t];
+  return 0;
+}
+
+                                           
+int lay_depth() { return lay_n; }
+
+                                     
+                                                               
+                                                                       
+int lay_free(int dir) {
+  int t = lay_n - 1;
+  if (t < 0) { return 0; }
+  if (dir == 0) { return lay_cy[t] + lay_ch[t] - lay_cur[t]; }
+  return lay_cx[t] + lay_cw[t] - lay_cur[t];
+}

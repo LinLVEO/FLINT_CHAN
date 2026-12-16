@@ -1,15 +1,15 @@
-# probe-ide-menu.ps1 - top menu bar + new file + built-in terminal + external CMD.
-#
-# Sandbox: tmp\ide-menu (the app's WORKING DIRECTORY).
-#   1. MENUBAR click 文件 -> the dropdown paints (menu item labels + #252526 panel)
-#   2. NEW     Ctrl+N empties the buffer (ai.state srclen=0, nlines=1)
-#   3. SAVEAS  Ctrl+S on an untitled buffer must open the shell Save dialog (#32770),
-#              which the probe closes (a file written to "untitled.fl" would be the old bug)
-#   4. TERM    Ctrl+` opens the built-in terminal; typing `echo hi` + Enter appends output
-#              (`hi` visible as ink) and leaves the editor buffer untouched
-#   5. CMD     menu 运行 -> 外部 CMD 窗口 spawns a real console window (class ConsoleWindowClass)
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP. ASCII only.
+                                                                                  
+ 
+                                                      
+                                                                                 
+                                                                      
+                                                                                     
+                                                                                            
+                                                                                          
+                                                                           
+                                                                                           
+ 
+                                                       
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 120,
@@ -94,21 +94,21 @@ try {
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:focus stolen' }
     Write-Check 'STATE0' $st0.Raw
 
-    # ---- 1. menu bar dropdown ----
+                                    
     $bandInk = (Get-InkStats $img0 8 34 200 60 70).Count
-    Click-Client $app.Hwnd 24 47                       # 文件
+    Click-Client $app.Hwnd 24 47                           
     $img1 = [Ide]::Grab($app.Hwnd)
-    # dropdown panel colour #252526 must cover a decent block under the band
+                                                                            
     $dropPx = $img1.CountNear(10, 62, 260, 62 + 6 * 24 + 6, 0x252526, 4)
     $menuOk = ($dropPx -gt 3000)
     Write-Check 'MENUBAR' ("band_ink={0} dropdown_px={1} (need>3000)" -f $bandInk, $dropPx)
     [void](Save-Shot $img1 $Root 'ide-menu-1-open')
-    Click-Client $app.Hwnd 600 400                     # click elsewhere closes it
+    Click-Client $app.Hwnd 600 400                                                
     Start-Sleep -Milliseconds 250
 
-    # ---- 1b. F5 = 运行：编译当前缓冲并开一个 cmd 窗口跑产物（此时打开的是启动文件 main.fl）
+                                                               
     $cmdRun0 = @(Get-Process cmd -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
-    [Ide]::Key(0x74, $false, $false)          # F5
+    [Ide]::Key(0x74, $false, $false)              
     Start-Sleep -Milliseconds 4000
     $cmdRun1 = @(Get-Process cmd -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
     $newRun = @($cmdRun1 | Where-Object { $cmdRun0 -notcontains $_ })
@@ -119,14 +119,14 @@ try {
     Start-Sleep -Milliseconds 400
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:focus lost after F5' }
 
-    # ---- 2. Ctrl+N ----
+                         
     [Ide]::Key(0x4E, $true, $false)
     Start-Sleep -Milliseconds 600
     $st1 = Wait-StudioStateWhere $Sand { param($s) $s.SrcLen -eq 0 } 3000
     $newOk = ($null -ne $st1 -and $st1.LineCount -eq 1)
     Write-Check 'NEW' ("srclen={0} nlines={1} (need 0 / 1)" -f $(if ($st1) { $st1.SrcLen } else { 'n/a' }), $(if ($st1) { $st1.LineCount } else { 'n/a' }))
 
-    # ---- 3. Ctrl+S on untitled -> Save As dialog ----
+                                                       
     [Ide]::Key(0x53, $true, $false)
     $dlg = Find-Window $app.Proc.Id '#32770' 4000
     $saveOk = ($dlg -ne [IntPtr]::Zero)
@@ -138,7 +138,7 @@ try {
     $untitledWritten = Test-Path (Join-Path $Sand 'untitled.fl')
     if ($untitledWritten) { Write-Check 'WARN' 'untitled.fl was written (old behaviour)' }
 
-    # ---- 4. built-in terminal ----
+                                    
     [Ide]::Key(0xC0, $true, $false)
     Start-Sleep -Milliseconds 600
     $img2 = [Ide]::Grab($app.Hwnd)
@@ -162,11 +162,11 @@ try {
     Write-Check 'TERMRUN' ("terminal_ink {0} -> {1} (need +40); editor srclen={2} (need 0)" -f $ink0, $ink1, $(if ($st4) { $st4.SrcLen } else { 'n/a' }))
     [void](Save-Shot $img3 $Root 'ide-menu-2-term')
 
-    # ---- 5. external CMD from 运行 menu ----
+                                            
     $cmdBefore = @(Get-Process cmd -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
-    Click-Client $app.Hwnd 120 47                      # 运行 (third title: x = 10 + 2*44 .. = 98..142 at ui=16)
+    Click-Client $app.Hwnd 120 47                                                                             
     Start-Sleep -Milliseconds 250
-    Click-Client $app.Hwnd 150 (34 + 26 + 3 + 4 * 24 + 12)   # 5th item = 外部 CMD 窗口（工作区）
+    Click-Client $app.Hwnd 150 (34 + 26 + 3 + 4 * 24 + 12)                              
     Start-Sleep -Milliseconds 1500
     $cmdAfter = @(Get-Process cmd -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
     $newCmd = @($cmdAfter | Where-Object { $cmdBefore -notcontains $_ })

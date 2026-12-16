@@ -1,5 +1,5 @@
-// spec6_tmax.fl -- ty6 T at its cap: struct S0 { int a; } * 99999 elements = 99999 slots
-// sid=0 here; the point is T must not carry into the sid segment.
+                                                                                         
+                                                                  
 struct S0 { int a; }
 int main() {
   struct S0 arr[99999];

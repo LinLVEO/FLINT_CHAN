@@ -1,6 +1,6 @@
-# build-ide.ps1 - rebuild FLINT Studio and swap the exe in place WITHOUT killing a running IDE.
-# Why: hlc cannot overwrite studio_win.exe while the user has the window open. Windows allows
-# *renaming* a running exe, so: build to .new -> rename running exe to .old -> rename .new into place.
+                                                                                               
+                                                                                             
+                                                                                                      
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $exe = Join-Path $root 'apps\studio_native\studio_win.exe'
@@ -18,7 +18,7 @@ try {
             Move-Item $exe $old -Force
             $swapped = $true
         } catch {
-            # the running image may hold the name; try the New-Item rename path once
+                                                                                    
             [System.IO.File]::Move($exe, $old)
             $swapped = $true
         }

@@ -1,0 +1,1025 @@
+                                                                 
+                                                               
+            
+                                       
+                                                       
+                                                                
+             
+  
+             
+                                                                
+                                                        
+                                                             
+  
+                   
+                                 
+                                                           
+                                    
+                                                   
+                                          
+                                                               
+                                                                
+                                                              
+include "flgui_win32.fl"
+include "flgui_layout.fl"
+include "flgui_laygui.fl"
+include "flgui_shell.fl"
+include "flwin_ui.fl"
+include "fwcmd.fl"
+include "fwview.fl"
+include "sys_lib.fl"
+include "flsvc.fl"                                           
+
+api msvcrt int fflush(int);
+
+int fw_ime[256];
+int fw_ime_pos = 0;
+int ide_frame = 0;
+int ide_side_title_h = 0;                      
+int ide_sb_view_h = 0;                    
+int ide_problem_list = 0;                     
+int ide_problem_page = 0;               
+int ide_selftest = 0;                                             
+int ide_treetest = 0;                                           
+char ide_argv[256];
+
+                                                 
+                                      
+                                                 
+char ide_path[256];                      
+char ide_msg[160];                 
+char ide_logbuf[2048];              
+int ide_msg_h = 0;                     
+int ide_filetest = 0;                                      
+int ide_opentest = 0;                                      
+int ide_err_line = -1;                            
+int ide_fxdemo = 0;                                                    
+
+                                                               
+int cmd_noop(int arg) { return 0; }
+int cmd_quit(int arg) { return 1; }
+
+                                    
+                          
+int cmd_open(int arg) {
+  int n = 0;
+  if (ide_path[0] == 0) { return 0; }
+  n = svc_open(ide_path, fw_ta_buf, 65000);
+  if (n < 0) { fw_text(ide_msg_h, "打开失败"); return 0; }
+  fw_ta_buf[n] = 0;
+  fw_ta_set_raw(fw_ta_buf);                           
+  char *m = str(["已打开 ", ide_path]);                                     
+  fw_text(ide_msg_h, m);
+  return 0;
+}
+
+              
+int cmd_save(int arg) {
+  int ok = 0;
+  if (ide_path[0] == 0) { return 0; }
+  ok = svc_save(ide_path, fw_ta_buf, fw_ta_len);
+  if (ok == 1) { fw_text(ide_msg_h, "已保存"); } else { fw_text(ide_msg_h, "保存失败"); }
+  return ok;
+}
+
+                           
+int cmd_build(int arg) {
+  int rc = 0;
+  int n = 0;
+  if (ide_path[0] == 0) { return 0; }
+  fw_text(ide_msg_h, "编译中…");
+  rc = svc_build("E:/FLINT-lab/hlc.exe", ide_path, "E:/FLINT-lab/tmp/ide_build.log");
+  if (rc == 0) {
+    ide_err_line = -1;
+    fw_text(ide_msg_h, "编译通过");
+    return 0;
+  }
+  n = svc_open("E:/FLINT-lab/tmp/ide_build.log", ide_logbuf, 2000);
+  if (n > 0) {
+    ide_logbuf[n] = 0;
+    ide_err_line = svc_first_err_line(ide_logbuf, n);
+  } else {
+    ide_err_line = -1;
+  }
+  if (ide_err_line > 0) {
+    char *m2 = str(["编译失败：第 ", ide_err_line, " 行"]);
+    fw_text(ide_msg_h, m2);
+  } else {
+    fw_text(ide_msg_h, "编译失败");
+  }
+  return rc;
+}
+
+int ide_dispatch(int id, int arg) {
+  int (*fns[2])(int);
+  fns[0] = &cmd_noop;
+  fns[1] = &cmd_quit;
+  if (id < 0) { return 0; }
+  if (id >= 2) { return 0; }
+  return fns[id](arg);
+}
+
+                                          
+                                    
+                                                          
+                                                     
+                                                               
+                        
+                                                                     
+                                           
+                                                                 
+                                                                                 
+                                                         
+int ide_tree_nodes = 0;
+int ide_tree_cap = 400;
+
+                                                         
+int ide_join(char *dst, int cap, char *a, char *b) {
+  int i = 0;
+  int n = 0;
+  while (a[i] != 0) {
+    if (i + 2 >= cap) { return -1; }
+    dst[i] = a[i];
+    i = i + 1;
+  }
+  if (i > 0) {
+    if (dst[i - 1] != 47) {
+      dst[i] = 47;
+      i = i + 1;
+    }
+  }
+  n = 0;
+  while (b[n] != 0) {
+    if (i + n + 2 >= cap) { return -1; }
+    dst[i + n] = b[n];
+    n = n + 1;
+  }
+  dst[i + n] = 0;
+  return i + n;
+}
+
+int ide_is_dir(char *path) {
+  int a = GetFileAttributesA(path);
+  if (a == -1) { return 0; }
+  if ((a & 16) != 0) { return 1; }
+  return 0;
+}
+
+                                              
+                                                             
+                                                                
+                                                                 
+int ide_is_src(char *name) {
+  int n = 0;
+  while (name[n] != 0) { n = n + 1; }
+  if (n < 3) { return 0; }
+  if (name[n - 2] == 46) {                              
+    if (name[n - 1] == 99) { return 1; }
+    if (name[n - 1] == 104) { return 1; }
+    return 0;
+  }
+  if (n < 4) { return 0; }
+  if (name[n - 3] != 46) { return 0; }            
+  if (name[n - 2] != 102) { return 0; }
+  if (name[n - 1] != 108) { return 0; }
+  return 1;
+}
+
+                                                
+                                                         
+int ide_scan(int parent, char *dir, int depth, int build, int *saw) {
+  struct Dir d;
+  char name[260];
+  char path[512];
+  char pat[520];
+  int r = 0;
+  int k = 0;
+  int node = 0;
+  if (ide_join(&pat[0], 520, dir, "*") < 0) { return 0; }
+  r = std::dir_open(&d, &pat[0]);
+  if (r != 1) { return 0; }
+  while (1) {
+    r = std::dir_next(&d, &name[0], 260);
+    if (r != 1) { break; }
+    if (name[0] == 46) { continue; }                                        
+    if (ide_join(&path[0], 512, dir, &name[0]) < 0) { continue; }
+    if (ide_is_dir(&path[0]) == 1) {
+      if (depth <= 0) { continue; }
+      if (build == 1) {
+        if (ide_tree_nodes >= ide_tree_cap) { break; }
+        node = fw_add(fw_node(), parent);
+        if (node > 0) {
+          fw_text(node, &name[0]);
+          fw_state_set(node, 1);
+          ide_tree_nodes = ide_tree_nodes + 1;
+        }
+        k = k + ide_scan(node, &path[0], depth - 1, build, saw);
+      } else {
+        k = k + ide_scan(0, &path[0], depth - 1, build, saw);
+      }
+      continue;
+    }
+    if (ide_is_src(&name[0]) == 0) { continue; }
+    if (saw != 0) { if (fwc_same(&name[0], "flwin_ui.fl") == 1) { *saw = 1; } }
+    k = k + 1;
+    if (build == 1) {
+      if (ide_tree_nodes >= ide_tree_cap) { break; }
+      node = fw_add(fw_node(), parent);
+      if (node > 0) {
+        fw_text(node, &name[0]);
+        ide_tree_nodes = ide_tree_nodes + 1;
+      }
+    }
+  }
+  std::dir_close(&d);
+  return k;
+}
+
+                                                     
+                                                             
+                                                     
+                         
+                                                                        
+                                                          
+                                                         
+                                                                             
+                                                          
+                               
+                                             
+int ide_node_path(int h, char *out, int cap) {
+  int chain[16];
+  int n = 0;
+  int p = h;
+  int i = 0;
+  int w = 0;
+  int k = 0;
+  char *pre = str(["E:/FLINT-lab"]);
+  out[0] = 0;
+  while (p > 0) {
+    if (n >= 16) { return -1; }
+    chain[n] = p;
+    n = n + 1;
+    p = fw_parent[p];
+  }
+  if (n < 1) { return -1; }
+  k = n - 1;
+  if (fw_kind[chain[k]] == fw_tree()) { k = k - 1; }                        
+  if (k < 0) { return -1; }
+  i = 0;
+  while (pre[i] != 0) {
+    if (i + 2 >= cap) { return -1; }
+    out[i] = pre[i];
+    i = i + 1;
+  }
+                         
+  while (k >= 0) {
+    char *nm = fw_s(chain[k]);
+    out[i] = 47;                               
+    i = i + 1;
+    w = 0;
+    while (nm[w] != 0) {
+      if (i + 2 >= cap) { return -1; }
+      out[i] = nm[w];
+      i = i + 1;
+      w = w + 1;
+    }
+    k = k - 1;
+  }
+  out[i] = 0;
+  return i;
+}
+
+                                                       
+int ide_find_node(int parent, char *name) {
+  int c = fw_first[parent];
+  int r = 0;
+  while (c != 0) {
+    if (fwc_same(fw_s(c), name) == 1) { return c; }
+    r = ide_find_node(c, name);
+    if (r != 0) { return r; }
+    c = fw_next[c];
+  }
+  return 0;
+}
+
+int ide_v_files(int pg) {
+  int t = 0;
+  int nd = 0;
+  int c1 = 0;
+  int saw = 0;
+  ide_tree_nodes = 0;
+  t = fw_add(fw_tree(), pg);
+  fw_size(t, 0, 0);
+  fw_setid(t, 910);
+                                      
+                                                               
+                                                                                        
+                                                    
+  c1 = fw_add(fw_node(), t);
+  fw_text(c1, "apps");
+  fw_state_set(c1, 1);
+  fw_setid(c1, 911);
+  ide_scan(c1, "E:/FLINT-lab/apps", 1, 1, &saw);
+  c1 = fw_add(fw_node(), t);
+  fw_text(c1, "lib");
+  fw_state_set(c1, 1);
+  ide_scan(c1, "E:/FLINT-lab/lib", 0, 1, &saw);
+  c1 = fw_add(fw_node(), t);
+  fw_text(c1, "src");
+  fw_state_set(c1, 1);
+  ide_scan(c1, "E:/FLINT-lab/src", 0, 1, &saw);
+  return 0;
+}
+
+int ide_v_search(int pg) {
+  int e = 0;
+  int l = 0;
+  int r = 0;
+  e = fw_add(fw_edit(), pg);
+  fw_size(e, 0, 24);
+  fw_text(e, "搜索：fw_dock");
+  fw_setid(e, 930);
+  l = fw_add(fw_list(), pg);
+  fw_size(l, 0, 0);
+  fw_setid(l, 931);
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "flwin_ui.fl:1401  贴边容器");
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "flwin_ui.fl:1988  fw_dockb 分支");
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "fwview.fl:171  插槽注册");
+  return 0;
+}
+
+int ide_v_run(int pg) {
+  int l = 0;
+  int r = 0;
+  int b = 0;
+  l = fw_add(fw_list(), pg);
+  fw_size(l, 0, 0);
+  fw_setid(l, 932);
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "build.compile  编译当前文件");
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "build.run      运行");
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "跑门：run-tests.js");
+  b = fw_add(fw_button(), pg);
+  fw_size(b, 0, 26);
+  fw_text(b, "全部跑一遍");
+  fw_setid(b, 933);
+  return 0;
+}
+
+int ide_v_debug(int pg) {
+  int l = 0;
+  int r = 0;
+  l = fw_add(fw_list(), pg);
+  fw_size(l, 0, 0);
+  fw_setid(l, 934);
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "断点  0 个");
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "调用栈  (未启动)");
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "变量    (未启动)");
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "监视    (未启动)");
+  return 0;
+}
+
+int ide_v_plugins(int pg) {
+  int l = 0;
+  int r = 0;
+  l = fw_add(fw_list(), pg);
+  fw_size(l, 0, 0);
+  fw_setid(l, 935);
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "core.views   内建 5 个视图");
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "(空槽)       插件注册即出现");
+  return 0;
+}
+
+                              
+int ide_v_outline(int pg) {
+  int l = 0;
+  int r = 0;
+  l = fw_add(fw_list(), pg);
+  fw_size(l, 0, 0);
+  fw_setid(l, 960);
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "main()");
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "ide_v_files()");
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "ide_v_outline()");
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "ide_dispatch()");
+  r = fw_add(fw_rowitem(), l);
+  fw_text(r, "ide_build()");
+  return 0;
+}
+
+int main() {
+  struct GuiCtx c;
+  struct GuiInput in;
+  struct GuiWin g;
+  struct Surf sf;
+  struct Surf lay;
+  struct RECT wr;
+  struct LayRect root;
+  int *hf;
+  int *h0;
+  int *h1;
+  int *h2;
+  int fwroot = 0;
+  int menu = 0;
+  int mrow = 0;
+  int actbar = 0;
+  int side = 0;
+  int sidehead = 0;
+  int side_stack = 0;
+  int sp1 = 0;
+  int midrow = 0;
+  int rcol = 0;
+  int crumbs = 0;
+  int tabs = 0;
+  int dockb = 0;
+  int bottom = 0;
+  int sp2 = 0;
+  int dockr = 0;
+  int rpanel = 0;
+  int ohead = 0;
+  int ob_stack = 0;
+  int sb = 0;
+  int ed = 0;
+  int f = 0;
+  int pg = 0;
+  int sub = 0;
+  int n = 0;
+  int i = 0;
+  int ns = 5;
+  int nv = 1;
+  int mw = 1180;
+  int mh = 720;
+  int quit = 0;
+
+  gui_init(&c);
+  gui_theme_light_blue(&c);
+  c.fx_aa = 1;
+  c.fx_shadow_blur = 8;
+  c.fx_shadow_dx = 0; c.fx_shadow_dy = 4; c.fx_shadow_spread = 1;
+  c.fx_shadow_color = 0x00101010; c.fx_shadow_strength = 56;
+  c.fx_blur_radius = 12;
+  c.fx_tween = 1;
+  c.frame_fps = 60;
+  c.line_h = 20;
+  c.btn_h = 26;
+  sh_init(800, 560);
+  fw_dbg_on(0);
+
+                                                            
+                                                       
+  ide_argv[0] = 0;
+  if (std::env_argc() >= 2) {
+    std::env_arg(1, ide_argv, 256);
+    if (fwc_same(ide_argv, "-selftest") == 1) { ide_selftest = 1; }
+    if (fwc_same(ide_argv, "-filetest") == 1) { ide_filetest = 1; }
+    if (fwc_same(ide_argv, "-treetest") == 1) { ide_treetest = 1; }
+    if (fwc_same(ide_argv, "-opentest") == 1) { ide_opentest = 1; }
+    if (fwc_same(ide_argv, "-fxdemo") == 1) { ide_fxdemo = 1; }
+  }
+
+                                                     
+                                                              
+                                                                 
+  if (ide_treetest == 1) {
+    int root = 0;
+    int p = 0;
+    int saw = 0;
+    root = fw_add(fw_tree(), 0);
+    if (root <= 0) { return 90; }
+    p = fw_add(fw_node(), root);
+    fw_text(p, "apps");
+    fw_state_set(p, 1);
+    ide_scan(p, "E:/FLINT-lab/apps", 1, 1, &saw);
+    p = fw_add(fw_node(), root);
+    fw_text(p, "lib");
+    fw_state_set(p, 1);
+    ide_scan(p, "E:/FLINT-lab/lib", 0, 1, &saw);
+    p = fw_add(fw_node(), root);
+    fw_text(p, "src");
+    fw_state_set(p, 1);
+    ide_scan(p, "E:/FLINT-lab/src", 0, 1, &saw);
+    if (ide_tree_nodes < 150) { return 91; }                                                  
+    if (ide_tree_nodes > 400) { return 92; }                                    
+    if (saw != 1) { return 93; }                                       
+    return 42;
+  }
+
+                                                  
+                                              
+                                                      
+  if (ide_filetest == 1) {
+    int t = 0;
+           
+    t = svc_open("E:/FLINT-lab/tmp/flsvc/t_good.fl", fw_ta_buf, 65000);
+    if (t <= 0) { return 70; }
+    fw_ta_buf[t] = 0;
+    fw_ta_set_raw(fw_ta_buf);
+    if (fw_ta_len != 25) { return 71; }                   
+                         
+    fw_ta_buf[fw_ta_len] = 32;
+    fw_ta_len = fw_ta_len + 1;
+    fw_ta_buf[fw_ta_len] = 0;
+           
+    if (svc_save("E:/FLINT-lab/tmp/flsvc/t_edit.fl", fw_ta_buf, fw_ta_len) != 1) { return 72; }
+               
+    t = svc_open("E:/FLINT-lab/tmp/flsvc/t_edit.fl", ide_logbuf, 2000);
+    if (t != fw_ta_len) { return 73; }
+              
+    if (svc_build("E:/FLINT-lab/hlc.exe", "E:/FLINT-lab/tmp/flsvc/t_edit.fl", "E:/FLINT-lab/tmp/ide_build.log") != 0) { return 74; }
+              
+    t = svc_open("E:/FLINT-lab/tmp/flsvc/t_bad.fl", fw_ta_buf, 65000);
+    if (t <= 0) { return 75; }
+    fw_ta_buf[t] = 0;
+    if (svc_save("E:/FLINT-lab/tmp/flsvc/t_bad2.fl", fw_ta_buf, t) != 1) { return 76; }
+    if (svc_build("E:/FLINT-lab/hlc.exe", "E:/FLINT-lab/tmp/flsvc/t_bad2.fl", "E:/FLINT-lab/tmp/ide_build.log") == 0) { return 77; }
+             
+    t = svc_open("E:/FLINT-lab/tmp/ide_build.log", ide_logbuf, 2000);
+    if (t <= 0) { return 78; }
+    ide_logbuf[t] = 0;
+    if (svc_first_err_line(ide_logbuf, t) != 3) { return 79; }
+                                                    
+    int saw = 0;
+    int nlib = ide_scan(0, "E:/FLINT-lab/lib", 0, 0, &saw);
+    if (nlib < 60) { return 81; }                              
+    if (saw != 1) { return 82; }                                      
+    int nsrc = ide_scan(0, "E:/FLINT-lab/src", 0, 0, &saw);
+    if (nsrc < 10) { return 83; }                                              
+    int napp = ide_scan(0, "E:/FLINT-lab/apps", 1, 0, &saw);
+    if (napp < 100) { return 84; }                                 
+    return 42;
+  }
+
+                                                             
+                                            
+                                                            
+                                     
+                                                                
+                                                                        
+                                    
+  if (ide_opentest == 1) {
+    int root = 0;
+    int g = 0;
+    int pg = 0;
+    int saw = 0;
+    int tgt = 0;
+    int len = 0;
+    int ide_dir = 0;
+    char path[512];
+    root = fw_add(fw_tree(), 0);
+    if (root <= 0) { return 90; }
+    g = root;                                                       
+    if (ide_node_path(g, &path[0], 512) != -1) { return 91; }               
+
+    pg = fw_add(fw_node(), g);
+    fw_text(pg, "lib");
+    fw_state_set(pg, 1);
+    ide_scan(pg, "E:/FLINT-lab/lib", 0, 1, &saw);
+    if (saw != 1) { return 92; }
+    if (ide_node_path(pg, &path[0], 512) < 0) { return 93; }
+    if (fwc_same(&path[0], "E:/FLINT-lab/lib") != 1) { return 94; }
+
+    tgt = ide_find_node(g, "flwin_ui.fl");
+    if (tgt == 0) { return 95; }
+    if (ide_node_path(tgt, &path[0], 512) < 0) { return 96; }
+    if (fwc_same(&path[0], "E:/FLINT-lab/lib/flwin_ui.fl") != 1) { return 97; }
+    len = svc_open(&path[0], fw_ta_buf, 60000);
+    if (len < 1000) { return 98; }
+    fw_ta_buf[len] = 0;
+    if (svc_find_line(fw_ta_buf, "fw_dockb") < 1) { return 99; }
+
+    pg = fw_add(fw_node(), g);
+    fw_text(pg, "apps");
+    fw_state_set(pg, 1);
+    ide_scan(pg, "E:/FLINT-lab/apps", 1, 1, &saw);
+    ide_dir = ide_find_node(pg, "ide");
+    if (ide_dir == 0) { return 101; }
+    if (ide_node_path(ide_dir, &path[0], 512) < 0) { return 102; }
+    if (fwc_same(&path[0], "E:/FLINT-lab/apps/ide") != 1) { return 103; }
+    tgt = ide_find_node(ide_dir, "main.fl");
+    if (tgt == 0) { return 104; }
+    if (ide_node_path(tgt, &path[0], 512) < 0) { return 105; }
+    if (fwc_same(&path[0], "E:/FLINT-lab/apps/ide/main.fl") != 1) { return 106; }
+    len = svc_open(&path[0], fw_ta_buf, 60000);
+    if (len < 1000) { return 107; }
+    fw_ta_buf[len] = 0;
+    if (svc_find_line(fw_ta_buf, "ide_node_path") < 1) { return 108; }
+    return 42;
+  }
+
+                                                        
+  fwc_reset();
+  fwc_def("file.open", "打开文件", 0);
+  fwc_def("file.save", "保存", 0);
+  fwc_def("build.compile", "编译当前文件", 0);
+  fwc_def("build.run", "运行", 0);
+  fwc_def("view.side", "切换侧栏", 0);
+  fwc_def("view.bottom", "切换底部面板", 0);
+  fwc_def("debug.disasm", "反汇编视图", 0);
+  fwc_def("plugin.reload", "重载插件", 1);
+
+                                   
+                                                     
+                                                 
+  fwv_reset();
+  fwv_def(0, "files", "资源", &ide_v_files);
+  fwv_def(0, "search", "搜索", &ide_v_search);
+  fwv_def(0, "run", "运行", &ide_v_run);
+  fwv_def(0, "debug", "调试", &ide_v_debug);
+  fwv_def(0, "plugins", "插件", &ide_v_plugins);
+  fwv_def(1, "outline", "大纲", &ide_v_outline);
+
+                                            
+  fw_reset();
+  fwroot = fw_add(fw_panel(), 0);
+
+                                
+  menu = fw_add(fw_row(), fwroot);
+  fw_size(menu, 0, 30);
+  f = fw_add(fw_label(), menu);
+  fw_text(f, " 文件 ");
+  fw_size(f, 56, 24);
+  f = fw_add(fw_label(), menu);
+  fw_text(f, " 编辑 ");
+  fw_size(f, 56, 24);
+  f = fw_add(fw_label(), menu);
+  fw_text(f, " 选择 ");
+  fw_size(f, 56, 24);
+  f = fw_add(fw_label(), menu);
+  fw_text(f, " 查看 ");
+  fw_size(f, 56, 24);
+  f = fw_add(fw_label(), menu);
+  fw_text(f, " 运行 ");
+  fw_size(f, 56, 24);
+  f = fw_add(fw_label(), menu);
+  fw_text(f, " 终端 ");
+  fw_size(f, 56, 24);
+  f = fw_add(fw_label(), menu);
+  fw_text(f, " 帮助 ");
+  fw_size(f, 56, 24);
+
+                               
+  mrow = fw_add(fw_row(), fwroot);
+  fw_size(mrow, 0, 0);
+
+                               
+  actbar = fw_add(fw_list(), mrow);
+  fw_size(actbar, 48, 0);
+  fw_setid(actbar, 900);
+  ns = fwv_bar(actbar, 0, 900, 40);
+
+                  
+  side = fw_add(fw_panel(), mrow);
+  fw_size(side, 260, 0);
+  sidehead = fw_add(fw_row(), side);
+  fw_size(sidehead, 0, 30);
+  f = fw_add(fw_label(), sidehead);
+  fw_text(f, " 资源");
+  fw_size(f, 0, 24);
+  fw_orflag(f, fw_title());
+  ide_side_title_h = f;
+                                
+  f = fw_add(fw_label(), sidehead);
+  fw_text(f, "...");
+  fw_size(f, 26, 24);
+  f = fw_add(fw_label(), sidehead);
+  fw_text(f, "O");
+  fw_size(f, 22, 24);
+  side_stack = fw_add(fw_stack(), side);
+  fw_size(side_stack, 0, 0);
+  fw_setid(side_stack, 905);
+  fwv_pages(side_stack, 0, 900);
+
+                
+  sp1 = fw_add(fw_splitter(), mrow);
+  fw_setid(sp1, 998);
+
+                                                     
+  midrow = fw_add(fw_row(), mrow);
+  fw_size(midrow, 0, 0);
+
+  rcol = fw_add(fw_panel(), midrow);
+  fw_size(rcol, 0, 0);
+
+  crumbs = fw_add(fw_row(), rcol);
+  fw_size(crumbs, 0, 26);
+  f = fw_add(fw_label(), crumbs);
+  fw_text(f, " apps");
+  fw_size(f, 60, 22);
+  f = fw_add(fw_label(), crumbs);
+  fw_text(f, ">");
+  fw_size(f, 18, 22);
+  f = fw_add(fw_label(), crumbs);
+  fw_text(f, " ide");
+  fw_size(f, 56, 22);
+  f = fw_add(fw_label(), crumbs);
+  fw_text(f, ">");
+  fw_size(f, 18, 22);
+  f = fw_add(fw_label(), crumbs);
+  fw_text(f, " main.fl");
+  fw_size(f, 90, 22);
+
+                                                     
+  tabs = fw_add(fw_tabs(), rcol);
+  fw_size(tabs, 0, 0);
+  fw_setid(tabs, 940);
+  pg = fw_add(fw_page(), tabs);
+  fw_text(pg, "main.fl");
+  fw_setid(pg, 941);
+  ed = fw_add(fw_textarea(), pg);
+  fw_size(ed, 0, 0);
+  fw_setid(ed, 1);
+  pg = fw_add(fw_page(), tabs);
+  fw_text(pg, "fwview.fl");
+  fw_setid(pg, 942);
+  sub = fw_add(fw_label(), pg);
+  fw_text(sub, "（只读预览位）");
+  fw_orflag(sub, fw_note());
+
+                                                     
+  dockb = fw_add(fw_dockb(), rcol);
+  fw_setid(dockb, 996);
+  sp2 = fw_add(fw_splitter_after(), dockb);
+  fw_setid(sp2, 997);
+  bottom = fw_add(fw_tabs(), dockb);
+  fw_size(bottom, 0, 170);
+  fw_setid(bottom, 950);
+
+  pg = fw_add(fw_page(), bottom);
+  fw_text(pg, "问题");
+  fw_setid(pg, 951);
+  ide_problem_page = pg;
+  sub = fw_add(fw_list(), pg);
+  fw_size(sub, 0, 0);
+  ide_problem_list = sub;
+  f = fw_add(fw_rowitem(), sub);
+  fw_text(f, "0 错误   0 警告");
+
+  pg = fw_add(fw_page(), bottom);
+  fw_text(pg, "输出");
+  fw_setid(pg, 952);
+  sub = fw_add(fw_list(), pg);
+  fw_size(sub, 0, 0);
+  f = fw_add(fw_rowitem(), sub);
+  fw_text(f, "hlc 0.1.0 就绪");
+  f = fw_add(fw_rowitem(), sub);
+  fw_text(f, "gcc -O2 构建编译器：通过");
+
+  pg = fw_add(fw_page(), bottom);
+  fw_text(pg, "终端");
+  fw_setid(pg, 953);
+  sub = fw_add(fw_label(), pg);
+  fw_text(sub, "flint> _");
+
+  pg = fw_add(fw_page(), bottom);
+  fw_text(pg, "反汇编");
+  fw_setid(pg, 954);
+  sub = fw_add(fw_list(), pg);
+  fw_size(sub, 0, 0);
+  f = fw_add(fw_rowitem(), sub);
+  fw_text(f, "140001000  push rbp");
+  f = fw_add(fw_rowitem(), sub);
+  fw_text(f, "140001001  mov rbp, rsp");
+  f = fw_add(fw_rowitem(), sub);
+  fw_text(f, "140001004  sub rsp, 0x30");
+
+                                              
+  dockr = fw_add(fw_dockr(), midrow);
+  fw_setid(dockr, 995);
+  rpanel = fw_add(fw_panel(), dockr);
+  fw_size(rpanel, 200, 0);
+  ohead = fw_add(fw_row(), rpanel);
+  fw_size(ohead, 0, 28);
+  f = fw_add(fw_label(), ohead);
+  fw_text(f, " 大纲");
+  fw_size(f, 0, 24);
+  fw_orflag(f, fw_title());
+  ob_stack = fw_add(fw_stack(), rpanel);
+  fw_size(ob_stack, 0, 0);
+  fw_setid(ob_stack, 961);
+  nv = fwv_pages(ob_stack, 1, 960);
+
+                                      
+                               
+
+                                
+  sb = fw_add(fw_statusbar(), fwroot);
+  fw_size(sb, 0, 28);
+  f = fw_add(fw_label(), sb);
+  fw_text(f, "main");
+  fw_size(f, 90, 22);
+  f = fw_add(fw_label(), sb);
+  fw_text(f, "0 错误 0 警告");
+  fw_size(f, 160, 22);
+  f = fw_add(fw_label(), sb);
+  fw_text(f, "Ln 1, Col 1");
+  fw_size(f, 130, 22);
+  ide_sb_view_h = fw_add(fw_label(), sb);
+  fw_text(ide_sb_view_h, "视图 资源");
+  fw_size(ide_sb_view_h, 150, 22);
+  f = fw_add(fw_label(), sb);
+  fw_text(f, "FLC   GBK");
+  fw_size(f, 130, 22);
+                                                 
+  f = fw_add(fw_button(), sb);
+  fw_text(f, "打开");
+  fw_size(f, 56, 22);
+  fw_setid(f, 925);
+  f = fw_add(fw_button(), sb);
+  fw_text(f, "保存");
+  fw_size(f, 56, 22);
+  fw_setid(f, 926);
+  f = fw_add(fw_button(), sb);
+  fw_text(f, "编译");
+  fw_size(f, 56, 22);
+  fw_setid(f, 927);
+  ide_msg_h = fw_add(fw_label(), sb);
+  fw_text(ide_msg_h, "就绪");
+  fw_size(ide_msg_h, 300, 22);
+
+                         
+  fw_sel[actbar] = fw_first[actbar];
+  fwv_pick(0, 0, side_stack);
+
+                             
+  if (ide_fxdemo == 1) {
+    int fxd = 0;
+    int fxd_lab = 0;
+    int fxd_btn = 0;
+    int fxt = 0;
+    int fxm = 0;
+    int fxmi = 0;
+    fxd = fw_add(fw_dialog(), fwroot);
+    fw_size(fxd, 340, 150);
+    fw_state_set(fxd, 1);
+    fxd_lab = fw_add(fw_label(), fxd);
+    fw_text(fxd_lab, "毛玻璃对话框 fx-demo");
+    fw_size(fxd_lab, 220, 24);
+    fw_orflag(fxd_lab, fw_title());
+    fxd_btn = fw_add(fw_button(), fxd);
+    fw_text(fxd_btn, "确定");
+    fw_size(fxd_btn, 80, 26);
+    fxt = fw_add(fw_toast(), fwroot);
+    fw_text(fxt, "Toast：过渡与模糊生效");
+    fw_toast_show(fxt, 60000);
+    fxm = fw_add(fw_menu(), fwroot);
+    fw_size(fxm, 170, 0);
+    fxmi = fw_add(fw_menuitem(), fxm);
+    fw_text(fxmi, "菜单项 A");
+    fxmi = fw_add(fw_menuitem(), fxm);
+    fw_text(fxmi, "菜单项 B");
+    fw_menu_open(fxm, 620, 120);
+  }
+
+  fw_ta_set("// FLINT IDE —— 布局第四刀（2026-12-10）\n// 活动栏 / 侧栏页栈 / 面包屑 / 编辑区 / 贴底组 / 右栏 / 状态栏\n//\n// 本轮改的是**布局底座**，不是画法：\n//   1) 侧栏内容来自视图注册表（lib\\fwview.fl）：\n//      fwv_def(0, \"files\", \"资源\", &ide_v_files);\n//      加一行就多一个视图，活动栏项和页栈一起长出来；\n//   2) 编辑区不再每帧手算高度，底部面板住进 fw_dockb：\n//      高度 = 子项之和，从父内容框底部切走，fill 下一帧自然让位；\n//   3) 右栏是 fw_dockr（横排父里贴右），宽 200。\n//\n// 预留位：侧栏标题栏三个按钮格、右栏页栈、槽位 2（底部面板）。\ninclude \"flwin_ui.fl\"\n\nint main() {\n  int a = 1;\n  return a;\n}\n");
+
+                                           
+  g.cls = "FLGUI_IDE4";
+  g.x = 60;
+  g.y = 40;
+  g.w = mw;
+  g.h = mh;
+  g.alpha = 255;
+  g.imebuf = fw_ime;
+  if (!gui_win_make_normal(&g)) { return 90; }
+  if (!gui_win_surf(&sf, &g, 6)) { return 91; }
+  if (gui_win_layer(&lay, &sf) == 0) { return 92; }
+  hf = gui_win_font_init(16);
+  h0 = gui_win_font_tier(&c, 16, 0);
+  h1 = gui_win_font_tier(&c, 16, 1);
+  h2 = gui_win_font_tier(&c, 16, 2);
+  sf.ft0 = h0;
+  sf.ft1 = h1;
+  sf.ft2 = h2;
+
+  while (1) {
+    if (gui_win_pump(&g, &in) == 0) { break; }
+    if ((GetAsyncKeyState(2) & 0x8000) != 0) { break; }
+    if (quit == 1) { break; }
+    gui_win_input(&g, &in);
+    wr.l = 0; wr.t = 0; wr.r = 0; wr.b = 0;
+    GetClientRect(g.hwnd, &wr);
+    mw = wr.r - wr.l;
+    mh = wr.b - wr.t;
+
+    gui_begin(&c, &in);
+
+    root.x = 0; root.y = 0; root.w = mw; root.h = mh;
+    lay_root(&root, 0, 0);
+
+    lay_open_fill(0, 0);
+    fw_frame(&c, fwroot);
+    lay_pop();
+
+    lay_pop();
+    if (ide_fxdemo == 1) {
+      struct GuiRect gr;
+      gr.x = mw - 340; gr.y = 6; gr.w = 180; gr.h = 18;
+      gui_fx_lin(&c, 0, 0x00EB6325, 0x00A080FE);
+      gui_fx_lin_mid(&c, 0x00F8C080);
+      gui_fx_paint(&c, &gr, 1);
+    }
+    gui_end(&c);
+
+               
+    while (fw_ime_pos < gui_ime_auto_n) {
+      fw_ta_key(fw_ime[fw_ime_pos] + 0);
+      fw_ime_pos = fw_ime_pos + 1;
+    }
+    if (c.key != 0) {
+      fw_ta_key(c.key);
+      c.key = 0;
+      if (gui_key_pending > 0) { gui_key_pending = gui_key_pending - 1; }
+    }
+    if (g.arr_l == 1) { fw_ta_left(); }
+    if (g.arr_r == 1) { fw_ta_right(); }
+    if (g.arr_u == 1) { fw_ta_up(); }
+    if (g.arr_d == 1) { fw_ta_down(); }
+    if (g.arr_home == 1) { fw_ta_home(); }
+    if (g.arr_end == 1) { fw_ta_endline(); }
+
+    gui_win_render_layered(&sf, &c, hf, &lay);
+    gui_win_show(&sf);
+
+
+                                          
+                                                    
+                                                                
+                                              
+                                                          
+                                     
+    if (ide_selftest == 1) {
+      if (ide_frame == 20) {
+        int hh = fw_first[actbar];
+        int cc = 0;
+        while (hh != 0) {
+          if (cc == 2) { break; }
+          cc = cc + 1;
+          hh = fw_next[hh];
+        }
+        fw_push_ev(fw_pick(), hh);
+      }
+      if (ide_frame == 26) {
+        if (fw_stack_curidx(side_stack) == 2) {
+          fw_text(ide_sb_view_h, "切页OK");
+        } else {
+          fw_text(ide_sb_view_h, "切页FAIL");
+        }
+      }
+    }
+
+                             
+    n = fw_ev_n();
+    i = 0;
+    while (i < n) {
+      print(["EV k=", fw_ev_kind(i), " id=", fw_ev_id(i), " h=", fw_ev_h(i), "\n"]);
+      if (fw_ev_kind(i) == fw_pick()) {
+        if (fw_ev_id(i) >= 900) {
+          if (fw_ev_id(i) < 900 + ns) {
+            fwv_pick(0, fw_ev_id(i) - 900, side_stack);
+            fw_text_raw(ide_side_title_h, fwv_title_at(0, fw_ev_id(i) - 900));
+            fw_text_raw(ide_sb_view_h, fwv_title_at(0, fw_ev_id(i) - 900));
+          }
+        }
+        if (fw_ev_id(i) >= 960) {
+          if (fw_ev_id(i) < 960 + nv) {
+            fwv_pick(1, fw_ev_id(i) - 960, ob_stack);
+          }
+        }
+                             
+        if (fw_ev_id(i) == 925) { cmd_open(0); }
+        if (fw_ev_id(i) == 926) { cmd_save(0); }
+        if (fw_ev_id(i) == 927) { cmd_build(0); }
+      }
+      i = i + 1;
+    }
+    if (n > 0) { fflush(0); }
+
+    if (ide_frame == 2) {
+      print(["IDE4 act=", fw_lw[actbar], "x", fw_lh[actbar], " side=", fw_lw[side], "x", fw_lh[side], "\n"]);
+      print(["IDE4 rcol=", fw_lw[rcol], "x", fw_lh[rcol], " dockr=", fw_lw[dockr], "x", fw_lh[dockr], "\n"]);
+      print(["IDE4 dockb=", fw_lw[dockb], "x", fw_lh[dockb], " tabs=", fw_lw[tabs], "x", fw_lh[tabs], "\n"]);
+      print(["IDE4 bottom=", fw_lw[bottom], "x", fw_lh[bottom], " sb=", fw_lw[sb], "x", fw_lh[sb], "\n"]);
+      print(["IDE4 rowY=", fw_ly[fw_first[ide_problem_list]], " ns=", ns, " nv=", nv, "\n"]);
+      fflush(0);
+    }
+    ide_frame = ide_frame + 1;
+
+    gui_win_frame_wait(&c);
+  }
+  sh_done();
+  return 0;
+}

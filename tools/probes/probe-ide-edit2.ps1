@@ -1,16 +1,16 @@
-# probe-ide-edit2.ps1 - auto-pair (brackets/quotes), pair skip-over, auto-indent/dedent.
-#
-# Sandbox: tmp\ide-edit2. The buffer is a 3-line file whose 2nd line is indented by 2 spaces
-# and whose 3rd line is "  }" (indented close brace) so both indent and dedent are observable.
-#
-# Steps (every character is a posted WM_KEYDOWN with the real scan code):
-#   1. PAIR      Ctrl+End then '{'  -> buffer grows by 2 ("{}"), caret sits between them
-#   2. SKIP      then '}'           -> buffer unchanged, caret moves past the existing '}'
-#   3. INDENT    go to end of line 2, Enter -> newline + two spaces (srclen +3)
-#   4. DEDENT    go to just before the "  }" brace, Enter -> newline + zero spaces
-#   5. SAVE      Ctrl+S, compare the file bytes with the expected text
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP. ASCII only.
+                                                                                        
+ 
+                                                                                            
+                                                                                              
+ 
+                                                                         
+                                                                                        
+                                                                                          
+                                                                               
+                                                                                  
+                                                                      
+ 
+                                                       
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 120,
@@ -55,51 +55,51 @@ try {
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:focus stolen' }
     Write-Check 'STATE0' $st0.Raw
 
-    # ---- 1. auto-pair '{' at EOF ----
-    [Ide]::Key(0x23, $true, $false)           # Ctrl+End
+                                       
+    [Ide]::Key(0x23, $true, $false)                     
     Start-Sleep -Milliseconds 300
-    Tap $app.Hwnd 0xDB                         # '{'
+    Tap $app.Hwnd 0xDB                              
     Start-Sleep -Milliseconds 400
     $st1 = Wait-StudioStateWhere $Sand { param($s) $s.SrcLen -eq $len0 + 2 } 3000
     $pairOk = ($null -ne $st1 -and $st1.SrcLen -eq $len0 + 2 -and $st1.Cur -eq $len0 + 1)
     Write-Check 'PAIR' ("srclen {0} -> {1} (need +2), cur={2} (need {3})" -f $len0, $(if ($st1) { $st1.SrcLen } else { 'n/a' }), $(if ($st1) { $st1.Cur } else { 'n/a' }), ($len0 + 1))
 
-    # ---- 2. typing the closing brace skips over it ----
-    Tap $app.Hwnd 0xDD                         # '}'
+                                                         
+    Tap $app.Hwnd 0xDD                              
     Start-Sleep -Milliseconds 400
     $st2 = Wait-StudioStateWhere $Sand { param($s) $s.Cur -eq $len0 + 2 } 3000
     $skipOk = ($null -ne $st2 -and $st2.SrcLen -eq $len0 + 2 -and $st2.Cur -eq $len0 + 2)
     Write-Check 'SKIP' ("srclen={0} (need {1}), cur={2} (need {3})" -f $(if ($st2) { $st2.SrcLen } else { 'n/a' }), ($len0 + 2), $(if ($st2) { $st2.Cur } else { 'n/a' }), ($len0 + 2))
 
-    # ---- 3. auto-indent: end of the 2-space line, Enter -> 2 spaces on the new line ----
-    [Ide]::Key(0x24, $true, $false)           # Ctrl+Home
+                                                                                          
+    [Ide]::Key(0x24, $true, $false)                      
     Start-Sleep -Milliseconds 200
-    [Ide]::Key(0x28, $false, $false)          # Down (to line 2)
+    [Ide]::Key(0x28, $false, $false)                            
     Start-Sleep -Milliseconds 200
-    [Ide]::Key(0x23, $false, $false)          # End
+    [Ide]::Key(0x23, $false, $false)               
     Start-Sleep -Milliseconds 250
-    [Ide]::Key(0x0D, $false, $false)          # Enter
+    [Ide]::Key(0x0D, $false, $false)                 
     Start-Sleep -Milliseconds 500
     $st3 = Wait-StudioStateWhere $Sand { param($s) $s.SrcLen -eq $len0 + 5 } 3000
     $indentOk = ($null -ne $st3 -and $st3.SrcLen -eq $len0 + 2 + 3)
     Write-Check 'INDENT' ("srclen={0} (need {1} = +3: LF + 2 spaces)" -f $(if ($st3) { $st3.SrcLen } else { 'n/a' }), ($len0 + 5))
 
-    # ---- 4. dedent: caret right before the "  }" brace, Enter -> LF + 0 spaces ----
+                                                                                     
     [Ide]::Key(0x23, $true, $false)
     Start-Sleep -Milliseconds 200
-    [Ide]::Key(0x25, $false, $false)          # Left (before '}')
+    [Ide]::Key(0x25, $false, $false)                             
     Start-Sleep -Milliseconds 250
     [Ide]::Key(0x0D, $false, $false)
     Start-Sleep -Milliseconds 500
     $st4 = Wait-StudioStateWhere $Sand { param($s) $s.SrcLen -eq $len0 + 6 } 3000
     $dedentOk = ($null -ne $st4 -and $st4.SrcLen -eq $len0 + 6)
 
-    # ---- 5. save and inspect bytes ----
-    [Ide]::Key(0x53, $true, $false)           # Ctrl+S
+                                         
+    [Ide]::Key(0x53, $true, $false)                   
     Start-Sleep -Milliseconds 700
     $bytes = [System.IO.File]::ReadAllBytes($SrcFile)
     $text = [System.Text.Encoding]::ASCII.GetString($bytes)
-    $saveOk = ($text.Contains("[") -and $text.Contains("]") -and $text.Contains("  int x"))   # paired brackets + original line survived the save
+    $saveOk = ($text.Contains("[") -and $text.Contains("]") -and $text.Contains("  int x"))                                                      
     $indentLine = ($text -match "(?m)^  int x = 0;\r?\n  $" )
     $dedentLine = ($text -match "(?m)^\}$")
     Write-Check 'BYTES' ("len={0} has_pairs={1} indent_line={2} dedent_line={3}" -f $bytes.Length, $saveOk, $indentLine, $dedentLine)

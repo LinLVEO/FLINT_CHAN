@@ -1,4 +1,4 @@
-# audit-ide.ps1 - static quality audit of the FLINT Studio sources (honest numbers, no opinions).
+                                                                                                 
 param([string]$Root = (Split-Path (Split-Path $PSScriptRoot)))
 $ErrorActionPreference = 'Stop'
 $fl = Join-Path $Root 'apps\studio_native\studio_win.fl'

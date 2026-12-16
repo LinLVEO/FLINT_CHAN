@@ -1,8 +1,8 @@
-// wheel-probe.js — FLINT Studio 编辑器「滚动」回归探针（CDP 驱动 Edge 无头，零依赖）
-// 用法：node wheel-probe.js   （需先启动 editor\启动FLINT Studio.bat，:8899）
-// 覆盖：① 长内容时 textarea 必须溢出（曾因 flex min-height:auto 被行号栏撑高 → 永不溢出 → 滚轮失效）
-//       ② 滚轮在文本区/行号栏都能滚，且高亮层 + 行号栏同步 ③ 键盘 PageDown ④ 横向滚动同步
-//       ⑤ 右侧结果面板滚轮
+                                                                
+                                                                  
+                                                                        
+                                                            
+                   
 "use strict";
 const { spawn } = require("child_process");
 const path = require("path");
@@ -52,11 +52,11 @@ async function main() {
     await sleep(300);
     try {
       const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
-      // ⚠️ 必须按 URL 认目标：/json/list 第一条不一定是 Studio（实测见过别的 page 目标）
+                                                                 
       page = list.find((t) => t.type === "page" && t.webSocketDebuggerUrl
         && (t.url || "").startsWith(ORIGIN));
       if (page) break;
-    } catch { /* 还没起来 */ }
+    } catch {            }
   }
   if (!page) { console.log("❌ 连不上 Edge CDP"); child.kill(); process.exit(1); }
 
@@ -94,7 +94,7 @@ async function main() {
              gx: Math.round(gt.x + gt.width / 2), gy: Math.round(gt.y + gt.height / 2) };
   })()`);
 
-  // —— 长内容（300 行） ——
+                     
   await evalJs(`(() => {
     const c = document.querySelector("#code");
     let s = "";
@@ -112,7 +112,7 @@ async function main() {
   check("长内容下 textarea 可溢出（可滚）", geo.sh > geo.ch + 100, `scrollH=${geo.sh} clientH=${geo.ch}`);
   check("编辑面板不再被内容撑破视口", geo.pane <= geo.vp + 1, `pane=${geo.pane} vp=${geo.vp}`);
 
-  // —— 滚轮：文本区 ——
+                 
   await wheel(g.cx, g.cy, 240);
   let s = await scroll();
   check("滚轮在文本区可滚动", s.code > 100, JSON.stringify(s));
@@ -126,7 +126,7 @@ async function main() {
     await sleep(120);
   };
 
-  // —— 滚轮：行号栏 ——
+                 
   await resetScroll();
   const before = (await scroll()).code;
   await wheel(g.gx, g.gy, 240);
@@ -134,7 +134,7 @@ async function main() {
   check("滚轮在行号栏上也能滚", s.code > before, `before=${before} now=${s.code}`);
   check("行号栏滚动后三层仍同步", s.hl === s.code && s.gutter === s.code, JSON.stringify(s));
 
-  // —— 键盘 PageDown（需焦点） ——
+                           
   await resetScroll();
   await evalJs(`document.querySelector("#code").focus()`);
   const beforeKey = (await scroll()).code;
@@ -144,7 +144,7 @@ async function main() {
   s = await scroll();
   check("PageDown 可翻页", s.code > beforeKey, `before=${beforeKey} now=${s.code}`);
 
-  // —— 横向：超长单行 ——
+                  
   await evalJs(`(() => {
     const c = document.querySelector("#code");
     c.value = "int " + "x".repeat(400) + " = 1;\\nint y = 2;\\n";
@@ -158,7 +158,7 @@ async function main() {
   s = await scroll();
   check("横向滚动高亮层同步", s.codeX > 50 && s.hlX === s.codeX, JSON.stringify(s));
 
-  // —— 右侧结果面板滚轮 ——
+                   
   const ro = await evalJs(`(() => {
     const b = document.querySelector("#tabOut");
     b.innerHTML = Array.from({ length: 200 }, (_, i) => "<div>line " + i + "</div>").join("");
@@ -169,7 +169,7 @@ async function main() {
   const outScroll = await evalJs(`document.querySelector("#tabOut").scrollTop`);
   check("结果面板可滚轮滚动", outScroll > 100, `scrollTop=${outScroll} sh=${ro.sh} ch=${ro.ch}`);
 
-  // —— 注释可读性：对比度 ≥ 7:1（WCAG AAA）且不用斜体；等宽对齐不能被样式改动破坏 ——
+                                                       
   const com = await evalJs(`(() => {
     const c = document.querySelector("#code");
     c.value = "// abcdefghijklmnop int x = 1;\\nint main() { return 0; }\\n";

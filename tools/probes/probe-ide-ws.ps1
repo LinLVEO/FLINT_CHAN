@@ -1,20 +1,20 @@
-# probe-ide-ws.ps1 - workspace ("open folder") + settings value clipping probe.
-#
-# Sandbox: tmp\ide-ws (the app's WORKING DIRECTORY)
-#   apps\studio_native\main.fl   opened at startup
-#   sub\alpha.fl (43 B) / sub\beta.fl (65 B)
-#   studio.cfg with ws=<abs path of sub>  <- the workspace root under test
-#
-# What it measures:
-#   1. ROOT     the tree is rooted at ws= (sub): clicking row 0 opens alpha.fl (43 B),
-#               row 1 opens beta.fl (65 B) - no directory rows in between
-#   2. ICON     clicking the folder icon in the sidebar header opens a shell folder
-#               dialog (class #32770 owned by the app); the probe closes it
-#   3. CLIP     the settings card's value cells are not vertically clipped any more:
-#               ink height of the "Noto Sans SC Medium" row must be >= 9 px (16 px UI font)
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP.
-# ASCII only on purpose.
+                                                                               
+ 
+                                                   
+                                                  
+                                            
+                                                                          
+ 
+                   
+                                                                                      
+                                                                         
+                                                                                   
+                                                                           
+                                                                                    
+                                                                                           
+ 
+                                           
+                        
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 120,
@@ -38,7 +38,7 @@ $MainBody = "int main() { return 0; }`n"
 $AlphaBody = "int alpha = 1;`nint alpha2 = 2;`nint a3 = 3;`n"
 $BetaBody = "int beta = 1;`nint beta2 = 2;`nint b3 = 3;`nint b4 = 4;`nint b5 = 5;`n"
 
-function RowY([int]$i) { return 34 + 26 + 30 + $i * 22 + 11 }   # title 34 + menu bar 26 + header 30
+function RowY([int]$i) { return 34 + 26 + 30 + $i * 22 + 11 }                                       
 function Click-Client([IntPtr]$Hwnd, [int]$X, [int]$Y) {
     [Ide]::MoveClient($Hwnd, $X, $Y)
     Start-Sleep -Milliseconds 120
@@ -48,7 +48,7 @@ function Click-Client([IntPtr]$Hwnd, [int]$X, [int]$Y) {
     Start-Sleep -Milliseconds 350
 }
 
-# find a visible dialog window of class $cls owned by $pid, return its hwnd or 0
+                                                                                
 function Find-Dialog([int]$TargetPid, [string]$Cls, [int]$TimeoutMs = 4000) {
     $deadline = (Get-Date).AddMilliseconds($TimeoutMs)
     while ((Get-Date) -lt $deadline) {
@@ -114,7 +114,7 @@ try {
     if ($null -eq $st0) { throw 'ai.state has no ST line' }
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:focus stolen' }
 
-    # ---- 1. tree rooted at ws= : row 0 = alpha.fl, row 1 = beta.fl ----
+                                                                         
     Click-Client $app.Hwnd 60 (RowY 0)
     $stA = Wait-StudioStateWhere $Sand { param($s) $s.SrcLen -eq $alphaLen } 3000
     if ($null -eq $stA) { $stA = Read-StudioState $Sand }
@@ -126,26 +126,26 @@ try {
             $(if ($stA) { $stA.SrcLen } else { 'n/a' }), $alphaLen, $(if ($stB) { $stB.SrcLen } else { 'n/a' }), $betaLen)
     [void](Save-Shot ([Ide]::Grab($app.Hwnd)) $Root 'ide-ws-1-tree')
 
-    # ---- 2. folder icon opens the shell picker ----
+                                                     
     Click-Client $app.Hwnd 40 74
     $dlg = Find-Dialog $app.Proc.Id '#32770' 4000
     $iconOk = ($dlg -ne [IntPtr]::Zero)
     Write-Check 'ICON' ("folder dialog hwnd={0} (need non-zero)" -f $dlg)
     if ($dlg -ne [IntPtr]::Zero) {
-        [void][Ide]::PostMessage($dlg, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)   # WM_CLOSE
+        [void][Ide]::PostMessage($dlg, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)             
         Start-Sleep -Milliseconds 500
     }
 
-    # ---- 3. settings value not clipped ----
-    [Ide]::Key(0x78, $false, $false)          # F9 opens settings
+                                             
+    [Ide]::Key(0x78, $false, $false)                             
     Start-Sleep -Milliseconds 600
     $img = [Ide]::Grab($app.Hwnd)
     $cw = 520; $ch = 410
     $cx = [int](($W - $cw) / 2)
     $cy = [int](($H - $ch) / 2)
-    $rowY = $cy + 58 + 2 * 44                 # row 2 = 中文字体
-    # value cell (Latin) vs label cell (CJK): a clipped cell loses its bottom rows AND ends
-    # flush with the row edge; the fixed layout leaves >=3 px of air below both.
+    $rowY = $cy + 58 + 2 * 44                               
+                                                                                           
+                                                                                
     function InkBand([int]$x0, [int]$x1, [int]$y0, [int]$y1) {
         $top = -1; $bot = -1
         for ($y = $y0; $y -lt $y1; $y++) {

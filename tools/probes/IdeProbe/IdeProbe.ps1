@@ -1,14 +1,14 @@
-# IdeProbe.ps1 - shared helpers for FLINT Studio probes (ASCII only on purpose).
-# Dot-source from a probe:
-#   . "$PSScriptRoot\IdeProbe\IdeProbe.ps1"
-# Design notes:
-#   * every screenshot goes through PrintWindow(hwnd, dc, 2) into a 32bpp DIB - no
-#     desktop coordinates, no System.Drawing dependency in the C# part.
-#   * every input is converted from CLIENT coords via ClientToScreen - no absolute pixels.
-#   * only processes whose executable lives under our own worktree are killed, so a
-#     concurrent agent testing another checkout is not disturbed (env-contention).
-#   * exit codes used by the probes: 0 = PASS, 1 = FAIL, 2 = SKIP (not implemented /
-#     environment contention / app missing).
+                                                                                
+                          
+                                           
+               
+                                                                                  
+                                                                       
+                                                                                          
+                                                                                   
+                                                                                  
+                                                                                    
+                                            
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
@@ -362,7 +362,7 @@ function Get-StudioExe([string]$Root) {
     return (Join-Path $Root 'apps\studio_native\studio_win.exe')
 }
 
-# Kill ONLY our own checkout's studio_win / studio_server. Never touch a foreign worktree.
+                                                                                          
 function Stop-OwnStudio([string]$Root) {
     $prefix = ([System.IO.Path]::GetFullPath($Root)).TrimEnd('\') + '\'
     foreach ($n in @('studio_win', 'studio_server')) {
@@ -392,7 +392,7 @@ function Get-OwnStudioPids([string]$Root) {
     return $out
 }
 
-# Launch the app from its own worktree root. Returns @{Proc;Hwnd;Exited;Error}
+                                                                              
 function Start-Studio([string]$Root) {
     Stop-OwnStudio $Root
     $exe = Get-StudioExe $Root
@@ -415,8 +415,8 @@ function Start-Studio([string]$Root) {
     return @{ Proc = $p; Hwnd = $hwnd; Exited = $p.HasExited; Error = $null }
 }
 
-# Launch the app that lives under $Root but with a SANDBOX working directory
-# (ai.state / studio.cfg / the file the IDE opens are all relative to cwd).
+                                                                            
+                                                                           
 function Start-StudioIn([string]$Root, [string]$WorkDir) {
     Stop-OwnStudio $Root
     $exe = Get-StudioExe $Root
@@ -433,9 +433,9 @@ function Start-StudioIn([string]$Root, [string]$WorkDir) {
         if ($hwnd -ne [IntPtr]::Zero) { break }
     }
     if ($hwnd -ne [IntPtr]::Zero) {
-        # Park immediately: the window is created at the default (120,90) spot, which
-        # is exactly where a concurrent agent's probe clicks. The shorter this window
-        # of exposure, the fewer foreign clicks land in our client area.
+                                                                                     
+                                                                                     
+                                                                        
         Position-Window $hwnd
         [void][Ide]::SetForegroundWindow($hwnd)
         Start-Sleep -Milliseconds 350
@@ -443,9 +443,9 @@ function Start-StudioIn([string]$Root, [string]$WorkDir) {
     return @{ Proc = $p; Hwnd = $hwnd; Exited = $p.HasExited; Error = $null }
 }
 
-# Last "ST cur line col nlines srclen nrows selon" line of <Dir>\ai.state.
-# Returns $null when the file does not exist yet or has no complete ST line
-# (fresh sandbox / probe started before the first frame was written).
+                                                                          
+                                                                           
+                                                                     
 function Read-StudioState([string]$Dir) {
     $p = Join-Path $Dir 'ai.state'
     if (-not (Test-Path $p)) { return $null }
@@ -476,7 +476,7 @@ function Read-StudioState([string]$Dir) {
     }
 }
 
-# Wait until ai.state has a value different from $NotThis (or the deadline hits).
+                                                                                 
 function Wait-StudioState([string]$Dir, [hashtable]$NotThis, [int]$TimeoutMs = 5000) {
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     $st = Read-StudioState $Dir
@@ -490,7 +490,7 @@ function Wait-StudioState([string]$Dir, [hashtable]$NotThis, [int]$TimeoutMs = 5
     return $st
 }
 
-# Wait until ai.state satisfies a predicate (e.g. SrcLen changed after a paste).
+                                                                                
 function Wait-StudioStateWhere([string]$Dir, [scriptblock]$Cond, [int]$TimeoutMs = 6000) {
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     $st = Read-StudioState $Dir
@@ -502,9 +502,9 @@ function Wait-StudioStateWhere([string]$Dir, [scriptblock]$Cond, [int]$TimeoutMs
     return $st
 }
 
-# "Ink" = pixel whose brightest channel is > $MinBright. Editor text is #CCCCCC,
-# backgrounds are #1E1E1E / #2A2D2E / #232323 (all well under 70).
-# Returns @{Count;MinX;MaxX;MinY;MaxY;Width} (MinX/MaxX are -1 when Count = 0).
+                                                                                
+                                                                  
+                                                                               
 function Get-InkStats([Frame]$Img, [int]$X0, [int]$Y0, [int]$X1, [int]$Y1, [int]$MinBright = 70) {
     $n = 0; $minX = -1; $maxX = -1; $minY = -1; $maxY = -1
     for ($y = $Y0; $y -lt $Y1; $y++) {
@@ -528,8 +528,8 @@ function Get-InkStats([Frame]$Img, [int]$X0, [int]$Y0, [int]$X1, [int]$Y1, [int]
     return @{ Count = $n; MinX = $minX; MaxX = $maxX; MinY = $minY; MaxY = $maxY; Width = ($maxX - $minX) }
 }
 
-# Real left-button drag in CLIENT coordinates: position, button-down, interpolated
-# moves (the app samples the mouse at 30 fps, so steps must be spaced), hold, release.
+                                                                                  
+                                                                                      
 function Invoke-DragClient([IntPtr]$Hwnd, [int]$X0, [int]$Y0, [int]$X1, [int]$Y1, [int]$Steps = 8, [int]$HoldMs = 400, [int]$StepMs = 80) {
     if ($Steps -lt 1) { $Steps = 1 }
     [Ide]::MoveClient($Hwnd, $X0, $Y0)
@@ -547,10 +547,10 @@ function Invoke-DragClient([IntPtr]$Hwnd, [int]$X0, [int]$Y0, [int]$X1, [int]$Y1
     Start-Sleep -Milliseconds 250
 }
 
-# Park our window on the far right so a concurrent agent's probes (which click at
-# screen coords over the DEFAULT window position 120,90) cannot hit our client area.
-# PrintWindow(PW_RENDERFULLCONTENT) still captures the full 1000x700 surface even
-# when part of the window hangs off the right edge - verified by the probes.
+                                                                                 
+                                                                                    
+                                                                                 
+                                                                            
 function Position-Window([IntPtr]$Hwnd, [int]$X = -1, [int]$Y = -1) {
     $scrW = [Ide]::GetSystemMetrics(0)
     $scrH = [Ide]::GetSystemMetrics(1)
@@ -563,8 +563,8 @@ function Position-Window([IntPtr]$Hwnd, [int]$X = -1, [int]$Y = -1) {
     Start-Sleep -Milliseconds 250
 }
 
-# Take screenshots until the picture stops changing (startup compile + output panel
-# arrive a few seconds after the window shows up). Returns the last Frame.
+                                                                                   
+                                                                          
 function Wait-Stable([IntPtr]$Hwnd, [int]$MinMs = 900, [int]$TimeoutSec = 35) {
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     $prev = $null
@@ -609,8 +609,8 @@ function Ensure-Focus([IntPtr]$Hwnd) {
     }
 }
 
-# Try to become the foreground window. A concurrent agent's probe may hold/steal it;
-# wait a few seconds instead of failing on the first miss.
+                                                                                    
+                                                          
 function Grab-Focus([IntPtr]$Hwnd, [int]$Tries = 25) {
     for ($i = 0; $i -lt $Tries; $i++) {
         Ensure-Focus $Hwnd
@@ -624,9 +624,9 @@ function Write-Check([string]$Tag, [string]$Text) {
     Write-Host ("{0,-12} {1}" -f $Tag, $Text)
 }
 
-# Total-runtime guard: call between phases so a slow/stuck step cannot hang the probe
-# past -TimeoutSec. All waits inside are bounded (150 x 100ms for the window,
-# ~40 x 300ms for stable frames, fixed 0.3-1s sleeps).
+                                                                                     
+                                                                             
+                                                      
 function Assert-Deadline([System.Diagnostics.Stopwatch]$Sw, [int]$TimeoutSec, [string]$Phase) {
     if ($Sw.Elapsed.TotalSeconds -gt $TimeoutSec) {
         throw ("PROBE_TIMEOUT:{0} after {1:N0}s" -f $Phase, $Sw.Elapsed.TotalSeconds)
@@ -646,10 +646,10 @@ function Color-Near([int]$c, [int]$rgb, [int]$tol) {
     return ($dr -le $tol -and $dg -le $tol -and $db -le $tol)
 }
 
-# Longest vertical run of "scrollbar-like" pixels at the right edge of the editor.
-# Returns @{Found;Y0;Y1;Color;RowCount}
+                                                                                  
+                                       
 function Measure-Slider([Frame]$Img) {
-    # 适配当前实现：轨道 #232323、滑块 #424242、悬停 #4E4E4E，条带 x = W-14..W（内边距 2px）
+                                                                     
     $W = $Img.W
     $H = $Img.H
     $top = 40

@@ -1,15 +1,15 @@
-# snapshot.ps1 - whole-window pixel baseline. The 21 probes check behaviour; this one checks
-# that the PIXELS did not move while refactoring. Run -Update once (after an intended visual
-# change) to re-baseline, then it guards every later commit.
-#
-#   pwsh tools\probes\snapshot.ps1            # compare against tools\baselines\window.png
-#   pwsh tools\probes\snapshot.ps1 -Update    # write/refresh the baseline
-#
-# Sandbox is fully deterministic: fixed cfg, fixed 12-line source, fixed window position.
+                                                                                            
+                                                                                            
+                                                            
+ 
+                                                                                          
+                                                                          
+ 
+                                                                                         
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [switch]$Update,
-    [double]$MaxDiffPct = 0.02,     # 0.02% = 140px：只吸收光标闪烁(~44px)。布局一动就是几千 px，跑不掉
+    [double]$MaxDiffPct = 0.02,                                                   
     [int]$Tol = 12
 )
 $ErrorActionPreference = 'Stop'
@@ -45,7 +45,7 @@ try {
     $app = Start-StudioIn $Root $Sand
     if ($null -eq $app.Proc) { throw 'window did not appear' }
     Position-Window $app.Hwnd
-    # 鼠标必须停在编辑区中央：鼠标若恰好压在标题栏按钮上，hover 底色会让快照偶发不一致
+                                                 
     [Ide]::MoveClient($app.Hwnd, 500, 300)
     Start-Sleep -Milliseconds 150
     $img = Wait-Stable $app.Hwnd 1500 40
@@ -73,7 +73,7 @@ try {
             else {
                 $W = $now.Width; $H = $now.Height
                 $diff = 0
-                # stride-safe: compare row by row
+                                                 
                 for ($y = 0; $y -lt $H; $y++) {
                     for ($x = 0; $x -lt $W; $x++) {
                         $a = $old.GetPixel($x, $y); $b = $now.GetPixel($x, $y)

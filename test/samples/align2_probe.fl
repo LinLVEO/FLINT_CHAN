@@ -1,8 +1,8 @@
-// align2_probe.fl — 回归：API 调用出现在「外层压栈未消费」位置仍须 rsp≡0（v1.0.4.1）
-// 修前：gen_apicall 预留恒 16 对齐——二元右操作数（左值已压栈）或 FLINT 调用后求值参数
-// （先求值参数已压栈）里的 API call 在 rsp≡8 处执行 → movaps 类 API（RegisterClassW）崩；
-// 现有测试只把 API 放左操作数/直接语句，从未覆盖。修后：进入 ≡8 时预留 +8 垫。
-// 本探针：CreateWindowExA 作二元 rhs（`0 + CreateWindowExA(...)`）建窗 + 消息泵自退。
+                                                              
+                                                         
+                                                                     
+                                                
+                                                                     
 api kernel32 ptr GetModuleHandleA(int);
 api kernel32 void Sleep(int);
 api user32 int RegisterClassA(int);
@@ -28,7 +28,7 @@ int make_window(struct W *w) {
   wc.icon = 0; wc.cur = 0; wc.brush = 0; wc.menu = 0;
   wc.cls = w->cls;
   if (RegisterClassA(&wc) == 0) return 0;
-  // API 在二元运算右操作数（左值 0 已压栈 → 进入 ≡8）；修前 FF15 ≡8 → RegisterClassW 崩
+                                                                  
   w->h = 0 + CreateWindowExA(0x00080008, w->cls, "", 0x80000000, 100, 100, 120, 120, 0, 0, 0, 0);
   if (w->h == 0) return 0;
   ShowWindow(w->h, 1);

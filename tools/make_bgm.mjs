@@ -1,12 +1,12 @@
-// tools/make_bgm.mjs -- 合成《灰夜》的可循环 8-bit 战斗 BGM
-//
-// 输出: games/huiye/bgm.wav
-//   A 小调 / 120 BPM / 6 小节 = 12.000 秒 / 22050 Hz / 16-bit PCM / 单声道
-//   音轨: 主旋律(25% 方波) + 低音(50% 方波) + 琶音(12.5% 方波) + 底鼓(方波扫频)
-//   所有音符都从 0 相位起、包络在音符尾部归零，最后一拍在循环点前收干净 -> 可无缝循环。
-//
-// 用法: node tools/make_bgm.mjs
-// 只依赖 Node 内置模块，无第三方包。
+                                                
+  
+                          
+                                                                   
+                                                           
+                                                  
+  
+                              
+                       
 
 import fs from "node:fs";
 import path from "node:path";
@@ -19,17 +19,17 @@ const SR = 22050;
 const BPM = 120;
 const BEATS_PER_BAR = 4;
 const BARS = 6;
-const BEAT = 60 / BPM;             // 0.5 s
-const BAR = BEAT * BEATS_PER_BAR;  // 2.0 s
-const STEP = BAR / 16;             // 16 分音符 = 0.125 s
-const DUR = BAR * BARS;            // 12.0 s
-const N = Math.round(SR * DUR);    // 264600 个采样
+const BEAT = 60 / BPM;                     
+const BAR = BEAT * BEATS_PER_BAR;          
+const STEP = BAR / 16;                                
+const DUR = BAR * BARS;                     
+const N = Math.round(SR * DUR);                 
 
 const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-// ---- 曲式 ----
-// 和弦: Am | F | G | E | Am | E   （i - VI - VII - V - i - V，结尾属和弦回主和弦）
-// 每个 lead 事件 = [16 分音符格, 长度(格), MIDI 音高]
+               
+                                                                     
+                                         
 const bars = [
   {
     name: "Am", root: 45, high: 57,
@@ -71,7 +71,7 @@ const bars = [
   },
 ];
 
-// 事件: { t0, dur, midi/freq, gain, duty, env, sweep? }
+                                                      
 const events = [];
 
 function note(t0, dur, midi, gain, duty, env) {
@@ -82,26 +82,26 @@ for (let b = 0; b < BARS; b++) {
   const bar = bars[b];
   const base = b * BAR;
 
-  // 主旋律: 25% 方波，8/16 分音符混合
+                           
   for (const [s, len, m] of bar.lead) {
     note(base + s * STEP, len * STEP * 0.94, m, 0.32, 0.25, "lead");
   }
 
-  // 低音: 每 8 分音符一下，根音与高八度交替（战斗推进感）
+                                  
   const bassPat = [0, 0, 1, 0, 0, 1, 0, 1];
   for (let i = 0; i < 8; i++) {
     const m = bassPat[i] ? bar.high : bar.root;
     note(base + i * 2 * STEP, 2 * STEP * 0.88, m, 0.20, 0.5, "bass");
   }
 
-  // 琶音: 16 分音符和弦分解，低音量铺底
+                         
   for (let i = 0; i < 16; i++) {
     const m = bar.arp[i % 8];
     const g = i % 4 === 0 ? 0.060 : 0.045;
     note(base + i * STEP, STEP * 0.78, m, g, 0.125, "arp");
   }
 
-  // 底鼓: 每拍一下，方波从 150Hz 扫到 50Hz
+                               
   for (let beat = 0; beat < 4; beat++) {
     const t = base + beat * BEAT;
     events.push({
@@ -111,7 +111,7 @@ for (let b = 0; b < BARS; b++) {
   }
 }
 
-// ---- 包络 ----
+               
 function envelope(t, dur, kind) {
   if (t < 0 || t >= dur) return 0;
   const attack = kind === "kick" ? 0.001 : 0.004;
@@ -140,7 +140,7 @@ function envelope(t, dur, kind) {
   return v;
 }
 
-// ---- 渲染 ----
+               
 const mix = new Float64Array(N);
 
 for (const e of events) {
@@ -162,7 +162,7 @@ for (const e of events) {
   }
 }
 
-// ---- 归一化 + 统计 ----
+                     
 let peak = 0;
 let sumSq = 0;
 for (let i = 0; i < N; i++) {
@@ -170,27 +170,27 @@ for (let i = 0; i < N; i++) {
   if (a > peak) peak = a;
   sumSq += mix[i] * mix[i];
 }
-const target = 0.89; // 约 -1 dBFS，留余量
+const target = 0.89;                 
 const scale = peak > 0 ? target / peak : 1;
 const rms = Math.sqrt(sumSq / N) * scale;
 for (let i = 0; i < N; i++) mix[i] *= scale;
 
 const seam = Math.max(Math.abs(mix[0]), Math.abs(mix[N - 1]));
 
-// ---- 写 16-bit PCM 单声道 WAV ----
+                                 
 const dataBytes = N * 2;
 const buf = Buffer.alloc(44 + dataBytes);
 buf.write("RIFF", 0, "ascii");
 buf.writeUInt32LE(36 + dataBytes, 4);
 buf.write("WAVE", 8, "ascii");
 buf.write("fmt ", 12, "ascii");
-buf.writeUInt32LE(16, 16);          // fmt chunk size
-buf.writeUInt16LE(1, 20);           // PCM
-buf.writeUInt16LE(1, 22);           // mono
+buf.writeUInt32LE(16, 16);                           
+buf.writeUInt16LE(1, 20);                 
+buf.writeUInt16LE(1, 22);                  
 buf.writeUInt32LE(SR, 24);
-buf.writeUInt32LE(SR * 2, 28);      // byte rate
-buf.writeUInt16LE(2, 32);           // block align
-buf.writeUInt16LE(16, 34);          // bits per sample
+buf.writeUInt32LE(SR * 2, 28);                  
+buf.writeUInt16LE(2, 32);                         
+buf.writeUInt16LE(16, 34);                            
 buf.write("data", 36, "ascii");
 buf.writeUInt32LE(dataBytes, 40);
 

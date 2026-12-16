@@ -1,25 +1,25 @@
-# probe-ide-sel.ps1 - FLINT Studio selection / copy / paste / undo / redo / select-all.
-#
-# Sandbox: tmp\ide-sel (the app's WORKING DIRECTORY).
-#   The probe (re)writes apps\studio_native\main.fl with 10 short ASCII lines so the
-#   drag lands inside real glyphs and the run is reproducible. Nothing is saved by
-#   the app, so the file on disk is only read - its hash is checked before/after.
-#
-# What it measures (ai.state oracle + PrintWindow pixels):
-#   1. a real left-button drag (400,74) -> (600,108) sets selon=1 and paints
-#      > 200 px of selection background #264F78 inside the dragged band
-#      (the app switched the text-selection colour to VS Code editor.selectionBackground
-#       #264F78 on 2026-10-26 01:2x; the old #37373D was invisible on the dark editor)
-#      See PROGRESS.md 2026-10-26 01:30 handoff block for the measurement that forced it.
-#   2. Ctrl+C then Right + Ctrl+End (clears the selection, caret to EOF) then Ctrl+V:
-#      srclen grows by the copied length (delta > 0)
-#   3. Ctrl+Z restores the original srclen exactly; Ctrl+Y re-applies the same delta;
-#      Ctrl+Z again returns to the original
-#   4. Ctrl+A -> selon=1 and cur == srclen; copy-all + paste-over-all then keeps
-#      srclen EXACTLY unchanged (the pasted bytes are the whole buffer itself)
-#
-# Exit codes: 0 = PASS, 1 = FAIL, 2 = SKIP (missing precondition / env contention).
-# ASCII only on purpose (avoid BOM / codepage traps).
+                                                                                       
+ 
+                                                     
+                                                                                    
+                                                                                  
+                                                                                 
+ 
+                                                          
+                                                                            
+                                                                       
+                                                                                        
+                                                                                      
+                                                                                         
+                                                                                     
+                                                    
+                                                                                     
+                                           
+                                                                                
+                                                                              
+ 
+                                                                                   
+                                                     
 param(
     [string]$Root = (Split-Path (Split-Path $PSScriptRoot)),
     [int]$TimeoutSec = 120,
@@ -36,7 +36,7 @@ $Sand = Join-Path $Root 'tmp\ide-sel'
 $SrcDir = Join-Path $Sand 'apps\studio_native'
 $SrcFile = Join-Path $SrcDir 'main.fl'
 
-# Deterministic short lines: no soft wrap, and x=400 / x=600 fall inside glyphs.
+                                                                                
 $Body = @(
     'int alpha = 100;   // selection sample line 01',
     'int beta = 200;    // selection sample line 02',
@@ -77,10 +77,10 @@ try {
     Write-Check 'STATE0' $st0.Raw
     if (-not (Grab-Focus $app.Hwnd 25)) { throw 'PROBE_SKIP:keyboard focus was stolen by a concurrent agent' }
 
-    # Normalise a foreign click that may have landed while the window was still at its
-    # default (120,90) position during startup: Ctrl+Home puts the caret at byte 0.
+                                                                                      
+                                                                                   
     if ($st0.Cur -ne 0) { Write-Check 'START_CARET' ("cur={0} (foreign click during startup) -> Ctrl+Home" -f $st0.Cur) }
-    [Ide]::Key(0x24, $true, $false)    # Ctrl+Home
+    [Ide]::Key(0x24, $true, $false)               
     [void](Wait-StudioStateWhere $Sand { param($s) $s.Cur -eq 0 } 3000)
     $st0 = Read-StudioState $Sand
     if ($null -eq $st0) { throw 'ai.state disappeared after Ctrl+Home' }
@@ -88,7 +88,7 @@ try {
     if ($s0 -le 0) { throw "initial srclen is $s0" }
     Write-Check 'STATE0B' ("{0} (caret at start, srclen={1})" -f $st0.Raw, $s0)
 
-    # ---- 1. real drag selection ----
+                                      
     Invoke-DragClient $app.Hwnd 400 74 600 108 8 400 80
     $stSel = Wait-StudioStateWhere $Sand { param($s) $s.SelOn -eq 1 } 4000
     Start-Sleep -Milliseconds 250
@@ -101,17 +101,17 @@ try {
             $(if ($stSel) { $stSel.SelOn } else { 'n/a' }), $(if ($stSel) { $stSel.Cur } else { 'n/a' }), $selPx)
     Assert-Deadline $sw $TimeoutSec 'select'
 
-    # ---- 2. copy, clear selection, caret to EOF, paste ----
-    [Ide]::Key(0x43, $true, $false)    # Ctrl+C
+                                                             
+    [Ide]::Key(0x43, $true, $false)            
     Start-Sleep -Milliseconds 250
-    [Ide]::Key(0x27, $false, $false)   # Right: a non-shift arrow clears the selection
+    [Ide]::Key(0x27, $false, $false)                                                  
     Start-Sleep -Milliseconds 150
-    [Ide]::Key(0x23, $true, $false)    # Ctrl+End -> g_cur = g_srclen
+    [Ide]::Key(0x23, $true, $false)                                  
     $stAtEnd = Wait-StudioStateWhere $Sand { param($s) $s.Cur -eq $s.SrcLen -and $s.SelOn -eq 0 } 3000
     $atEnd = ($null -ne $stAtEnd -and $stAtEnd.Cur -eq $stAtEnd.SrcLen -and $stAtEnd.SelOn -eq 0)
     Write-Check 'CARET_EOF' ("cur={0} srclen={1} selon={2} (need cur==srclen, selon=0)" -f `
             $(if ($stAtEnd) { $stAtEnd.Cur } else { 'n/a' }), $(if ($stAtEnd) { $stAtEnd.SrcLen } else { 'n/a' }), $(if ($stAtEnd) { $stAtEnd.SelOn } else { 'n/a' }))
-    [Ide]::Key(0x56, $true, $false)    # Ctrl+V
+    [Ide]::Key(0x56, $true, $false)            
     $stPaste = Wait-StudioStateWhere $Sand { param($s) $s.SrcLen -ne $s0 } 4000
     $s1 = if ($stPaste) { $stPaste.SrcLen } else { $s0 }
     $delta = $s1 - $s0
@@ -119,25 +119,25 @@ try {
     Write-Check 'PASTE' ("srclen {0} -> {1} delta={2} (copied length, need>0) cur={3}" -f $s0, $s1, $delta, $(if ($stPaste) { $stPaste.Cur } else { 'n/a' }))
     Assert-Deadline $sw $TimeoutSec 'paste'
 
-    # ---- 3. undo / redo / undo ----
-    [Ide]::Key(0x5A, $true, $false)    # Ctrl+Z
+                                     
+    [Ide]::Key(0x5A, $true, $false)            
     $stUndo = Wait-StudioStateWhere $Sand { param($s) $s.SrcLen -eq $s0 } 4000
     $undoOk = ($null -ne $stUndo -and $stUndo.SrcLen -eq $s0)
     Write-Check 'UNDO' ("srclen={0} (need {1}) cur={2} delta_vs_original={3}" -f `
             $(if ($stUndo) { $stUndo.SrcLen } else { 'n/a' }), $s0, $(if ($stUndo) { $stUndo.Cur } else { 'n/a' }), $(if ($stUndo) { $stUndo.SrcLen - $s0 } else { 'n/a' }))
-    [Ide]::Key(0x59, $true, $false)    # Ctrl+Y
+    [Ide]::Key(0x59, $true, $false)            
     $stRedo = Wait-StudioStateWhere $Sand { param($s) $s.SrcLen -eq $s1 } 4000
     $redoOk = ($null -ne $stRedo -and $stRedo.SrcLen -eq $s1)
     Write-Check 'REDO' ("srclen={0} (need {1}) delta={2} (need {3})" -f `
             $(if ($stRedo) { $stRedo.SrcLen } else { 'n/a' }), $s1, $(if ($stRedo) { $stRedo.SrcLen - $s0 } else { 'n/a' }), $delta)
-    [Ide]::Key(0x5A, $true, $false)    # Ctrl+Z
+    [Ide]::Key(0x5A, $true, $false)            
     $stUndo2 = Wait-StudioStateWhere $Sand { param($s) $s.SrcLen -eq $s0 } 4000
     $undo2Ok = ($null -ne $stUndo2 -and $stUndo2.SrcLen -eq $s0)
     Write-Check 'UNDO2' ("srclen={0} (need {1})" -f $(if ($stUndo2) { $stUndo2.SrcLen } else { 'n/a' }), $s0)
     Assert-Deadline $sw $TimeoutSec 'undo-redo'
 
-    # ---- 4. select all ----
-    [Ide]::Key(0x41, $true, $false)    # Ctrl+A
+                             
+    [Ide]::Key(0x41, $true, $false)            
     $stAll = Wait-StudioStateWhere $Sand { param($s) $s.SelOn -eq 1 -and $s.Cur -eq $s.SrcLen } 4000
     $allOk = ($null -ne $stAll -and $stAll.SelOn -eq 1 -and $stAll.Cur -eq $stAll.SrcLen)
     Write-Check 'SELECT_ALL' ("selon={0} cur={1} srclen={2} (need selon=1 and cur==srclen)" -f `
@@ -147,10 +147,10 @@ try {
     $allBgPx = $imgAll.CountNear(268, 40, 900, 500, 0x264F78, 8)
     Write-Check 'SELECT_ALL_PX' ("sel_bg_px={0} (region x268..900 y40..500)" -f $allBgPx)
 
-    # copy-all + paste-over-all: replacement by identical bytes must not change srclen
-    [Ide]::Key(0x43, $true, $false)    # Ctrl+C (whole buffer)
+                                                                                      
+    [Ide]::Key(0x43, $true, $false)                           
     Start-Sleep -Milliseconds 250
-    [Ide]::Key(0x56, $true, $false)    # Ctrl+V (replaces the whole-buffer selection)
+    [Ide]::Key(0x56, $true, $false)                                                  
     $stSame = Wait-StudioStateWhere $Sand { param($s) $s.SrcLen -eq $s0 -and $s.SelOn -eq 0 } 5000
     $exactOk = ($null -ne $stSame -and $stSame.SrcLen -eq $s0)
     Write-Check 'COPY_ALL_EXACT' ("srclen={0} (need {1} = original) selon={2} cur={3}" -f `

@@ -1,4 +1,4 @@
-// p_20int_msg.fl — frame probe: 20 int + 1 struct MSG (3 ptr + 4 int, C size 40 = 5 slots)
+                                                                                           
 struct MSG { int *hwnd; int message; int *wparam; int *lparam; int time; int px; int py; }
 
 int main() {

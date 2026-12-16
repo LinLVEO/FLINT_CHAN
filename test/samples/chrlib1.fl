@@ -1,4 +1,4 @@
-// chrlib1.fl — chr_lib 验证：std::is_digit / std::is_alpha / std::is_space / upper / lower
+                                                                                        
 include "../../lib/chr_lib.fl"
 
 int main() {

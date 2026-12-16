@@ -1,0 +1,299 @@
+                                                                        
+  
+                                                                            
+                                                                             
+                                                                            
+                                                                            
+                                                                            
+
+int g_mx = -1;                                                  
+int g_my = -1;                                       
+int g_mdown = 0;                                       
+int g_mclick = 0;                                                    
+int g_k_up = 0;                                              
+int g_k_dn = 0;
+int g_k_ok = 0;
+int g_k_esc = 0;
+int g_k_left = 0;
+int g_k_right = 0;
+int g_k_f5 = 0;
+int g_k_f9 = 0;
+
+int p_up = 0;                                                           
+int p_dn = 0;
+int p_ok = 0;
+int p_esc = 0;
+int p_left = 0;
+int p_right = 0;
+int p_f5 = 0;
+int p_f9 = 0;
+int p_m = 0;
+
+                                                                      
+int g_move_l = 0;                 
+int g_move_r = 0;                 
+int g_move_u = 0;                 
+int g_move_d = 0;                 
+int g_act_a1 = 0;                                 
+int g_act_a2 = 0;                                
+int g_act_jump = 0;               
+int g_act_dash = 0;                                   
+int g_act_i = 0;                             
+int g_act_o = 0;                             
+int g_tune_atk_up = 0;            
+int g_tune_atk_dn = 0;            
+int g_tune_def_up = 0;            
+int g_tune_def_dn = 0;            
+int g_run_toggle = 0;                                     
+int g_k_f8 = 0;                                       
+
+int p_j = 0;
+int p_u = 0;
+int p_k = 0;
+int p_l = 0;
+int p_i = 0;
+int p_o = 0;
+int p_q = 0;
+int p_e = 0;
+int p_z = 0;
+int p_x = 0;
+int p_ctrl = 0;
+int p_f8 = 0;
+
+int in_key(int vk) {
+  if ((GetAsyncKeyState(vk) & 0x8000) != 0) { return 1; }
+  return 0;
+}
+
+                                                                      
+                                                                          
+int input_frame(int mx, int my, int ox, int oy, int scale, int sw, int sh) {
+  int s = 0;
+  int dw = 0;
+  int dh = 0;
+  int k = 0;
+
+  s = scale;
+  if (s < 1) { s = 1; }
+  dw = sw * s;
+  dh = sh * s;
+
+  g_mx = -1;
+  g_my = -1;
+  if (mx >= ox) {
+    if (my >= oy) {
+      if (mx < ox + dw) {
+        if (my < oy + dh) {
+          g_mx = (mx - ox) / s;
+          g_my = (my - oy) / s;
+        }
+      }
+    }
+  }
+
+                                    
+  k = in_key(1);
+  if (k == 1) {
+    if (p_m == 0) { g_mclick = 1; } else { g_mclick = 0; }
+    p_m = 1;
+    g_mdown = 1;
+  } else {
+    g_mclick = 0;
+    p_m = 0;
+    g_mdown = 0;
+  }
+
+                         
+  k = 0;
+  if (in_key(0x26) == 1) { k = 1; }
+  if (in_key(0x57) == 1) { k = 1; }
+  if (k == 1) {
+    if (p_up == 0) { g_k_up = 1; } else { g_k_up = 0; }
+    p_up = 1;
+  } else {
+    g_k_up = 0;
+    p_up = 0;
+  }
+
+                           
+  k = 0;
+  if (in_key(0x28) == 1) { k = 1; }
+  if (in_key(0x53) == 1) { k = 1; }
+  if (k == 1) {
+    if (p_dn == 0) { g_k_dn = 1; } else { g_k_dn = 0; }
+    p_dn = 1;
+  } else {
+    g_k_dn = 0;
+    p_dn = 0;
+  }
+
+                        
+  k = 0;
+  if (in_key(0x0D) == 1) { k = 1; }
+  if (in_key(0x20) == 1) { k = 1; }
+  if (k == 1) {
+    if (p_ok == 0) { g_k_ok = 1; } else { g_k_ok = 0; }
+    p_ok = 1;
+  } else {
+    g_k_ok = 0;
+    p_ok = 0;
+  }
+
+               
+  k = in_key(0x1B);
+  if (k == 1) {
+    if (p_esc == 0) { g_k_esc = 1; } else { g_k_esc = 0; }
+    p_esc = 1;
+  } else {
+    g_k_esc = 0;
+    p_esc = 0;
+  }
+
+                                            
+  k = in_key(0x25);
+  if (k == 1) {
+    if (p_left == 0) { g_k_left = 1; } else { g_k_left = 0; }
+    p_left = 1;
+  } else {
+    g_k_left = 0;
+    p_left = 0;
+  }
+  k = in_key(0x27);
+  if (k == 1) {
+    if (p_right == 0) { g_k_right = 1; } else { g_k_right = 0; }
+    p_right = 1;
+  } else {
+    g_k_right = 0;
+    p_right = 0;
+  }
+
+                      
+  k = in_key(0x74);
+  if (k == 1) {
+    if (p_f5 == 0) { g_k_f5 = 1; } else { g_k_f5 = 0; }
+    p_f5 = 1;
+  } else {
+    g_k_f5 = 0;
+    p_f5 = 0;
+  }
+  k = in_key(0x78);
+  if (k == 1) {
+    if (p_f9 == 0) { g_k_f9 = 1; } else { g_k_f9 = 0; }
+    p_f9 = 1;
+  } else {
+    g_k_f9 = 0;
+    p_f9 = 0;
+  }
+
+                                                                            
+                                                                  
+  g_move_l = in_key(0x41);                         
+  g_move_r = in_key(0x44);                         
+  g_move_u = in_key(0x57);                         
+  g_move_d = in_key(0x53);                         
+
+  k = in_key(0x4A);                                               
+  if (k == 1) {
+    if (p_j == 0) { g_act_a1 = 1; } else { g_act_a1 = 0; }
+    p_j = 1;
+  } else {
+    g_act_a1 = 0;
+    p_j = 0;
+  }
+  k = in_key(0x55);                                              
+  if (k == 1) {
+    if (p_u == 0) { g_act_a2 = 1; } else { g_act_a2 = 0; }
+    p_u = 1;
+  } else {
+    g_act_a2 = 0;
+    p_u = 0;
+  }
+  k = in_key(0x4B);                                      
+  if (k == 1) {
+    if (p_k == 0) { g_act_jump = 1; } else { g_act_jump = 0; }
+    p_k = 1;
+  } else {
+    g_act_jump = 0;
+    p_k = 0;
+  }
+  k = in_key(0x4C);                                                     
+  if (k == 1) {
+    if (p_l == 0) { g_act_dash = 1; } else { g_act_dash = 0; }
+    p_l = 1;
+  } else {
+    g_act_dash = 0;
+    p_l = 0;
+  }
+  k = in_key(0x49);                                                  
+  if (k == 1) {
+    if (p_i == 0) { g_act_i = 1; } else { g_act_i = 0; }
+    p_i = 1;
+  } else {
+    g_act_i = 0;
+    p_i = 0;
+  }
+  k = in_key(0x4F);                                                  
+  if (k == 1) {
+    if (p_o == 0) { g_act_o = 1; } else { g_act_o = 0; }
+    p_o = 1;
+  } else {
+    g_act_o = 0;
+    p_o = 0;
+  }
+
+                                                              
+  k = in_key(0x51);
+  if (k == 1) {
+    if (p_q == 0) { g_tune_atk_dn = 1; } else { g_tune_atk_dn = 0; }
+    p_q = 1;
+  } else {
+    g_tune_atk_dn = 0;
+    p_q = 0;
+  }
+  k = in_key(0x45);
+  if (k == 1) {
+    if (p_e == 0) { g_tune_atk_up = 1; } else { g_tune_atk_up = 0; }
+    p_e = 1;
+  } else {
+    g_tune_atk_up = 0;
+    p_e = 0;
+  }
+  k = in_key(0x5A);
+  if (k == 1) {
+    if (p_z == 0) { g_tune_def_dn = 1; } else { g_tune_def_dn = 0; }
+    p_z = 1;
+  } else {
+    g_tune_def_dn = 0;
+    p_z = 0;
+  }
+  k = in_key(0x58);
+  if (k == 1) {
+    if (p_x == 0) { g_tune_def_up = 1; } else { g_tune_def_up = 0; }
+    p_x = 1;
+  } else {
+    g_tune_def_up = 0;
+    p_x = 0;
+  }
+
+                             
+  k = in_key(0x77);
+  if (k == 1) {
+    if (p_f8 == 0) { g_k_f8 = 1; } else { g_k_f8 = 0; }
+    p_f8 = 1;
+  } else {
+    g_k_f8 = 0;
+    p_f8 = 0;
+  }
+
+                                     
+  k = in_key(0x11);
+  if (k == 1) {
+    if (p_ctrl == 0) { g_run_toggle = 1; } else { g_run_toggle = 0; }
+    p_ctrl = 1;
+  } else {
+    g_run_toggle = 0;
+    p_ctrl = 0;
+  }
+
+  return 0;
+}

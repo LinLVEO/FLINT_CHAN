@@ -1,0 +1,813 @@
+                                                                   
+  
+                                                             
+                                           
+                                           
+                                                             
+                                                               
+                                                      
+                                                                           
+                                                       
+                                                                  
+                                                       
+  
+                              
+                                                                                                      
+                                                                                                
+                                                                           
+                                           
+                                                         
+                                         
+                                                                             
+  
+                   
+                                                                  
+                                              
+                                                       
+                                                       
+                                                      
+                                                    
+                                                        
+                                                      
+                                                           
+  
+                                                                                    
+include "flgui_widgets.fl"
+
+                                                                    
+                                            
+                                                         
+                                                   
+int gui_switch(struct GuiCtx *c, char *s, int on) {
+  int id = gui_id(s);
+  int clicked = 0;
+  int fo = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int kx = 0;
+  int sk = 18;
+  gui_text_put(c, s);
+  gui_item_rect(c, 44, 22);
+  fo = gui_focus_reg(c, id);
+  clicked = gui_control(c, id);
+  if (gui_clip_visible(c)) {
+    ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    if (on) { gui_push(c, 4); } else { gui_push(c, 2); }        
+    kx = ix + 2;
+    if (on) { kx = ix + 44 - sk - 2; }
+    c->cur_ix = kx;
+    c->cur_iy = iy + (22 - sk) / 2;
+    c->cur_iw = sk;
+    c->cur_ih = sk;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    c->scratch_col = gui_shape_circle();                             
+    gui_push(c, 9);                                             
+    c->scratch_col = 0;
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+    if (fo == 1) { gui_focus_mark(c); }
+  }
+  return clicked;
+}
+
+                                                                           
+                 
+                          
+                                                     
+                                                     
+                        
+                                        
+                                            
+int gui_tab_bar_begin(struct GuiCtx *c) {
+  c->same_line = 1;
+  return 0;
+}
+
+                                                           
+int gui_tab(struct GuiCtx *c, char *s, int idx, int active) {
+  int id = gui_id(s);
+  int clicked = 0;
+  int fo = 0;
+  int tw = gui_text_w(s);
+  int w = 0;
+  int kind = 2;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  w = tw + c->pad * 2;
+  if (w < 56) { w = 56; }
+  gui_text_put(c, s);
+  gui_item_rect(c, w, c->btn_h);
+  fo = gui_focus_reg(c, id);
+  clicked = gui_control(c, id);
+  if (active) { kind = 4; }
+  if (c->hot == id) { kind = 3; }
+  if (gui_clip_visible(c)) {
+    ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_push(c, kind);
+    c->cur_ix = ix + c->pad;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = tw;
+    c->cur_ih = c->line_h;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_text_put(c, s);
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+    if (fo == 1) { gui_focus_mark(c); }
+  }
+  return clicked;
+}
+
+int gui_tab_bar_end(struct GuiCtx *c) {
+  c->same_line = 0;
+  return 0;
+}
+
+                                                                                 
+                                                               
+                                             
+                                              
+                                            
+int gui_tree_row(struct GuiCtx *c, char *s, int depth, int expanded, int has_child) {
+  int id = gui_id(s);
+  int fo = 0;
+  int tw = gui_text_w(s);
+  int ind = depth * 14;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int tx = 0;
+  int on_tri = 0;
+  int hit = 0;
+  int ret = 0;
+  int off = 0;
+  ind = ind + 4;
+  gui_text_put(c, s);
+  gui_item_rect(c, ind + 12 + tw, c->line_h);
+  fo = gui_focus_reg(c, id);
+  hit = gui_hit(c);
+  tx = c->cur_ix + ind;
+  on_tri = 0;
+  if (hit) {
+    if (has_child) {
+      if (c->mx >= tx) {
+        if (c->mx < tx + 10) { on_tri = 1; }
+      }
+    }
+  }
+  if (hit) {
+    c->hot = id;
+    if (c->pressed) {
+      c->active = id;
+      gui_pool_put(id, 1, on_tri);
+    }
+  }
+  if (c->active == id) {
+    if (c->released) {
+      if (hit) {
+        off = gui_pool_at(id, 1);
+        if (off == 1) { ret = 1; } else { ret = 2; }
+      }
+      c->active = 0;
+    }
+  }
+  if (gui_clip_visible(c)) {
+    ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+    if (has_child) {
+      c->cur_ix = tx;
+      c->cur_iy = iy + (ih - 10) / 2;
+      c->cur_iw = 10;
+      c->cur_ih = 10;
+      c->scratch_off = 0;
+      c->scratch_len = 0;
+      gui_push(c, 8);                                             
+    }
+    c->cur_ix = ix + ind + 12;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = tw;
+    c->cur_ih = c->line_h;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_text_put(c, s);
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+    if (fo == 1) { gui_focus_mark(c); }
+  }
+  return ret;
+}
+
+                                                                               
+                                                                   
+                                                       
+                     
+int gui_table_head(struct GuiCtx *c, int *ws, int n, int row_h) {
+  int i = 0;
+  int x = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int tw = 0;
+  if (n < 1) { return 0; }
+  if (row_h < 1) { row_h = c->line_h; }
+  gui_text_put(c, "");
+  gui_item_rect(c, c->lay_w, row_h);
+  if (gui_clip_visible(c)) {
+    ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_push(c, 1);                                                  
+    x = ix;
+    i = 0;
+    while (i < n) {
+      tw = ws[i];
+      if (tw < 8) { tw = 8; }
+      if (x + tw > ix + iw) { tw = ix + iw - x; }
+      if (tw > 0) {
+        c->cur_ix = x + tw - 1;                                         
+        c->cur_iy = iy;
+        c->cur_iw = 1;
+        c->cur_ih = ih;
+        c->scratch_off = 0;
+        c->scratch_len = 0;
+        gui_push(c, 10);
+      }
+      x = x + ws[i];
+      i = i + 1;
+    }
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  return 0;
+}
+
+                                                
+                               
+int gui_table_row(struct GuiCtx *c, char *s, int selected) {
+  int id = gui_id(s);
+  int clicked = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int tw = 0;
+  gui_text_put(c, s);
+  gui_item_rect(c, c->lay_w, c->line_h);
+  clicked = gui_control(c, id);
+  if (gui_clip_visible(c)) {
+    ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+    if (selected) {
+      c->scratch_off = 0;
+      c->scratch_len = 0;
+      gui_push(c, 1);
+    }
+    tw = gui_text_w(s);
+    c->cur_ix = ix + c->pad;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = tw;
+    c->cur_ih = c->line_h;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_text_put(c, s);
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  return clicked;
+}
+
+                                                                                     
+                                        
+int gui_row_item(struct GuiCtx *c, char *s, int selected) {
+  int id = gui_id(s);
+  int clicked = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int tw = 0;
+  int kind = 0;
+  gui_text_put(c, s);
+  gui_item_rect(c, c->lay_w, c->line_h);
+  clicked = gui_control(c, id);
+  if (gui_clip_visible(c)) {
+    ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+    kind = 1;
+    if (c->hot == id) { kind = 2; }
+    if (selected) { kind = 4; }
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_push(c, kind);
+    tw = gui_text_w(s);
+    c->cur_ix = ix + c->pad;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = tw;
+    c->cur_ih = c->line_h;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_text_put(c, s);
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  }
+  return clicked;
+}
+
+                                                                            
+                                                     
+                                                    
+                                        
+int gui_mask(struct GuiCtx *c) {
+  struct GuiRect r;
+  r.x = c->lay_x;
+  r.y = 0;
+  r.w = c->lay_w;
+  r.h = c->lay_h;
+  if (r.w < 1) { return 0; }
+  if (r.h < 1) { return 0; }
+  if (gui_clip_visible(c) == 0) { return 0; }
+  gui_item_at(c, &r);
+  c->scratch_off = 0;
+  c->scratch_len = 0;
+  gui_push(c, 8);
+  return 1;
+}
+
+                                                                                      
+                                                 
+                                                           
+                                                       
+int gui_toast(struct GuiCtx *c, char *s, int t) {
+  struct GuiRect r;
+  int tw = 0;
+  int w = 0;
+  int h = 26;
+  int y = 0;
+  if (t <= 0) { return 0; }
+  if (t > 256) { t = 256; }
+  tw = gui_text_w(s);
+  w = tw + c->pad * 4;
+  if (w > c->lay_w - 32) { w = c->lay_w - 32; }
+  if (w < 40) { w = 40; }
+  y = c->lay_h - h - 24;
+  if (y < 0) { y = 0; }
+  r.x = c->lay_x + (c->lay_w - w) / 2;
+  r.y = y;
+  r.w = w;
+  r.h = h;
+  gui_item_at(c, &r);
+                                                              
+                                                  
+  gui_alpha_push(c, t * 255 / 256);
+  c->scratch_off = 0;
+  c->scratch_len = 0;
+  gui_push(c, 1);                                               
+  c->cur_ix = r.x + c->pad;
+  c->cur_iy = r.y + (h - c->line_h) / 2;
+  c->cur_iw = tw;
+  c->cur_ih = c->line_h;
+  c->scratch_off = 0;
+  c->scratch_len = 0;
+  gui_text_put(c, s);
+  gui_push(c, 5);
+  gui_alpha_pop(c);
+  return t;
+}
+
+                                                                                                
+                                                            
+                                                    
+                                                     
+  
+                                         
+                                       
+                                                       
+  
+                                                                
+int gui_splitter(struct GuiCtx *c, char *s, int d, int val) {
+  int id = gui_id(s);
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int over = 0;
+  int nv = 0;
+  int cur = 0;
+  if (d == 1) { gui_item_rect(c, 5, c->lay_h); }
+  else { gui_item_rect(c, c->lay_w, 5); }
+  over = gui_hit(c);
+  if (over) { c->hot = id; }
+  if (c->pressed == 1) {
+    if (over) {
+      gui_pool_put(id, 0, 1);
+      if (d == 1) { gui_pool_put(id, 1, c->mx); } else { gui_pool_put(id, 1, c->my); }
+      gui_pool_put(id, 2, val);
+    }
+  }
+  if (gui_pool_at(id, 0) == 1) {
+    if (c->down == 0) { gui_pool_put(id, 0, 0); }
+    else {
+      cur = c->my;
+      if (d == 1) { cur = c->mx; }
+      nv = gui_pool_at(id, 2) + (cur - gui_pool_at(id, 1));
+      if (nv < 60) { nv = 60; }
+      val = nv;
+    }
+  }
+  if (gui_clip_visible(c)) {
+    ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_push(c, 10);                                                               
+  }
+  return val;
+}
+
+                                                   
+                                                          
+int gui_splitter_r(struct GuiCtx *c, char *s, int d, int val) {
+  int id = gui_id(s);
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int over = 0;
+  int nv = 0;
+  int cur = 0;
+  if (d == 1) { gui_item_rect(c, 5, c->lay_h); }
+  else { gui_item_rect(c, c->lay_w, 5); }
+  over = gui_hit(c);
+  if (over) { c->hot = id; }
+  if (c->pressed == 1) {
+    if (over) {
+      gui_pool_put(id, 0, 1);
+      if (d == 1) { gui_pool_put(id, 1, c->mx); } else { gui_pool_put(id, 1, c->my); }
+      gui_pool_put(id, 2, val);
+    }
+  }
+  if (gui_pool_at(id, 0) == 1) {
+    if (c->down == 0) { gui_pool_put(id, 0, 0); }
+    else {
+      cur = c->my;
+      if (d == 1) { cur = c->mx; }
+      nv = gui_pool_at(id, 2) - (cur - gui_pool_at(id, 1));
+      if (nv < 40) { nv = 40; }
+      val = nv;
+    }
+  }
+  if (gui_clip_visible(c)) {
+    ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_push(c, 10);
+  }
+  return val;
+}
+
+                                                                                          
+                                                    
+                                               
+                                                              
+                                                                             
+                                                                          
+                                                           
+  
+                                        
+int gui_combo(struct GuiCtx *c, char *s, char *cur, int open) {
+  int id = gui_id(s);
+  int clicked = 0;
+  int fo = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int tw = 0;
+  int dvx = 0;
+  int dvy = 0;
+  gui_item_rect(c, c->lay_w, c->btn_h);
+  fo = gui_focus_reg(c, id);
+  clicked = gui_control(c, id);
+  if (clicked) {
+    gui_pool_put(id, 1, c->cur_iw);
+    gui_pool_put(id, 2, c->cur_ix);
+    gui_pool_put(id, 3, c->cur_iy + c->cur_ih + 2);
+  }
+  if (gui_clip_visible(c)) {
+    ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw; ih = c->cur_ih;
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_push(c, 14);                                                          
+                            
+                                                                   
+                                                          
+                                                                 
+    dvx = ix + iw - 14;
+    dvy = iy + (ih - 6) / 2;
+    c->cur_ix = dvx;
+    c->cur_iy = dvy;
+    c->cur_iw = 8;
+    c->cur_ih = 2;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_push(c, 8);
+    c->cur_ix = dvx + 1;
+    c->cur_iy = dvy + 2;
+    c->cur_iw = 6;
+    c->cur_ih = 2;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_push(c, 8);
+    c->cur_ix = dvx + 3;
+    c->cur_iy = dvy + 4;
+    c->cur_iw = 2;
+    c->cur_ih = 2;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_push(c, 8);
+                                  
+    tw = gui_text_w(cur);
+    if (tw > iw - 26) { tw = iw - 26; }
+    if (tw < 0) { tw = 0; }
+    c->cur_ix = ix + c->pad;
+    c->cur_iy = iy + (ih - c->line_h) / 2;
+    c->cur_iw = tw;
+    c->cur_ih = c->line_h;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    gui_text_put(c, cur);
+    gui_push(c, 5);
+    c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+    if (fo == 1) { gui_focus_mark(c); }
+  }
+  return clicked;
+}
+
+                                                           
+                                                          
+                                                      
+int gui_combo_open(struct GuiCtx *c, char *s, int n) {
+  int id = gui_id(s);
+  int w = 0;
+  if (n < 1) { return 0; }
+  w = gui_pool_at(id, 1);
+  if (w > 0) { c->popup_w = w; }
+  c->popup_id = id;
+  c->popup_x = gui_pool_at(id, 2);
+  c->popup_y = gui_pool_at(id, 3);
+  gui_pool_put(id, 0, 1);
+  return gui_popup_begin(c, s, n);
+}
+
+                                                                                            
+                                          
+                                               
+                                                         
+                                 
+  
+                             
+                                                      
+                                                  
+                                   
+  
+                                   
+                                                            
+                                                                    
+                                                                     
+int gui_ta_gut(int rows) {
+  int g = 26;
+  if (rows >= 100) { g = 34; }
+  if (rows >= 1000) { g = 42; }
+  return g;
+}
+
+                          
+int gui_ta_linelen(char *buf, int at) {
+  int i = at;
+  while (buf[i] != 0) {
+    if (buf[i] == 10) { return i - at; }
+    i = i + 1;
+  }
+  return i - at;
+}
+
+                    
+int gui_ta_rowpos(char *buf, int pos) {
+  int i = 0;
+  int r = 0;
+  while (i < pos) {
+    if (buf[i] == 0) { break; }
+    if (buf[i] == 10) { r = r + 1; }
+    i = i + 1;
+  }
+  return r;
+}
+
+                                    
+int gui_ta_num(int v, char *out) {
+  int n = 0;
+  int i = 0;
+  char t[8];
+  if (v < 0) { v = 0; }
+  if (v > 9999) { v = 9999; }
+  if (v == 0) { out[0] = 48; out[1] = 0; return 1; }
+  while (v > 0) {
+    if (n < 6) { t[n] = 48 + (v % 10); }
+    n = n + 1;
+    v = v / 10;
+  }
+  if (n > 6) { n = 6; }
+  i = 0;
+  while (i < n) { out[i] = t[n - 1 - i]; i = i + 1; }
+  out[n] = 0;
+  return n;
+}
+
+                    
+int gui_ta_rows(char *buf) {
+  int i = 0;
+  int r = 1;
+  while (buf[i] != 0) {
+    if (buf[i] == 10) { r = r + 1; }
+    i = i + 1;
+  }
+  return r;
+}
+
+int gui_textarea(struct GuiCtx *c, char *s, char *buf, int pos) {
+  struct GuiRect cr;
+  int id = gui_id(s);
+  int fo = 0;
+  int ix = 0;
+  int iy = 0;
+  int iw = 0;
+  int ih = 0;
+  int lh = 0;
+  int gut = 0;
+  int tx = 0;
+  int ty = 0;
+  int rows = 0;
+  int row = 0;
+  int currow = 0;
+  int sy = 0;
+  int y = 0;
+  int i = 0;
+  int len = 0;
+  int n = 0;
+  int col = 0;
+  char nbuf[12];
+                                                         
+  gui_item_rect(c, c->lay_w, c->line_h * 6);
+  ih = c->cur_ih;
+  rows = gui_ta_rows(buf);
+  gut = gui_ta_gut(rows);
+                                                                  
+                                            
+  fo = gui_focus_reg(c, id);
+  if (c->pressed == 1) {
+    if (gui_hit(c)) {
+      gui_pool_put(id, 0, 1);
+      gui_pool_put(gui_focus_key(), 1, c->kbd);
+      gui_pool_put(gui_focus_key(), 3, id);
+    } else {
+      gui_pool_put(id, 0, 0);
+      gui_pool_put(gui_focus_key(), 1, 0);
+      gui_pool_put(gui_focus_key(), 3, 0);
+    }
+  } else {
+    if (fo == 1) { gui_pool_put(id, 0, 1); }
+    else { if (gui_pool_at(gui_focus_key(), 1) > 0) { gui_pool_put(id, 0, 0); } }
+  }
+                          
+  if (gui_pool_at(id, 0) == 1) {
+    n = c->key;
+    if (n == 8) {
+      if (pos > 0) {
+        pos = pos - 1;
+        buf[pos] = 0;
+      }
+    } else {
+      if (n == 27) {
+        gui_pool_put(id, 0, 0);
+        gui_pool_put(gui_focus_key(), 1, 0);
+        gui_pool_put(gui_focus_key(), 3, 0);
+      } else {
+        if (n == 13) {
+          buf[pos] = 10;
+          pos = pos + 1;
+          buf[pos] = 0;
+        } else {
+          if (n >= 32) {
+            if (n <= 126) {
+              buf[pos] = n;
+              pos = pos + 1;
+              buf[pos] = 0;
+            }
+          }
+        }
+      }
+    }
+    rows = gui_ta_rows(buf);
+  }
+  ix = c->cur_ix; iy = c->cur_iy; iw = c->cur_iw;
+  lh = c->line_h + 2;
+  tx = ix + gut + 6;
+  ty = iy + 2;
+  sy = gui_pool_at(id, 1);
+  if (sy < 0) { sy = 0; }
+                                               
+  if (gui_pool_at(id, 0) == 1) {
+    currow = gui_ta_rowpos(buf, pos);
+    y = ty + currow * lh - sy;
+    if (y < iy) { sy = currow * lh - 2; }
+    if (y > iy + ih - lh * 2) { sy = currow * lh - ih + lh * 2; }
+    if (sy < 0) { sy = 0; }
+    gui_pool_put(id, 1, sy);
+  }
+                        
+  c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = iw; c->cur_ih = ih;
+  c->scratch_off = 0;
+  c->scratch_len = 0;
+  if (gui_clip_visible(c)) { gui_push(c, 14); }
+  c->cur_ix = ix; c->cur_iy = iy; c->cur_iw = gut; c->cur_ih = ih;
+  c->scratch_off = 0;
+  c->scratch_len = 0;
+  if (gui_clip_visible(c)) { gui_push(c, 1); }
+  c->cur_ix = ix + gut - 1; c->cur_iy = iy; c->cur_iw = 1; c->cur_ih = ih;
+  c->scratch_off = 0;
+  c->scratch_len = 0;
+  if (gui_clip_visible(c)) { gui_push(c, 10); }
+  cr.x = ix; cr.y = iy; cr.w = iw; cr.h = ih;
+  gui_clip_push(c, &cr);
+                       
+  if (gui_pool_at(id, 0) == 1) {
+    currow = gui_ta_rowpos(buf, pos);
+    y = ty + currow * lh - sy;
+    if (y + lh > iy) {
+      if (y < iy + ih) {
+        c->cur_ix = ix + gut; c->cur_iy = y; c->cur_iw = iw - gut; c->cur_ih = lh;
+        c->scratch_off = 0;
+        c->scratch_len = 0;
+        if (gui_clip_visible(c)) { gui_push(c, 3); }
+      }
+    }
+  }
+               
+  i = 0;
+  row = 0;
+  while (row < rows) {
+    y = ty + row * lh - sy;
+    if (y + lh > iy) {
+      if (y > iy + ih) { break; }
+      len = gui_ta_linelen(buf, i);
+      gui_ta_num(row + 1, &nbuf[0]);
+      c->cur_ix = ix + 2; c->cur_iy = y; c->cur_iw = gut - 8; c->cur_ih = lh;
+      c->scratch_off = 0;
+      c->scratch_len = 0;
+      gui_text_put(c, &nbuf[0]);
+      if (gui_clip_visible(c)) { gui_push(c, 5); }
+      if (len > 0) {
+        c->cur_ix = tx; c->cur_iy = y; c->cur_iw = iw - gut - 10; c->cur_ih = lh;
+        c->scratch_off = 0;
+        c->scratch_len = 0;
+        gui_text_put_col_n(c, &buf[i], len, 0);
+        if (gui_clip_visible(c)) { gui_push(c, 5); }
+      }
+    }
+    i = i + len;
+    if (buf[i] == 10) { i = i + 1; }
+    row = row + 1;
+  }
+                       
+  if (gui_pool_at(id, 0) == 1) {
+    currow = gui_ta_rowpos(buf, pos);
+    y = ty + currow * lh - sy;
+    i = 0;
+    row = 0;
+    while (row < currow) {
+      len = gui_ta_linelen(buf, i);
+      i = i + len;
+      if (buf[i] == 10) { i = i + 1; }
+      row = row + 1;
+    }
+    col = pos - i;
+    if (col < 0) { col = 0; }
+    c->cur_ix = tx + col * 8;
+    c->cur_iy = y;
+    c->cur_iw = 2;
+    c->cur_ih = lh;
+    c->scratch_off = 0;
+    c->scratch_len = 0;
+    if (gui_clip_visible(c)) { gui_push(c, 9); }
+  }
+  gui_clip_pop(c);
+  return pos;
+}

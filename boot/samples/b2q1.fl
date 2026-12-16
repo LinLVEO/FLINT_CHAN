@@ -1,4 +1,4 @@
-// b2q1.fl — B2q：boot 编译标准库 lib/str_lib.fl（差分样本：boot 与真 flint 产物必须同为 42）
+                                                                        
 include "../../lib/str_lib.fl"
 
 int main() {

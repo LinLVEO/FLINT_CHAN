@@ -1,4 +1,4 @@
-// p_20int_rect.fl — frame probe: 20 int + 1 struct RECT (4 int fields, C size 16 = 2 slots)
+                                                                                            
 struct RECT { int l; int t; int r; int b; }
 
 int main() {

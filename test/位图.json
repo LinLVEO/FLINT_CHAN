@@ -1,0 +1,7960 @@
+{
+  "说明": "统一位图：全部位域及其坐标。普通条目来自塔头；kind=special 为不立塔核心件（无塔坐标，按文件登记）。",
+  "条目": [
+    {
+      "id": "f177#0",
+      "tower": "f177_buf_le_writer",
+      "bit": 0,
+      "zone": "core",
+      "file": "src/codegen.c",
+      "name": "buf_init",
+      "does": "buf_init",
+      "sample": "test/facts/f177_buf_le_writer.fl"
+    },
+    {
+      "id": "f177#1",
+      "tower": "f177_buf_le_writer",
+      "bit": 1,
+      "zone": "core",
+      "file": "src/codegen.c",
+      "name": "buf_byte",
+      "does": "buf_byte",
+      "sample": "test/facts/f177_buf_le_writer.fl"
+    },
+    {
+      "id": "f177#2",
+      "tower": "f177_buf_le_writer",
+      "bit": 2,
+      "zone": "core",
+      "file": "src/codegen.c",
+      "name": "buf_bytes",
+      "does": "buf_bytes",
+      "sample": "test/facts/f177_buf_le_writer.fl"
+    },
+    {
+      "id": "f177#3",
+      "tower": "f177_buf_le_writer",
+      "bit": 3,
+      "zone": "core",
+      "file": "src/codegen.c",
+      "name": "buf_u32",
+      "does": "buf_u32",
+      "sample": "test/facts/f177_buf_le_writer.fl"
+    },
+    {
+      "id": "f177#4",
+      "tower": "f177_buf_le_writer",
+      "bit": 4,
+      "zone": "core",
+      "file": "src/codegen.c",
+      "name": "buf_u64",
+      "does": "buf_u64",
+      "sample": "test/facts/f177_buf_le_writer.fl"
+    },
+    {
+      "id": "f177#5",
+      "tower": "f177_buf_le_writer",
+      "bit": 5,
+      "zone": "core",
+      "file": "src/codegen.c",
+      "name": "buf_patch_u32",
+      "does": "buf_patch_u32",
+      "sample": "test/facts/f177_buf_le_writer.fl"
+    },
+    {
+      "id": "f178#0",
+      "tower": "f178_fmt_bin",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/fmt_lib.fl",
+      "name": "std::fmt_bin",
+      "does": "std::fmt_bin",
+      "sample": "test/facts/f178_fmt_bin.fl"
+    },
+    {
+      "id": "f179#0",
+      "sample": "test/facts/f179_buf_lib.fl",
+      "bit": 0,
+      "does": "std::buf_init",
+      "name": "std::buf_init",
+      "file": "lib/buf_lib.fl",
+      "zone": "sub",
+      "tower": "f179_buf_lib"
+    },
+    {
+      "id": "f179#1",
+      "sample": "test/facts/f179_buf_lib.fl",
+      "bit": 1,
+      "does": "std::buf_add",
+      "name": "std::buf_add",
+      "file": "lib/buf_lib.fl",
+      "zone": "sub",
+      "tower": "f179_buf_lib"
+    },
+    {
+      "id": "f179#2",
+      "sample": "test/facts/f179_buf_lib.fl",
+      "bit": 2,
+      "does": "std::buf_addc",
+      "name": "std::buf_addc",
+      "file": "lib/buf_lib.fl",
+      "zone": "sub",
+      "tower": "f179_buf_lib"
+    },
+    {
+      "id": "f179#3",
+      "sample": "test/facts/f179_buf_lib.fl",
+      "bit": 3,
+      "does": "std::buf_s",
+      "name": "std::buf_s",
+      "file": "lib/buf_lib.fl",
+      "zone": "sub",
+      "tower": "f179_buf_lib"
+    },
+    {
+      "id": "f179#4",
+      "sample": "test/facts/f179_buf_lib.fl",
+      "bit": 4,
+      "does": "std::buf_free",
+      "name": "std::buf_free",
+      "file": "lib/buf_lib.fl",
+      "zone": "sub",
+      "tower": "f179_buf_lib"
+    },
+    {
+      "id": "f180#0",
+      "tower": "f180_io_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/io_lib.fl",
+      "name": "std::file_read",
+      "does": "std::file_read",
+      "sample": "test/facts/f180_io_lib.fl"
+    },
+    {
+      "id": "f180#1",
+      "tower": "f180_io_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/io_lib.fl",
+      "name": "std::file_write",
+      "does": "std::file_write",
+      "sample": "test/facts/f180_io_lib.fl"
+    },
+    {
+      "id": "f180#2",
+      "tower": "f180_io_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/io_lib.fl",
+      "name": "std::file_exists",
+      "does": "std::file_exists",
+      "sample": "test/facts/f180_io_lib.fl"
+    },
+    {
+      "id": "f180#3",
+      "tower": "f180_io_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/io_lib.fl",
+      "name": "std::file_size",
+      "does": "std::file_size",
+      "sample": "test/facts/f180_io_lib.fl"
+    },
+    {
+      "id": "f180#4",
+      "tower": "f180_io_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/io_lib.fl",
+      "name": "std::open",
+      "does": "std::open",
+      "sample": "test/facts/f180_io_lib.fl"
+    },
+    {
+      "id": "f180#5",
+      "tower": "f180_io_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/io_lib.fl",
+      "name": "std::close",
+      "does": "std::close",
+      "sample": "test/facts/f180_io_lib.fl"
+    },
+    {
+      "id": "f180#6",
+      "tower": "f180_io_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/io_lib.fl",
+      "name": "std::read",
+      "does": "std::read",
+      "sample": "test/facts/f180_io_lib.fl"
+    },
+    {
+      "id": "f180#7",
+      "tower": "f180_io_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/io_lib.fl",
+      "name": "std::write",
+      "does": "std::write",
+      "sample": "test/facts/f180_io_lib.fl"
+    },
+    {
+      "id": "f181#0",
+      "tower": "f181_gfx",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/gfx.fl",
+      "name": "gfx_attach",
+      "does": "gfx_attach",
+      "sample": "test/facts/f181_gfx.fl"
+    },
+    {
+      "id": "f181#1",
+      "tower": "f181_gfx",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/gfx.fl",
+      "name": "gfx_clear",
+      "does": "gfx_clear",
+      "sample": "test/facts/f181_gfx.fl"
+    },
+    {
+      "id": "f181#2",
+      "tower": "f181_gfx",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/gfx.fl",
+      "name": "gfx_px",
+      "does": "gfx_px",
+      "sample": "test/facts/f181_gfx.fl"
+    },
+    {
+      "id": "f181#3",
+      "tower": "f181_gfx",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/gfx.fl",
+      "name": "gfx_get",
+      "does": "gfx_get",
+      "sample": "test/facts/f181_gfx.fl"
+    },
+    {
+      "id": "f181#4",
+      "tower": "f181_gfx",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/gfx.fl",
+      "name": "gfx_rect",
+      "does": "gfx_rect",
+      "sample": "test/facts/f181_gfx.fl"
+    },
+    {
+      "id": "f181#5",
+      "tower": "f181_gfx",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/gfx.fl",
+      "name": "gfx_box",
+      "does": "gfx_box",
+      "sample": "test/facts/f181_gfx.fl"
+    },
+    {
+      "id": "f181#6",
+      "tower": "f181_gfx",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/gfx.fl",
+      "name": "gfx_flash",
+      "does": "gfx_flash",
+      "sample": "test/facts/f181_gfx.fl"
+    },
+    {
+      "id": "f182#0",
+      "tower": "f182_str_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/str_lib.fl",
+      "name": "std::strlen",
+      "does": "std::strlen",
+      "sample": "test/facts/f182_str_lib.fl"
+    },
+    {
+      "id": "f182#1",
+      "tower": "f182_str_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/str_lib.fl",
+      "name": "std::streq",
+      "does": "std::streq",
+      "sample": "test/facts/f182_str_lib.fl"
+    },
+    {
+      "id": "f182#2",
+      "tower": "f182_str_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/str_lib.fl",
+      "name": "std::strcmp",
+      "does": "std::strcmp",
+      "sample": "test/facts/f182_str_lib.fl"
+    },
+    {
+      "id": "f182#3",
+      "tower": "f182_str_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/str_lib.fl",
+      "name": "std::strcpy",
+      "does": "std::strcpy",
+      "sample": "test/facts/f182_str_lib.fl"
+    },
+    {
+      "id": "f182#4",
+      "tower": "f182_str_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/str_lib.fl",
+      "name": "std::strcat",
+      "does": "std::strcat",
+      "sample": "test/facts/f182_str_lib.fl"
+    },
+    {
+      "id": "f182#5",
+      "tower": "f182_str_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/str_lib.fl",
+      "name": "std::strstr",
+      "does": "std::strstr",
+      "sample": "test/facts/f182_str_lib.fl"
+    },
+    {
+      "id": "f182#6",
+      "tower": "f182_str_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/str_lib.fl",
+      "name": "std::strpre",
+      "does": "std::strpre",
+      "sample": "test/facts/f182_str_lib.fl"
+    },
+    {
+      "id": "f183#0",
+      "tower": "f183_num_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/num_lib.fl",
+      "name": "std::itoa",
+      "does": "std::itoa",
+      "sample": "test/facts/f183_num_lib.fl"
+    },
+    {
+      "id": "f183#1",
+      "tower": "f183_num_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/num_lib.fl",
+      "name": "std::atoi",
+      "does": "std::atoi",
+      "sample": "test/facts/f183_num_lib.fl"
+    },
+    {
+      "id": "f183#2",
+      "tower": "f183_num_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/num_lib.fl",
+      "name": "std::itohex",
+      "does": "std::itohex",
+      "sample": "test/facts/f183_num_lib.fl"
+    },
+    {
+      "id": "f183#3",
+      "tower": "f183_num_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/num_lib.fl",
+      "name": "std::numlen",
+      "does": "std::numlen",
+      "sample": "test/facts/f183_num_lib.fl"
+    },
+    {
+      "id": "f184#0",
+      "tower": "f184_lib_parse",
+      "bit": 0,
+      "zone": "core",
+      "file": "boot/lib_parse.fl",
+      "name": "cap_funcs",
+      "does": "cap_funcs",
+      "sample": "test/facts/f184_lib_parse.fl"
+    },
+    {
+      "id": "f184#1",
+      "tower": "f184_lib_parse",
+      "bit": 1,
+      "zone": "core",
+      "file": "boot/lib_parse.fl",
+      "name": "cap_imps",
+      "does": "cap_imps",
+      "sample": "test/facts/f184_lib_parse.fl"
+    },
+    {
+      "id": "f184#2",
+      "tower": "f184_lib_parse",
+      "bit": 2,
+      "zone": "core",
+      "file": "boot/lib_parse.fl",
+      "name": "cap_groups",
+      "does": "cap_groups",
+      "sample": "test/facts/f184_lib_parse.fl"
+    },
+    {
+      "id": "f184#3",
+      "tower": "f184_lib_parse",
+      "bit": 3,
+      "zone": "core",
+      "file": "boot/lib_parse.fl",
+      "name": "enum_cap",
+      "does": "enum_cap",
+      "sample": "test/facts/f184_lib_parse.fl"
+    },
+    {
+      "id": "f184#4",
+      "tower": "f184_lib_parse",
+      "bit": 4,
+      "zone": "core",
+      "file": "boot/lib_parse.fl",
+      "name": "new_node",
+      "does": "new_node",
+      "sample": "test/facts/f184_lib_parse.fl"
+    },
+    {
+      "id": "f184#5",
+      "tower": "f184_lib_parse",
+      "bit": 5,
+      "zone": "core",
+      "file": "boot/lib_parse.fl",
+      "name": "set_ptr",
+      "does": "set_ptr",
+      "sample": "test/facts/f184_lib_parse.fl"
+    },
+    {
+      "id": "f184#6",
+      "tower": "f184_lib_parse",
+      "bit": 6,
+      "zone": "core",
+      "file": "boot/lib_parse.fl",
+      "name": "set_ty",
+      "does": "set_ty",
+      "sample": "test/facts/f184_lib_parse.fl"
+    },
+    {
+      "id": "f184#7",
+      "tower": "f184_lib_parse",
+      "bit": 7,
+      "zone": "core",
+      "file": "boot/lib_parse.fl",
+      "name": "addr_ty",
+      "does": "addr_ty",
+      "sample": "test/facts/f184_lib_parse.fl"
+    },
+    {
+      "id": "f185#0",
+      "tower": "f185_ui_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/ui_lib.fl",
+      "name": "seg_mk",
+      "does": "seg_mk",
+      "sample": "test/facts/f185_ui_lib.fl"
+    },
+    {
+      "id": "f185#1",
+      "tower": "f185_ui_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/ui_lib.fl",
+      "name": "ui_make",
+      "does": "ui_make",
+      "sample": "test/facts/f185_ui_lib.fl"
+    },
+    {
+      "id": "f185#2",
+      "tower": "f185_ui_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/ui_lib.fl",
+      "name": "ui_make_top",
+      "does": "ui_make_top",
+      "sample": "test/facts/f185_ui_lib.fl"
+    },
+    {
+      "id": "f185#3",
+      "tower": "f185_ui_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/ui_lib.fl",
+      "name": "ui_font_adv",
+      "does": "ui_font_adv",
+      "sample": "test/facts/f185_ui_lib.fl"
+    },
+    {
+      "id": "f185#4",
+      "tower": "f185_ui_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/ui_lib.fl",
+      "name": "ui_drag_begin",
+      "does": "ui_drag_begin",
+      "sample": "test/facts/f185_ui_lib.fl"
+    },
+    {
+      "id": "f185#5",
+      "tower": "f185_ui_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/ui_lib.fl",
+      "name": "ui_drag_frame",
+      "does": "ui_drag_frame",
+      "sample": "test/facts/f185_ui_lib.fl"
+    },
+    {
+      "id": "f185#6",
+      "tower": "f185_ui_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/ui_lib.fl",
+      "name": "ui_drag_end",
+      "does": "ui_drag_end",
+      "sample": "test/facts/f185_ui_lib.fl"
+    },
+    {
+      "id": "f185#7",
+      "tower": "f185_ui_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/ui_lib.fl",
+      "name": "ui_hit",
+      "does": "ui_hit",
+      "sample": "test/facts/f185_ui_lib.fl"
+    },
+    {
+      "id": "f186#0",
+      "tower": "f186_parse_limits",
+      "bit": 0,
+      "zone": "core",
+      "file": "src/parse.c",
+      "name": "parse_funcdef",
+      "does": "parse_funcdef",
+      "sample": "test/facts/f186_parse_limits.fl"
+    },
+    {
+      "id": "f186#1",
+      "tower": "f186_parse_limits",
+      "bit": 1,
+      "zone": "core",
+      "file": "src/parse.c",
+      "name": "parse_funcptr_decl",
+      "does": "parse_funcptr_decl",
+      "sample": "test/facts/f186_parse_limits.fl"
+    },
+    {
+      "id": "f186#2",
+      "tower": "f186_parse_limits",
+      "bit": 2,
+      "zone": "core",
+      "file": "src/parse.c",
+      "name": "call_finish",
+      "does": "call_finish",
+      "sample": "test/facts/f186_parse_limits.fl"
+    },
+    {
+      "id": "f186#3",
+      "tower": "f186_parse_limits",
+      "bit": 3,
+      "zone": "core",
+      "file": "src/parse.c",
+      "name": "stmt",
+      "does": "stmt",
+      "sample": "test/facts/f186_parse_limits.fl"
+    },
+    {
+      "id": "f186#4",
+      "tower": "f186_parse_limits",
+      "bit": 4,
+      "zone": "core",
+      "file": "src/parse.c",
+      "name": "primary",
+      "does": "primary",
+      "sample": "test/facts/f186_parse_limits.fl"
+    },
+    {
+      "id": "f186#5",
+      "tower": "f186_parse_limits",
+      "bit": 5,
+      "zone": "core",
+      "file": "src/parse.c",
+      "name": "str_parse_body",
+      "does": "str_parse_body",
+      "sample": "test/facts/f186_parse_limits.fl"
+    },
+    {
+      "id": "f186#6",
+      "tower": "f186_parse_limits",
+      "bit": 6,
+      "zone": "core",
+      "file": "src/parse.c",
+      "name": "collect_globals",
+      "does": "collect_globals",
+      "sample": "test/facts/f186_parse_limits.fl"
+    },
+    {
+      "id": "f186#7",
+      "tower": "f186_parse_limits",
+      "bit": 7,
+      "zone": "core",
+      "file": "src/parse.c",
+      "name": "collect_apis",
+      "does": "collect_apis",
+      "sample": "test/facts/f186_parse_limits.fl"
+    },
+    {
+      "id": "f187#0",
+      "tower": "f187_tokenize",
+      "bit": 0,
+      "zone": "core",
+      "file": "src/tokenize.c",
+      "name": "tokenize",
+      "does": "tokenize",
+      "sample": "test/facts/f187_tokenize.fl"
+    },
+    {
+      "id": "f187#1",
+      "tower": "f187_tokenize",
+      "bit": 1,
+      "zone": "core",
+      "file": "src/tokenize.c",
+      "name": "new_token",
+      "does": "new_token",
+      "sample": "test/facts/f187_tokenize.fl"
+    },
+    {
+      "id": "f187#2",
+      "tower": "f187_tokenize",
+      "bit": 2,
+      "zone": "core",
+      "file": "src/tokenize.c",
+      "name": "parse_escape",
+      "does": "parse_escape",
+      "sample": "test/facts/f187_tokenize.fl"
+    },
+    {
+      "id": "f187#3",
+      "tower": "f187_tokenize",
+      "bit": 3,
+      "zone": "core",
+      "file": "src/tokenize.c",
+      "name": "error_at",
+      "does": "error_at",
+      "sample": "test/facts/f187_tokenize.fl"
+    },
+    {
+      "id": "f187#4",
+      "tower": "f187_tokenize",
+      "bit": 4,
+      "zone": "core",
+      "file": "src/tokenize.c",
+      "name": "verror_at",
+      "does": "verror_at",
+      "sample": "test/facts/f187_tokenize.fl"
+    },
+    {
+      "id": "f187#5",
+      "tower": "f187_tokenize",
+      "bit": 5,
+      "zone": "core",
+      "file": "src/tokenize.c",
+      "name": "startswith",
+      "does": "startswith",
+      "sample": "test/facts/f187_tokenize.fl"
+    },
+    {
+      "id": "f187#6",
+      "tower": "f187_tokenize",
+      "bit": 6,
+      "zone": "core",
+      "file": "src/tokenize.c",
+      "name": "is_ident1",
+      "does": "is_ident1",
+      "sample": "test/facts/f187_tokenize.fl"
+    },
+    {
+      "id": "f187#7",
+      "tower": "f187_tokenize",
+      "bit": 7,
+      "zone": "core",
+      "file": "src/tokenize.c",
+      "name": "is_ident2",
+      "does": "is_ident2",
+      "sample": "test/facts/f187_tokenize.fl"
+    },
+    {
+      "id": "f188#0",
+      "tower": "f188_lib_token",
+      "bit": 0,
+      "zone": "core",
+      "file": "boot/lib_token.fl",
+      "name": "is_ws",
+      "does": "is_ws",
+      "sample": "test/facts/f188_lib_token.fl"
+    },
+    {
+      "id": "f188#1",
+      "tower": "f188_lib_token",
+      "bit": 1,
+      "zone": "core",
+      "file": "boot/lib_token.fl",
+      "name": "is_digit",
+      "does": "is_digit",
+      "sample": "test/facts/f188_lib_token.fl"
+    },
+    {
+      "id": "f188#2",
+      "tower": "f188_lib_token",
+      "bit": 2,
+      "zone": "core",
+      "file": "boot/lib_token.fl",
+      "name": "is_ident1",
+      "does": "is_ident1",
+      "sample": "test/facts/f188_lib_token.fl"
+    },
+    {
+      "id": "f188#3",
+      "tower": "f188_lib_token",
+      "bit": 3,
+      "zone": "core",
+      "file": "boot/lib_token.fl",
+      "name": "is_ident2",
+      "does": "is_ident2",
+      "sample": "test/facts/f188_lib_token.fl"
+    },
+    {
+      "id": "f188#4",
+      "tower": "f188_lib_token",
+      "bit": 4,
+      "zone": "core",
+      "file": "boot/lib_token.fl",
+      "name": "is_hex",
+      "does": "is_hex",
+      "sample": "test/facts/f188_lib_token.fl"
+    },
+    {
+      "id": "f188#5",
+      "tower": "f188_lib_token",
+      "bit": 5,
+      "zone": "core",
+      "file": "boot/lib_token.fl",
+      "name": "hex_val",
+      "does": "hex_val",
+      "sample": "test/facts/f188_lib_token.fl"
+    },
+    {
+      "id": "f188#6",
+      "tower": "f188_lib_token",
+      "bit": 6,
+      "zone": "core",
+      "file": "boot/lib_token.fl",
+      "name": "esc_val",
+      "does": "esc_val",
+      "sample": "test/facts/f188_lib_token.fl"
+    },
+    {
+      "id": "f188#7",
+      "tower": "f188_lib_token",
+      "bit": 7,
+      "zone": "core",
+      "file": "boot/lib_token.fl",
+      "name": "tokenize",
+      "does": "tokenize",
+      "sample": "test/facts/f188_lib_token.fl"
+    },
+    {
+      "id": "f189#0",
+      "tower": "f189_lib_str",
+      "bit": 0,
+      "zone": "core",
+      "file": "boot/lib_str.fl",
+      "name": "_flint_str_begin",
+      "does": "_flint_str_begin",
+      "sample": "test/facts/f189_lib_str.fl"
+    },
+    {
+      "id": "f189#1",
+      "tower": "f189_lib_str",
+      "bit": 1,
+      "zone": "core",
+      "file": "boot/lib_str.fl",
+      "name": "_flint_str_end",
+      "does": "_flint_str_end",
+      "sample": "test/facts/f189_lib_str.fl"
+    },
+    {
+      "id": "f189#2",
+      "tower": "f189_lib_str",
+      "bit": 2,
+      "zone": "core",
+      "file": "boot/lib_str.fl",
+      "name": "_flint_str_end_to",
+      "does": "_flint_str_end_to",
+      "sample": "test/facts/f189_lib_str.fl"
+    },
+    {
+      "id": "f189#3",
+      "tower": "f189_lib_str",
+      "bit": 3,
+      "zone": "core",
+      "file": "boot/lib_str.fl",
+      "name": "_flint_str_put_str",
+      "does": "_flint_str_put_str",
+      "sample": "test/facts/f189_lib_str.fl"
+    },
+    {
+      "id": "f189#4",
+      "tower": "f189_lib_str",
+      "bit": 4,
+      "zone": "core",
+      "file": "boot/lib_str.fl",
+      "name": "_flint_str_put_char",
+      "does": "_flint_str_put_char",
+      "sample": "test/facts/f189_lib_str.fl"
+    },
+    {
+      "id": "f189#5",
+      "tower": "f189_lib_str",
+      "bit": 5,
+      "zone": "core",
+      "file": "boot/lib_str.fl",
+      "name": "_flint_str_put_int",
+      "does": "_flint_str_put_int",
+      "sample": "test/facts/f189_lib_str.fl"
+    },
+    {
+      "id": "f190#0",
+      "tower": "f190_lib_print",
+      "bit": 0,
+      "zone": "core",
+      "file": "boot/lib_print.fl",
+      "name": "_flint_bufput",
+      "does": "_flint_bufput",
+      "sample": "test/facts/f190_lib_print.fl"
+    },
+    {
+      "id": "f190#1",
+      "tower": "f190_lib_print",
+      "bit": 1,
+      "zone": "core",
+      "file": "boot/lib_print.fl",
+      "name": "_flint_out_str",
+      "does": "_flint_out_str",
+      "sample": "test/facts/f190_lib_print.fl"
+    },
+    {
+      "id": "f190#2",
+      "tower": "f190_lib_print",
+      "bit": 2,
+      "zone": "core",
+      "file": "boot/lib_print.fl",
+      "name": "_flint_out_char",
+      "does": "_flint_out_char",
+      "sample": "test/facts/f190_lib_print.fl"
+    },
+    {
+      "id": "f190#3",
+      "tower": "f190_lib_print",
+      "bit": 3,
+      "zone": "core",
+      "file": "boot/lib_print.fl",
+      "name": "_flint_out_int",
+      "does": "_flint_out_int",
+      "sample": "test/facts/f190_lib_print.fl"
+    },
+    {
+      "id": "f191#0",
+      "tower": "f191_b1_token",
+      "bit": 0,
+      "zone": "core",
+      "file": "boot/b1_token.fl",
+      "name": "main",
+      "does": "main",
+      "sample": "test/facts/f191_b1_token.fl"
+    },
+    {
+      "id": "f192#0",
+      "tower": "f192_selfparse",
+      "bit": 0,
+      "zone": "core",
+      "file": "boot/selfparse.fl",
+      "name": "ev",
+      "does": "ev",
+      "sample": "test/facts/f192_selfparse.fl"
+    },
+    {
+      "id": "f192#1",
+      "tower": "f192_selfparse",
+      "bit": 1,
+      "zone": "core",
+      "file": "boot/selfparse.fl",
+      "name": "ex_block",
+      "does": "ex_block",
+      "sample": "test/facts/f192_selfparse.fl"
+    },
+    {
+      "id": "f192#2",
+      "tower": "f192_selfparse",
+      "bit": 2,
+      "zone": "core",
+      "file": "boot/selfparse.fl",
+      "name": "ex_stmt",
+      "does": "ex_stmt",
+      "sample": "test/facts/f192_selfparse.fl"
+    },
+    {
+      "id": "f192#3",
+      "tower": "f192_selfparse",
+      "bit": 3,
+      "zone": "core",
+      "file": "boot/selfparse.fl",
+      "name": "call_fn",
+      "does": "call_fn",
+      "sample": "test/facts/f192_selfparse.fl"
+    },
+    {
+      "id": "f192#4",
+      "tower": "f192_selfparse",
+      "bit": 4,
+      "zone": "core",
+      "file": "boot/selfparse.fl",
+      "name": "setup_parse",
+      "does": "setup_parse",
+      "sample": "test/facts/f192_selfparse.fl"
+    },
+    {
+      "id": "f192#5",
+      "tower": "f192_selfparse",
+      "bit": 5,
+      "zone": "core",
+      "file": "boot/selfparse.fl",
+      "name": "run_sample",
+      "does": "run_sample",
+      "sample": "test/facts/f192_selfparse.fl"
+    },
+    {
+      "id": "f192#6",
+      "tower": "f192_selfparse",
+      "bit": 6,
+      "zone": "core",
+      "file": "boot/selfparse.fl",
+      "name": "run_shape",
+      "does": "run_shape",
+      "sample": "test/facts/f192_selfparse.fl"
+    },
+    {
+      "id": "f192#7",
+      "tower": "f192_selfparse",
+      "bit": 7,
+      "zone": "core",
+      "file": "boot/selfparse.fl",
+      "name": "main",
+      "does": "main",
+      "sample": "test/facts/f192_selfparse.fl"
+    },
+    {
+      "id": "f193#0",
+      "tower": "f193_debug",
+      "bit": 0,
+      "zone": "core",
+      "file": "src/debug.c",
+      "name": "uleb",
+      "does": "uleb",
+      "sample": "test/facts/f193_debug.fl"
+    },
+    {
+      "id": "f193#1",
+      "tower": "f193_debug",
+      "bit": 1,
+      "zone": "core",
+      "file": "src/debug.c",
+      "name": "sleb",
+      "does": "sleb",
+      "sample": "test/facts/f193_debug.fl"
+    },
+    {
+      "id": "f193#2",
+      "tower": "f193_debug",
+      "bit": 2,
+      "zone": "core",
+      "file": "src/debug.c",
+      "name": "split_path",
+      "does": "split_path",
+      "sample": "test/facts/f193_debug.fl"
+    },
+    {
+      "id": "f193#3",
+      "tower": "f193_debug",
+      "bit": 3,
+      "zone": "core",
+      "file": "src/debug.c",
+      "name": "debug_build_abbrev",
+      "does": "debug_build_abbrev",
+      "sample": "test/facts/f193_debug.fl"
+    },
+    {
+      "id": "f193#4",
+      "tower": "f193_debug",
+      "bit": 4,
+      "zone": "core",
+      "file": "src/debug.c",
+      "name": "debug_build_info",
+      "does": "debug_build_info",
+      "sample": "test/facts/f193_debug.fl"
+    },
+    {
+      "id": "f193#5",
+      "tower": "f193_debug",
+      "bit": 5,
+      "zone": "core",
+      "file": "src/debug.c",
+      "name": "debug_build_line",
+      "does": "debug_build_line",
+      "sample": "test/facts/f193_debug.fl"
+    },
+    {
+      "id": "f193#6",
+      "tower": "f193_debug",
+      "bit": 6,
+      "zone": "core",
+      "file": "src/debug.c",
+      "name": "debug_build_tsv",
+      "does": "debug_build_tsv",
+      "sample": "test/facts/f193_debug.fl"
+    },
+    {
+      "id": "f193#7",
+      "tower": "f193_debug",
+      "bit": 7,
+      "zone": "core",
+      "file": "src/debug.c",
+      "name": "debug_build_map",
+      "does": "debug_build_map",
+      "sample": "test/facts/f193_debug.fl"
+    },
+    {
+      "id": "f194#0",
+      "tower": "f194_b1_parse",
+      "bit": 0,
+      "zone": "core",
+      "file": "boot/b1_parse.fl",
+      "name": "fld_idx",
+      "does": "fld_idx",
+      "sample": "test/facts/f194_b1_parse.fl"
+    },
+    {
+      "id": "f194#1",
+      "tower": "f194_b1_parse",
+      "bit": 1,
+      "zone": "core",
+      "file": "boot/b1_parse.fl",
+      "name": "ev",
+      "does": "ev",
+      "sample": "test/facts/f194_b1_parse.fl"
+    },
+    {
+      "id": "f194#2",
+      "tower": "f194_b1_parse",
+      "bit": 2,
+      "zone": "core",
+      "file": "boot/b1_parse.fl",
+      "name": "ex_block",
+      "does": "ex_block",
+      "sample": "test/facts/f194_b1_parse.fl"
+    },
+    {
+      "id": "f194#3",
+      "tower": "f194_b1_parse",
+      "bit": 3,
+      "zone": "core",
+      "file": "boot/b1_parse.fl",
+      "name": "lv_addr_i",
+      "does": "lv_addr_i",
+      "sample": "test/facts/f194_b1_parse.fl"
+    },
+    {
+      "id": "f194#4",
+      "tower": "f194_b1_parse",
+      "bit": 4,
+      "zone": "core",
+      "file": "boot/b1_parse.fl",
+      "name": "ex_compound",
+      "does": "ex_compound",
+      "sample": "test/facts/f194_b1_parse.fl"
+    },
+    {
+      "id": "f194#5",
+      "tower": "f194_b1_parse",
+      "bit": 5,
+      "zone": "core",
+      "file": "boot/b1_parse.fl",
+      "name": "ex_stmt",
+      "does": "ex_stmt",
+      "sample": "test/facts/f194_b1_parse.fl"
+    },
+    {
+      "id": "f194#6",
+      "tower": "f194_b1_parse",
+      "bit": 6,
+      "zone": "core",
+      "file": "boot/b1_parse.fl",
+      "name": "call_fn",
+      "does": "call_fn",
+      "sample": "test/facts/f194_b1_parse.fl"
+    },
+    {
+      "id": "f194#7",
+      "tower": "f194_b1_parse",
+      "bit": 7,
+      "zone": "core",
+      "file": "boot/b1_parse.fl",
+      "name": "setup_parse",
+      "does": "setup_parse",
+      "sample": "test/facts/f194_b1_parse.fl"
+    },
+    {
+      "id": "f195#0",
+      "tower": "f195_flint_h",
+      "bit": 0,
+      "zone": "core",
+      "file": "src/flint.h",
+      "name": "ty_uns",
+      "does": "ty_uns",
+      "sample": "test/facts/f195_flint_h.fl"
+    },
+    {
+      "id": "f195#1",
+      "tower": "f195_flint_h",
+      "bit": 1,
+      "zone": "core",
+      "file": "src/flint.h",
+      "name": "ty_is8",
+      "does": "ty_is8",
+      "sample": "test/facts/f195_flint_h.fl"
+    },
+    {
+      "id": "f195#2",
+      "tower": "f195_flint_h",
+      "bit": 2,
+      "zone": "core",
+      "file": "src/flint.h",
+      "name": "ty_is32",
+      "does": "ty_is32",
+      "sample": "test/facts/f195_flint_h.fl"
+    },
+    {
+      "id": "f195#3",
+      "tower": "f195_flint_h",
+      "bit": 3,
+      "zone": "core",
+      "file": "src/flint.h",
+      "name": "ty_is64",
+      "does": "ty_is64",
+      "sample": "test/facts/f195_flint_h.fl"
+    },
+    {
+      "id": "f195#4",
+      "tower": "f195_flint_h",
+      "bit": 4,
+      "zone": "core",
+      "file": "src/flint.h",
+      "name": "ty_isint",
+      "does": "ty_isint",
+      "sample": "test/facts/f195_flint_h.fl"
+    },
+    {
+      "id": "f195#5",
+      "tower": "f195_flint_h",
+      "bit": 5,
+      "zone": "core",
+      "file": "src/flint.h",
+      "name": "ty_sgn",
+      "does": "ty_sgn",
+      "sample": "test/facts/f195_flint_h.fl"
+    },
+    {
+      "id": "f195#6",
+      "tower": "f195_flint_h",
+      "bit": 6,
+      "zone": "core",
+      "file": "src/flint.h",
+      "name": "ty_rank",
+      "does": "ty_rank",
+      "sample": "test/facts/f195_flint_h.fl"
+    },
+    {
+      "id": "f196#0",
+      "tower": "f196_pe",
+      "bit": 0,
+      "zone": "core",
+      "file": "src/pe.c",
+      "name": "dos_header",
+      "does": "dos_header",
+      "sample": "test/facts/f196_pe.fl"
+    },
+    {
+      "id": "f196#1",
+      "tower": "f196_pe",
+      "bit": 1,
+      "zone": "core",
+      "file": "src/pe.c",
+      "name": "coff_header",
+      "does": "coff_header",
+      "sample": "test/facts/f196_pe.fl"
+    },
+    {
+      "id": "f196#2",
+      "tower": "f196_pe",
+      "bit": 2,
+      "zone": "core",
+      "file": "src/pe.c",
+      "name": "section_header",
+      "does": "section_header",
+      "sample": "test/facts/f196_pe.fl"
+    },
+    {
+      "id": "f196#3",
+      "tower": "f196_pe",
+      "bit": 3,
+      "zone": "core",
+      "file": "src/pe.c",
+      "name": "pe_collect_imports",
+      "does": "pe_collect_imports",
+      "sample": "test/facts/f196_pe.fl"
+    },
+    {
+      "id": "f196#4",
+      "tower": "f196_pe",
+      "bit": 4,
+      "zone": "core",
+      "file": "src/pe.c",
+      "name": "pe_write_headers",
+      "does": "pe_write_headers",
+      "sample": "test/facts/f196_pe.fl"
+    },
+    {
+      "id": "f196#5",
+      "tower": "f196_pe",
+      "bit": 5,
+      "zone": "core",
+      "file": "src/pe.c",
+      "name": "pe_write_sections",
+      "does": "pe_write_sections",
+      "sample": "test/facts/f196_pe.fl"
+    },
+    {
+      "id": "f196#6",
+      "tower": "f196_pe",
+      "bit": 6,
+      "zone": "core",
+      "file": "src/pe.c",
+      "name": "pe_check_layout",
+      "does": "pe_check_layout",
+      "sample": "test/facts/f196_pe.fl"
+    },
+    {
+      "id": "f196#7",
+      "tower": "f196_pe",
+      "bit": 7,
+      "zone": "core",
+      "file": "src/pe.c",
+      "name": "pe_build",
+      "does": "pe_build",
+      "sample": "test/facts/f196_pe.fl"
+    },
+    {
+      "id": "f197#0",
+      "tower": "f197_main",
+      "bit": 0,
+      "zone": "core",
+      "file": "src/main.c",
+      "name": "run_program",
+      "does": "run_program",
+      "sample": "test/facts/f197_main.fl"
+    },
+    {
+      "id": "f197#1",
+      "tower": "f197_main",
+      "bit": 1,
+      "zone": "core",
+      "file": "src/main.c",
+      "name": "build_out_path",
+      "does": "build_out_path",
+      "sample": "test/facts/f197_main.fl"
+    },
+    {
+      "id": "f197#2",
+      "tower": "f197_main",
+      "bit": 2,
+      "zone": "core",
+      "file": "src/main.c",
+      "name": "read_file",
+      "does": "read_file",
+      "sample": "test/facts/f197_main.fl"
+    },
+    {
+      "id": "f197#3",
+      "tower": "f197_main",
+      "bit": 3,
+      "zone": "core",
+      "file": "src/main.c",
+      "name": "write_file",
+      "does": "write_file",
+      "sample": "test/facts/f197_main.fl"
+    },
+    {
+      "id": "f197#4",
+      "tower": "f197_main",
+      "bit": 4,
+      "zone": "core",
+      "file": "src/main.c",
+      "name": "lib_src_build",
+      "does": "lib_src_build",
+      "sample": "test/facts/f197_main.fl"
+    },
+    {
+      "id": "f197#5",
+      "tower": "f197_main",
+      "bit": 5,
+      "zone": "core",
+      "file": "src/main.c",
+      "name": "inject_print_lib",
+      "does": "inject_print_lib",
+      "sample": "test/facts/f197_main.fl"
+    },
+    {
+      "id": "f197#6",
+      "tower": "f197_main",
+      "bit": 6,
+      "zone": "core",
+      "file": "src/main.c",
+      "name": "expand_includes",
+      "does": "expand_includes",
+      "sample": "test/facts/f197_main.fl"
+    },
+    {
+      "id": "f197#7",
+      "tower": "f197_main",
+      "bit": 7,
+      "zone": "core",
+      "file": "src/main.c",
+      "name": "load_unit",
+      "does": "load_unit",
+      "sample": "test/facts/f197_main.fl"
+    },
+    {
+      "id": "f198#0",
+      "tower": "f198_slotmap",
+      "bit": 0,
+      "zone": "core",
+      "file": "src/slotmap.c",
+      "name": "slotmap_begin_function",
+      "does": "slotmap_begin_function",
+      "sample": "test/facts/f198_slotmap.fl"
+    },
+    {
+      "id": "f198#1",
+      "tower": "f198_slotmap",
+      "bit": 1,
+      "zone": "core",
+      "file": "src/slotmap.c",
+      "name": "slotmap_declare",
+      "does": "slotmap_declare",
+      "sample": "test/facts/f198_slotmap.fl"
+    },
+    {
+      "id": "f198#2",
+      "tower": "f198_slotmap",
+      "bit": 2,
+      "zone": "core",
+      "file": "src/slotmap.c",
+      "name": "slotmap_note_call",
+      "does": "slotmap_note_call",
+      "sample": "test/facts/f198_slotmap.fl"
+    },
+    {
+      "id": "f198#3",
+      "tower": "f198_slotmap",
+      "bit": 3,
+      "zone": "core",
+      "file": "src/slotmap.c",
+      "name": "slotmap_set_no_regs",
+      "does": "slotmap_set_no_regs",
+      "sample": "test/facts/f198_slotmap.fl"
+    },
+    {
+      "id": "f198#4",
+      "tower": "f198_slotmap",
+      "bit": 4,
+      "zone": "core",
+      "file": "src/slotmap.c",
+      "name": "slotmap_plan_regs",
+      "does": "slotmap_plan_regs",
+      "sample": "test/facts/f198_slotmap.fl"
+    },
+    {
+      "id": "f198#5",
+      "tower": "f198_slotmap",
+      "bit": 5,
+      "zone": "core",
+      "file": "src/slotmap.c",
+      "name": "slotmap_promote_params",
+      "does": "slotmap_promote_params",
+      "sample": "test/facts/f198_slotmap.fl"
+    },
+    {
+      "id": "f198#6",
+      "tower": "f198_slotmap",
+      "bit": 6,
+      "zone": "core",
+      "file": "src/slotmap.c",
+      "name": "slotmap_flush_all",
+      "does": "slotmap_flush_all",
+      "sample": "test/facts/f198_slotmap.fl"
+    },
+    {
+      "id": "f198#7",
+      "tower": "f198_slotmap",
+      "bit": 7,
+      "zone": "core",
+      "file": "src/slotmap.c",
+      "name": "slotmap_summary",
+      "does": "slotmap_summary",
+      "sample": "test/facts/f198_slotmap.fl"
+    },
+    {
+      "id": "f199#0",
+      "tower": "f199_diag_help",
+      "bit": 0,
+      "zone": "core",
+      "file": "src/diag_help.h",
+      "name": "diag_help_for",
+      "does": "diag_help_for",
+      "sample": "test/facts/f199_diag_help.fl"
+    },
+    {
+      "id": "f200#0",
+      "tower": "f200_b1_emit",
+      "bit": 0,
+      "zone": "core",
+      "file": "boot/b1_emit.fl",
+      "name": "w8",
+      "does": "w8",
+      "sample": "test/facts/f200_b1_emit.fl"
+    },
+    {
+      "id": "f200#1",
+      "tower": "f200_b1_emit",
+      "bit": 1,
+      "zone": "core",
+      "file": "boot/b1_emit.fl",
+      "name": "w16",
+      "does": "w16",
+      "sample": "test/facts/f200_b1_emit.fl"
+    },
+    {
+      "id": "f200#2",
+      "tower": "f200_b1_emit",
+      "bit": 2,
+      "zone": "core",
+      "file": "boot/b1_emit.fl",
+      "name": "w32",
+      "does": "w32",
+      "sample": "test/facts/f200_b1_emit.fl"
+    },
+    {
+      "id": "f200#3",
+      "tower": "f200_b1_emit",
+      "bit": 3,
+      "zone": "core",
+      "file": "boot/b1_emit.fl",
+      "name": "wz",
+      "does": "wz",
+      "sample": "test/facts/f200_b1_emit.fl"
+    },
+    {
+      "id": "f200#4",
+      "tower": "f200_b1_emit",
+      "bit": 4,
+      "zone": "core",
+      "file": "boot/b1_emit.fl",
+      "name": "wstr",
+      "does": "wstr",
+      "sample": "test/facts/f200_b1_emit.fl"
+    },
+    {
+      "id": "f200#5",
+      "tower": "f200_b1_emit",
+      "bit": 5,
+      "zone": "core",
+      "file": "boot/b1_emit.fl",
+      "name": "align_up",
+      "does": "align_up",
+      "sample": "test/facts/f200_b1_emit.fl"
+    },
+    {
+      "id": "f201#0",
+      "tower": "f201_self1",
+      "bit": 0,
+      "zone": "core",
+      "file": "boot/self1.fl",
+      "name": "w8",
+      "does": "w8",
+      "sample": "test/facts/f201_self1.fl"
+    },
+    {
+      "id": "f201#1",
+      "tower": "f201_self1",
+      "bit": 1,
+      "zone": "core",
+      "file": "boot/self1.fl",
+      "name": "w16",
+      "does": "w16",
+      "sample": "test/facts/f201_self1.fl"
+    },
+    {
+      "id": "f201#2",
+      "tower": "f201_self1",
+      "bit": 2,
+      "zone": "core",
+      "file": "boot/self1.fl",
+      "name": "w32",
+      "does": "w32",
+      "sample": "test/facts/f201_self1.fl"
+    },
+    {
+      "id": "f201#3",
+      "tower": "f201_self1",
+      "bit": 3,
+      "zone": "core",
+      "file": "boot/self1.fl",
+      "name": "wz",
+      "does": "wz",
+      "sample": "test/facts/f201_self1.fl"
+    },
+    {
+      "id": "f201#4",
+      "tower": "f201_self1",
+      "bit": 4,
+      "zone": "core",
+      "file": "boot/self1.fl",
+      "name": "wstr",
+      "does": "wstr",
+      "sample": "test/facts/f201_self1.fl"
+    },
+    {
+      "id": "f201#5",
+      "tower": "f201_self1",
+      "bit": 5,
+      "zone": "core",
+      "file": "boot/self1.fl",
+      "name": "align_up",
+      "does": "align_up",
+      "sample": "test/facts/f201_self1.fl"
+    },
+    {
+      "id": "f202#0",
+      "tower": "f202_self2",
+      "bit": 0,
+      "zone": "core",
+      "file": "boot/self2.fl",
+      "name": "w8",
+      "does": "w8",
+      "sample": "test/facts/f202_self2.fl"
+    },
+    {
+      "id": "f202#1",
+      "tower": "f202_self2",
+      "bit": 1,
+      "zone": "core",
+      "file": "boot/self2.fl",
+      "name": "w16",
+      "does": "w16",
+      "sample": "test/facts/f202_self2.fl"
+    },
+    {
+      "id": "f202#2",
+      "tower": "f202_self2",
+      "bit": 2,
+      "zone": "core",
+      "file": "boot/self2.fl",
+      "name": "w32",
+      "does": "w32",
+      "sample": "test/facts/f202_self2.fl"
+    },
+    {
+      "id": "f202#3",
+      "tower": "f202_self2",
+      "bit": 3,
+      "zone": "core",
+      "file": "boot/self2.fl",
+      "name": "wz",
+      "does": "wz",
+      "sample": "test/facts/f202_self2.fl"
+    },
+    {
+      "id": "f202#4",
+      "tower": "f202_self2",
+      "bit": 4,
+      "zone": "core",
+      "file": "boot/self2.fl",
+      "name": "wstr",
+      "does": "wstr",
+      "sample": "test/facts/f202_self2.fl"
+    },
+    {
+      "id": "f202#5",
+      "tower": "f202_self2",
+      "bit": 5,
+      "zone": "core",
+      "file": "boot/self2.fl",
+      "name": "align_up",
+      "does": "align_up",
+      "sample": "test/facts/f202_self2.fl"
+    },
+    {
+      "id": "f203#0",
+      "tower": "f203_mem_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/mem_lib.fl",
+      "name": "std::memcpy",
+      "does": "std::memcpy",
+      "sample": "test/facts/f203_mem_lib.fl"
+    },
+    {
+      "id": "f203#1",
+      "tower": "f203_mem_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/mem_lib.fl",
+      "name": "std::memset",
+      "does": "std::memset",
+      "sample": "test/facts/f203_mem_lib.fl"
+    },
+    {
+      "id": "f203#2",
+      "tower": "f203_mem_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/mem_lib.fl",
+      "name": "std::memcmp",
+      "does": "std::memcmp",
+      "sample": "test/facts/f203_mem_lib.fl"
+    },
+    {
+      "id": "f204#0",
+      "tower": "f204_math_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/math_lib.fl",
+      "name": "std::abs",
+      "does": "std::abs",
+      "sample": "test/facts/f204_math_lib.fl"
+    },
+    {
+      "id": "f204#1",
+      "tower": "f204_math_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/math_lib.fl",
+      "name": "std::min",
+      "does": "std::min",
+      "sample": "test/facts/f204_math_lib.fl"
+    },
+    {
+      "id": "f204#2",
+      "tower": "f204_math_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/math_lib.fl",
+      "name": "std::max",
+      "does": "std::max",
+      "sample": "test/facts/f204_math_lib.fl"
+    },
+    {
+      "id": "f204#3",
+      "tower": "f204_math_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/math_lib.fl",
+      "name": "std::clamp",
+      "does": "std::clamp",
+      "sample": "test/facts/f204_math_lib.fl"
+    },
+    {
+      "id": "f204#4",
+      "tower": "f204_math_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/math_lib.fl",
+      "name": "std::percent",
+      "does": "std::percent",
+      "sample": "test/facts/f204_math_lib.fl"
+    },
+    {
+      "id": "f205#0",
+      "tower": "f205_actor",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/actor.fl",
+      "name": "actor_frame",
+      "does": "actor_frame",
+      "sample": "test/facts/f205_actor.fl"
+    },
+    {
+      "id": "f205#1",
+      "tower": "f205_actor",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/actor.fl",
+      "name": "actor_state_for",
+      "does": "actor_state_for",
+      "sample": "test/facts/f205_actor.fl"
+    },
+    {
+      "id": "f206#0",
+      "tower": "f206_enemy",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/enemy.fl",
+      "name": "enemy_next_state",
+      "does": "enemy_next_state",
+      "sample": "test/facts/f206_enemy.fl"
+    },
+    {
+      "id": "f206#1",
+      "tower": "f206_enemy",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/enemy.fl",
+      "name": "enemy_patrol_dir",
+      "does": "enemy_patrol_dir",
+      "sample": "test/facts/f206_enemy.fl"
+    },
+    {
+      "id": "f207#0",
+      "tower": "f207_chr_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/chr_lib.fl",
+      "name": "std::is_digit",
+      "does": "std::is_digit",
+      "sample": "test/facts/f207_chr_lib.fl"
+    },
+    {
+      "id": "f207#1",
+      "tower": "f207_chr_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/chr_lib.fl",
+      "name": "std::is_alpha",
+      "does": "std::is_alpha",
+      "sample": "test/facts/f207_chr_lib.fl"
+    },
+    {
+      "id": "f207#2",
+      "tower": "f207_chr_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/chr_lib.fl",
+      "name": "std::is_space",
+      "does": "std::is_space",
+      "sample": "test/facts/f207_chr_lib.fl"
+    },
+    {
+      "id": "f207#3",
+      "tower": "f207_chr_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/chr_lib.fl",
+      "name": "std::to_upper",
+      "does": "std::to_upper",
+      "sample": "test/facts/f207_chr_lib.fl"
+    },
+    {
+      "id": "f207#4",
+      "tower": "f207_chr_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/chr_lib.fl",
+      "name": "std::to_lower",
+      "does": "std::to_lower",
+      "sample": "test/facts/f207_chr_lib.fl"
+    },
+    {
+      "id": "f208#0",
+      "tower": "f208_hitstun",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/hitstun.fl",
+      "name": "hitstun_start",
+      "does": "hitstun_start",
+      "sample": "test/facts/f208_hitstun.fl"
+    },
+    {
+      "id": "f208#1",
+      "tower": "f208_hitstun",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/hitstun.fl",
+      "name": "hitstun_tick",
+      "does": "hitstun_tick",
+      "sample": "test/facts/f208_hitstun.fl"
+    },
+    {
+      "id": "f209#0",
+      "tower": "f209_attack",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/attack.fl",
+      "name": "attack_hit",
+      "does": "attack_hit",
+      "sample": "test/facts/f209_attack.fl"
+    },
+    {
+      "id": "f209#1",
+      "tower": "f209_attack",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/attack.fl",
+      "name": "combo_start",
+      "does": "combo_start",
+      "sample": "test/facts/f209_attack.fl"
+    },
+    {
+      "id": "f209#2",
+      "tower": "f209_attack",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/attack.fl",
+      "name": "combo_press",
+      "does": "combo_press",
+      "sample": "test/facts/f209_attack.fl"
+    },
+    {
+      "id": "f209#3",
+      "tower": "f209_attack",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/attack.fl",
+      "name": "combo_tick",
+      "does": "combo_tick",
+      "sample": "test/facts/f209_attack.fl"
+    },
+    {
+      "id": "f210#0",
+      "tower": "f210_phys",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/phys.fl",
+      "name": "fx_one",
+      "does": "fx_one",
+      "sample": "test/facts/f210_phys.fl"
+    },
+    {
+      "id": "f210#1",
+      "tower": "f210_phys",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/phys.fl",
+      "name": "fx_from_int",
+      "does": "fx_from_int",
+      "sample": "test/facts/f210_phys.fl"
+    },
+    {
+      "id": "f210#2",
+      "tower": "f210_phys",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/phys.fl",
+      "name": "fx_to_int",
+      "does": "fx_to_int",
+      "sample": "test/facts/f210_phys.fl"
+    },
+    {
+      "id": "f210#3",
+      "tower": "f210_phys",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/phys.fl",
+      "name": "fx_add",
+      "does": "fx_add",
+      "sample": "test/facts/f210_phys.fl"
+    },
+    {
+      "id": "f210#4",
+      "tower": "f210_phys",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/phys.fl",
+      "name": "fx_sub",
+      "does": "fx_sub",
+      "sample": "test/facts/f210_phys.fl"
+    },
+    {
+      "id": "f210#5",
+      "tower": "f210_phys",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/phys.fl",
+      "name": "fx_mul",
+      "does": "fx_mul",
+      "sample": "test/facts/f210_phys.fl"
+    },
+    {
+      "id": "f210#6",
+      "tower": "f210_phys",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/phys.fl",
+      "name": "phys_aabb",
+      "does": "phys_aabb",
+      "sample": "test/facts/f210_phys.fl"
+    },
+    {
+      "id": "f210#7",
+      "tower": "f210_phys",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/phys.fl",
+      "name": "phys_land",
+      "does": "phys_land",
+      "sample": "test/facts/f210_phys.fl"
+    },
+    {
+      "id": "f211#0",
+      "tower": "f211_hitfx",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/hitfx.fl",
+      "name": "hitfx_start",
+      "does": "hitfx_start",
+      "sample": "test/facts/f211_hitfx.fl"
+    },
+    {
+      "id": "f211#1",
+      "tower": "f211_hitfx",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/hitfx.fl",
+      "name": "hitfx_tick",
+      "does": "hitfx_tick",
+      "sample": "test/facts/f211_hitfx.fl"
+    },
+    {
+      "id": "f211#2",
+      "tower": "f211_hitfx",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/hitfx.fl",
+      "name": "hitfx_rand",
+      "does": "hitfx_rand",
+      "sample": "test/facts/f211_hitfx.fl"
+    },
+    {
+      "id": "f211#3",
+      "tower": "f211_hitfx",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/hitfx.fl",
+      "name": "hitfx_shake_x",
+      "does": "hitfx_shake_x",
+      "sample": "test/facts/f211_hitfx.fl"
+    },
+    {
+      "id": "f211#4",
+      "tower": "f211_hitfx",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/hitfx.fl",
+      "name": "hitfx_shake_y",
+      "does": "hitfx_shake_y",
+      "sample": "test/facts/f211_hitfx.fl"
+    },
+    {
+      "id": "f212#0",
+      "tower": "f212_save",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/save.fl",
+      "name": "save_pack",
+      "does": "save_pack",
+      "sample": "test/facts/f212_save.fl"
+    },
+    {
+      "id": "f212#1",
+      "tower": "f212_save",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/save.fl",
+      "name": "save_unpack",
+      "does": "save_unpack",
+      "sample": "test/facts/f212_save.fl"
+    },
+    {
+      "id": "f213#0",
+      "tower": "f213_actor2",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/actor2.fl",
+      "name": "actor2_state_for",
+      "does": "actor2_state_for",
+      "sample": "test/facts/f213_actor2.fl"
+    },
+    {
+      "id": "f213#1",
+      "tower": "f213_actor2",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/actor2.fl",
+      "name": "actor2_frame",
+      "does": "actor2_frame",
+      "sample": "test/facts/f213_actor2.fl"
+    },
+    {
+      "id": "f214#0",
+      "tower": "f214_mapload",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/mapload.fl",
+      "name": "mapload_ascii",
+      "does": "mapload_ascii",
+      "sample": "test/facts/f214_mapload.fl"
+    },
+    {
+      "id": "f215#0",
+      "tower": "f215_pool",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/pool.fl",
+      "name": "pool_init",
+      "does": "pool_init",
+      "sample": "test/facts/f215_pool.fl"
+    },
+    {
+      "id": "f215#1",
+      "tower": "f215_pool",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/pool.fl",
+      "name": "pool_alloc",
+      "does": "pool_alloc",
+      "sample": "test/facts/f215_pool.fl"
+    },
+    {
+      "id": "f215#2",
+      "tower": "f215_pool",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/pool.fl",
+      "name": "pool_free",
+      "does": "pool_free",
+      "sample": "test/facts/f215_pool.fl"
+    },
+    {
+      "id": "f215#3",
+      "tower": "f215_pool",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/pool.fl",
+      "name": "pool_set",
+      "does": "pool_set",
+      "sample": "test/facts/f215_pool.fl"
+    },
+    {
+      "id": "f215#4",
+      "tower": "f215_pool",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/pool.fl",
+      "name": "pool_get",
+      "does": "pool_get",
+      "sample": "test/facts/f215_pool.fl"
+    },
+    {
+      "id": "f216#0",
+      "tower": "f216_grid",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/grid.fl",
+      "name": "grid_init",
+      "does": "grid_init",
+      "sample": "test/facts/f216_grid.fl"
+    },
+    {
+      "id": "f216#1",
+      "tower": "f216_grid",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/grid.fl",
+      "name": "grid_at",
+      "does": "grid_at",
+      "sample": "test/facts/f216_grid.fl"
+    },
+    {
+      "id": "f216#2",
+      "tower": "f216_grid",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/grid.fl",
+      "name": "grid_floor_div",
+      "does": "grid_floor_div",
+      "sample": "test/facts/f216_grid.fl"
+    },
+    {
+      "id": "f216#3",
+      "tower": "f216_grid",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/grid.fl",
+      "name": "grid_ceil_div",
+      "does": "grid_ceil_div",
+      "sample": "test/facts/f216_grid.fl"
+    },
+    {
+      "id": "f216#4",
+      "tower": "f216_grid",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/grid.fl",
+      "name": "grid_draw",
+      "does": "grid_draw",
+      "sample": "test/facts/f216_grid.fl"
+    },
+    {
+      "id": "f217#0",
+      "tower": "f217_camera",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/camera.fl",
+      "name": "camera_init",
+      "does": "camera_init",
+      "sample": "test/facts/f217_camera.fl"
+    },
+    {
+      "id": "f217#1",
+      "tower": "f217_camera",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/camera.fl",
+      "name": "camera_follow",
+      "does": "camera_follow",
+      "sample": "test/facts/f217_camera.fl"
+    },
+    {
+      "id": "f217#2",
+      "tower": "f217_camera",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/camera.fl",
+      "name": "camera_cx",
+      "does": "camera_cx",
+      "sample": "test/facts/f217_camera.fl"
+    },
+    {
+      "id": "f217#3",
+      "tower": "f217_camera",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/camera.fl",
+      "name": "camera_cy",
+      "does": "camera_cy",
+      "sample": "test/facts/f217_camera.fl"
+    },
+    {
+      "id": "f218#0",
+      "tower": "f218_compose",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/compose.fl",
+      "name": "compose_upscale",
+      "does": "compose_upscale",
+      "sample": "test/facts/f218_compose.fl"
+    },
+    {
+      "id": "f218#1",
+      "tower": "f218_compose",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/compose.fl",
+      "name": "compose_over",
+      "does": "compose_over",
+      "sample": "test/facts/f218_compose.fl"
+    },
+    {
+      "id": "f218#2",
+      "tower": "f218_compose",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/compose.fl",
+      "name": "compose_to_rgba",
+      "does": "compose_to_rgba",
+      "sample": "test/facts/f218_compose.fl"
+    },
+    {
+      "id": "f219#0",
+      "tower": "f219_vec_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/vec_lib.fl",
+      "name": "vec_iset",
+      "does": "vec_iset",
+      "sample": "test/facts/f219_vec_lib.fl"
+    },
+    {
+      "id": "f219#1",
+      "tower": "f219_vec_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/vec_lib.fl",
+      "name": "vec_iget",
+      "does": "vec_iget",
+      "sample": "test/facts/f219_vec_lib.fl"
+    },
+    {
+      "id": "f219#2",
+      "tower": "f219_vec_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/vec_lib.fl",
+      "name": "vec_hset",
+      "does": "vec_hset",
+      "sample": "test/facts/f219_vec_lib.fl"
+    },
+    {
+      "id": "f219#3",
+      "tower": "f219_vec_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/vec_lib.fl",
+      "name": "std::vec_new",
+      "does": "std::vec_new",
+      "sample": "test/facts/f219_vec_lib.fl"
+    },
+    {
+      "id": "f219#4",
+      "tower": "f219_vec_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/vec_lib.fl",
+      "name": "std::vec_len",
+      "does": "std::vec_len",
+      "sample": "test/facts/f219_vec_lib.fl"
+    },
+    {
+      "id": "f219#5",
+      "tower": "f219_vec_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/vec_lib.fl",
+      "name": "std::vec_get",
+      "does": "std::vec_get",
+      "sample": "test/facts/f219_vec_lib.fl"
+    },
+    {
+      "id": "f219#6",
+      "tower": "f219_vec_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/vec_lib.fl",
+      "name": "std::vec_push",
+      "does": "std::vec_push",
+      "sample": "test/facts/f219_vec_lib.fl"
+    },
+    {
+      "id": "f219#7",
+      "tower": "f219_vec_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/vec_lib.fl",
+      "name": "std::vec_free",
+      "does": "std::vec_free",
+      "sample": "test/facts/f219_vec_lib.fl"
+    },
+    {
+      "id": "f220#0",
+      "tower": "f220_audio",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/audio.fl",
+      "name": "audio_play",
+      "does": "audio_play",
+      "sample": "test/facts/f220_audio.fl"
+    },
+    {
+      "id": "f220#1",
+      "tower": "f220_audio",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/audio.fl",
+      "name": "audio_stop",
+      "does": "audio_stop",
+      "sample": "test/facts/f220_audio.fl"
+    },
+    {
+      "id": "f220#2",
+      "tower": "f220_audio",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/audio.fl",
+      "name": "audio_play_loop",
+      "does": "audio_play_loop",
+      "sample": "test/facts/f220_audio.fl"
+    },
+    {
+      "id": "f221#0",
+      "tower": "f221_bgm",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/bgm.fl",
+      "name": "bgm_play",
+      "does": "bgm_play",
+      "sample": "test/facts/f221_bgm.fl"
+    },
+    {
+      "id": "f221#1",
+      "tower": "f221_bgm",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/bgm.fl",
+      "name": "bgm_stop",
+      "does": "bgm_stop",
+      "sample": "test/facts/f221_bgm.fl"
+    },
+    {
+      "id": "f221#2",
+      "tower": "f221_bgm",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/bgm.fl",
+      "name": "bgm_playing",
+      "does": "bgm_playing",
+      "sample": "test/facts/f221_bgm.fl"
+    },
+    {
+      "id": "f222#0",
+      "tower": "f222_struct_pool",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/struct_pool.fl",
+      "name": "sp_init",
+      "does": "sp_init",
+      "sample": "test/facts/f222_struct_pool.fl"
+    },
+    {
+      "id": "f222#1",
+      "tower": "f222_struct_pool",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/struct_pool.fl",
+      "name": "sp_new",
+      "does": "sp_new",
+      "sample": "test/facts/f222_struct_pool.fl"
+    },
+    {
+      "id": "f222#2",
+      "tower": "f222_struct_pool",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/struct_pool.fl",
+      "name": "sp_del",
+      "does": "sp_del",
+      "sample": "test/facts/f222_struct_pool.fl"
+    },
+    {
+      "id": "f222#3",
+      "tower": "f222_struct_pool",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/struct_pool.fl",
+      "name": "sp_alive",
+      "does": "sp_alive",
+      "sample": "test/facts/f222_struct_pool.fl"
+    },
+    {
+      "id": "f222#4",
+      "tower": "f222_struct_pool",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/struct_pool.fl",
+      "name": "sp_count",
+      "does": "sp_count",
+      "sample": "test/facts/f222_struct_pool.fl"
+    },
+    {
+      "id": "f222#5",
+      "tower": "f222_struct_pool",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/struct_pool.fl",
+      "name": "sp_get",
+      "does": "sp_get",
+      "sample": "test/facts/f222_struct_pool.fl"
+    },
+    {
+      "id": "f222#6",
+      "tower": "f222_struct_pool",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/struct_pool.fl",
+      "name": "sp_set",
+      "does": "sp_set",
+      "sample": "test/facts/f222_struct_pool.fl"
+    },
+    {
+      "id": "f222#7",
+      "tower": "f222_struct_pool",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/struct_pool.fl",
+      "name": "sp_clear",
+      "does": "sp_clear",
+      "sample": "test/facts/f222_struct_pool.fl"
+    },
+    {
+      "id": "f223#0",
+      "tower": "f223_fwcmd",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/fwcmd.fl",
+      "name": "fwc_reset",
+      "does": "fwc_reset",
+      "sample": "test/facts/f223_fwcmd.fl"
+    },
+    {
+      "id": "f223#1",
+      "tower": "f223_fwcmd",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/fwcmd.fl",
+      "name": "fwc_def",
+      "does": "fwc_def",
+      "sample": "test/facts/f223_fwcmd.fl"
+    },
+    {
+      "id": "f223#2",
+      "tower": "f223_fwcmd",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/fwcmd.fl",
+      "name": "fwc_name",
+      "does": "fwc_name",
+      "sample": "test/facts/f223_fwcmd.fl"
+    },
+    {
+      "id": "f223#3",
+      "tower": "f223_fwcmd",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/fwcmd.fl",
+      "name": "fwc_title",
+      "does": "fwc_title",
+      "sample": "test/facts/f223_fwcmd.fl"
+    },
+    {
+      "id": "f223#4",
+      "tower": "f223_fwcmd",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/fwcmd.fl",
+      "name": "fwc_count",
+      "does": "fwc_count",
+      "sample": "test/facts/f223_fwcmd.fl"
+    },
+    {
+      "id": "f223#5",
+      "tower": "f223_fwcmd",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/fwcmd.fl",
+      "name": "fwc_same",
+      "does": "fwc_same",
+      "sample": "test/facts/f223_fwcmd.fl"
+    },
+    {
+      "id": "f223#6",
+      "tower": "f223_fwcmd",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/fwcmd.fl",
+      "name": "fwc_find",
+      "does": "fwc_find",
+      "sample": "test/facts/f223_fwcmd.fl"
+    },
+    {
+      "id": "f223#7",
+      "tower": "f223_fwcmd",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/fwcmd.fl",
+      "name": "fwc_match",
+      "does": "fwc_match",
+      "sample": "test/facts/f223_fwcmd.fl"
+    },
+    {
+      "id": "f224#0",
+      "tower": "f224_vecfx",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/vecfx.fl",
+      "name": "vfx_fill",
+      "does": "vfx_fill",
+      "sample": "test/facts/f224_vecfx.fl"
+    },
+    {
+      "id": "f224#1",
+      "tower": "f224_vecfx",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/vecfx.fl",
+      "name": "vfx_line",
+      "does": "vfx_line",
+      "sample": "test/facts/f224_vecfx.fl"
+    },
+    {
+      "id": "f224#2",
+      "tower": "f224_vecfx",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/vecfx.fl",
+      "name": "vfx_crescent",
+      "does": "vfx_crescent",
+      "sample": "test/facts/f224_vecfx.fl"
+    },
+    {
+      "id": "f224#3",
+      "tower": "f224_vecfx",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/vecfx.fl",
+      "name": "vfx_down",
+      "does": "vfx_down",
+      "sample": "test/facts/f224_vecfx.fl"
+    },
+    {
+      "id": "f225#0",
+      "tower": "f225_slashfx",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/slashfx.fl",
+      "name": "slashfx_life",
+      "does": "slashfx_life",
+      "sample": "test/facts/f225_slashfx.fl"
+    },
+    {
+      "id": "f225#1",
+      "tower": "f225_slashfx",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/slashfx.fl",
+      "name": "slashfx_start",
+      "does": "slashfx_start",
+      "sample": "test/facts/f225_slashfx.fl"
+    },
+    {
+      "id": "f225#2",
+      "tower": "f225_slashfx",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/slashfx.fl",
+      "name": "slashfx_pool_start",
+      "does": "slashfx_pool_start",
+      "sample": "test/facts/f225_slashfx.fl"
+    },
+    {
+      "id": "f225#3",
+      "tower": "f225_slashfx",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/slashfx.fl",
+      "name": "slashfx_tick",
+      "does": "slashfx_tick",
+      "sample": "test/facts/f225_slashfx.fl"
+    },
+    {
+      "id": "f225#4",
+      "tower": "f225_slashfx",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/slashfx.fl",
+      "name": "slashfx_pool_tick",
+      "does": "slashfx_pool_tick",
+      "sample": "test/facts/f225_slashfx.fl"
+    },
+    {
+      "id": "f225#5",
+      "tower": "f225_slashfx",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/slashfx.fl",
+      "name": "slashfx_draw_at",
+      "does": "slashfx_draw_at",
+      "sample": "test/facts/f225_slashfx.fl"
+    },
+    {
+      "id": "f225#6",
+      "tower": "f225_slashfx",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/slashfx.fl",
+      "name": "slashfx_pool_draw",
+      "does": "slashfx_pool_draw",
+      "sample": "test/facts/f225_slashfx.fl"
+    },
+    {
+      "id": "f226#0",
+      "tower": "f226_sprite",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/sprite.fl",
+      "name": "sprite_pal_fill",
+      "does": "sprite_pal_fill",
+      "sample": "test/facts/f226_sprite.fl"
+    },
+    {
+      "id": "f226#1",
+      "tower": "f226_sprite",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/sprite.fl",
+      "name": "sprite_blit",
+      "does": "sprite_blit",
+      "sample": "test/facts/f226_sprite.fl"
+    },
+    {
+      "id": "f226#2",
+      "tower": "f226_sprite",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/sprite.fl",
+      "name": "sprite_blit_scale_flip",
+      "does": "sprite_blit_scale_flip",
+      "sample": "test/facts/f226_sprite.fl"
+    },
+    {
+      "id": "f226#3",
+      "tower": "f226_sprite",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/sprite.fl",
+      "name": "sprite_blit_scale",
+      "does": "sprite_blit_scale",
+      "sample": "test/facts/f226_sprite.fl"
+    },
+    {
+      "id": "f226#4",
+      "tower": "f226_sprite",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/sprite.fl",
+      "name": "sprite_blit_frac",
+      "does": "sprite_blit_frac",
+      "sample": "test/facts/f226_sprite.fl"
+    },
+    {
+      "id": "f227#0",
+      "tower": "f227_body",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/body.fl",
+      "name": "body_init",
+      "does": "body_init",
+      "sample": "test/facts/f227_body.fl"
+    },
+    {
+      "id": "f227#1",
+      "tower": "f227_body",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/body.fl",
+      "name": "body_hit_tile",
+      "does": "body_hit_tile",
+      "sample": "test/facts/f227_body.fl"
+    },
+    {
+      "id": "f227#2",
+      "tower": "f227_body",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/body.fl",
+      "name": "body_hit",
+      "does": "body_hit",
+      "sample": "test/facts/f227_body.fl"
+    },
+    {
+      "id": "f227#3",
+      "tower": "f227_body",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/body.fl",
+      "name": "body_hit_solid",
+      "does": "body_hit_solid",
+      "sample": "test/facts/f227_body.fl"
+    },
+    {
+      "id": "f227#4",
+      "tower": "f227_body",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/body.fl",
+      "name": "body_oneway_at",
+      "does": "body_oneway_at",
+      "sample": "test/facts/f227_body.fl"
+    },
+    {
+      "id": "f227#5",
+      "tower": "f227_body",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/body.fl",
+      "name": "body_move_axis",
+      "does": "body_move_axis",
+      "sample": "test/facts/f227_body.fl"
+    },
+    {
+      "id": "f227#6",
+      "tower": "f227_body",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/body.fl",
+      "name": "body_step",
+      "does": "body_step",
+      "sample": "test/facts/f227_body.fl"
+    },
+    {
+      "id": "f228#0",
+      "tower": "f228_hud",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/hud.fl",
+      "name": "hud_init",
+      "does": "hud_init",
+      "sample": "test/facts/f228_hud.fl"
+    },
+    {
+      "id": "f228#1",
+      "tower": "f228_hud",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/hud.fl",
+      "name": "hud_glyph",
+      "does": "hud_glyph",
+      "sample": "test/facts/f228_hud.fl"
+    },
+    {
+      "id": "f228#2",
+      "tower": "f228_hud",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/hud.fl",
+      "name": "hud_char",
+      "does": "hud_char",
+      "sample": "test/facts/f228_hud.fl"
+    },
+    {
+      "id": "f228#3",
+      "tower": "f228_hud",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/hud.fl",
+      "name": "hud_text",
+      "does": "hud_text",
+      "sample": "test/facts/f228_hud.fl"
+    },
+    {
+      "id": "f228#4",
+      "tower": "f228_hud",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/hud.fl",
+      "name": "hud_num",
+      "does": "hud_num",
+      "sample": "test/facts/f228_hud.fl"
+    },
+    {
+      "id": "f228#5",
+      "tower": "f228_hud",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/hud.fl",
+      "name": "hud_width",
+      "does": "hud_width",
+      "sample": "test/facts/f228_hud.fl"
+    },
+    {
+      "id": "f228#6",
+      "tower": "f228_hud",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/hud.fl",
+      "name": "hud_num_width",
+      "does": "hud_num_width",
+      "sample": "test/facts/f228_hud.fl"
+    },
+    {
+      "id": "f229#0",
+      "tower": "f229_hud_cn",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/hud_cn.fl",
+      "name": "hud_cn_init",
+      "does": "hud_cn_init",
+      "sample": "test/facts/f229_hud_cn.fl"
+    },
+    {
+      "id": "f229#1",
+      "tower": "f229_hud_cn",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/hud_cn.fl",
+      "name": "hud_cn_find",
+      "does": "hud_cn_find",
+      "sample": "test/facts/f229_hud_cn.fl"
+    },
+    {
+      "id": "f229#2",
+      "tower": "f229_hud_cn",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/hud_cn.fl",
+      "name": "hud_cn_char",
+      "does": "hud_cn_char",
+      "sample": "test/facts/f229_hud_cn.fl"
+    },
+    {
+      "id": "f229#3",
+      "tower": "f229_hud_cn",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/hud_cn.fl",
+      "name": "hud_cn_text",
+      "does": "hud_cn_text",
+      "sample": "test/facts/f229_hud_cn.fl"
+    },
+    {
+      "id": "f229#4",
+      "tower": "f229_hud_cn",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/hud_cn.fl",
+      "name": "hud_cn_width",
+      "does": "hud_cn_width",
+      "sample": "test/facts/f229_hud_cn.fl"
+    },
+    {
+      "id": "f230#0",
+      "tower": "f230_slash3d",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/slash3d.fl",
+      "name": "s3_init",
+      "does": "s3_init",
+      "sample": "test/facts/f230_slash3d.fl"
+    },
+    {
+      "id": "f230#1",
+      "tower": "f230_slash3d",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/slash3d.fl",
+      "name": "s3_cam_x",
+      "does": "s3_cam_x",
+      "sample": "test/facts/f230_slash3d.fl"
+    },
+    {
+      "id": "f230#2",
+      "tower": "f230_slash3d",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/slash3d.fl",
+      "name": "s3_cam_y",
+      "does": "s3_cam_y",
+      "sample": "test/facts/f230_slash3d.fl"
+    },
+    {
+      "id": "f230#3",
+      "tower": "f230_slash3d",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/slash3d.fl",
+      "name": "s3_sx",
+      "does": "s3_sx",
+      "sample": "test/facts/f230_slash3d.fl"
+    },
+    {
+      "id": "f230#4",
+      "tower": "f230_slash3d",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/slash3d.fl",
+      "name": "s3_sy",
+      "does": "s3_sy",
+      "sample": "test/facts/f230_slash3d.fl"
+    },
+    {
+      "id": "f230#5",
+      "tower": "f230_slash3d",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/slash3d.fl",
+      "name": "s3_set_flip",
+      "does": "s3_set_flip",
+      "sample": "test/facts/f230_slash3d.fl"
+    },
+    {
+      "id": "f230#6",
+      "tower": "f230_slash3d",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/slash3d.fl",
+      "name": "s3_arc",
+      "does": "s3_arc",
+      "sample": "test/facts/f230_slash3d.fl"
+    },
+    {
+      "id": "f230#7",
+      "tower": "f230_slash3d",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/slash3d.fl",
+      "name": "s3_emit_arc",
+      "does": "s3_emit_arc",
+      "sample": "test/facts/f230_slash3d.fl"
+    },
+    {
+      "id": "f231#0",
+      "tower": "f231_runtime_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/runtime_lib.fl",
+      "name": "std::time_now",
+      "does": "std::time_now",
+      "sample": "test/facts/f231_runtime_lib.fl"
+    },
+    {
+      "id": "f231#1",
+      "tower": "f231_runtime_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/runtime_lib.fl",
+      "name": "std::time_year",
+      "does": "std::time_year",
+      "sample": "test/facts/f231_runtime_lib.fl"
+    },
+    {
+      "id": "f231#2",
+      "tower": "f231_runtime_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/runtime_lib.fl",
+      "name": "std::time_format",
+      "does": "std::time_format",
+      "sample": "test/facts/f231_runtime_lib.fl"
+    },
+    {
+      "id": "f231#3",
+      "tower": "f231_runtime_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/runtime_lib.fl",
+      "name": "std::time_ms",
+      "does": "std::time_ms",
+      "sample": "test/facts/f231_runtime_lib.fl"
+    },
+    {
+      "id": "f231#4",
+      "tower": "f231_runtime_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/runtime_lib.fl",
+      "name": "std::rand_next",
+      "does": "std::rand_next",
+      "sample": "test/facts/f231_runtime_lib.fl"
+    },
+    {
+      "id": "f231#5",
+      "tower": "f231_runtime_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/runtime_lib.fl",
+      "name": "std::rand_seed",
+      "does": "std::rand_seed",
+      "sample": "test/facts/f231_runtime_lib.fl"
+    },
+    {
+      "id": "f231#6",
+      "tower": "f231_runtime_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/runtime_lib.fl",
+      "name": "std::rand_range",
+      "does": "std::rand_range",
+      "sample": "test/facts/f231_runtime_lib.fl"
+    },
+    {
+      "id": "f231#7",
+      "tower": "f231_runtime_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/runtime_lib.fl",
+      "name": "std::rand_seed_now",
+      "does": "std::rand_seed_now",
+      "sample": "test/facts/f231_runtime_lib.fl"
+    },
+    {
+      "id": "f232#0",
+      "tower": "f232_cn_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/cn_lib.fl",
+      "name": "cn_conv",
+      "does": "cn_conv",
+      "sample": "test/facts/f232_cn_lib.fl"
+    },
+    {
+      "id": "f232#1",
+      "tower": "f232_cn_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/cn_lib.fl",
+      "name": "std::cn_to_ansi",
+      "does": "std::cn_to_ansi",
+      "sample": "test/facts/f232_cn_lib.fl"
+    },
+    {
+      "id": "f232#2",
+      "tower": "f232_cn_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/cn_lib.fl",
+      "name": "std::cn_to_ansi_n",
+      "does": "std::cn_to_ansi_n",
+      "sample": "test/facts/f232_cn_lib.fl"
+    },
+    {
+      "id": "f232#3",
+      "tower": "f232_cn_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/cn_lib.fl",
+      "name": "std::cn_ansi",
+      "does": "std::cn_ansi",
+      "sample": "test/facts/f232_cn_lib.fl"
+    },
+    {
+      "id": "f232#4",
+      "tower": "f232_cn_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/cn_lib.fl",
+      "name": "std::cn_ansi_cap",
+      "does": "std::cn_ansi_cap",
+      "sample": "test/facts/f232_cn_lib.fl"
+    },
+    {
+      "id": "f233#0",
+      "tower": "f233_shockwave",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/shockwave.fl",
+      "name": "sw_isqrt",
+      "does": "sw_isqrt",
+      "sample": "test/facts/f233_shockwave.fl"
+    },
+    {
+      "id": "f233#1",
+      "tower": "f233_shockwave",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/shockwave.fl",
+      "name": "sw_hue",
+      "does": "sw_hue",
+      "sample": "test/facts/f233_shockwave.fl"
+    },
+    {
+      "id": "f233#2",
+      "tower": "f233_shockwave",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/shockwave.fl",
+      "name": "sw_charge_power",
+      "does": "sw_charge_power",
+      "sample": "test/facts/f233_shockwave.fl"
+    },
+    {
+      "id": "f233#3",
+      "tower": "f233_shockwave",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/shockwave.fl",
+      "name": "sw_start",
+      "does": "sw_start",
+      "sample": "test/facts/f233_shockwave.fl"
+    },
+    {
+      "id": "f233#4",
+      "tower": "f233_shockwave",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/shockwave.fl",
+      "name": "sw_tick",
+      "does": "sw_tick",
+      "sample": "test/facts/f233_shockwave.fl"
+    },
+    {
+      "id": "f233#5",
+      "tower": "f233_shockwave",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/shockwave.fl",
+      "name": "sw_band",
+      "does": "sw_band",
+      "sample": "test/facts/f233_shockwave.fl"
+    },
+    {
+      "id": "f233#6",
+      "tower": "f233_shockwave",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/shockwave.fl",
+      "name": "sw_hit",
+      "does": "sw_hit",
+      "sample": "test/facts/f233_shockwave.fl"
+    },
+    {
+      "id": "f233#7",
+      "tower": "f233_shockwave",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/shockwave.fl",
+      "name": "sw_draw",
+      "does": "sw_draw",
+      "sample": "test/facts/f233_shockwave.fl"
+    },
+    {
+      "id": "f234#0",
+      "tower": "f234_esc_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/esc_lib.fl",
+      "name": "esc_ihex",
+      "does": "esc_ihex",
+      "sample": "test/facts/f234_esc_lib.fl"
+    },
+    {
+      "id": "f234#1",
+      "tower": "f234_esc_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/esc_lib.fl",
+      "name": "esc_iesc",
+      "does": "esc_iesc",
+      "sample": "test/facts/f234_esc_lib.fl"
+    },
+    {
+      "id": "f234#2",
+      "tower": "f234_esc_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/esc_lib.fl",
+      "name": "esc_iescw",
+      "does": "esc_iescw",
+      "sample": "test/facts/f234_esc_lib.fl"
+    },
+    {
+      "id": "f234#3",
+      "tower": "f234_esc_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/esc_lib.fl",
+      "name": "esc_ipair",
+      "does": "esc_ipair",
+      "sample": "test/facts/f234_esc_lib.fl"
+    },
+    {
+      "id": "f234#4",
+      "tower": "f234_esc_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/esc_lib.fl",
+      "name": "esc_ibufcap",
+      "does": "esc_ibufcap",
+      "sample": "test/facts/f234_esc_lib.fl"
+    },
+    {
+      "id": "f234#5",
+      "tower": "f234_esc_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/esc_lib.fl",
+      "name": "esc_iuw",
+      "does": "esc_iuw",
+      "sample": "test/facts/f234_esc_lib.fl"
+    },
+    {
+      "id": "f234#6",
+      "tower": "f234_esc_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/esc_lib.fl",
+      "name": "esc_iutf8",
+      "does": "esc_iutf8",
+      "sample": "test/facts/f234_esc_lib.fl"
+    },
+    {
+      "id": "f234#7",
+      "tower": "f234_esc_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/esc_lib.fl",
+      "name": "std::esc_json",
+      "does": "std::esc_json",
+      "sample": "test/facts/f234_esc_lib.fl"
+    },
+    {
+      "id": "f235#0",
+      "tower": "f235_fmath_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/fmath_lib.fl",
+      "name": "fm_abs",
+      "does": "fm_abs",
+      "sample": "test/facts/f235_fmath_lib.fl"
+    },
+    {
+      "id": "f235#1",
+      "tower": "f235_fmath_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/fmath_lib.fl",
+      "name": "fm_near_int",
+      "does": "fm_near_int",
+      "sample": "test/facts/f235_fmath_lib.fl"
+    },
+    {
+      "id": "f235#2",
+      "tower": "f235_fmath_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/fmath_lib.fl",
+      "name": "fm_sincos",
+      "does": "fm_sincos",
+      "sample": "test/facts/f235_fmath_lib.fl"
+    },
+    {
+      "id": "f235#3",
+      "tower": "f235_fmath_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/fmath_lib.fl",
+      "name": "fm_sqrt",
+      "does": "fm_sqrt",
+      "sample": "test/facts/f235_fmath_lib.fl"
+    },
+    {
+      "id": "f235#4",
+      "tower": "f235_fmath_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/fmath_lib.fl",
+      "name": "fm_exp",
+      "does": "fm_exp",
+      "sample": "test/facts/f235_fmath_lib.fl"
+    },
+    {
+      "id": "f235#5",
+      "tower": "f235_fmath_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/fmath_lib.fl",
+      "name": "fm_atan",
+      "does": "fm_atan",
+      "sample": "test/facts/f235_fmath_lib.fl"
+    },
+    {
+      "id": "f235#6",
+      "tower": "f235_fmath_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/fmath_lib.fl",
+      "name": "fm_log",
+      "does": "fm_log",
+      "sample": "test/facts/f235_fmath_lib.fl"
+    },
+    {
+      "id": "f235#7",
+      "tower": "f235_fmath_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/fmath_lib.fl",
+      "name": "fm_pow",
+      "does": "fm_pow",
+      "sample": "test/facts/f235_fmath_lib.fl"
+    },
+    {
+      "id": "f236#0",
+      "tower": "f236_slice_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/slice_lib.fl",
+      "name": "slc_ihex",
+      "does": "slc_ihex",
+      "sample": "test/facts/f236_slice_lib.fl"
+    },
+    {
+      "id": "f236#1",
+      "tower": "f236_slice_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/slice_lib.fl",
+      "name": "std::slc_mk",
+      "does": "std::slc_mk",
+      "sample": "test/facts/f236_slice_lib.fl"
+    },
+    {
+      "id": "f236#2",
+      "tower": "f236_slice_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/slice_lib.fl",
+      "name": "std::slc_len",
+      "does": "std::slc_len",
+      "sample": "test/facts/f236_slice_lib.fl"
+    },
+    {
+      "id": "f236#3",
+      "tower": "f236_slice_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/slice_lib.fl",
+      "name": "std::slc_at",
+      "does": "std::slc_at",
+      "sample": "test/facts/f236_slice_lib.fl"
+    },
+    {
+      "id": "f236#4",
+      "tower": "f236_slice_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/slice_lib.fl",
+      "name": "std::slc_eq",
+      "does": "std::slc_eq",
+      "sample": "test/facts/f236_slice_lib.fl"
+    },
+    {
+      "id": "f236#5",
+      "tower": "f236_slice_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/slice_lib.fl",
+      "name": "std::slc_eqs",
+      "does": "std::slc_eqs",
+      "sample": "test/facts/f236_slice_lib.fl"
+    },
+    {
+      "id": "f236#6",
+      "tower": "f236_slice_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/slice_lib.fl",
+      "name": "std::slc_find",
+      "does": "std::slc_find",
+      "sample": "test/facts/f236_slice_lib.fl"
+    },
+    {
+      "id": "f236#7",
+      "tower": "f236_slice_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/slice_lib.fl",
+      "name": "std::slc_copy",
+      "does": "std::slc_copy",
+      "sample": "test/facts/f236_slice_lib.fl"
+    },
+    {
+      "id": "f237#0",
+      "tower": "f237_json_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/json_lib.fl",
+      "name": "jp_node",
+      "does": "jp_node",
+      "sample": "test/facts/f237_json_lib.fl"
+    },
+    {
+      "id": "f237#1",
+      "tower": "f237_json_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/json_lib.fl",
+      "name": "std::json_parse",
+      "does": "std::json_parse",
+      "sample": "test/facts/f237_json_lib.fl"
+    },
+    {
+      "id": "f237#2",
+      "tower": "f237_json_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/json_lib.fl",
+      "name": "std::json_type",
+      "does": "std::json_type",
+      "sample": "test/facts/f237_json_lib.fl"
+    },
+    {
+      "id": "f237#3",
+      "tower": "f237_json_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/json_lib.fl",
+      "name": "std::json_child",
+      "does": "std::json_child",
+      "sample": "test/facts/f237_json_lib.fl"
+    },
+    {
+      "id": "f237#4",
+      "tower": "f237_json_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/json_lib.fl",
+      "name": "std::json_next",
+      "does": "std::json_next",
+      "sample": "test/facts/f237_json_lib.fl"
+    },
+    {
+      "id": "f237#5",
+      "tower": "f237_json_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/json_lib.fl",
+      "name": "std::json_key",
+      "does": "std::json_key",
+      "sample": "test/facts/f237_json_lib.fl"
+    },
+    {
+      "id": "f237#6",
+      "tower": "f237_json_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/json_lib.fl",
+      "name": "std::json_str",
+      "does": "std::json_str",
+      "sample": "test/facts/f237_json_lib.fl"
+    },
+    {
+      "id": "f237#7",
+      "tower": "f237_json_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/json_lib.fl",
+      "name": "std::json_num",
+      "does": "std::json_num",
+      "sample": "test/facts/f237_json_lib.fl"
+    },
+    {
+      "id": "f238#0",
+      "tower": "f238_hud_font",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/hud_font.fl",
+      "name": "hud_font_rows",
+      "does": "hud_font_rows",
+      "sample": "test/facts/f238_hud_font.fl"
+    },
+    {
+      "id": "f238#1",
+      "tower": "f238_hud_font",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/hud_font.fl",
+      "name": "hud_font_cols",
+      "does": "hud_font_cols",
+      "sample": "test/facts/f238_hud_font.fl"
+    },
+    {
+      "id": "f238#2",
+      "tower": "f238_hud_font",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/hud_font.fl",
+      "name": "hud_font_chars",
+      "does": "hud_font_chars",
+      "sample": "test/facts/f238_hud_font.fl"
+    },
+    {
+      "id": "f238#3",
+      "tower": "f238_hud_font",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/hud_font.fl",
+      "name": "hud_font_load",
+      "does": "hud_font_load",
+      "sample": "test/facts/f238_hud_font.fl"
+    },
+    {
+      "id": "f239#0",
+      "tower": "f239_hud_cn_font",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/hud_cn_font.fl",
+      "name": "hud_cn_count",
+      "does": "hud_cn_count",
+      "sample": "test/facts/f239_hud_cn_font.fl"
+    },
+    {
+      "id": "f239#1",
+      "tower": "f239_hud_cn_font",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/hud_cn_font.fl",
+      "name": "hud_cn_gbk_hi",
+      "does": "hud_cn_gbk_hi",
+      "sample": "test/facts/f239_hud_cn_font.fl"
+    },
+    {
+      "id": "f239#2",
+      "tower": "f239_hud_cn_font",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/hud_cn_font.fl",
+      "name": "hud_cn_gbk_lo",
+      "does": "hud_cn_gbk_lo",
+      "sample": "test/facts/f239_hud_cn_font.fl"
+    },
+    {
+      "id": "f239#3",
+      "tower": "f239_hud_cn_font",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/hud_cn_font.fl",
+      "name": "hud_cn_load",
+      "does": "hud_cn_load",
+      "sample": "test/facts/f239_hud_cn_font.fl"
+    },
+    {
+      "id": "f240#0",
+      "tower": "f240_codec_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/codec_lib.fl",
+      "name": "b64_ichr",
+      "does": "b64_ichr",
+      "sample": "test/facts/f240_codec_lib.fl"
+    },
+    {
+      "id": "f240#1",
+      "tower": "f240_codec_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/codec_lib.fl",
+      "name": "b64_ival",
+      "does": "b64_ival",
+      "sample": "test/facts/f240_codec_lib.fl"
+    },
+    {
+      "id": "f240#2",
+      "tower": "f240_codec_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/codec_lib.fl",
+      "name": "std::b64_len",
+      "does": "std::b64_len",
+      "sample": "test/facts/f240_codec_lib.fl"
+    },
+    {
+      "id": "f240#3",
+      "tower": "f240_codec_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/codec_lib.fl",
+      "name": "std::b64_encode",
+      "does": "std::b64_encode",
+      "sample": "test/facts/f240_codec_lib.fl"
+    },
+    {
+      "id": "f240#4",
+      "tower": "f240_codec_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/codec_lib.fl",
+      "name": "std::b64_decode",
+      "does": "std::b64_decode",
+      "sample": "test/facts/f240_codec_lib.fl"
+    },
+    {
+      "id": "f240#5",
+      "tower": "f240_codec_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/codec_lib.fl",
+      "name": "crc32_step",
+      "does": "crc32_step",
+      "sample": "test/facts/f240_codec_lib.fl"
+    },
+    {
+      "id": "f240#6",
+      "tower": "f240_codec_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/codec_lib.fl",
+      "name": "std::crc32_update",
+      "does": "std::crc32_update",
+      "sample": "test/facts/f240_codec_lib.fl"
+    },
+    {
+      "id": "f240#7",
+      "tower": "f240_codec_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/codec_lib.fl",
+      "name": "std::crc32",
+      "does": "std::crc32",
+      "sample": "test/facts/f240_codec_lib.fl"
+    },
+    {
+      "id": "f241#0",
+      "tower": "f241_dstr_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/dstr_lib.fl",
+      "name": "std::str_init",
+      "does": "std::str_init",
+      "sample": "test/facts/f241_dstr_lib.fl"
+    },
+    {
+      "id": "f241#1",
+      "tower": "f241_dstr_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/dstr_lib.fl",
+      "name": "std::str_add",
+      "does": "std::str_add",
+      "sample": "test/facts/f241_dstr_lib.fl"
+    },
+    {
+      "id": "f241#2",
+      "tower": "f241_dstr_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/dstr_lib.fl",
+      "name": "std::str_addn",
+      "does": "std::str_addn",
+      "sample": "test/facts/f241_dstr_lib.fl"
+    },
+    {
+      "id": "f241#3",
+      "tower": "f241_dstr_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/dstr_lib.fl",
+      "name": "std::str_addc",
+      "does": "std::str_addc",
+      "sample": "test/facts/f241_dstr_lib.fl"
+    },
+    {
+      "id": "f241#4",
+      "tower": "f241_dstr_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/dstr_lib.fl",
+      "name": "std::str_addint",
+      "does": "std::str_addint",
+      "sample": "test/facts/f241_dstr_lib.fl"
+    },
+    {
+      "id": "f241#5",
+      "tower": "f241_dstr_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/dstr_lib.fl",
+      "name": "std::str_len",
+      "does": "std::str_len",
+      "sample": "test/facts/f241_dstr_lib.fl"
+    },
+    {
+      "id": "f241#6",
+      "tower": "f241_dstr_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/dstr_lib.fl",
+      "name": "std::str_s",
+      "does": "std::str_s",
+      "sample": "test/facts/f241_dstr_lib.fl"
+    },
+    {
+      "id": "f241#7",
+      "tower": "f241_dstr_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/dstr_lib.fl",
+      "name": "std::str_free",
+      "does": "std::str_free",
+      "sample": "test/facts/f241_dstr_lib.fl"
+    },
+    {
+      "id": "f242#0",
+      "tower": "f242_map_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/map_lib.fl",
+      "name": "map_hash",
+      "does": "map_hash",
+      "sample": "test/facts/f242_map_lib.fl"
+    },
+    {
+      "id": "f242#1",
+      "tower": "f242_map_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/map_lib.fl",
+      "name": "map_keq",
+      "does": "map_keq",
+      "sample": "test/facts/f242_map_lib.fl"
+    },
+    {
+      "id": "f242#2",
+      "tower": "f242_map_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/map_lib.fl",
+      "name": "std::map_init",
+      "does": "std::map_init",
+      "sample": "test/facts/f242_map_lib.fl"
+    },
+    {
+      "id": "f242#3",
+      "tower": "f242_map_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/map_lib.fl",
+      "name": "std::map_put",
+      "does": "std::map_put",
+      "sample": "test/facts/f242_map_lib.fl"
+    },
+    {
+      "id": "f242#4",
+      "tower": "f242_map_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/map_lib.fl",
+      "name": "std::map_get",
+      "does": "std::map_get",
+      "sample": "test/facts/f242_map_lib.fl"
+    },
+    {
+      "id": "f242#5",
+      "tower": "f242_map_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/map_lib.fl",
+      "name": "std::map_del",
+      "does": "std::map_del",
+      "sample": "test/facts/f242_map_lib.fl"
+    },
+    {
+      "id": "f242#6",
+      "tower": "f242_map_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/map_lib.fl",
+      "name": "std::map_count",
+      "does": "std::map_count",
+      "sample": "test/facts/f242_map_lib.fl"
+    },
+    {
+      "id": "f242#7",
+      "tower": "f242_map_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/map_lib.fl",
+      "name": "std::map_free",
+      "does": "std::map_free",
+      "sample": "test/facts/f242_map_lib.fl"
+    },
+    {
+      "id": "f243#0",
+      "tower": "f243_persp",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/persp.fl",
+      "name": "p3_cam",
+      "does": "p3_cam",
+      "sample": "test/facts/f243_persp.fl"
+    },
+    {
+      "id": "f243#1",
+      "tower": "f243_persp",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/persp.fl",
+      "name": "p3_orbit",
+      "does": "p3_orbit",
+      "sample": "test/facts/f243_persp.fl"
+    },
+    {
+      "id": "f243#2",
+      "tower": "f243_persp",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/persp.fl",
+      "name": "p3_project",
+      "does": "p3_project",
+      "sample": "test/facts/f243_persp.fl"
+    },
+    {
+      "id": "f243#3",
+      "tower": "f243_persp",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/persp.fl",
+      "name": "p3_project_f",
+      "does": "p3_project_f",
+      "sample": "test/facts/f243_persp.fl"
+    },
+    {
+      "id": "f243#4",
+      "tower": "f243_persp",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/persp.fl",
+      "name": "p3_mix",
+      "does": "p3_mix",
+      "sample": "test/facts/f243_persp.fl"
+    },
+    {
+      "id": "f243#5",
+      "tower": "f243_persp",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/persp.fl",
+      "name": "p3_begin",
+      "does": "p3_begin",
+      "sample": "test/facts/f243_persp.fl"
+    },
+    {
+      "id": "f243#6",
+      "tower": "f243_persp",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/persp.fl",
+      "name": "p3_spot",
+      "does": "p3_spot",
+      "sample": "test/facts/f243_persp.fl"
+    },
+    {
+      "id": "f243#7",
+      "tower": "f243_persp",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/persp.fl",
+      "name": "p3_end",
+      "does": "p3_end",
+      "sample": "test/facts/f243_persp.fl"
+    },
+    {
+      "id": "f244#0",
+      "tower": "f244_sys_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/sys_lib.fl",
+      "name": "path_copyn",
+      "does": "path_copyn",
+      "sample": "test/facts/f244_sys_lib.fl"
+    },
+    {
+      "id": "f244#1",
+      "tower": "f244_sys_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/sys_lib.fl",
+      "name": "path_clen",
+      "does": "path_clen",
+      "sample": "test/facts/f244_sys_lib.fl"
+    },
+    {
+      "id": "f244#2",
+      "tower": "f244_sys_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/sys_lib.fl",
+      "name": "path_issep",
+      "does": "path_issep",
+      "sample": "test/facts/f244_sys_lib.fl"
+    },
+    {
+      "id": "f244#3",
+      "tower": "f244_sys_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/sys_lib.fl",
+      "name": "std::path_join",
+      "does": "std::path_join",
+      "sample": "test/facts/f244_sys_lib.fl"
+    },
+    {
+      "id": "f244#4",
+      "tower": "f244_sys_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/sys_lib.fl",
+      "name": "std::path_dir",
+      "does": "std::path_dir",
+      "sample": "test/facts/f244_sys_lib.fl"
+    },
+    {
+      "id": "f244#5",
+      "tower": "f244_sys_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/sys_lib.fl",
+      "name": "std::path_name",
+      "does": "std::path_name",
+      "sample": "test/facts/f244_sys_lib.fl"
+    },
+    {
+      "id": "f244#6",
+      "tower": "f244_sys_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/sys_lib.fl",
+      "name": "std::path_ext",
+      "does": "std::path_ext",
+      "sample": "test/facts/f244_sys_lib.fl"
+    },
+    {
+      "id": "f244#7",
+      "tower": "f244_sys_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/sys_lib.fl",
+      "name": "std::path_full",
+      "does": "std::path_full",
+      "sample": "test/facts/f244_sys_lib.fl"
+    },
+    {
+      "id": "f245#0",
+      "tower": "f245_image_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/image_lib.fl",
+      "name": "std::bmp_get_u16",
+      "does": "std::bmp_get_u16",
+      "sample": "test/facts/f245_image_lib.fl"
+    },
+    {
+      "id": "f245#1",
+      "tower": "f245_image_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/image_lib.fl",
+      "name": "std::bmp_get_u32",
+      "does": "std::bmp_get_u32",
+      "sample": "test/facts/f245_image_lib.fl"
+    },
+    {
+      "id": "f245#2",
+      "tower": "f245_image_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/image_lib.fl",
+      "name": "std::bmp_put_u16",
+      "does": "std::bmp_put_u16",
+      "sample": "test/facts/f245_image_lib.fl"
+    },
+    {
+      "id": "f245#3",
+      "tower": "f245_image_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/image_lib.fl",
+      "name": "std::bmp_put_u32",
+      "does": "std::bmp_put_u32",
+      "sample": "test/facts/f245_image_lib.fl"
+    },
+    {
+      "id": "f245#4",
+      "tower": "f245_image_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/image_lib.fl",
+      "name": "std::bmp_hdr",
+      "does": "std::bmp_hdr",
+      "sample": "test/facts/f245_image_lib.fl"
+    },
+    {
+      "id": "f245#5",
+      "tower": "f245_image_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/image_lib.fl",
+      "name": "std::bmp_parse",
+      "does": "std::bmp_parse",
+      "sample": "test/facts/f245_image_lib.fl"
+    },
+    {
+      "id": "f245#6",
+      "tower": "f245_image_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/image_lib.fl",
+      "name": "std::bmp_info",
+      "does": "std::bmp_info",
+      "sample": "test/facts/f245_image_lib.fl"
+    },
+    {
+      "id": "f245#7",
+      "tower": "f245_image_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/image_lib.fl",
+      "name": "std::bmp_save",
+      "does": "std::bmp_save",
+      "sample": "test/facts/f245_image_lib.fl"
+    },
+    {
+      "id": "f246#0",
+      "tower": "f246_fx",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/fx.fl",
+      "name": "fx_emit",
+      "does": "fx_emit",
+      "sample": "test/facts/f246_fx.fl"
+    },
+    {
+      "id": "f246#1",
+      "tower": "f246_fx",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/fx.fl",
+      "name": "fx_update",
+      "does": "fx_update",
+      "sample": "test/facts/f246_fx.fl"
+    },
+    {
+      "id": "f246#2",
+      "tower": "f246_fx",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/fx.fl",
+      "name": "fx_update_rise",
+      "does": "fx_update_rise",
+      "sample": "test/facts/f246_fx.fl"
+    },
+    {
+      "id": "f246#3",
+      "tower": "f246_fx",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/fx.fl",
+      "name": "fx_isqrt",
+      "does": "fx_isqrt",
+      "sample": "test/facts/f246_fx.fl"
+    },
+    {
+      "id": "f246#4",
+      "tower": "f246_fx",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/fx.fl",
+      "name": "fx_mixc",
+      "does": "fx_mixc",
+      "sample": "test/facts/f246_fx.fl"
+    },
+    {
+      "id": "f246#5",
+      "tower": "f246_fx",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/fx.fl",
+      "name": "fx_rand",
+      "does": "fx_rand",
+      "sample": "test/facts/f246_fx.fl"
+    },
+    {
+      "id": "f246#6",
+      "tower": "f246_fx",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/fx.fl",
+      "name": "fx_dslash_init",
+      "does": "fx_dslash_init",
+      "sample": "test/facts/f246_fx.fl"
+    },
+    {
+      "id": "f246#7",
+      "tower": "f246_fx",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/fx.fl",
+      "name": "fx_emit_arc",
+      "does": "fx_emit_arc",
+      "sample": "test/facts/f246_fx.fl"
+    },
+    {
+      "id": "f247#0",
+      "tower": "f247_png_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/png_lib.fl",
+      "name": "png_u8",
+      "does": "png_u8",
+      "sample": "test/facts/f247_png_lib.fl"
+    },
+    {
+      "id": "f247#1",
+      "tower": "f247_png_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/png_lib.fl",
+      "name": "png_be32",
+      "does": "png_be32",
+      "sample": "test/facts/f247_png_lib.fl"
+    },
+    {
+      "id": "f247#2",
+      "tower": "f247_png_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/png_lib.fl",
+      "name": "png_mk_tab",
+      "does": "png_mk_tab",
+      "sample": "test/facts/f247_png_lib.fl"
+    },
+    {
+      "id": "f247#3",
+      "tower": "f247_png_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/png_lib.fl",
+      "name": "png_crc32",
+      "does": "png_crc32",
+      "sample": "test/facts/f247_png_lib.fl"
+    },
+    {
+      "id": "f247#4",
+      "tower": "f247_png_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/png_lib.fl",
+      "name": "png_adler",
+      "does": "png_adler",
+      "sample": "test/facts/f247_png_lib.fl"
+    },
+    {
+      "id": "f247#5",
+      "tower": "f247_png_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/png_lib.fl",
+      "name": "png_write",
+      "does": "png_write",
+      "sample": "test/facts/f247_png_lib.fl"
+    },
+    {
+      "id": "f247#6",
+      "tower": "f247_png_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/png_lib.fl",
+      "name": "png_chunk",
+      "does": "png_chunk",
+      "sample": "test/facts/f247_png_lib.fl"
+    },
+    {
+      "id": "f247#7",
+      "tower": "f247_png_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/png_lib.fl",
+      "name": "png_flush",
+      "does": "png_flush",
+      "sample": "test/facts/f247_png_lib.fl"
+    },
+    {
+      "id": "f248#0",
+      "tower": "f248_flgui_layout",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_layout.fl",
+      "name": "lay_col",
+      "does": "lay_col",
+      "sample": "test/facts/f248_flgui_layout.fl"
+    },
+    {
+      "id": "f248#1",
+      "tower": "f248_flgui_layout",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_layout.fl",
+      "name": "lay_row",
+      "does": "lay_row",
+      "sample": "test/facts/f248_flgui_layout.fl"
+    },
+    {
+      "id": "f248#2",
+      "tower": "f248_flgui_layout",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_layout.fl",
+      "name": "lay_root",
+      "does": "lay_root",
+      "sample": "test/facts/f248_flgui_layout.fl"
+    },
+    {
+      "id": "f248#3",
+      "tower": "f248_flgui_layout",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_layout.fl",
+      "name": "lay_pad",
+      "does": "lay_pad",
+      "sample": "test/facts/f248_flgui_layout.fl"
+    },
+    {
+      "id": "f248#4",
+      "tower": "f248_flgui_layout",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_layout.fl",
+      "name": "lay_next",
+      "does": "lay_next",
+      "sample": "test/facts/f248_flgui_layout.fl"
+    },
+    {
+      "id": "f248#5",
+      "tower": "f248_flgui_layout",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_layout.fl",
+      "name": "lay_last",
+      "does": "lay_last",
+      "sample": "test/facts/f248_flgui_layout.fl"
+    },
+    {
+      "id": "f248#6",
+      "tower": "f248_flgui_layout",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_layout.fl",
+      "name": "lay_depth",
+      "does": "lay_depth",
+      "sample": "test/facts/f248_flgui_layout.fl"
+    },
+    {
+      "id": "f248#7",
+      "tower": "f248_flgui_layout",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_layout.fl",
+      "name": "lay_pop",
+      "does": "lay_pop",
+      "sample": "test/facts/f248_flgui_layout.fl"
+    },
+    {
+      "id": "f249#0",
+      "tower": "f249_layer",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/layer.fl",
+      "name": "layer_start",
+      "does": "layer_start",
+      "sample": "test/facts/f249_layer.fl"
+    },
+    {
+      "id": "f249#1",
+      "tower": "f249_layer",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/layer.fl",
+      "name": "layer_add",
+      "does": "layer_add",
+      "sample": "test/facts/f249_layer.fl"
+    },
+    {
+      "id": "f249#2",
+      "tower": "f249_layer",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/layer.fl",
+      "name": "layer_count",
+      "does": "layer_count",
+      "sample": "test/facts/f249_layer.fl"
+    },
+    {
+      "id": "f249#3",
+      "tower": "f249_layer",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/layer.fl",
+      "name": "layer_slot",
+      "does": "layer_slot",
+      "sample": "test/facts/f249_layer.fl"
+    },
+    {
+      "id": "f249#4",
+      "tower": "f249_layer",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/layer.fl",
+      "name": "layer_px",
+      "does": "layer_px",
+      "sample": "test/facts/f249_layer.fl"
+    },
+    {
+      "id": "f249#5",
+      "tower": "f249_layer",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/layer.fl",
+      "name": "layer_pose",
+      "does": "layer_pose",
+      "sample": "test/facts/f249_layer.fl"
+    },
+    {
+      "id": "f249#6",
+      "tower": "f249_layer",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/layer.fl",
+      "name": "layer_scale",
+      "does": "layer_scale",
+      "sample": "test/facts/f249_layer.fl"
+    },
+    {
+      "id": "f249#7",
+      "tower": "f249_layer",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/layer.fl",
+      "name": "layer_order",
+      "does": "layer_order",
+      "sample": "test/facts/f249_layer.fl"
+    },
+    {
+      "id": "f250#0",
+      "tower": "f250_waudio",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/waudio.fl",
+      "name": "wput16",
+      "does": "wput16",
+      "sample": "test/facts/f250_waudio.fl"
+    },
+    {
+      "id": "f250#1",
+      "tower": "f250_waudio",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/waudio.fl",
+      "name": "wput32",
+      "does": "wput32",
+      "sample": "test/facts/f250_waudio.fl"
+    },
+    {
+      "id": "f250#2",
+      "tower": "f250_waudio",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/waudio.fl",
+      "name": "wget32",
+      "does": "wget32",
+      "sample": "test/facts/f250_waudio.fl"
+    },
+    {
+      "id": "f250#3",
+      "tower": "f250_waudio",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/waudio.fl",
+      "name": "wclamp16",
+      "does": "wclamp16",
+      "sample": "test/facts/f250_waudio.fl"
+    },
+    {
+      "id": "f250#4",
+      "tower": "f250_waudio",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/waudio.fl",
+      "name": "sfx_len_ms",
+      "does": "sfx_len_ms",
+      "sample": "test/facts/f250_waudio.fl"
+    },
+    {
+      "id": "f250#5",
+      "tower": "f250_waudio",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/waudio.fl",
+      "name": "sfx_f0",
+      "does": "sfx_f0",
+      "sample": "test/facts/f250_waudio.fl"
+    },
+    {
+      "id": "f250#6",
+      "tower": "f250_waudio",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/waudio.fl",
+      "name": "sfx_f1",
+      "does": "sfx_f1",
+      "sample": "test/facts/f250_waudio.fl"
+    },
+    {
+      "id": "f250#7",
+      "tower": "f250_waudio",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/waudio.fl",
+      "name": "sfx_amp",
+      "does": "sfx_amp",
+      "sample": "test/facts/f250_waudio.fl"
+    },
+    {
+      "id": "f251#0",
+      "tower": "f251_fwview",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/fwview.fl",
+      "name": "fwv_reset",
+      "does": "fwv_reset",
+      "sample": "test/facts/f251_fwview.fl"
+    },
+    {
+      "id": "f251#1",
+      "tower": "f251_fwview",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/fwview.fl",
+      "name": "fwv_count_at",
+      "does": "fwv_count_at",
+      "sample": "test/facts/f251_fwview.fl"
+    },
+    {
+      "id": "f251#2",
+      "tower": "f251_fwview",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/fwview.fl",
+      "name": "fwv_order_to_idx",
+      "does": "fwv_order_to_idx",
+      "sample": "test/facts/f251_fwview.fl"
+    },
+    {
+      "id": "f251#3",
+      "tower": "f251_fwview",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/fwview.fl",
+      "name": "fwv_def",
+      "does": "fwv_def",
+      "sample": "test/facts/f251_fwview.fl"
+    },
+    {
+      "id": "f251#4",
+      "tower": "f251_fwview",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/fwview.fl",
+      "name": "fwv_key_at",
+      "does": "fwv_key_at",
+      "sample": "test/facts/f251_fwview.fl"
+    },
+    {
+      "id": "f251#5",
+      "tower": "f251_fwview",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/fwview.fl",
+      "name": "fwv_title_at",
+      "does": "fwv_title_at",
+      "sample": "test/facts/f251_fwview.fl"
+    },
+    {
+      "id": "f251#6",
+      "tower": "f251_fwview",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/fwview.fl",
+      "name": "fwv_sel",
+      "does": "fwv_sel",
+      "sample": "test/facts/f251_fwview.fl"
+    },
+    {
+      "id": "f251#7",
+      "tower": "f251_fwview",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/fwview.fl",
+      "name": "fwv_find",
+      "does": "fwv_find",
+      "sample": "test/facts/f251_fwview.fl"
+    },
+    {
+      "id": "f252#0",
+      "tower": "f252_flgui_ai",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_ai.fl",
+      "name": "ai_num",
+      "does": "ai_num",
+      "sample": "test/facts/f252_flgui_ai.fl"
+    },
+    {
+      "id": "f252#1",
+      "tower": "f252_flgui_ai",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_ai.fl",
+      "name": "ai_put",
+      "does": "ai_put",
+      "sample": "test/facts/f252_flgui_ai.fl"
+    },
+    {
+      "id": "f252#2",
+      "tower": "f252_flgui_ai",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_ai.fl",
+      "name": "ai_u16",
+      "does": "ai_u16",
+      "sample": "test/facts/f252_flgui_ai.fl"
+    },
+    {
+      "id": "f252#3",
+      "tower": "f252_flgui_ai",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_ai.fl",
+      "name": "ai_u32",
+      "does": "ai_u32",
+      "sample": "test/facts/f252_flgui_ai.fl"
+    },
+    {
+      "id": "f252#4",
+      "tower": "f252_flgui_ai",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_ai.fl",
+      "name": "ai_ev",
+      "does": "ai_ev",
+      "sample": "test/facts/f252_flgui_ai.fl"
+    },
+    {
+      "id": "f252#5",
+      "tower": "f252_flgui_ai",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_ai.fl",
+      "name": "ai_state",
+      "does": "ai_state",
+      "sample": "test/facts/f252_flgui_ai.fl"
+    },
+    {
+      "id": "f252#6",
+      "tower": "f252_flgui_ai",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_ai.fl",
+      "name": "ai_fb",
+      "does": "ai_fb",
+      "sample": "test/facts/f252_flgui_ai.fl"
+    },
+    {
+      "id": "f252#7",
+      "tower": "f252_flgui_ai",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_ai.fl",
+      "name": "ai_bmp",
+      "does": "ai_bmp",
+      "sample": "test/facts/f252_flgui_ai.fl"
+    },
+    {
+      "id": "f253#0",
+      "tower": "f253_flgui",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui.fl",
+      "name": "gui_hash",
+      "does": "gui_hash",
+      "sample": "test/facts/f253_flgui.fl"
+    },
+    {
+      "id": "f253#1",
+      "tower": "f253_flgui",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui.fl",
+      "name": "gui_id",
+      "does": "gui_id",
+      "sample": "test/facts/f253_flgui.fl"
+    },
+    {
+      "id": "f253#2",
+      "tower": "f253_flgui",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui.fl",
+      "name": "gui_id_in",
+      "does": "gui_id_in",
+      "sample": "test/facts/f253_flgui.fl"
+    },
+    {
+      "id": "f253#3",
+      "tower": "f253_flgui",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui.fl",
+      "name": "gui_ease_out",
+      "does": "gui_ease_out",
+      "sample": "test/facts/f253_flgui.fl"
+    },
+    {
+      "id": "f253#4",
+      "tower": "f253_flgui",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui.fl",
+      "name": "gui_lerp",
+      "does": "gui_lerp",
+      "sample": "test/facts/f253_flgui.fl"
+    },
+    {
+      "id": "f253#5",
+      "tower": "f253_flgui",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui.fl",
+      "name": "gui_space_snap",
+      "does": "gui_space_snap",
+      "sample": "test/facts/f253_flgui.fl"
+    },
+    {
+      "id": "f253#6",
+      "tower": "f253_flgui",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui.fl",
+      "name": "gui_shape_circle",
+      "does": "gui_shape_circle",
+      "sample": "test/facts/f253_flgui.fl"
+    },
+    {
+      "id": "f253#7",
+      "tower": "f253_flgui",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui.fl",
+      "name": "gui_theme_default",
+      "does": "gui_theme_default",
+      "sample": "test/facts/f253_flgui.fl"
+    },
+    {
+      "id": "f254#0",
+      "tower": "f254_flsvc",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flsvc.fl",
+      "name": "svc_len",
+      "does": "svc_len",
+      "sample": "test/facts/f254_flsvc.fl"
+    },
+    {
+      "id": "f254#1",
+      "tower": "f254_flsvc",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flsvc.fl",
+      "name": "svc_u8",
+      "does": "svc_u8",
+      "sample": "test/facts/f254_flsvc.fl"
+    },
+    {
+      "id": "f254#2",
+      "tower": "f254_flsvc",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flsvc.fl",
+      "name": "svc_ident_ch",
+      "does": "svc_ident_ch",
+      "sample": "test/facts/f254_flsvc.fl"
+    },
+    {
+      "id": "f254#3",
+      "tower": "f254_flsvc",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flsvc.fl",
+      "name": "svc_skip_sp",
+      "does": "svc_skip_sp",
+      "sample": "test/facts/f254_flsvc.fl"
+    },
+    {
+      "id": "f254#4",
+      "tower": "f254_flsvc",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flsvc.fl",
+      "name": "svc_word_at",
+      "does": "svc_word_at",
+      "sample": "test/facts/f254_flsvc.fl"
+    },
+    {
+      "id": "f254#5",
+      "tower": "f254_flsvc",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flsvc.fl",
+      "name": "svc_word_is",
+      "does": "svc_word_is",
+      "sample": "test/facts/f254_flsvc.fl"
+    },
+    {
+      "id": "f254#6",
+      "tower": "f254_flsvc",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flsvc.fl",
+      "name": "svc_read_ident",
+      "does": "svc_read_ident",
+      "sample": "test/facts/f254_flsvc.fl"
+    },
+    {
+      "id": "f254#7",
+      "tower": "f254_flsvc",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flsvc.fl",
+      "name": "svc_dec_out",
+      "does": "svc_dec_out",
+      "sample": "test/facts/f254_flsvc.fl"
+    },
+    {
+      "id": "f255#0",
+      "tower": "f255_flgui_edit",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_edit.fl",
+      "name": "gui_edit_slot_ok",
+      "does": "gui_edit_slot_ok",
+      "sample": "test/facts/f255_flgui_edit.fl"
+    },
+    {
+      "id": "f255#1",
+      "tower": "f255_flgui_edit",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_edit.fl",
+      "name": "gui_edit_init",
+      "does": "gui_edit_init",
+      "sample": "test/facts/f255_flgui_edit.fl"
+    },
+    {
+      "id": "f255#2",
+      "tower": "f255_flgui_edit",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_edit.fl",
+      "name": "gui_edit_size",
+      "does": "gui_edit_size",
+      "sample": "test/facts/f255_flgui_edit.fl"
+    },
+    {
+      "id": "f255#3",
+      "tower": "f255_flgui_edit",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_edit.fl",
+      "name": "gui_edit_put",
+      "does": "gui_edit_put",
+      "sample": "test/facts/f255_flgui_edit.fl"
+    },
+    {
+      "id": "f255#4",
+      "tower": "f255_flgui_edit",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_edit.fl",
+      "name": "gui_edit_puts",
+      "does": "gui_edit_puts",
+      "sample": "test/facts/f255_flgui_edit.fl"
+    },
+    {
+      "id": "f255#5",
+      "tower": "f255_flgui_edit",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_edit.fl",
+      "name": "gui_edit_backspace",
+      "does": "gui_edit_backspace",
+      "sample": "test/facts/f255_flgui_edit.fl"
+    },
+    {
+      "id": "f255#6",
+      "tower": "f255_flgui_edit",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_edit.fl",
+      "name": "gui_edit_commit",
+      "does": "gui_edit_commit",
+      "sample": "test/facts/f255_flgui_edit.fl"
+    },
+    {
+      "id": "f255#7",
+      "tower": "f255_flgui_edit",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_edit.fl",
+      "name": "gui_edit_rollback",
+      "does": "gui_edit_rollback",
+      "sample": "test/facts/f255_flgui_edit.fl"
+    },
+    {
+      "id": "f256#0",
+      "tower": "f256_vg",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/vg.fl",
+      "name": "vg_begin",
+      "does": "vg_begin",
+      "sample": "test/facts/f256_vg.fl"
+    },
+    {
+      "id": "f256#1",
+      "tower": "f256_vg",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/vg.fl",
+      "name": "vg_line",
+      "does": "vg_line",
+      "sample": "test/facts/f256_vg.fl"
+    },
+    {
+      "id": "f256#2",
+      "tower": "f256_vg",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/vg.fl",
+      "name": "vg_quad",
+      "does": "vg_quad",
+      "sample": "test/facts/f256_vg.fl"
+    },
+    {
+      "id": "f256#3",
+      "tower": "f256_vg",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/vg.fl",
+      "name": "vg_cubic",
+      "does": "vg_cubic",
+      "sample": "test/facts/f256_vg.fl"
+    },
+    {
+      "id": "f256#4",
+      "tower": "f256_vg",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/vg.fl",
+      "name": "vg_mat_identity",
+      "does": "vg_mat_identity",
+      "sample": "test/facts/f256_vg.fl"
+    },
+    {
+      "id": "f256#5",
+      "tower": "f256_vg",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/vg.fl",
+      "name": "vg_mat_set",
+      "does": "vg_mat_set",
+      "sample": "test/facts/f256_vg.fl"
+    },
+    {
+      "id": "f256#6",
+      "tower": "f256_vg",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/vg.fl",
+      "name": "vg_path_xform",
+      "does": "vg_path_xform",
+      "sample": "test/facts/f256_vg.fl"
+    },
+    {
+      "id": "f256#7",
+      "tower": "f256_vg",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/vg.fl",
+      "name": "vg_area",
+      "does": "vg_area",
+      "sample": "test/facts/f256_vg.fl"
+    },
+    {
+      "id": "f257#0",
+      "tower": "f257_http_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/http_lib.fl",
+      "name": "http_pb",
+      "does": "http_pb",
+      "sample": "test/facts/f257_http_lib.fl"
+    },
+    {
+      "id": "f257#1",
+      "tower": "f257_http_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/http_lib.fl",
+      "name": "jdiv1000",
+      "does": "jdiv1000",
+      "sample": "test/facts/f257_http_lib.fl"
+    },
+    {
+      "id": "f257#2",
+      "tower": "f257_http_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/http_lib.fl",
+      "name": "jmod1000",
+      "does": "jmod1000",
+      "sample": "test/facts/f257_http_lib.fl"
+    },
+    {
+      "id": "f257#3",
+      "tower": "f257_http_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/http_lib.fl",
+      "name": "std::json_find",
+      "does": "std::json_find",
+      "sample": "test/facts/f257_http_lib.fl"
+    },
+    {
+      "id": "f257#4",
+      "tower": "f257_http_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/http_lib.fl",
+      "name": "std::json_obj",
+      "does": "std::json_obj",
+      "sample": "test/facts/f257_http_lib.fl"
+    },
+    {
+      "id": "f257#5",
+      "tower": "f257_http_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/http_lib.fl",
+      "name": "std::json_obj_end",
+      "does": "std::json_obj_end",
+      "sample": "test/facts/f257_http_lib.fl"
+    },
+    {
+      "id": "f257#6",
+      "tower": "f257_http_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/http_lib.fl",
+      "name": "std::json_num",
+      "does": "std::json_num",
+      "sample": "test/facts/f257_http_lib.fl"
+    },
+    {
+      "id": "f257#7",
+      "tower": "f257_http_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/http_lib.fl",
+      "name": "http_put",
+      "does": "http_put",
+      "sample": "test/facts/f257_http_lib.fl"
+    },
+    {
+      "id": "special#diag_ids",
+      "tower": "",
+      "bit": -1,
+      "zone": "core",
+      "file": "src/diag_ids.h",
+      "name": "diag_ids.h",
+      "does": "diag_ids.h",
+      "sample": "",
+      "kind": "special"
+    },
+    {
+      "id": "special#slotmap",
+      "tower": "",
+      "bit": -1,
+      "zone": "core",
+      "file": "src/slotmap.h",
+      "name": "slotmap.h",
+      "does": "slotmap.h",
+      "sample": "",
+      "kind": "special"
+    },
+    {
+      "id": "f259#0",
+      "tower": "f259_enemy_sys",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/enemy_sys.fl",
+      "name": "enemy_sys_init",
+      "does": "enemy_sys_init",
+      "sample": "test/facts/f259_enemy_sys.fl"
+    },
+    {
+      "id": "f259#1",
+      "tower": "f259_enemy_sys",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/enemy_sys.fl",
+      "name": "enemy_sys_spawn",
+      "does": "enemy_sys_spawn",
+      "sample": "test/facts/f259_enemy_sys.fl"
+    },
+    {
+      "id": "f259#2",
+      "tower": "f259_enemy_sys",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/enemy_sys.fl",
+      "name": "enemy_sys_spawn_ex",
+      "does": "enemy_sys_spawn_ex",
+      "sample": "test/facts/f259_enemy_sys.fl"
+    },
+    {
+      "id": "f259#3",
+      "tower": "f259_enemy_sys",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/enemy_sys.fl",
+      "name": "enemy_sys_kill",
+      "does": "enemy_sys_kill",
+      "sample": "test/facts/f259_enemy_sys.fl"
+    },
+    {
+      "id": "f259#4",
+      "tower": "f259_enemy_sys",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/enemy_sys.fl",
+      "name": "enemy_sys_tick",
+      "does": "enemy_sys_tick",
+      "sample": "test/facts/f259_enemy_sys.fl"
+    },
+    {
+      "id": "f260#0",
+      "tower": "f260_flgui_laygui",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_laygui.fl",
+      "name": "layg_place",
+      "does": "layg_place",
+      "sample": "test/facts/f260_flgui_laygui.fl"
+    },
+    {
+      "id": "f260#1",
+      "tower": "f260_flgui_laygui",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_laygui.fl",
+      "name": "layg_item",
+      "does": "layg_item",
+      "sample": "test/facts/f260_flgui_laygui.fl"
+    },
+    {
+      "id": "f260#2",
+      "tower": "f260_flgui_laygui",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_laygui.fl",
+      "name": "layg_item_end",
+      "does": "layg_item_end",
+      "sample": "test/facts/f260_flgui_laygui.fl"
+    },
+    {
+      "id": "f260#3",
+      "tower": "f260_flgui_laygui",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_laygui.fl",
+      "name": "layg_fill",
+      "does": "layg_fill",
+      "sample": "test/facts/f260_flgui_laygui.fl"
+    },
+    {
+      "id": "f260#4",
+      "tower": "f260_flgui_laygui",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_laygui.fl",
+      "name": "layg_fill_end",
+      "does": "layg_fill_end",
+      "sample": "test/facts/f260_flgui_laygui.fl"
+    },
+    {
+      "id": "f260#5",
+      "tower": "f260_flgui_laygui",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_laygui.fl",
+      "name": "layg_button",
+      "does": "layg_button",
+      "sample": "test/facts/f260_flgui_laygui.fl"
+    },
+    {
+      "id": "f260#6",
+      "tower": "f260_flgui_laygui",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_laygui.fl",
+      "name": "layg_label",
+      "does": "layg_label",
+      "sample": "test/facts/f260_flgui_laygui.fl"
+    },
+    {
+      "id": "f260#7",
+      "tower": "f260_flgui_laygui",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_laygui.fl",
+      "name": "layg_push",
+      "does": "layg_push",
+      "sample": "test/facts/f260_flgui_laygui.fl"
+    },
+    {
+      "id": "f261#0",
+      "tower": "f261_flgui_shell",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_shell.fl",
+      "name": "sh_init",
+      "does": "sh_init",
+      "sample": "test/facts/f261_flgui_shell.fl"
+    },
+    {
+      "id": "f261#1",
+      "tower": "f261_flgui_shell",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_shell.fl",
+      "name": "sh_toggle_max",
+      "does": "sh_toggle_max",
+      "sample": "test/facts/f261_flgui_shell.fl"
+    },
+    {
+      "id": "f261#2",
+      "tower": "f261_flgui_shell",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_shell.fl",
+      "name": "sh_cursor",
+      "does": "sh_cursor",
+      "sample": "test/facts/f261_flgui_shell.fl"
+    },
+    {
+      "id": "f261#3",
+      "tower": "f261_flgui_shell",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_shell.fl",
+      "name": "sh_edges",
+      "does": "sh_edges",
+      "sample": "test/facts/f261_flgui_shell.fl"
+    },
+    {
+      "id": "f261#4",
+      "tower": "f261_flgui_shell",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_shell.fl",
+      "name": "sh_bar",
+      "does": "sh_bar",
+      "sample": "test/facts/f261_flgui_shell.fl"
+    },
+    {
+      "id": "f261#5",
+      "tower": "f261_flgui_shell",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_shell.fl",
+      "name": "sh_done",
+      "does": "sh_done",
+      "sample": "test/facts/f261_flgui_shell.fl"
+    },
+    {
+      "id": "f262#0",
+      "tower": "f262_flgui_widgets",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_widgets.fl",
+      "name": "gui_focus_mark",
+      "does": "gui_focus_mark",
+      "sample": "test/facts/f262_flgui_widgets.fl"
+    },
+    {
+      "id": "f262#1",
+      "tower": "f262_flgui_widgets",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_widgets.fl",
+      "name": "gui_label",
+      "does": "gui_label",
+      "sample": "test/facts/f262_flgui_widgets.fl"
+    },
+    {
+      "id": "f262#2",
+      "tower": "f262_flgui_widgets",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_widgets.fl",
+      "name": "gui_button",
+      "does": "gui_button",
+      "sample": "test/facts/f262_flgui_widgets.fl"
+    },
+    {
+      "id": "f262#3",
+      "tower": "f262_flgui_widgets",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_widgets.fl",
+      "name": "gui_separator",
+      "does": "gui_separator",
+      "sample": "test/facts/f262_flgui_widgets.fl"
+    },
+    {
+      "id": "f262#4",
+      "tower": "f262_flgui_widgets",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_widgets.fl",
+      "name": "gui_slider",
+      "does": "gui_slider",
+      "sample": "test/facts/f262_flgui_widgets.fl"
+    },
+    {
+      "id": "f262#5",
+      "tower": "f262_flgui_widgets",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_widgets.fl",
+      "name": "gui_progressbar",
+      "does": "gui_progressbar",
+      "sample": "test/facts/f262_flgui_widgets.fl"
+    },
+    {
+      "id": "f262#6",
+      "tower": "f262_flgui_widgets",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_widgets.fl",
+      "name": "gui_textfield",
+      "does": "gui_textfield",
+      "sample": "test/facts/f262_flgui_widgets.fl"
+    },
+    {
+      "id": "f262#7",
+      "tower": "f262_flgui_widgets",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_widgets.fl",
+      "name": "gui_checkbox",
+      "does": "gui_checkbox",
+      "sample": "test/facts/f262_flgui_widgets.fl"
+    },
+    {
+      "id": "f263#0",
+      "tower": "f263_flgui_widgets2",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_widgets2.fl",
+      "name": "gui_switch",
+      "does": "gui_switch",
+      "sample": "test/facts/f263_flgui_widgets2.fl"
+    },
+    {
+      "id": "f263#1",
+      "tower": "f263_flgui_widgets2",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_widgets2.fl",
+      "name": "gui_tab_bar_begin",
+      "does": "gui_tab_bar_begin",
+      "sample": "test/facts/f263_flgui_widgets2.fl"
+    },
+    {
+      "id": "f263#2",
+      "tower": "f263_flgui_widgets2",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_widgets2.fl",
+      "name": "gui_tab",
+      "does": "gui_tab",
+      "sample": "test/facts/f263_flgui_widgets2.fl"
+    },
+    {
+      "id": "f263#3",
+      "tower": "f263_flgui_widgets2",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_widgets2.fl",
+      "name": "gui_tab_bar_end",
+      "does": "gui_tab_bar_end",
+      "sample": "test/facts/f263_flgui_widgets2.fl"
+    },
+    {
+      "id": "f263#4",
+      "tower": "f263_flgui_widgets2",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_widgets2.fl",
+      "name": "gui_tree_row",
+      "does": "gui_tree_row",
+      "sample": "test/facts/f263_flgui_widgets2.fl"
+    },
+    {
+      "id": "f263#5",
+      "tower": "f263_flgui_widgets2",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_widgets2.fl",
+      "name": "gui_table_head",
+      "does": "gui_table_head",
+      "sample": "test/facts/f263_flgui_widgets2.fl"
+    },
+    {
+      "id": "f263#6",
+      "tower": "f263_flgui_widgets2",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_widgets2.fl",
+      "name": "gui_ta_num",
+      "does": "gui_ta_num",
+      "sample": "test/facts/f263_flgui_widgets2.fl"
+    },
+    {
+      "id": "f263#7",
+      "tower": "f263_flgui_widgets2",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_widgets2.fl",
+      "name": "gui_ta_rows",
+      "does": "gui_ta_rows",
+      "sample": "test/facts/f263_flgui_widgets2.fl"
+    },
+    {
+      "id": "f264#0",
+      "tower": "f264_flgui_win32",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_win32.fl",
+      "name": "gui_kbd_vk_ascii",
+      "does": "gui_kbd_vk_ascii",
+      "sample": "test/facts/f264_flgui_win32.fl"
+    },
+    {
+      "id": "f264#1",
+      "tower": "f264_flgui_win32",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_win32.fl",
+      "name": "gui_kbd_shift_char",
+      "does": "gui_kbd_shift_char",
+      "sample": "test/facts/f264_flgui_win32.fl"
+    },
+    {
+      "id": "f264#2",
+      "tower": "f264_flgui_win32",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_win32.fl",
+      "name": "u16_to_u8",
+      "does": "u16_to_u8",
+      "sample": "test/facts/f264_flgui_win32.fl"
+    },
+    {
+      "id": "f264#3",
+      "tower": "f264_flgui_win32",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_win32.fl",
+      "name": "gwb_box_kind",
+      "does": "gwb_box_kind",
+      "sample": "test/facts/f264_flgui_win32.fl"
+    },
+    {
+      "id": "f264#4",
+      "tower": "f264_flgui_win32",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_win32.fl",
+      "name": "gwb_box_edge",
+      "does": "gwb_box_edge",
+      "sample": "test/facts/f264_flgui_win32.fl"
+    },
+    {
+      "id": "f264#5",
+      "tower": "f264_flgui_win32",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_win32.fl",
+      "name": "gwb_rr_inside",
+      "does": "gwb_rr_inside",
+      "sample": "test/facts/f264_flgui_win32.fl"
+    },
+    {
+      "id": "f264#6",
+      "tower": "f264_flgui_win32",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_win32.fl",
+      "name": "gwb_disc_inside",
+      "does": "gwb_disc_inside",
+      "sample": "test/facts/f264_flgui_win32.fl"
+    },
+    {
+      "id": "f264#7",
+      "tower": "f264_flgui_win32",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_win32.fl",
+      "name": "gwb_clip_span",
+      "does": "gwb_clip_span",
+      "sample": "test/facts/f264_flgui_win32.fl"
+    },
+    {
+      "id": "f265#0",
+      "tower": "f265_fltui",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/fltui.fl",
+      "name": "tu_u8",
+      "does": "tu_u8",
+      "sample": "test/facts/f265_fltui.fl"
+    },
+    {
+      "id": "f265#1",
+      "tower": "f265_fltui",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/fltui.fl",
+      "name": "tu_putb",
+      "does": "tu_putb",
+      "sample": "test/facts/f265_fltui.fl"
+    },
+    {
+      "id": "f265#2",
+      "tower": "f265_fltui",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/fltui.fl",
+      "name": "tu_putd",
+      "does": "tu_putd",
+      "sample": "test/facts/f265_fltui.fl"
+    },
+    {
+      "id": "f265#3",
+      "tower": "f265_fltui",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/fltui.fl",
+      "name": "tu_u8len",
+      "does": "tu_u8len",
+      "sample": "test/facts/f265_fltui.fl"
+    },
+    {
+      "id": "f265#4",
+      "tower": "f265_fltui",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/fltui.fl",
+      "name": "tu_u8cols",
+      "does": "tu_u8cols",
+      "sample": "test/facts/f265_fltui.fl"
+    },
+    {
+      "id": "f265#5",
+      "tower": "f265_fltui",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/fltui.fl",
+      "name": "tu_u8_cp",
+      "does": "tu_u8_cp",
+      "sample": "test/facts/f265_fltui.fl"
+    },
+    {
+      "id": "f265#6",
+      "tower": "f265_fltui",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/fltui.fl",
+      "name": "tu_cp_cols",
+      "does": "tu_cp_cols",
+      "sample": "test/facts/f265_fltui.fl"
+    },
+    {
+      "id": "f265#7",
+      "tower": "f265_fltui",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/fltui.fl",
+      "name": "tu_off",
+      "does": "tu_off",
+      "sample": "test/facts/f265_fltui.fl"
+    },
+    {
+      "id": "f266#0",
+      "tower": "f266_flwin_ui",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flwin_ui.fl",
+      "name": "fw_reset",
+      "does": "fw_reset",
+      "sample": "test/facts/f266_flwin_ui.fl"
+    },
+    {
+      "id": "f266#1",
+      "tower": "f266_flwin_ui",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flwin_ui.fl",
+      "name": "fw_add",
+      "does": "fw_add",
+      "sample": "test/facts/f266_flwin_ui.fl"
+    },
+    {
+      "id": "f266#2",
+      "tower": "f266_flwin_ui",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flwin_ui.fl",
+      "name": "fw_text_raw",
+      "does": "fw_text_raw",
+      "sample": "test/facts/f266_flwin_ui.fl"
+    },
+    {
+      "id": "f266#3",
+      "tower": "f266_flwin_ui",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flwin_ui.fl",
+      "name": "fw_s",
+      "does": "fw_s",
+      "sample": "test/facts/f266_flwin_ui.fl"
+    },
+    {
+      "id": "f266#4",
+      "tower": "f266_flwin_ui",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flwin_ui.fl",
+      "name": "fw_state",
+      "does": "fw_state",
+      "sample": "test/facts/f266_flwin_ui.fl"
+    },
+    {
+      "id": "f266#5",
+      "tower": "f266_flwin_ui",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flwin_ui.fl",
+      "name": "fw_push_ev",
+      "does": "fw_push_ev",
+      "sample": "test/facts/f266_flwin_ui.fl"
+    },
+    {
+      "id": "f266#6",
+      "tower": "f266_flwin_ui",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flwin_ui.fl",
+      "name": "fw_ev_n",
+      "does": "fw_ev_n",
+      "sample": "test/facts/f266_flwin_ui.fl"
+    },
+    {
+      "id": "f266#7",
+      "tower": "f266_flwin_ui",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flwin_ui.fl",
+      "name": "fw_ta_set_raw",
+      "does": "fw_ta_set_raw",
+      "sample": "test/facts/f266_flwin_ui.fl"
+    },
+    {
+      "id": "f267#0",
+      "tower": "f267_net_lib",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/net_lib.fl",
+      "name": "std::tcp_ready",
+      "does": "std::tcp_ready",
+      "sample": "test/facts/f267_net_lib.fl"
+    },
+    {
+      "id": "f267#1",
+      "tower": "f267_net_lib",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/net_lib.fl",
+      "name": "std::tcp_open",
+      "does": "std::tcp_open",
+      "sample": "test/facts/f267_net_lib.fl"
+    },
+    {
+      "id": "f267#2",
+      "tower": "f267_net_lib",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/net_lib.fl",
+      "name": "std::tcp_send",
+      "does": "std::tcp_send",
+      "sample": "test/facts/f267_net_lib.fl"
+    },
+    {
+      "id": "f267#3",
+      "tower": "f267_net_lib",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/net_lib.fl",
+      "name": "std::tcp_recv",
+      "does": "std::tcp_recv",
+      "sample": "test/facts/f267_net_lib.fl"
+    },
+    {
+      "id": "f267#4",
+      "tower": "f267_net_lib",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/net_lib.fl",
+      "name": "std::tcp_close",
+      "does": "std::tcp_close",
+      "sample": "test/facts/f267_net_lib.fl"
+    },
+    {
+      "id": "f267#5",
+      "tower": "f267_net_lib",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/net_lib.fl",
+      "name": "std::udp_send",
+      "does": "std::udp_send",
+      "sample": "test/facts/f267_net_lib.fl"
+    },
+    {
+      "id": "f267#6",
+      "tower": "f267_net_lib",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/net_lib.fl",
+      "name": "std::udp_recv",
+      "does": "std::udp_recv",
+      "sample": "test/facts/f267_net_lib.fl"
+    },
+    {
+      "id": "f267#7",
+      "tower": "f267_net_lib",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/net_lib.fl",
+      "name": "net_dns_digits",
+      "does": "net_dns_digits",
+      "sample": "test/facts/f267_net_lib.fl"
+    },
+    {
+      "id": "f268#0",
+      "tower": "f268_scene",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/scene.fl",
+      "name": "scene_tile_px",
+      "does": "scene_tile_px",
+      "sample": "test/facts/f268_scene.fl"
+    },
+    {
+      "id": "f268#1",
+      "tower": "f268_scene",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/scene.fl",
+      "name": "scene_path",
+      "does": "scene_path",
+      "sample": "test/facts/f268_scene.fl"
+    },
+    {
+      "id": "f268#2",
+      "tower": "f268_scene",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/scene.fl",
+      "name": "scene_size",
+      "does": "scene_size",
+      "sample": "test/facts/f268_scene.fl"
+    },
+    {
+      "id": "f268#3",
+      "tower": "f268_scene",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/scene.fl",
+      "name": "scene_count",
+      "does": "scene_count",
+      "sample": "test/facts/f268_scene.fl"
+    },
+    {
+      "id": "f268#4",
+      "tower": "f268_scene",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/scene.fl",
+      "name": "scene_init",
+      "does": "scene_init",
+      "sample": "test/facts/f268_scene.fl"
+    },
+    {
+      "id": "f268#5",
+      "tower": "f268_scene",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/scene.fl",
+      "name": "scene_load",
+      "does": "scene_load",
+      "sample": "test/facts/f268_scene.fl"
+    },
+    {
+      "id": "f268#6",
+      "tower": "f268_scene",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/scene.fl",
+      "name": "scene_teleport_at",
+      "does": "scene_teleport_at",
+      "sample": "test/facts/f268_scene.fl"
+    },
+    {
+      "id": "f268#7",
+      "tower": "f268_scene",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/scene.fl",
+      "name": "scene_to_grid",
+      "does": "scene_to_grid",
+      "sample": "test/facts/f268_scene.fl"
+    },
+    {
+      "id": "f258#0",
+      "tower": "f258_d3d9",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_proc",
+      "does": "d3d_proc",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f258#1",
+      "tower": "f258_d3d9",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_i2f",
+      "does": "d3d_i2f",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f258#2",
+      "tower": "f258_d3d9",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_init",
+      "does": "d3d_init",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f258#3",
+      "tower": "f258_d3d9",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_texw",
+      "does": "d3d_texw",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f258#4",
+      "tower": "f258_d3d9",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_texh",
+      "does": "d3d_texh",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f258#5",
+      "tower": "f258_d3d9",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_pitch",
+      "does": "d3d_pitch",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f258#6",
+      "tower": "f258_d3d9",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_frames",
+      "does": "d3d_frames",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f258#7",
+      "tower": "f258_d3d9",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_poll",
+      "does": "d3d_poll",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f269#0",
+      "tower": "f269_fxcore",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_fx_clear",
+      "does": "gui_fx_clear",
+      "sample": "test/facts/f269_fxcore.fl"
+    },
+    {
+      "id": "f269#1",
+      "tower": "f269_fxcore",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_fx_lin",
+      "does": "gui_fx_lin",
+      "sample": "test/facts/f269_fxcore.fl"
+    },
+    {
+      "id": "f269#2",
+      "tower": "f269_fxcore",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_fx_lin_mid",
+      "does": "gui_fx_lin_mid",
+      "sample": "test/facts/f269_fxcore.fl"
+    },
+    {
+      "id": "f269#3",
+      "tower": "f269_fxcore",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_fx_radial",
+      "does": "gui_fx_radial",
+      "sample": "test/facts/f269_fxcore.fl"
+    },
+    {
+      "id": "f269#4",
+      "tower": "f269_fxcore",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_fx_alpha",
+      "does": "gui_fx_alpha",
+      "sample": "test/facts/f269_fxcore.fl"
+    },
+    {
+      "id": "f269#5",
+      "tower": "f269_fxcore",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_fx_shadow",
+      "does": "gui_fx_shadow",
+      "sample": "test/facts/f269_fxcore.fl"
+    },
+    {
+      "id": "f269#6",
+      "tower": "f269_fxcore",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_fx_shadow_style",
+      "does": "gui_fx_shadow_style",
+      "sample": "test/facts/f269_fxcore.fl"
+    },
+    {
+      "id": "f269#7",
+      "tower": "f269_fxcore",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_fx_paint",
+      "does": "gui_fx_paint",
+      "sample": "test/facts/f269_fxcore.fl"
+    },
+    {
+      "id": "f270#0",
+      "tower": "f270_fxapi",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_fx_blur",
+      "does": "gui_fx_blur",
+      "sample": "test/facts/f270_fxapi.fl"
+    },
+    {
+      "id": "f270#1",
+      "tower": "f270_fxapi",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_fx_stroke",
+      "does": "gui_fx_stroke",
+      "sample": "test/facts/f270_fxapi.fl"
+    },
+    {
+      "id": "f270#2",
+      "tower": "f270_fxapi",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_fx_xform_begin",
+      "does": "gui_fx_xform_begin",
+      "sample": "test/facts/f270_fxapi.fl"
+    },
+    {
+      "id": "f270#3",
+      "tower": "f270_fxapi",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_fx_xform_end",
+      "does": "gui_fx_xform_end",
+      "sample": "test/facts/f270_fxapi.fl"
+    },
+    {
+      "id": "f270#4",
+      "tower": "f270_fxapi",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_tw_key",
+      "does": "gui_tw_key",
+      "sample": "test/facts/f270_fxapi.fl"
+    },
+    {
+      "id": "f270#5",
+      "tower": "f270_fxapi",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_tw_ease",
+      "does": "gui_tw_ease",
+      "sample": "test/facts/f270_fxapi.fl"
+    },
+    {
+      "id": "f270#6",
+      "tower": "f270_fxapi",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_tw_set",
+      "does": "gui_tw_set",
+      "sample": "test/facts/f270_fxapi.fl"
+    },
+    {
+      "id": "f270#7",
+      "tower": "f270_fxapi",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_tw_ensure",
+      "does": "gui_tw_ensure",
+      "sample": "test/facts/f270_fxapi.fl"
+    },
+    {
+      "id": "f271#0",
+      "tower": "f271_fxtween",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_tw_curve",
+      "does": "gui_tw_curve",
+      "sample": "test/facts/f271_fxtween.fl"
+    },
+    {
+      "id": "f271#1",
+      "tower": "f271_fxtween",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_tw_active",
+      "does": "gui_tw_active",
+      "sample": "test/facts/f271_fxtween.fl"
+    },
+    {
+      "id": "f271#2",
+      "tower": "f271_fxtween",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_tw_ch",
+      "does": "gui_tw_ch",
+      "sample": "test/facts/f271_fxtween.fl"
+    },
+    {
+      "id": "f271#3",
+      "tower": "f271_fxtween",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_tw_val",
+      "does": "gui_tw_val",
+      "sample": "test/facts/f271_fxtween.fl"
+    },
+    {
+      "id": "f271#4",
+      "tower": "f271_fxtween",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_tw_to",
+      "does": "gui_tw_to",
+      "sample": "test/facts/f271_fxtween.fl"
+    },
+    {
+      "id": "f271#5",
+      "tower": "f271_fxtween",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_tw_color",
+      "does": "gui_tw_color",
+      "sample": "test/facts/f271_fxtween.fl"
+    },
+    {
+      "id": "f271#6",
+      "tower": "f271_fxtween",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_tw_restart",
+      "does": "gui_tw_restart",
+      "sample": "test/facts/f271_fxtween.fl"
+    },
+    {
+      "id": "f271#7",
+      "tower": "f271_fxtween",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_fx.fl",
+      "name": "gui_tw_stop",
+      "does": "gui_tw_stop",
+      "sample": "test/facts/f271_fxtween.fl"
+    },
+    {
+      "id": "f272#0",
+      "tower": "f272_fxaa",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_fx_cov_rr",
+      "does": "gwb_fx_cov_rr",
+      "sample": "test/facts/f272_fxaa.fl"
+    },
+    {
+      "id": "f272#1",
+      "tower": "f272_fxaa",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_fx_cov_disc",
+      "does": "gwb_fx_cov_disc",
+      "sample": "test/facts/f272_fxaa.fl"
+    },
+    {
+      "id": "f272#2",
+      "tower": "f272_fxaa",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_isqrt",
+      "does": "gwb_isqrt",
+      "sample": "test/facts/f272_fxaa.fl"
+    },
+    {
+      "id": "f272#3",
+      "tower": "f272_fxaa",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_aa_rrect",
+      "does": "gwb_aa_rrect",
+      "sample": "test/facts/f272_fxaa.fl"
+    },
+    {
+      "id": "f272#4",
+      "tower": "f272_fxaa",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_aa_rrect_ring",
+      "does": "gwb_aa_rrect_ring",
+      "sample": "test/facts/f272_fxaa.fl"
+    },
+    {
+      "id": "f272#5",
+      "tower": "f272_fxaa",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_aa_disc",
+      "does": "gwb_aa_disc",
+      "sample": "test/facts/f272_fxaa.fl"
+    },
+    {
+      "id": "f272#6",
+      "tower": "f272_fxaa",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_aa_ring",
+      "does": "gwb_aa_ring",
+      "sample": "test/facts/f272_fxaa.fl"
+    },
+    {
+      "id": "f272#7",
+      "tower": "f272_fxaa",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_aa_line",
+      "does": "gwb_aa_line",
+      "sample": "test/facts/f272_fxaa.fl"
+    },
+    {
+      "id": "f273#0",
+      "tower": "f273_fxfill",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_aa_round_box",
+      "does": "gwb_aa_round_box",
+      "sample": "test/facts/f273_fxfill.fl"
+    },
+    {
+      "id": "f273#1",
+      "tower": "f273_fxfill",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_fx_lerpcol",
+      "does": "gwb_fx_lerpcol",
+      "sample": "test/facts/f273_fxfill.fl"
+    },
+    {
+      "id": "f273#2",
+      "tower": "f273_fxfill",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_grad_rect",
+      "does": "gwb_grad_rect",
+      "sample": "test/facts/f273_fxfill.fl"
+    },
+    {
+      "id": "f273#3",
+      "tower": "f273_fxfill",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_rr_span",
+      "does": "gwb_rr_span",
+      "sample": "test/facts/f273_fxfill.fl"
+    },
+    {
+      "id": "f273#4",
+      "tower": "f273_fxfill",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_shadow_band",
+      "does": "gwb_shadow_band",
+      "sample": "test/facts/f273_fxfill.fl"
+    },
+    {
+      "id": "f273#5",
+      "tower": "f273_fxfill",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_soft_shadow",
+      "does": "gwb_soft_shadow",
+      "sample": "test/facts/f273_fxfill.fl"
+    },
+    {
+      "id": "f273#6",
+      "tower": "f273_fxfill",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_blur_region",
+      "does": "gwb_blur_region",
+      "sample": "test/facts/f273_fxfill.fl"
+    },
+    {
+      "id": "f273#7",
+      "tower": "f273_fxfill",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_norm_deg",
+      "does": "gwb_norm_deg",
+      "sample": "test/facts/f273_fxfill.fl"
+    },
+    {
+      "id": "f274#0",
+      "tower": "f274_fxxf",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_sin_q",
+      "does": "gwb_sin_q",
+      "sample": "test/facts/f274_fxxf.fl"
+    },
+    {
+      "id": "f274#1",
+      "tower": "f274_fxxf",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_cos_q",
+      "does": "gwb_cos_q",
+      "sample": "test/facts/f274_fxxf.fl"
+    },
+    {
+      "id": "f274#2",
+      "tower": "f274_fxxf",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_fx_win.fl",
+      "name": "gwb_xform_run",
+      "does": "gwb_xform_run",
+      "sample": "test/facts/f274_fxxf.fl"
+    },
+    {
+      "id": "f275#0",
+      "tower": "f275_gpu_math",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_clamp255",
+      "does": "ng_clamp255",
+      "sample": "test/facts/f275_gpu_math.fl"
+    },
+    {
+      "id": "f275#1",
+      "tower": "f275_gpu_math",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_signbit",
+      "does": "ng_signbit",
+      "sample": "test/facts/f275_gpu_math.fl"
+    },
+    {
+      "id": "f275#2",
+      "tower": "f275_gpu_math",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_ib",
+      "does": "ng_ib",
+      "sample": "test/facts/f275_gpu_math.fl"
+    },
+    {
+      "id": "f275#3",
+      "tower": "f275_gpu_math",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_f32",
+      "does": "ng_f32",
+      "sample": "test/facts/f275_gpu_math.fl"
+    },
+    {
+      "id": "f275#4",
+      "tower": "f275_gpu_math",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_f2d",
+      "does": "ng_f2d",
+      "sample": "test/facts/f275_gpu_math.fl"
+    },
+    {
+      "id": "f275#5",
+      "tower": "f275_gpu_math",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_sin",
+      "does": "ng_sin",
+      "sample": "test/facts/f275_gpu_math.fl"
+    },
+    {
+      "id": "f275#6",
+      "tower": "f275_gpu_math",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_cos",
+      "does": "ng_cos",
+      "sample": "test/facts/f275_gpu_math.fl"
+    },
+    {
+      "id": "f275#7",
+      "tower": "f275_gpu_math",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_fd",
+      "does": "ng_fd",
+      "sample": "test/facts/f275_gpu_math.fl"
+    },
+    {
+      "id": "f276#0",
+      "tower": "f276_gpu_color",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_pt",
+      "does": "ng_pt",
+      "sample": "test/facts/f276_gpu_color.fl"
+    },
+    {
+      "id": "f276#1",
+      "tower": "f276_gpu_color",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_release",
+      "does": "ng_release",
+      "sample": "test/facts/f276_gpu_color.fl"
+    },
+    {
+      "id": "f276#2",
+      "tower": "f276_gpu_color",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_to_wide",
+      "does": "ng_to_wide",
+      "sample": "test/facts/f276_gpu_color.fl"
+    },
+    {
+      "id": "f276#3",
+      "tower": "f276_gpu_color",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_set_color",
+      "does": "ng_set_color",
+      "sample": "test/facts/f276_gpu_color.fl"
+    },
+    {
+      "id": "f276#4",
+      "tower": "f276_gpu_color",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_stop_set",
+      "does": "ng_stop_set",
+      "sample": "test/facts/f276_gpu_color.fl"
+    },
+    {
+      "id": "f276#5",
+      "tower": "f276_gpu_color",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_brush",
+      "does": "ng_brush",
+      "sample": "test/facts/f276_gpu_color.fl"
+    },
+    {
+      "id": "f276#6",
+      "tower": "f276_gpu_color",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_clear_brush_cache",
+      "does": "ng_clear_brush_cache",
+      "sample": "test/facts/f276_gpu_color.fl"
+    },
+    {
+      "id": "f276#7",
+      "tower": "f276_gpu_color",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_clear_grad_cache",
+      "does": "ng_clear_grad_cache",
+      "sample": "test/facts/f276_gpu_color.fl"
+    },
+    {
+      "id": "f277#0",
+      "tower": "f277_gpu_text",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_gradient_brush",
+      "does": "ng_gradient_brush",
+      "sample": "test/facts/f277_gpu_text.fl"
+    },
+    {
+      "id": "f277#1",
+      "tower": "f277_gpu_text",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_gdi_width",
+      "does": "ng_gdi_width",
+      "sample": "test/facts/f277_gpu_text.fl"
+    },
+    {
+      "id": "f277#2",
+      "tower": "f277_gpu_text",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_text_hash",
+      "does": "ng_text_hash",
+      "sample": "test/facts/f277_gpu_text.fl"
+    },
+    {
+      "id": "f277#3",
+      "tower": "f277_gpu_text",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_clear_layout_cache",
+      "does": "ng_clear_layout_cache",
+      "sample": "test/facts/f277_gpu_text.fl"
+    },
+    {
+      "id": "f277#4",
+      "tower": "f277_gpu_text",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_layout_get",
+      "does": "ng_layout_get",
+      "sample": "test/facts/f277_gpu_text.fl"
+    },
+    {
+      "id": "f277#5",
+      "tower": "f277_gpu_text",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_font_format",
+      "does": "ng_font_format",
+      "sample": "test/facts/f277_gpu_text.fl"
+    },
+    {
+      "id": "f277#6",
+      "tower": "f277_gpu_text",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_draw_text",
+      "does": "ng_draw_text",
+      "sample": "test/facts/f277_gpu_text.fl"
+    },
+    {
+      "id": "f277#7",
+      "tower": "f277_gpu_text",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_fill_rr",
+      "does": "ng_fill_rr",
+      "sample": "test/facts/f277_gpu_text.fl"
+    },
+    {
+      "id": "f278#0",
+      "tower": "f278_gpu_draw",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_stroke_rr",
+      "does": "ng_stroke_rr",
+      "sample": "test/facts/f278_gpu_draw.fl"
+    },
+    {
+      "id": "f278#1",
+      "tower": "f278_gpu_draw",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_disc",
+      "does": "ng_disc",
+      "sample": "test/facts/f278_gpu_draw.fl"
+    },
+    {
+      "id": "f278#2",
+      "tower": "f278_gpu_draw",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_line",
+      "does": "ng_line",
+      "sample": "test/facts/f278_gpu_draw.fl"
+    },
+    {
+      "id": "f278#3",
+      "tower": "f278_gpu_draw",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_shadow",
+      "does": "ng_shadow",
+      "sample": "test/facts/f278_gpu_draw.fl"
+    },
+    {
+      "id": "f278#4",
+      "tower": "f278_gpu_draw",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_box_radius",
+      "does": "ng_box_radius",
+      "sample": "test/facts/f278_gpu_draw.fl"
+    },
+    {
+      "id": "f278#5",
+      "tower": "f278_gpu_draw",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_kind_color",
+      "does": "ng_kind_color",
+      "sample": "test/facts/f278_gpu_draw.fl"
+    },
+    {
+      "id": "f278#6",
+      "tower": "f278_gpu_draw",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_kind_border",
+      "does": "ng_kind_border",
+      "sample": "test/facts/f278_gpu_draw.fl"
+    },
+    {
+      "id": "f278#7",
+      "tower": "f278_gpu_draw",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_draw_box",
+      "does": "ng_draw_box",
+      "sample": "test/facts/f278_gpu_draw.fl"
+    },
+    {
+      "id": "f279#0",
+      "tower": "f279_gpu_xform",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_draw_gradient",
+      "does": "ng_draw_gradient",
+      "sample": "test/facts/f279_gpu_xform.fl"
+    },
+    {
+      "id": "f279#1",
+      "tower": "f279_gpu_xform",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_find_group_end",
+      "does": "ng_find_group_end",
+      "sample": "test/facts/f279_gpu_xform.fl"
+    },
+    {
+      "id": "f279#2",
+      "tower": "f279_gpu_xform",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_xform_push",
+      "does": "ng_xform_push",
+      "sample": "test/facts/f279_gpu_xform.fl"
+    },
+    {
+      "id": "f279#3",
+      "tower": "f279_gpu_xform",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_xform_pop",
+      "does": "ng_xform_pop",
+      "sample": "test/facts/f279_gpu_xform.fl"
+    },
+    {
+      "id": "f279#4",
+      "tower": "f279_gpu_xform",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_make_rt",
+      "does": "ng_make_rt",
+      "sample": "test/facts/f279_gpu_xform.fl"
+    },
+    {
+      "id": "f279#5",
+      "tower": "f279_gpu_xform",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_drop_rt",
+      "does": "ng_drop_rt",
+      "sample": "test/facts/f279_gpu_xform.fl"
+    },
+    {
+      "id": "f279#6",
+      "tower": "f279_gpu_xform",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_resize",
+      "does": "ng_resize",
+      "sample": "test/facts/f279_gpu_xform.fl"
+    },
+    {
+      "id": "f279#7",
+      "tower": "f279_gpu_xform",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_init",
+      "does": "ng_init",
+      "sample": "test/facts/f279_gpu_xform.fl"
+    },
+    {
+      "id": "f280#0",
+      "tower": "f280_gpu_frame",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_present",
+      "does": "ng_present",
+      "sample": "test/facts/f280_gpu_frame.fl"
+    },
+    {
+      "id": "f280#1",
+      "tower": "f280_gpu_frame",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_copy_cfg",
+      "does": "ng_copy_cfg",
+      "sample": "test/facts/f280_gpu_frame.fl"
+    },
+    {
+      "id": "f280#2",
+      "tower": "f280_gpu_frame",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "ng_frame_render",
+      "does": "ng_frame_render",
+      "sample": "test/facts/f280_gpu_frame.fl"
+    },
+    {
+      "id": "f280#3",
+      "tower": "f280_gpu_frame",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "gui_gpu_start",
+      "does": "gui_gpu_start",
+      "sample": "test/facts/f280_gpu_frame.fl"
+    },
+    {
+      "id": "f280#4",
+      "tower": "f280_gpu_frame",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/flgui_gpu_native.fl",
+      "name": "gui_gpu_render",
+      "does": "gui_gpu_render",
+      "sample": "test/facts/f280_gpu_frame.fl"
+    },
+    {
+      "id": "f281#0",
+      "tower": "f281_gpu_bridge",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/flgui_gpu.fl",
+      "name": "gui_gpu_start",
+      "does": "gui_gpu_start",
+      "sample": "test/facts/f281_gpu_bridge.fl"
+    },
+    {
+      "id": "f281#1",
+      "tower": "f281_gpu_bridge",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/flgui_gpu.fl",
+      "name": "gui_gpu_render",
+      "does": "gui_gpu_render",
+      "sample": "test/facts/f281_gpu_bridge.fl"
+    }
+  ],
+  "状态": {
+    "说明": "由 位图.ps1 -Judge 刷新：occupy=谁在动这块地；health=上次判决（green/red/fault + 退出码 + 时刻）",
+    "f253#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:49.3621763+08:00"
+      }
+    },
+    "f253#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:49.3621763+08:00"
+      }
+    },
+    "f253#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:49.3621763+08:00"
+      }
+    },
+    "f253#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:49.3621763+08:00"
+      }
+    },
+    "f253#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:49.3621763+08:00"
+      }
+    },
+    "f253#5": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:49.3621763+08:00"
+      }
+    },
+    "f253#6": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:49.3621763+08:00"
+      }
+    },
+    "f253#7": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:49.3621763+08:00"
+      }
+    },
+    "f264#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:54.6026515+08:00"
+      }
+    },
+    "f264#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:54.6026515+08:00"
+      }
+    },
+    "f264#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:54.6026515+08:00"
+      }
+    },
+    "f264#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:54.6026515+08:00"
+      }
+    },
+    "f264#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:54.6026515+08:00"
+      }
+    },
+    "f264#5": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:54.6026515+08:00"
+      }
+    },
+    "f264#6": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:54.6026515+08:00"
+      }
+    },
+    "f264#7": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:46:54.6026515+08:00"
+      }
+    },
+    "f270#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:07.5466513+08:00"
+      }
+    },
+    "f270#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:07.5466513+08:00"
+      }
+    },
+    "f270#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:07.5466513+08:00"
+      }
+    },
+    "f270#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:07.5466513+08:00"
+      }
+    },
+    "f270#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:07.5466513+08:00"
+      }
+    },
+    "f270#5": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:07.5466513+08:00"
+      }
+    },
+    "f270#6": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:07.5466513+08:00"
+      }
+    },
+    "f270#7": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:07.5466513+08:00"
+      }
+    },
+    "f271#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:09.4629895+08:00"
+      }
+    },
+    "f271#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:09.4629895+08:00"
+      }
+    },
+    "f271#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:09.4629895+08:00"
+      }
+    },
+    "f271#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:09.4629895+08:00"
+      }
+    },
+    "f271#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:09.4629895+08:00"
+      }
+    },
+    "f271#5": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:09.4629895+08:00"
+      }
+    },
+    "f271#6": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:09.4629895+08:00"
+      }
+    },
+    "f271#7": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:47:09.4629895+08:00"
+      }
+    },
+    "f269#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:56:38.2407793+08:00"
+      }
+    },
+    "f269#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:56:38.2407793+08:00"
+      }
+    },
+    "f269#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:56:38.2407793+08:00"
+      }
+    },
+    "f269#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:56:38.2407793+08:00"
+      }
+    },
+    "f269#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:56:38.2407793+08:00"
+      }
+    },
+    "f269#5": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:56:38.2407793+08:00"
+      }
+    },
+    "f269#6": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:56:38.2407793+08:00"
+      }
+    },
+    "f269#7": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T02:56:38.2407793+08:00"
+      }
+    },
+    "f263#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T16:53:41.012326+08:00"
+      }
+    },
+    "f263#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T16:53:41.012326+08:00"
+      }
+    },
+    "f263#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T16:53:41.012326+08:00"
+      }
+    },
+    "f263#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T16:53:41.012326+08:00"
+      }
+    },
+    "f263#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T16:53:41.012326+08:00"
+      }
+    },
+    "f263#5": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T16:53:41.012326+08:00"
+      }
+    },
+    "f263#6": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T16:53:41.012326+08:00"
+      }
+    },
+    "f263#7": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T16:53:41.012326+08:00"
+      }
+    },
+    "f276#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:53.738264+08:00"
+      }
+    },
+    "f276#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:53.738264+08:00"
+      }
+    },
+    "f276#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:53.738264+08:00"
+      }
+    },
+    "f276#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:53.738264+08:00"
+      }
+    },
+    "f276#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:53.738264+08:00"
+      }
+    },
+    "f276#5": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:53.738264+08:00"
+      }
+    },
+    "f276#6": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:53.738264+08:00"
+      }
+    },
+    "f276#7": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:53.738264+08:00"
+      }
+    },
+    "f277#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:55.8265827+08:00"
+      }
+    },
+    "f277#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:55.8265827+08:00"
+      }
+    },
+    "f277#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:55.8265827+08:00"
+      }
+    },
+    "f277#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:55.8265827+08:00"
+      }
+    },
+    "f277#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:55.8265827+08:00"
+      }
+    },
+    "f277#5": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:55.8265827+08:00"
+      }
+    },
+    "f277#6": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:55.8265827+08:00"
+      }
+    },
+    "f277#7": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:55.8265827+08:00"
+      }
+    },
+    "f278#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:57.6735638+08:00"
+      }
+    },
+    "f278#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:57.6735638+08:00"
+      }
+    },
+    "f278#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:57.6735638+08:00"
+      }
+    },
+    "f278#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:57.6735638+08:00"
+      }
+    },
+    "f278#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:57.6735638+08:00"
+      }
+    },
+    "f278#5": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:57.6735638+08:00"
+      }
+    },
+    "f278#6": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:57.6735638+08:00"
+      }
+    },
+    "f278#7": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:57.6735638+08:00"
+      }
+    },
+    "f279#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:59.5773165+08:00"
+      }
+    },
+    "f279#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:59.5773165+08:00"
+      }
+    },
+    "f279#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:59.5773165+08:00"
+      }
+    },
+    "f279#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:59.5773165+08:00"
+      }
+    },
+    "f279#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:59.5773165+08:00"
+      }
+    },
+    "f279#5": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:59.5773165+08:00"
+      }
+    },
+    "f279#6": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:59.5773165+08:00"
+      }
+    },
+    "f279#7": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:20:59.5773165+08:00"
+      }
+    },
+    "f280#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:21:01.4685681+08:00"
+      }
+    },
+    "f280#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:21:01.4685681+08:00"
+      }
+    },
+    "f280#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:21:01.4685681+08:00"
+      }
+    },
+    "f280#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:21:01.4685681+08:00"
+      }
+    },
+    "f280#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:21:01.4685681+08:00"
+      }
+    },
+    "f281#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:42:37.8354953+08:00"
+      }
+    },
+    "f281#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T17:42:37.8354953+08:00"
+      }
+    },
+    "f275#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:08:52.0359204+08:00"
+      }
+    },
+    "f275#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:08:52.0359204+08:00"
+      }
+    },
+    "f275#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:08:52.0359204+08:00"
+      }
+    },
+    "f275#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:08:52.0359204+08:00"
+      }
+    },
+    "f275#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:08:52.0359204+08:00"
+      }
+    },
+    "f275#5": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:08:52.0359204+08:00"
+      }
+    },
+    "f275#6": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:08:52.0359204+08:00"
+      }
+    },
+    "f275#7": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:08:52.0359204+08:00"
+      }
+    },
+    "f178#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:08:56.5820841+08:00"
+      }
+    },
+    "f177#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:09:01.3535557+08:00"
+      }
+    },
+    "f177#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:09:01.3535557+08:00"
+      }
+    },
+    "f177#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:09:01.3535557+08:00"
+      }
+    },
+    "f177#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:09:01.3535557+08:00"
+      }
+    },
+    "f177#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:09:01.3535557+08:00"
+      }
+    },
+    "f177#5": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:09:01.3535557+08:00"
+      }
+    },
+    "f242#0": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:21:53.1259046+08:00"
+      }
+    },
+    "f242#1": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:21:53.1259046+08:00"
+      }
+    },
+    "f242#2": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:21:53.1259046+08:00"
+      }
+    },
+    "f242#3": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:21:53.1259046+08:00"
+      }
+    },
+    "f242#4": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:21:53.1259046+08:00"
+      }
+    },
+    "f242#5": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:21:53.1259046+08:00"
+      }
+    },
+    "f242#6": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:21:53.1259046+08:00"
+      }
+    },
+    "f242#7": {
+      "occupy": {
+        "by": null,
+        "since": null
+      },
+      "health": {
+        "verdict": "green",
+        "code": 0,
+        "at": "2026-12-15T20:21:53.1259046+08:00"
+      }
+    }
+  }
+}

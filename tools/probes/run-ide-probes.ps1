@@ -1,7 +1,7 @@
-# run-ide-probes.ps1 - run the FLINT Studio probe suite sequentially, one PASS/FAIL line each.
-# Why sequential: every probe injects keys/clicks into its own sandbox window and needs the
-# foreground, so parallel runs steal each other's focus (false FAILs / SKIPs).
-# Usage: pwsh -NoProfile -File tmp\run-ide-probes.ps1 [-Only a,b,c] [-Log path]
+                                                                                              
+                                                                                           
+                                                                              
+                                                                               
 param(
     [string[]]$Only,
     [string]$Log = '',
@@ -11,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
 if ($Log -eq '') { $Log = Join-Path $root ("tmp\probe-suite-{0}.log" -f (Get-Date -Format 'yyyyMMdd-HHmmss')) }
 
-# order: fast/most-likely-broken first, then the rest
+                                                     
 $all = @(
     'snapshot',
     'probe-ide-cjksize',
@@ -25,7 +25,7 @@ $all = @(
     'probe-ide-wrap-hl',
     'probe-ide-sel',
     'probe-ide-resize',
-    'probe-win-ctl',        # NOTE: no "ide-" prefix (historical name)
+    'probe-win-ctl',                                                  
     'probe-ide-tree',
     'probe-ide-ws',
     'probe-ide-menu',
@@ -38,7 +38,7 @@ $all = @(
     'probe-shim'
 )
 if ($null -ne $Only -and $Only.Count -gt 0) {
-    # `pwsh -File ... -Only a,b` hands over ONE string "a,b" (no comma parsing on argv)
+                                                                                       
     if ($Only.Count -eq 1 -and $Only[0] -like '*,*') { $Only = @($Only[0] -split ',') }
     $all = $Only
 }

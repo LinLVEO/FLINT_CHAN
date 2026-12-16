@@ -1,4 +1,4 @@
-// asm.catch.mjs — catch 游戏的极简汇编器（改游戏就改下面的 SRC，然后 node asm.catch.mjs）
+                                                                     
 import fs from 'node:fs';
 
 const SRC = `
