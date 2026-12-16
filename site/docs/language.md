@@ -382,3 +382,13 @@ api kernel32 int SetFilePointerEx(int, int_64, int, int);   // 64 位整型形�
 - 深水区（自举端函数表 8192 项、boot 的 struct 数组总槽 ≤99999）是**真实容量墙**，加东西前先量；
   导入预算 96/8 自 2026-10-24 起**只是软预算**（导入表按实际用量分配、超出照编，只记账）。
 - 完整清单以 `test\边界探针.ps1` 的 58 条用例为准（28 条必须编过／30 条必须硬错）。
+## 12. 模块（module / import）
+
+v0（2026-12-16，双端都有）：
+
+- 文件开头写 module 名字;，该文件顶层的函数、struct、全局变量、enum 常量进入命名空间 名字。没有 module 声明的文件行为不变，所有名字留在全局。
+- 模块内部可以不带前缀直接引用本模块的符号（先查本模块，再查全局）；从其它文件引用写 名字::符号。
+- import "路径.fl"; 按“相对当前文件目录 → lib\ → ..\lib\”查找并展开；import 名字; 等价于 import "名字.fl";。去重与环检测与 include 相同。
+- main 始终是全局入口，不进命名空间。
+- 例：math.fl 里写 module mymath; int add(int a, int b) { return a + b; } int twice(int x) { return add(x, x); }；使用方写 import math; 后调用 mymath::add(3, 4)。
+- 双端判据：	est\modules\ 的 6 个样例（限定调用、非限定调用、import 名字形式、跨模块 struct/全局/enum、未 import 必须编译失败），真 flint 与 boot 输出与退出码一致。

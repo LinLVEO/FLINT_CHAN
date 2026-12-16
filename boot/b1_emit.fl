@@ -39,6 +39,62 @@ api kernel32 int GetFullPathNameA(int, int, int, int);
 
 include "lib_parse.fl"
 
+int tb_eq(char *s, int pos, int len, char *lit) {
+  int i = 0;
+  while (i < len && lit[i] != 0) {
+    if (s[pos + i] != lit[i]) { return 0; }
+    i = i + 1;
+  }
+  if (i == len && lit[i] == 0) { return 1; }
+  return 0;
+}
+int tb_same(char *s, int pa, int pb, int len) {
+  int i = 0;
+  while (i < len) {
+    if (s[pa + i] != s[pb + i]) { return 0; }
+    i = i + 1;
+  }
+  return 1;
+}
+int tb_has_q(char *s, int pos, int len) {
+  int i = 0;
+  while (i + 1 < len) {
+    if (s[pos + i] == ':' && s[pos + i + 1] == ':') { return 1; }
+    i = i + 1;
+  }
+  return 0;
+}
+int tb_is_kw(char *s, int pos, int len) {
+  if (tb_eq(s, pos, len, "int")) return 1;
+  if (tb_eq(s, pos, len, "char")) return 1;
+  if (tb_eq(s, pos, len, "void")) return 1;
+  if (tb_eq(s, pos, len, "double")) return 1;
+  if (tb_eq(s, pos, len, "struct")) return 1;
+  if (tb_eq(s, pos, len, "enum")) return 1;
+  if (tb_eq(s, pos, len, "api")) return 1;
+  if (tb_eq(s, pos, len, "if")) return 1;
+  if (tb_eq(s, pos, len, "else")) return 1;
+  if (tb_eq(s, pos, len, "while")) return 1;
+  if (tb_eq(s, pos, len, "for")) return 1;
+  if (tb_eq(s, pos, len, "return")) return 1;
+  if (tb_eq(s, pos, len, "break")) return 1;
+  if (tb_eq(s, pos, len, "continue")) return 1;
+  if (tb_eq(s, pos, len, "print")) return 1;
+  if (tb_eq(s, pos, len, "new")) return 1;
+  if (tb_eq(s, pos, len, "own")) return 1;
+  if (tb_eq(s, pos, len, "share")) return 1;
+  if (tb_eq(s, pos, len, "sizeof")) return 1;
+  if (tb_eq(s, pos, len, "try")) return 1;
+  if (tb_eq(s, pos, len, "include")) return 1;
+  if (tb_eq(s, pos, len, "import")) return 1;
+  if (tb_eq(s, pos, len, "module")) return 1;
+  if (tb_eq(s, pos, len, "int_64")) return 1;
+  if (tb_eq(s, pos, len, "uint_8")) return 1;
+  if (tb_eq(s, pos, len, "uint_32")) return 1;
+  if (tb_eq(s, pos, len, "uint_64")) return 1;
+  return 0;
+}
+
                                                   
 struct W { int *p; int cur; }
 int w8(struct W *w, int v) {
@@ -2865,27 +2921,74 @@ int splice_file(char *name, char *out, int outcap, struct IncSt *st) {
   if (fbuf == 0) return -7;
   int n = read_file(name, fbuf, 524288);
   if (n < 0) return n;
+  int mp = 0;
+  while (mp < n && (fbuf[mp] == ' ' || fbuf[mp] == '\t' || fbuf[mp] == 10 || fbuf[mp] == 13)) { mp = mp + 1; }
+  int havemod = 0;
+  char modbuf[64];
+  modbuf[0] = 0;
+  if (mp < n && kw_at(fbuf, mp, n, "module")) {
+    int q = mp + 6;
+    while (q < n && (fbuf[q] == ' ' || fbuf[q] == '\t')) { q = q + 1; }
+    int qk = 0;
+    while (q < n && qk < 63 && ((fbuf[q] >= 'a' && fbuf[q] <= 'z') || (fbuf[q] >= 'A' && fbuf[q] <= 'Z') || (fbuf[q] >= '0' && fbuf[q] <= '9') || fbuf[q] == '_')) {
+      modbuf[qk] = fbuf[q];
+      qk = qk + 1;
+      q = q + 1;
+    }
+    modbuf[qk] = 0;
+    if (qk > 0) { havemod = 1; }
+  }
   int i = 0;
   int o = 0;
+  if (n >= 3 && fbuf[0] == 239 && fbuf[1] == 187 && fbuf[2] == 191) { i = 3; }
+  char *mkb = "__flmod_begin ";
+  int mk = 0;
+  while (mkb[mk] != 0) { if (o >= outcap - 1) return -5; out[o] = mkb[mk]; o = o + 1; mk = mk + 1; }
+  if (havemod == 1) {
+    mk = 0;
+    while (modbuf[mk] != 0) { if (o >= outcap - 1) return -5; out[o] = modbuf[mk]; o = o + 1; mk = mk + 1; }
+  } else {
+    char *mkn = "__flmod_none";
+    mk = 0;
+    while (mkn[mk] != 0) { if (o >= outcap - 1) return -5; out[o] = mkn[mk]; o = o + 1; mk = mk + 1; }
+  }
+  if (o >= outcap - 1) return -5;
+  out[o] = 10;
+  o = o + 1;
   while (i < n) {
     int at_line = 0;
     if (i == 0 || fbuf[i - 1] == 10) { at_line = 1; }
     int ls = i;
     while (ls < n && (fbuf[ls] == ' ' || fbuf[ls] == '\t')) { ls = ls + 1; }
-    if (at_line == 1 && kw_at(fbuf, ls, n, "include")) {
+    if (at_line == 1 && kw_at(fbuf, ls, n, "module")) {
+      while (i < n && fbuf[i] != 10) { i = i + 1; }
+      if (i < n) { i = i + 1; }
+    } else if (at_line == 1 && (kw_at(fbuf, ls, n, "include") || kw_at(fbuf, ls, n, "import"))) {
       int j = ls + 7;
+      if (kw_at(fbuf, ls, n, "import")) { j = ls + 6; }
       while (j < n && (fbuf[j] == ' ' || fbuf[j] == '\t')) { j = j + 1; }
-      if (j >= n || fbuf[j] != '"') return -4;
-      j = j + 1;
       char incbuf[256];
       int k = 0;
-      while (j < n && fbuf[j] != '"' && k < 255) {
-        incbuf[k] = fbuf[j];
-        k = k + 1;
+      if (j < n && fbuf[j] == '"') {
         j = j + 1;
+        while (j < n && fbuf[j] != '"' && k < 255) {
+          incbuf[k] = fbuf[j];
+          k = k + 1;
+          j = j + 1;
+        }
+        if (k >= 255 || j >= n || fbuf[j] != '"') return -4;
+      } else {
+        while (j < n && fbuf[j] != ';' && fbuf[j] != 10 && fbuf[j] != 13 && fbuf[j] != ' ' && fbuf[j] != '\t' && k < 250) {
+          incbuf[k] = fbuf[j];
+          k = k + 1;
+          j = j + 1;
+        }
+        incbuf[k] = '.';
+        incbuf[k + 1] = 'f';
+        incbuf[k + 2] = 'l';
+        k = k + 3;
       }
       incbuf[k] = 0;
-      if (j >= n || fbuf[j] != '"') return -4;
       while (i < n && fbuf[i] != 10) { i = i + 1; }
       if (i < n) { i = i + 1; }
       char full[320];
@@ -2931,6 +3034,12 @@ int splice_file(char *name, char *out, int outcap, struct IncSt *st) {
       i = i + 1;
     }
   }
+  char *mke = "__flmod_end";
+  mk = 0;
+  while (mke[mk] != 0) { if (o >= outcap - 1) return -5; out[o] = mke[mk]; o = o + 1; mk = mk + 1; }
+  if (o >= outcap - 1) return -5;
+  out[o] = 10;
+  o = o + 1;
   out[o] = 0;
   return o;
 }
@@ -3020,6 +3129,153 @@ int compile_one(char *src, int n, char *name, struct Env *e) {
   to.cap = 262144;
   int cnt = tokenize(src, n, &to);
   if (cnt <= 0) return 1;
+  int *tks = to.kinds;
+  int *tps = to.pos;
+  int *tls = to.lens;
+  int *tvs = to.vals;
+  int *mdp = VirtualAlloc(0, 1048576 * 4, 0x3000, 4);
+  int *mdl = VirtualAlloc(0, 1048576 * 4, 0x3000, 4);
+  int *stkp = VirtualAlloc(0, 64 * 4, 0x3000, 4);
+  int *stkl = VirtualAlloc(0, 64 * 4, 0x3000, 4);
+  int *dpos = VirtualAlloc(0, 2048 * 4, 0x3000, 4);
+  int *dlen = VirtualAlloc(0, 2048 * 4, 0x3000, 4);
+  int *dmp = VirtualAlloc(0, 2048 * 4, 0x3000, 4);
+  int *dml = VirtualAlloc(0, 2048 * 4, 0x3000, 4);
+  int sdepth = 0;
+  int curp = 0;
+  int curl = 0;
+  int j = 0;
+  int i = 0;
+  while (i < cnt) {
+    if (tks[i] == 1 && tb_eq(src, tps[i], tls[i], "__flmod_begin")) {
+      stkp[sdepth] = curp;
+      stkl[sdepth] = curl;
+      sdepth = sdepth + 1;
+      int np = tps[i + 1];
+      int nl = tls[i + 1];
+      if (tb_eq(src, np, nl, "__flmod_none")) { curp = 0; curl = 0; }
+      else { curp = np; curl = nl; }
+      i = i + 2;
+    } else if (tks[i] == 1 && tb_eq(src, tps[i], tls[i], "__flmod_end")) {
+      sdepth = sdepth - 1;
+      curp = stkp[sdepth];
+      curl = stkl[sdepth];
+      i = i + 1;
+    } else {
+      tks[j] = tks[i];
+      tps[j] = tps[i];
+      tls[j] = tls[i];
+      tvs[j] = tvs[i];
+      mdp[j] = curp;
+      mdl[j] = curl;
+      j = j + 1;
+      i = i + 1;
+    }
+  }
+  cnt = j;
+  int nd = 0;
+  int depth = 0;
+  int pdepth = 0;
+  int inapi = 0;
+  i = 0;
+  while (i < cnt) {
+    if (inapi == 1) {
+      if (tks[i] == 3 && src[tps[i]] == ';') { inapi = 0; }
+      i = i + 1;
+      continue;
+    }
+    if (tks[i] == 3) {
+      int pc = src[tps[i]];
+      if (pc == '{') { depth = depth + 1; }
+      if (pc == '}') { depth = depth - 1; }
+      if (pc == '(') { pdepth = pdepth + 1; }
+      if (pc == ')') { pdepth = pdepth - 1; }
+      i = i + 1;
+      continue;
+    }
+    if (depth == 0 && pdepth == 0 && tks[i] == 1) {
+      if (tb_eq(src, tps[i], tls[i], "api")) { inapi = 1; i = i + 1; continue; }
+      if (tb_eq(src, tps[i], tls[i], "struct") && i + 2 < cnt && tks[i + 1] == 1 && tks[i + 2] == 3 && src[tps[i + 2]] == '{') {
+        if (nd < 2048) {
+          dpos[nd] = tps[i + 1]; dlen[nd] = tls[i + 1]; dmp[nd] = mdp[i + 1]; dml[nd] = mdl[i + 1]; nd = nd + 1;
+        }
+        i = i + 2;
+        continue;
+      }
+      if (tb_eq(src, tps[i], tls[i], "enum") && i + 1 < cnt && tks[i + 1] == 1) {
+        int ei = i + 2;
+        while (ei < cnt && !(tks[ei] == 3 && src[tps[ei]] == '{')) { ei = ei + 1; }
+        ei = ei + 1;
+        while (ei < cnt && !(tks[ei] == 3 && src[tps[ei]] == '}')) {
+          if (tks[ei] == 1 && tb_is_kw(src, tps[ei], tls[ei]) == 0) {
+            if (nd < 2048) {
+              dpos[nd] = tps[ei]; dlen[nd] = tls[ei]; dmp[nd] = mdp[ei]; dml[nd] = mdl[ei]; nd = nd + 1;
+            }
+          }
+          ei = ei + 1;
+        }
+        i = ei + 1;
+        continue;
+      }
+      if (tb_is_kw(src, tps[i], tls[i]) == 0) {
+        if (i + 1 < cnt && tks[i + 1] == 3 && src[tps[i + 1]] == '(') {
+          if (tb_eq(src, tps[i], tls[i], "main") == 0) {
+            if (nd < 2048) {
+              dpos[nd] = tps[i]; dlen[nd] = tls[i]; dmp[nd] = mdp[i]; dml[nd] = mdl[i]; nd = nd + 1;
+            }
+          }
+        } else if (i + 1 < cnt && tks[i + 1] == 3) {
+          int c2 = src[tps[i + 1]];
+          if (c2 == ';' || c2 == '=' || c2 == ',' || c2 == '[') {
+            if (nd < 2048) {
+              dpos[nd] = tps[i]; dlen[nd] = tls[i]; dmp[nd] = mdp[i]; dml[nd] = mdl[i]; nd = nd + 1;
+            }
+          }
+        }
+      }
+    }
+    i = i + 1;
+  }
+  char *newsrc = VirtualAlloc(0, 2097152, 0x3000, 4);
+  int nc = 0;
+  i = 0;
+  while (i < n && src[i] != 0) { newsrc[nc] = src[i]; nc = nc + 1; i = i + 1; }
+  inapi = 0;
+  i = 0;
+  while (i < cnt) {
+    if (inapi == 1) {
+      if (tks[i] == 3 && src[tps[i]] == ';') { inapi = 0; }
+      i = i + 1;
+      continue;
+    }
+    if (tks[i] == 1) {
+      if (tb_eq(src, tps[i], tls[i], "api")) { inapi = 1; }
+      else if (mdl[i] > 0 && tb_has_q(src, tps[i], tls[i]) == 0) {
+        int found = 0;
+        int k = 0;
+        while (k < nd) {
+          if (dlen[k] == tls[i] && dml[k] == mdl[i] && tb_same(src, dpos[k], tps[i], tls[i]) == 1 && tb_same(src, dmp[k], mdp[i], mdl[k]) == 1) { found = 1; }
+          k = k + 1;
+        }
+        if (found == 1) {
+          if (nc + mdl[i] + 2 + tls[i] + 2 < 2097152) {
+            int ns = nc;
+            int t = 0;
+            while (t < mdl[i]) { newsrc[nc] = src[mdp[i] + t]; nc = nc + 1; t = t + 1; }
+            newsrc[nc] = ':'; nc = nc + 1;
+            newsrc[nc] = ':'; nc = nc + 1;
+            t = 0;
+            while (t < tls[i]) { newsrc[nc] = src[tps[i] + t]; nc = nc + 1; t = t + 1; }
+            tps[i] = ns;
+            tls[i] = nc - ns;
+          }
+        }
+      }
+    }
+    i = i + 1;
+  }
+  newsrc[nc] = 0;
+  src = newsrc;
   struct Ast a;
   a.kind = e->nk;
   a.l = e->nl;
