@@ -27,7 +27,7 @@ AI 开始写越来越多的代码以后，语言该长什么样？FLINT 想回�
 
 ![MIST SEA](site/public/mistsea.png)
 
-一个由 FLINT 编译出的单文件 Windows demo：约 36 KB、零外部资源、不背 C 运行时。480×270 纯整数固定点软渲染后拉伸上屏——程序化星空、雾中塔城剪影与窗灯、海面波光与落日反光、上升的光点、流星；同时用 `waveOut` 输出程序合成的芯片音乐（方波贝斯 / 三角波琶音 / 正弦铺底 / 底鼓 / 噪声镲）。源码只有三个文件：`main.fl`（窗口与主循环）、`scene.fl`（场景渲染）、`sound.fl`（音频合成）。
+一个由 FLINT 编译出的单文件 Windows demo：约 75 KB、零外部资源、不背 C 运行时，60 FPS。320×180 纯整数固定点软渲染后 3 倍放大到 960×540——红白/青白/金白条带灯塔、灯笼房与旋转光束、礁石底座和水面倒影、贴近海面分层漂移的海雾、程序化星空与极光、海面波光与落日反光、上升光点、流星；同时用 `waveOut` 输出程序合成的芯片音乐（方波贝斯 / 三角波琶音 / 正弦铺底 / 底鼓 / 噪声镲）。源码只有三个文件：`main.fl`（窗口与主循环）、`scene.fl`（场景渲染）、`sound.fl`（音频合成）。
 
 ```powershell
 .\hlc.exe apps\mistsea\main.fl -o apps\mistsea\mistsea.exe
@@ -35,7 +35,7 @@ AI 开始写越来越多的代码以后，语言该长什么样？FLINT 想回�
 .\apps\mistsea\mistsea.exe -shot out.bmp  # 离线出一帧
 ```
 
-场景模块 `scene.fl` 在 C 版 `hlc` 与自举版 `boot\b1_emit.exe` 下编译出的帧校验和一致（`probe.fl` 返回 110）；`sound.fl` 用了 `int_64` 音频句柄，只由真 flint 端编译。
+场景模块 `scene.fl` 在 C 版 `hlc` 与自举版 `boot\b1_emit.exe` 下编译出的帧校验和一致（`probe.fl` 返回 108）；`sound.fl` 用了 `int_64` 音频句柄，只由真 flint 端编译。
 
 ## 还没做
 

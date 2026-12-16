@@ -7,6 +7,8 @@ api kernel32 ptr GetCommandLineA();
 api kernel32 int GetTickCount();
 api kernel32 int ExitProcess(int);
 api kernel32 int Sleep(int);
+api winmm int timeBeginPeriod(int);
+api winmm int timeEndPeriod(int);
 api kernel32 ptr CreateFileA(int, int, int, int, int, int, int);
 api kernel32 int WriteFile(int, int, int, int, int);
 api kernel32 int CloseHandle(int);
@@ -91,10 +93,10 @@ int make_bmi() {
   int i = 0;
   while (i < 64) { p[i] = 0; i = i + 1; }
   p[0] = 40;
-  p[4] = 224;
+  p[4] = 64;
   p[5] = 1;
-  p[8] = 242;
-  p[9] = 254;
+  p[8] = 76;
+  p[9] = 255;
   p[10] = 255;
   p[11] = 255;
   p[12] = 1;
@@ -104,8 +106,8 @@ int make_bmi() {
 }
 
 int save_bmp(char *path) {
-  int w = 480;
-  int h = 270;
+  int w = 320;
+  int h = 180;
   int *fh = CreateFileA(path, 0x40000000, 0, 0, 2, 0x80, 0);
   if (fh == 0) { return 1; }
   char *hdr = VirtualAlloc(0, 128, 0x3000, 4);
@@ -183,7 +185,7 @@ int draw_overlay(int *dc, int fps) {
 
 int main() {
   char *cmd = GetCommandLineA();
-  g_fb = VirtualAlloc(0, 480 * 270 * 4, 0x3000, 4);
+  g_fb = VirtualAlloc(0, 320 * 180 * 4, 0x3000, 4);
   if (g_fb == 0) { return 1; }
   if (make_bmi() != 0) { return 1; }
   sea::sea_init();
@@ -206,6 +208,7 @@ int main() {
     return 0;
   }
   if (make_window() != 0) { return 2; }
+  timeBeginPeriod(1);
   snd::snd_init();
   g_font_big = CreateFontA(0 - 46, 0, 0, 0, 700, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI");
   g_font_sml = CreateFontA(0 - 15, 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, "Consolas");
@@ -228,7 +231,7 @@ int main() {
     snd::snd_update();
     int *dc = GetDC(g_hwnd);
     if (dc != 0) {
-      StretchDIBits(dc, 0, 0, 960, 540, 0, 0, 480, 270, g_fb, g_bmi, 0, 0x00CC0020);
+      StretchDIBits(dc, 0, 0, 960, 540, 0, 0, 320, 180, g_fb, g_bmi, 0, 0x00CC0020);
       draw_overlay(dc, fps);
       ReleaseDC(g_hwnd, dc);
     }
@@ -240,7 +243,8 @@ int main() {
       fs_t = now;
     }
     int el = GetTickCount() - (t0 + ms);
-    if (el < 33) { Sleep(33 - el); }
+    if (el < 16) { Sleep(16 - el); }
   }
+  timeEndPeriod(1);
   return 0;
 }

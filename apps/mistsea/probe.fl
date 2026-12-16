@@ -2,14 +2,14 @@ import "scene.fl";
 api kernel32 ptr VirtualAlloc(int, int, int, int);
 
 int main() {
-  int *fb = VirtualAlloc(0, 480 * 270 * 4, 0x3000, 4);
+  int *fb = VirtualAlloc(0, 320 * 180 * 4, 0x3000, 4);
   if (fb == 0) { return 1; }
   sea::sea_init();
   sea::sea_frame(fb, 4321);
   sea::fx_pass(fb, 4321);
   int sum = 0;
   int i = 0;
-  while (i < 480 * 270) {
+  while (i < 320 * 180) {
     sum = sum + (fb[i] & 255) + ((fb[i] >> 8) & 255) * 3 + ((fb[i] >> 16) & 255) * 7;
     i = i + 1;
   }
