@@ -1,0 +1,5 @@
+module app2;
+import math;
+int main() {
+  return mymath::add(1, 2);
+}

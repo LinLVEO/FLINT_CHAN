@@ -3794,6 +3794,37 @@ compileCases.push(
                                                         
                                                               
                                                    
+// ---- 模块系统 v0：module 声明 + import + 限定名 ----
+{
+  const mdir = path.join(__dirname, "modules");
+  const m1 = path.join(TMP, "mod_app.exe");
+  const r1 = run(["-o", m1, path.join(mdir, "mod_app.fl")]);
+  check("module: import \"path\" + 限定调用 编译", r1.ok, r1.ok ? "" : (r1.stderr || "").trim().slice(0, 120));
+  if (fs.existsSync(m1)) {
+    const res = runExeOut(m1);
+    check("module: 限定/同模块非限定调用 输出 7 退出码 10",
+      res.code === 10 && String(res.out || "").trim() === "7",
+      `code=${res.code} out=${JSON.stringify(res.out)}`);
+  }
+  const m2 = path.join(TMP, "mod_app2.exe");
+  const r2 = run(["-o", m2, path.join(mdir, "mod_app2.fl")]);
+  check("module: import 名字形式 编译", r2.ok, r2.ok ? "" : (r2.stderr || "").trim().slice(0, 120));
+  if (fs.existsSync(m2)) {
+    const res = runExeOut(m2);
+    check("module: import 名字形式 退出码 3", res.code === 3, `code=${res.code}`);
+  }
+  const r3 = run(["-o", path.join(TMP, "mod_bad.exe"), path.join(mdir, "mod_bad.fl")]);
+  check("module: 外部未限定访问必须编译失败", !r3.ok);
+  const m4 = path.join(TMP, "mod_types.exe");
+  const r4 = run(["-o", m4, path.join(mdir, "mod_types.fl")]);
+  check("module: 跨模块 struct/全局/enum 限定访问 编译", r4.ok, r4.ok ? "" : (r4.stderr || "").trim().slice(0, 120));
+  if (fs.existsSync(m4)) {
+    const res = runExeOut(m4);
+    check("module: 跨模块 struct/全局/enum 输出 5 10 0 10 退出码 5",
+      res.code === 5 && String(res.out || "").trim() === "5 10 0 10",
+      `code=${res.code} out=${JSON.stringify(res.out)}`);
+  }
+}
 console.log("==== FLINT v0.9 野路子测试 ====");
 console.log(results.join("\n"));
 console.log(`----\n通过 ${pass} / 失败 ${fail}`);

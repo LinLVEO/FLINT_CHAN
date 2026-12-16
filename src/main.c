@@ -327,7 +327,11 @@ static int path_eq(const char *a, const char *b) {
 
                                      
 static bool is_include_dir(Token *t) {
-  return is_ident_tok(t, "include") && t->next && t->next->kind == TK_STR;
+  if (is_ident_tok(t, "include") && t->next && t->next->kind == TK_STR) return true;
+  if (is_ident_tok(t, "import") && t->next
+      && (t->next->kind == TK_STR || t->next->kind == TK_IDENT))
+    return true;
+  return false;
 }
                                                                       
                                                                   
@@ -711,9 +715,18 @@ static Token *expand_includes(Token *head, const char *path, IncStack *st, int d
   while (t->kind != TK_EOF) {
     if (is_include_dir(t)) {
       Token *strtok = t->next;
-      char *name = malloc((size_t)strtok->slen + 1);
-      memcpy(name, strtok->sval, (size_t)strtok->slen);
-      name[strtok->slen] = '\0';
+      char *name;
+      if (strtok->kind == TK_STR) {
+        name = malloc((size_t)strtok->slen + 1);
+        memcpy(name, strtok->sval, (size_t)strtok->slen);
+        name[strtok->slen] = '\0';
+      } else {
+        name = malloc((size_t)strtok->len + 4);
+        memcpy(name, strtok->loc, (size_t)strtok->len);
+        memcpy(name + strtok->len, ".fl", 4);
+      }
+      Token *after = strtok->next;
+      if (after && is_punct_tok(after, ';')) after = after->next;
       char *inc_path = resolve_include(dir_of(path), name);                         
       char *cpath = canon_path(inc_path);                              
 
@@ -725,7 +738,7 @@ static Token *expand_includes(Token *head, const char *path, IncStack *st, int d
       int dup = 0;
       for (int i = 0; i < st->nseen; i++)
         if (path_eq(st->seen[i], cpath)) { dup = 1; break; }
-      if (dup) { t = strtok->next; continue; }
+      if (dup) { t = after; continue; }
 
       char *src = read_file(inc_path);
       if (!src) error_at(t->loc, "include 文件不存在: %s（已试:%s；用 -I <目录> 追加库目录）", inc_path,
@@ -743,7 +756,7 @@ static Token *expand_includes(Token *head, const char *path, IncStack *st, int d
         q = nxt;
       }
 
-      t = strtok->next;                              
+      t = after;                              
       continue;
     }
     Token *nxt = t->next;

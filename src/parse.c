@@ -28,6 +28,8 @@ bool flint_safe_mode = false;
                                                                   
                                                       
 bool flint_strict = false;
+static const char *mod_of_loc(char *loc);
+static char *qual_name(Token *name);
                                          
 static const char *ty_name(int ty);
                                                  
@@ -211,6 +213,20 @@ static LVar *find_lvar(Parser *p, Token *tok) {
 
                                                  
 static int find_global(Program *prog, Token *tok) {
+  const char *m = mod_of_loc(tok->loc);
+  if (m) {
+    int ml = (int)strlen(m);
+    char buf[1024];
+    if (ml + 2 + tok->len < (int)sizeof(buf)) {
+      memcpy(buf, m, (size_t)ml);
+      buf[ml] = ':'; buf[ml + 1] = ':';
+      memcpy(buf + ml + 2, tok->loc, (size_t)tok->len);
+      int need = ml + 2 + tok->len;
+      for (int i = 0; i < prog->nglobals; i++)
+        if (prog->globals[i].len == need && strncmp(prog->globals[i].name, buf, (size_t)need) == 0)
+          return i;
+    }
+  }
   for (int i = 0; i < prog->nglobals; i++)
     if (prog->globals[i].len == tok->len
         && strncmp(prog->globals[i].name, tok->loc, tok->len) == 0)
@@ -220,6 +236,21 @@ static int find_global(Program *prog, Token *tok) {
 
                                                       
 static int find_enum(Program *prog, Token *tok) {
+  const char *m = mod_of_loc(tok->loc);
+  if (m) {
+    int ml = (int)strlen(m);
+    char buf[1024];
+    if (ml + 2 + tok->len < (int)sizeof(buf)) {
+      memcpy(buf, m, (size_t)ml);
+      buf[ml] = ':'; buf[ml + 1] = ':';
+      memcpy(buf + ml + 2, tok->loc, (size_t)tok->len);
+      int need = ml + 2 + tok->len;
+      for (int i = 0; i < prog->nenums; i++)
+        if ((int)strlen(prog->enums[i].name) == need
+            && strncmp(prog->enums[i].name, buf, (size_t)need) == 0)
+          return i;
+    }
+  }
   for (int i = 0; i < prog->nenums; i++) {
     EnumConst *e = &prog->enums[i];
     if ((int)strlen(e->name) == tok->len && strncmp(e->name, tok->loc, (size_t)tok->len) == 0)
@@ -234,9 +265,7 @@ static void add_enum_const(Program *prog, Token *tok, int value) {
     prog->enums = realloc(prog->enums, sizeof(EnumConst) * (size_t)prog->enums_cap);
     if (!prog->enums) error_at(tok->loc, "内存不足：枚举常量表扩容失败");
   }
-  char *nm = malloc((size_t)tok->len + 1);
-  memcpy(nm, tok->loc, (size_t)tok->len);
-  nm[tok->len] = 0;
+  char *nm = qual_name(tok);
   prog->enums[prog->nenums].name = nm;
   prog->enums[prog->nenums].value = value;
   prog->enums[prog->nenums].tok = tok;
@@ -4139,13 +4168,90 @@ static Node *primary(Parser *p) {
 
                     
                                     
-static int find_func(Program *prog, Token *tok) {
+typedef struct { char *file; char *name; } ModDecl;
+static ModDecl g_mods[32];
+static int g_nmods = 0;
+
+static const char *mod_of_loc(char *loc) {
+  int fi = src_file_index_of(loc);
+  char *fn = src_file_name(fi);
+  if (!fn) return NULL;
+  for (int i = 0; i < g_nmods; i++)
+    if (strcmp(g_mods[i].file, fn) == 0) return g_mods[i].name;
+  return NULL;
+}
+
+static char *qual_name(Token *name) {
+  const char *m = mod_of_loc(name->loc);
+  if (!m || is_ident(name, "main")) {
+    char *s = malloc((size_t)name->len + 1);
+    memcpy(s, name->loc, (size_t)name->len);
+    s[name->len] = '\0';
+    return s;
+  }
+  int ml = (int)strlen(m);
+  char *s = malloc((size_t)ml + 2 + (size_t)name->len + 1);
+  memcpy(s, m, (size_t)ml);
+  s[ml] = ':'; s[ml + 1] = ':';
+  memcpy(s + ml + 2, name->loc, (size_t)name->len);
+  s[ml + 2 + name->len] = '\0';
+  return s;
+}
+
+static int find_func_exact(Program *prog, const char *s, int len) {
   for (int i = 0; i < prog->nfuncs; i++) {
     FuncDef *f = &prog->funcs[i];
-    if ((int)strlen(f->name) == tok->len && strncmp(f->name, tok->loc, tok->len) == 0)
+    if ((int)strlen(f->name) == len && strncmp(f->name, s, (size_t)len) == 0)
       return i;
   }
   return -1;
+}
+
+static int find_func(Program *prog, Token *tok) {
+  const char *m = mod_of_loc(tok->loc);
+  if (m) {
+    int ml = (int)strlen(m);
+    char buf[1024];
+    if (ml + 2 + tok->len < (int)sizeof(buf)) {
+      memcpy(buf, m, (size_t)ml);
+      buf[ml] = ':'; buf[ml + 1] = ':';
+      memcpy(buf + ml + 2, tok->loc, (size_t)tok->len);
+      int r = find_func_exact(prog, buf, ml + 2 + tok->len);
+      if (r >= 0) return r;
+    }
+  }
+  return find_func_exact(prog, tok->loc, tok->len);
+}
+
+static void collect_modules(Token *tok) {
+  g_nmods = 0;
+  int depth = 0;
+  for (Token *t = tok; t->kind != TK_EOF; t = t->next) {
+    if (is_punct(t, '{')) { depth++; continue; }
+    if (is_punct(t, '}')) { depth--; continue; }
+    if (depth == 0 && is_ident(t, "module") && t->next
+        && t->next->kind == TK_IDENT && is_punct(t->next->next, ';')) {
+      Token *nm = t->next;
+      char *fn = src_file_name(src_file_index_of(t->loc));
+      if (!fn) continue;
+      char *mn = malloc((size_t)nm->len + 1);
+      memcpy(mn, nm->loc, (size_t)nm->len);
+      mn[nm->len] = '\0';
+      int seen = 0;
+      for (int i = 0; i < g_nmods; i++) {
+        if (strcmp(g_mods[i].name, mn) == 0 && strcmp(g_mods[i].file, fn) != 0)
+          error_at(nm->loc, "模块名 '%.*s' 已在其他文件声明", nm->len, nm->loc);
+        if (strcmp(g_mods[i].file, fn) == 0) seen = 1;
+      }
+      if (!seen && g_nmods < 32) {
+        char *fc = malloc(strlen(fn) + 1);
+        strcpy(fc, fn);
+        g_mods[g_nmods].file = fc;
+        g_mods[g_nmods].name = mn;
+        g_nmods++;
+      }
+    }
+  }
 }
 
                                             
@@ -4587,6 +4693,21 @@ static Node *print_stmt(Parser *p) {
 
                                          
 static int find_struct(Program *prog, Token *tok) {
+  const char *m = mod_of_loc(tok->loc);
+  if (m) {
+    int ml = (int)strlen(m);
+    char buf[1024];
+    if (ml + 2 + tok->len < (int)sizeof(buf)) {
+      memcpy(buf, m, (size_t)ml);
+      buf[ml] = ':'; buf[ml + 1] = ':';
+      memcpy(buf + ml + 2, tok->loc, (size_t)tok->len);
+      int need = ml + 2 + tok->len;
+      for (int i = 0; i < prog->nstructs; i++)
+        if ((int)strlen(prog->structs[i].name) == need
+            && strncmp(prog->structs[i].name, buf, (size_t)need) == 0)
+          return i;
+    }
+  }
   for (int i = 0; i < prog->nstructs; i++) {
     StructDef *s = &prog->structs[i];
     if ((int)strlen(s->name) == tok->len && strncmp(s->name, tok->loc, tok->len) == 0)
@@ -4615,9 +4736,7 @@ static void parse_structdef(Parser *p, Program *prog) {
   }
   StructDef *s = &prog->structs[prog->nstructs];
   memset(s, 0, sizeof(StructDef));
-  s->name = malloc((size_t)name->len + 1);
-  memcpy(s->name, name->loc, (size_t)name->len);
-  s->name[name->len] = '\0';
+  s->name = qual_name(name);
   prog->nstructs++;
 
   int cur = 0;                                  
@@ -5111,11 +5230,9 @@ static void collect_globals(Token *tok, Program *prog) {
         int sigi = add_sig_prog(prog, fs);
         if (find_global(prog, fpn) >= 0)
           error_at(fpn->loc, "全局变量 '%.*s' 重复声明", fpn->len, fpn->loc);
-        for (int fi = 0; fi < prog->nfuncs; fi++)
-          if ((int)strlen(prog->funcs[fi].name) == fpn->len
-              && strncmp(prog->funcs[fi].name, fpn->loc, (size_t)fpn->len) == 0)
-            error_at(fpn->loc, "全局变量 '%.*s' 与同名函数冲突（读变量和调函数会分不清）",
-                     fpn->len, fpn->loc);
+        if (find_func(prog, fpn) >= 0)
+          error_at(fpn->loc, "全局变量 '%.*s' 与同名函数冲突（读变量和调函数会分不清）",
+                   fpn->len, fpn->loc);
         int fcnt = (fsz > 0) ? fsz : 1;
         long long ftot = 8LL * (long long)fcnt;
         if (ftot > (long long)FLINT_MAX_DATA)
@@ -5129,10 +5246,8 @@ static void collect_globals(Token *tok, Program *prog) {
         }
         GlobalVar *gf = &prog->globals[prog->nglobals];
         memset(gf, 0, sizeof(GlobalVar));
-        gf->name = malloc((size_t)fpn->len + 1);
-        memcpy(gf->name, fpn->loc, (size_t)fpn->len);
-        gf->name[fpn->len] = '\0';
-        gf->len = fpn->len;
+        gf->name = qual_name(fpn);
+        gf->len = (int)strlen(gf->name);
         gf->ty = (fsz > 0) ? TY_ARR : TY_FUNCPTR;
         gf->elem_ty = (fsz > 0) ? TY_FUNCPTR : TY_INT;
         gf->arr_len = fcnt;
@@ -5319,10 +5434,8 @@ static void collect_globals(Token *tok, Program *prog) {
       }
       GlobalVar *g = &prog->globals[prog->nglobals];
       memset(g, 0, sizeof(GlobalVar));
-      g->name = malloc((size_t)name->len + 1);
-      memcpy(g->name, name->loc, (size_t)name->len);
-      g->name[name->len] = '\0';
-      g->len = name->len;
+      g->name = qual_name(name);
+      g->len = (int)strlen(g->name);
       g->ty = ty;
       g->elem_ty = elem_ty;
       g->arr_len = count;
@@ -5445,20 +5558,20 @@ static void collect_funcs(Token *tok, Program *prog) {  int n = 0, cap = 8;
     if (!lp || !is_punct(lp, '(')) continue;
 
            
+    char *qnm = qual_name(name);
     for (int i = 0; i < n; i++) {
       FuncDef *f = &prog->funcs[i];
-      if ((int)strlen(f->name) == name->len && strncmp(f->name, name->loc, name->len) == 0)
+      if (strcmp(f->name, qnm) == 0)
         error_at(name->loc, "函数 '%.*s' 重复定义", name->len, name->loc);
     }
+    free(qnm);
     if (n == cap) {
       cap *= 2;
       prog->funcs = realloc(prog->funcs, (size_t)cap * sizeof(FuncDef));
     }
     FuncDef *f = &prog->funcs[n];
     memset(f, 0, sizeof(FuncDef));
-    f->name = malloc((size_t)name->len + 1);
-    memcpy(f->name, name->loc, (size_t)name->len);
-    f->name[name->len] = '\0';
+    f->name = qual_name(name);
     f->is_main = is_ident(name, "main");
                                                                  
                                                                         
@@ -6475,6 +6588,8 @@ static void check_enum_conflicts(Program *prog) {
 Program parse(Token *tok) {
   Program prog = {0};
 
+  collect_modules(tok);
+
                                                              
                                                    
   preparse_enums(tok, &prog);
@@ -6513,6 +6628,11 @@ Program parse(Token *tok) {
   int fi = 0;
   bool seen_toplevel = false;                                 
   while (p.tok->kind != TK_EOF) {
+    if (is_ident(p.tok, "module") && p.tok->next && p.tok->next->kind == TK_IDENT
+        && is_punct(p.tok->next->next, ';')) {
+      p.tok = p.tok->next->next->next;
+      continue;
+    }
     if (is_ident(p.tok, "api")) {
       if (seen_toplevel)
         error_at(p.tok->loc, "api 声明必须放在文件最顶部（任何 struct/函数之前）");
