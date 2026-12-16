@@ -80,3 +80,7 @@ hlc-*.exe
 test/facts/*.exe
 libcs/**/*.dll
 __pycache__/
+
+site/node_modules/
+site/.vitepress/dist/
+site/.vitepress/cache/
