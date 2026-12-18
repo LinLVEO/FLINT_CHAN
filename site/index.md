@@ -12,6 +12,9 @@ hero:
       text: 闲话
       link: /notes/ai-era
     - theme: alt
+      text: 迷雾海
+      link: https://github.com/LinLVEO/mistsea
+    - theme: alt
       text: GitHub
       link: https://github.com/LinLVEO/FLINT_CHAN
 features:

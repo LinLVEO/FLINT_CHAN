@@ -21,7 +21,7 @@ AI 开始写越来越多的代码以后，语言该长什么样？FLINT 想回�
 - **自举 `boot\`**：用本语言写的第二套实现，与 C 版 `hlc` 由差分门按行为对账
 - **标准库 `lib\`**：源码级 `.fl` 库，`include` 即用；语言级 `module` / `import` / `名字::符号` 命名空间 v0 已在 C 版与自举版同时可用——字符串、编码、网络、HTTP、图像、音频、游戏、GUI……
 - **FLGUI**：立即模式 GUI，窗口与控件全部自绘
-- **迷雾海**：塔 / 位域 / 位图 / 门审，一套让改动可验证的机制
+- **迷雾海**：塔 / 位域 / 位图 / 门审，一套让改动可验证的断言系统；方法论与英文主稿见 [mistsea](https://github.com/LinLVEO/mistsea)
 
 ## 代表作：《雾海 · MIST SEA》
 
@@ -39,6 +39,14 @@ AI 开始写越来越多的代码以后，语言该长什么样？FLINT 想回�
 `-rec` 不依赖录屏或 ffmpeg：同一套渲染函数按 60 FPS 逐帧离线出图，FLC 自己写未压缩 DIB 视频 + 程序合成 PCM 音轨交错的 AVI（RIFF/`movi`/`idx1` 全由 FLINT 代码拼出）。
 
 场景模块 `scene.fl` 在 C 版 `hlc` 与自举版 `boot\b1_emit.exe` 下编译出的帧校验和一致（`probe.fl` 返回 108）；`sound.fl` 用了 `int_64` 音频句柄，只由真 flint 端编译。
+
+## 迷雾海 · Mistsea
+
+迷雾海的方法论与英文主稿独立维护：[LinLVEO/mistsea](https://github.com/LinLVEO/mistsea)（[中文镜像](https://github.com/LinLVEO/mistsea/blob/main/README.zh-CN.md)）。本仓库是它的第一份实装。
+
+- 断言绑定到函数名（`file + function`），不存行号、不写行为描述；
+- 塔是可运行样本：全部声明的位通过退出 42，否则用掩码指出失败的位；
+- 真实实例：[test/facts/f177_buf_le_writer.fl](test/facts/f177_buf_le_writer.fl) 与 [test/tower-verify.ps1](test/tower-verify.ps1)。
 
 ## 还没做
 

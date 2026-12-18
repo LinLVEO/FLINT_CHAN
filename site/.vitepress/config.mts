@@ -11,7 +11,8 @@ export default defineConfig({
       { text: '首页', link: '/' },
       { text: '索引', link: '/index/overview' },
       { text: '闲话', link: '/notes/ai-era' },
-      { text: '技术文档', link: '/docs/' }
+      { text: '技术文档', link: '/docs/' },
+      { text: '迷雾海', link: 'https://github.com/LinLVEO/mistsea' }
     ],
     sidebar: {
       '/index/': [

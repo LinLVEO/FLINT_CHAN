@@ -13,6 +13,7 @@ FLINT（打火石）是一门在 AI 时代探索新范式的语言：一个自�
 | 标准库有哪些模块 | [标准库](../docs/stdlib.md) |
 | 怎么写界面 | [FLGUI](../docs/flgui.md) |
 | 编译器结构、自举与测试 | [编译器与迷雾海](../docs/architecture.md) |
+| 迷雾海是什么、为什么 | [迷雾海 Mistsea（独立仓库）](https://github.com/LinLVEO/mistsea) |
 
 ## 仓库地图
 
@@ -29,5 +30,6 @@ FLINT（打火石）是一门在 AI 时代探索新范式的语言：一个自�
 
 ## 外部
 
-- GitHub 仓库：<https://github.com/LinLVEO/FLINT_CHAN>
+- FLC 仓库（编译器、标准库与迷雾海实装）：<https://github.com/LinLVEO/FLINT_CHAN>
+- 迷雾海仓库（方法论、英文主稿与中文镜像）：<https://github.com/LinLVEO/mistsea>
 - 许可：源码 MIT（`LICENSE`），文档 CC BY 4.0
