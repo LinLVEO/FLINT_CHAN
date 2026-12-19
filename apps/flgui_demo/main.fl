@@ -414,7 +414,7 @@ int main() {
   gui_win_dpi_apply(&c);                                                
 
                                                                        
-  dumpf = CreateFileA("E:\\FLINT-lab\\tmp\\flgui\\dump.on", 0x80000000, 1, 0, 3, 0, 0);
+  dumpf = CreateFileA("tmp\\flgui\\dump.on", 0x80000000, 1, 0, 3, 0, 0);
   if (dumpf != 0 - 1) {
     dump_mode = 1;
     g_dump = 1;                                                                   
@@ -505,7 +505,7 @@ int main() {
                                                                
                                                   
                                                          
-  dumpf = CreateFileA("E:\\FLINT-lab\\tmp\\flgui\\noanim.on", 0x80000000, 1, 0, 3, 0, 0);
+  dumpf = CreateFileA("tmp\\flgui\\noanim.on", 0x80000000, 1, 0, 3, 0, 0);
   if (dumpf != 0 - 1) { gui_anim_set(&c, 0); CloseHandle(dumpf); }
   kb_print(&c);                                                     
   while (1) {

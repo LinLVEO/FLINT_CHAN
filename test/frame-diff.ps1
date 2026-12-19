@@ -1,4 +1,4 @@
-﻿                                                                                           
+                                                                                           
                                                                 
                                                           
 param(
@@ -12,7 +12,7 @@ $here    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root    = Split-Path -Parent $here
 $flint   = Join-Path $root 'hlc.exe'
 $boot    = Join-Path $root 'boot\b1_emit.exe'
-$objdump = 'E:\mingw64\bin\objdump.exe'
+$objdump = 'objdump.exe'
 $work    = Join-Path $env:TEMP 'flint-framediff'
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 $probe = Join-Path $work 'probe.fl'

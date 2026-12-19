@@ -18,7 +18,7 @@ int main() {
   while (i < 200) {
     buf[0] = 65;
     buf[1] = 10;
-    rc = std::file_write("E:\\FLINT-lab\\apps\\hwleak5\\snap.json", &buf[0], 2);
+    rc = std::file_write("apps\\hwleak5\\snap.json", &buf[0], 2);
     Sleep(500);
     i = i + 1;
   }

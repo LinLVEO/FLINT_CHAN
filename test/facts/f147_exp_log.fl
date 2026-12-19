@@ -1,10 +1,3 @@
-// f147_exp_log.fl -- lib\fmath_lib.fl 的 exp / log / pow / atan / atan2 精度判据（2026-12-13）
-// 本文件由 `node tools\数学对表.mjs f147 > test\facts\f147_exp_log.fl` 生成，别手改数字。
-//
-// WHY: f138 只钉住 sin/cos/sqrt。exp/log/pow/atan2 是 PROGRESS「下一步」第 1 项，
-//   没有判据就等于没实现 —— 这里逐点对表，超差就 exit 1。
-// 判据: exit 42 = 56 项全部落在容差内（相对 1e-15，见每行第 3 个参数）。
-// ⚠️ 只在真 flint 端跑（boot 端没有 double，属既有双端缺口，同 f136 / f137 / f138）。
 
 include "../../lib/fmath_lib.fl"
 

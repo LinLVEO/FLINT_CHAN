@@ -49,36 +49,3 @@ function Exit-MHLock([string]$Name) {
     try { $m.Dispose() } catch { }
     try { Remove-Item (Join-Path $script:MH_LockDir ($Name + '.json')) -Force -ErrorAction SilentlyContinue } catch { }
 }
-
-function Update-MHStatus([string]$Tower, [string]$Mode, [string]$Verdict, $Code, [int]$TimeoutMs = 2000) {
-    if (-not (Enter-MHLock -Name 'State' -Op ('state:' + $Tower) -TimeoutMs $TimeoutMs)) { return $false }
-    try {
-        $mapPath = Join-Path $script:MH_Lab 'test\位图.json'
-        if (-not (Test-Path $mapPath)) { return $false }
-        $map = Get-Content $mapPath -Raw -Encoding UTF8 | ConvertFrom-Json
-        if (-not ($map.PSObject.Properties.Name -contains '状态') -or $null -eq $map.状态) {
-            $map | Add-Member -NotePropertyName 状态 -NotePropertyValue ([pscustomobject]@{}) -Force
-        }
-        $st = $map.状态
-        $bits = @($map.条目 | Where-Object { $_.tower -eq $Tower -and $_.kind -ne 'special' })
-        if ($bits.Count -eq 0) { return $false }
-        $now = (Get-Date).ToString('o')
-        $by = Get-MHBy
-        foreach ($e in $bits) {
-            $id = $e.id
-            $cur = $null
-            $prop = $st.PSObject.Properties[$id]
-            if ($null -ne $prop) { $cur = $prop.Value }
-            $hv = 'unknown'; $hc = $null; $ha = $null
-            if ($cur -and $cur.health) { $hv = $cur.health.verdict; $hc = $cur.health.code; $ha = $cur.health.at }
-            if ($Mode -eq 'start') {
-                $obj = [pscustomobject]@{ occupy = [pscustomobject]@{ by = $by; since = $now }; health = [pscustomobject]@{ verdict = $hv; code = $hc; at = $ha } }
-            } else {
-                $obj = [pscustomobject]@{ occupy = [pscustomobject]@{ by = $null; since = $null }; health = [pscustomobject]@{ verdict = $Verdict; code = $Code; at = $now } }
-            }
-            $st | Add-Member -NotePropertyName $id -NotePropertyValue $obj -Force
-        }
-        Write-MHJsonAtomic $mapPath $map 8
-        return $true
-    } catch { return $false } finally { Exit-MHLock 'State' }
-}

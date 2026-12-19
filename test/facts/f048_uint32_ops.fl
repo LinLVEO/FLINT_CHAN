@@ -1,16 +1,3 @@
-// f048_uint32_ops.fl -- v1.9.0 unsigned 32-bit: wrap-around, unsigned div/mod, logical shift,
-// unsigned comparison, bitwise ops. 真 flint only (boot has no uint_*: same known gap as double/int_64).
-//
-// WHY THIS PROBE EXISTS: every row below is a place where a naive implementation silently
-// produces the signed answer: `cdq; idiv` instead of `xor edx,edx; div` gives -1/2 == 0 for
-// 4294967295/2; `sar` instead of `shr` gives -1 for 4294967295>>1; `setl` instead of `setb`
-// makes `u > 1` false. All of them compile fine, so only a value judge catches them.
-//
-// HOW THE EXPECTED VALUES WERE COMPUTED (never hand-typed):
-//   node test\facts\uint-exp.js        (section "== f048"; BigInt mod 2^32 + floor div + >>)
-//
-// SENTINEL: one bit per check; exit 42 only when the mask is 4095 (all twelve bits).
-// ASCII only, no BOM. No includes.
 int main() {
   uint_32 a = 0;
   a = a - 1;                      // 2^32-1 by mod-2^32 wrap (no saturation)

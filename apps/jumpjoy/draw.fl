@@ -1,0 +1,438 @@
+include "game.fl"
+
+int jp_tone_top(int t) {
+    if (t == 0) { return 0x0040e0d0; }
+    if (t == 1) { return 0x008c78ff; }
+    return 0x00ffc05a;
+}
+
+int jp_tone_rim(int t) {
+    if (t == 0) { return 0x0098fff4; }
+    if (t == 1) { return 0x00d0c4ff; }
+    return 0x00ffe4a8;
+}
+
+int jp_tone_body(int t) {
+    if (t == 0) { return 0x001b4a5a; }
+    if (t == 1) { return 0x00221c5a; }
+    return 0x003a2a1a;
+}
+
+char *jp_btn_label(int i) {
+    if (i == 0) { return "NEW RUN"; }
+    if (i == 1) { return "SAVE"; }
+    if (i == 2) { return "LOAD"; }
+    if (i == 3) { return "ACH"; }
+    if (i == 4) { return "SHOP"; }
+    return "";
+}
+
+int jp_draw_bg() {
+    jp_fb_vgrad(0, 270, 0x00090d26, 0x00162455);
+
+    jp_fb_blend_disc(120, 74, 96, 0x0020c8b8, 10);
+    jp_fb_blend_disc(320, 52, 110, 0x006048ff, 8);
+    jp_fb_blend_disc(440, 112, 78, 0x001890d8, 9);
+    jp_fb_blend_disc(60, 140, 80, 0x004a30a8, 7);
+
+    int i = 0;
+    while (i < 72) {
+        int sx = (i * 89 + 7) % JPW;
+        int sy = (i * 47 + 11) % 170;
+        int sz = 1;
+        if (i % 7 == 0) { sz = 2; }
+        int col = 0x00c8d4ff;
+        if (i % 5 == 0) { col = 0x0078e8ff; }
+        if ((i + jp_tickn / 8) % 11 != 0) {
+            jp_fb_rect(sx, sy, sx + sz, sy + sz, col);
+        }
+        i = i + 1;
+    }
+
+    jp_fb_blend_disc(402, 56, 48, 0x007a8cff, 10);
+    jp_fb_blend_disc(402, 56, 36, 0x00a8b4ff, 14);
+    jp_fb_disc(402, 56, 25, 0x00dfe6ff);
+    jp_fb_disc(394, 48, 5, 0x00c2ccf0);
+    jp_fb_disc(410, 66, 4, 0x00c2ccf0);
+    jp_fb_blend_disc(414, 66, 25, 0x004258b8, 70);
+    jp_fb_blend_ellipse(402, 56, 38, 7, 0x0090a8ff, 70);
+    jp_fb_blend_ellipse(402, 56, 38, 7, 0x006080e0, 0);
+
+    jp_fb_blend_rect(0, 148, JPW, 160, 0x004a58ff, 10);
+    jp_fb_blend_rect(0, 196, JPW, 214, 0x003a4a9a, 14);
+
+    jp_fb_blend_disc(40, 262, 92, 0x000a0e22, 120);
+    jp_fb_blend_disc(450, 256, 96, 0x000a0e22, 110);
+    jp_fb_blend_disc(250, 286, 120, 0x00101830, 80);
+
+    i = 0;
+    while (i < 18) {
+        int bx = (i * 97 + (jp_tickn / 3) * (1 + i % 3)) % (JPW + 80) - 40;
+        int by = 60 + (i * 53) % 150;
+        int br = 1 + i % 3;
+        int al = 14 + (i % 4) * 6;
+        jp_fb_blend_disc(bx, by, br * 2, 0x0080e8ff, al);
+        i = i + 1;
+    }
+    return 0;
+}
+
+int jp_draw_platform(int slot) {
+    int cx = jp_pl_x[slot] - jp_camx;
+    int w = jp_pl_w[slot];
+    int y = jp_pl_y[slot];
+    int tone = jp_pl_tone[slot];
+    if (cx + w / 2 < -20) { return 0; }
+    if (cx - w / 2 > JPW + 20) { return 0; }
+
+    int top = jp_tone_top(tone);
+    int rim = jp_tone_rim(tone);
+    int body = jp_tone_body(tone);
+
+    jp_fb_blend_disc(cx, y + 4, w / 2 + 14, top, 12);
+    jp_fb_blend_disc(cx, y + 4, w / 2 + 6, top, 16);
+
+    int i = 0;
+    while (i < 6) {
+        int yy0 = y + 6 + i * 9;
+        int yy1 = yy0 + 9;
+        int f = 100 - i * 13;
+        int r = ((body >> 16) & 255) * f / 100;
+        int g = ((body >> 8) & 255) * f / 100;
+        int b = (body & 255) * f / 100;
+        int col = (r << 16) | (g << 8) | b;
+        jp_fb_rect(cx - w / 2 + 2, yy0, cx + w / 2 - 2, yy1, col);
+        i = i + 1;
+    }
+    jp_fb_rect(cx - w / 2 + 2, y + 60, cx + w / 2 - 2, 270, 0x00080b18);
+    jp_fb_rect(cx - w / 2 + 2, y + 8, cx - w / 2 + 4, y + 60, rim);
+
+    jp_fb_ellipse(cx, y + 2, w / 2 + 2, 8, rim);
+    jp_fb_blend_ellipse(cx, y + 2, w / 2 + 2, 8, top, 120);
+    jp_fb_ellipse(cx, y + 2, w / 2 - 1, 6, top);
+    jp_fb_blend_ellipse(cx - w / 7, y, w / 4, 2, 0x00ffffff, 150);
+    jp_fb_blend_ellipse(cx + w / 5, y + 4, w / 4, 2, 0x00000000, 70);
+
+    jp_fb_blend_ellipse(cx, y + 30, w / 2 + 8, 10, top, 18);
+    return 0;
+}
+
+int jp_draw_platforms() {
+    jp_draw_platform(0);
+    jp_draw_platform(1);
+    jp_draw_platform(2);
+    return 0;
+}
+
+int jp_draw_trail() {
+    int i = 0;
+    while (i < 12) {
+        if (jp_tr_t[i] > 0) {
+            int x = jp_tr_x[i] - jp_camx;
+            int y = jp_tr_y[i] - 14;
+            int r = jp_tr_t[i] / 4;
+            if (r < 1) { r = 1; }
+            int a = jp_tr_t[i] * 10;
+            if (a > 160) { a = 160; }
+            int col = 0x0078e8ff;
+            if (i % 3 == 0) { col = 0x00ff7ad8; }
+            if (i % 3 == 1) { col = 0x0080ffb0; }
+            jp_fb_blend_disc(x, y, r + 1, col, a);
+        }
+        i = i + 1;
+    }
+    return 0;
+}
+
+int jp_draw_character() {
+    int sx = jp_chx - jp_camx;
+    int sy = jp_chy;
+    int sq = 0;
+    if (jp_charging == 1) { sq = jp_power / 14; }
+
+    if (jp_state == 1) {
+        jp_fb_blend_ellipse(sx, jp_pl_y[1] + 3, 12 - sq / 2, 3, 0x00000000, 120);
+    }
+
+    int glow_c = 0x0038e8ff;
+    int body1 = 0x00d6e6f4;
+    int body2 = 0x008aa0c8;
+    int edge = 0x001a2340;
+    int visor = 0x0014203a;
+    int eye = 0x0078f0ff;
+    if (jp_owned[0] == 1) {
+        glow_c = 0x00ffc040;
+        body1 = 0x00ffe08a;
+        body2 = 0x00c8903a;
+        edge = 0x00302010;
+        eye = 0x006a3c10;
+    }
+    jp_fb_blend_disc(sx, sy - 14 + sq / 2, 17, glow_c, 22);
+    jp_fb_blend_disc(sx, sy - 14 + sq / 2, 11, glow_c, 26);
+
+    jp_fb_ellipse(sx, sy - 4, 9, 4, edge);
+    jp_fb_ellipse(sx, sy - 5, 8, 3, body2);
+    jp_fb_rrect(sx - 8, sy - 20 + sq, sx + 8, sy - 3, 6, edge);
+    jp_fb_rrect(sx - 7, sy - 20 + sq, sx + 7, sy - 4, 5, body2);
+    jp_fb_rrect(sx - 6, sy - 20 + sq, sx + 5, sy - 6, 4, body1);
+    jp_fb_blend_rect(sx - 5, sy - 18 + sq, sx - 3, sy - 9, 0x00ffffff, 130);
+    jp_fb_rect(sx - 6, sy - 18 + sq, sx + 6, sy - 15 + sq, edge);
+
+    jp_fb_disc(sx, sy - 25 + sq, 8, edge);
+    jp_fb_disc(sx, sy - 25 + sq, 7, body1);
+    jp_fb_blend_disc(sx - 2, sy - 28 + sq, 3, 0x00ffffff, 170);
+    jp_fb_rrect(sx - 5, sy - 28 + sq, sx + 5, sy - 22 + sq, 2, visor);
+    jp_fb_rect(sx - 2, sy - 26 + sq, sx, sy - 24 + sq, eye);
+    jp_fb_rect(sx + 2, sy - 26 + sq, sx + 4, sy - 24 + sq, eye);
+
+    if (jp_charging == 1) {
+        int bw = 38;
+        int bx = sx - bw / 2;
+        int by = sy - 48;
+        jp_fb_rrect(bx - 1, by - 1, bx + bw + 1, by + 9, 4, 0x00303858);
+        jp_fb_rrect(bx, by, bx + bw, by + 8, 3, 0x00121a34);
+        int fw = bw * jp_power / 100;
+        if (fw > 0) {
+            int cbar = 0x0038e8ff;
+            if (jp_power > 75) { cbar = 0x00ffc040; }
+            jp_fb_rrect(bx, by, bx + fw, by + 8, 3, cbar);
+        }
+    }
+    return 0;
+}
+
+int jp_draw_particles() {
+    int i = 0;
+    while (i < 40) {
+        if (jp_pt_life[i] > 0) {
+            int x = jp_pt_x[i] - jp_camx;
+            int y = jp_pt_y[i];
+            int a = jp_pt_life[i] * 6;
+            if (a > 200) { a = 200; }
+            if (a < 10) { a = 10; }
+            int r = 1;
+            if (jp_pt_life[i] > 20) { r = 2; }
+            jp_fb_blend_disc(x, y, r, jp_pt_col[i], a);
+        }
+        i = i + 1;
+    }
+    return 0;
+}
+
+int jp_draw_popup() {
+    if (jp_popup_t <= 0) { return 0; }
+    int rise = (50 - jp_popup_t) / 3;
+    int col = 0x00ffe080;
+    if (jp_popup[0] == 43) { col = 0x0088f4ff; }
+    jp_fb_text_c(jp_popup_x, jp_popup_y - rise, &jp_popup[0], col, 1);
+    return 0;
+}
+
+int jp_draw_mist() {
+    jp_fb_blend_rect(0, 214, JPW, 230, 0x0020306a, 22);
+    jp_fb_blend_rect(0, 230, JPW, 248, 0x0020306a, 46);
+    jp_fb_blend_rect(0, 248, JPW, 270, 0x00121a3c, 80);
+    return 0;
+}
+
+int jp_draw_hud() {
+    jp_fb_blend_rect(0, 0, JPW, 30, 0x00040818, 130);
+    jp_fb_blend_rect(0, 30, JPW, 32, 0x003ae0ff, 50);
+    jp_fb_text(14, 9, "JUMP JOY", 0x00ffe08a, 2);
+    jp_fb_text(168, 11, "SCORE", 0x008e9cc8, 1);
+    jp_fb_num(210, 8, jp_score, 0x00ffffff, 2);
+
+    jp_fb_rrect(300, 7, 380, 25, 8, 0x003a4a88);
+    jp_fb_rrect(301, 8, 379, 24, 7, 0x00141c3e);
+    jp_fb_text(310, 12, "BEST", 0x008e9cc8, 1);
+    jp_fb_num(350, 12, jp_best, 0x00ffe08a, 1);
+
+    jp_fb_rrect(386, 7, 466, 25, 8, 0x003a4a88);
+    jp_fb_rrect(387, 8, 465, 24, 7, 0x00141c3e);
+    jp_fb_disc(400, 16, 4, 0x00ffc84a);
+    jp_fb_disc(399, 15, 1, 0x00fff0b0);
+    jp_fb_text(410, 12, "COINS", 0x008e9cc8, 1);
+    jp_fb_num(444, 12, jp_coins, 0x00ffe08a, 1);
+    return 0;
+}
+
+int jp_draw_play_hint() {
+    if (jp_overlay != 0) { return 0; }
+    if (jp_state != 1) { return 0; }
+    if (jp_charging == 1) {
+        jp_fb_text_c(240, 222, "RELEASE TO JUMP!", 0x00ffe08a, 1);
+    } else {
+        jp_fb_text_c(240, 222, "HOLD MOUSE TO CHARGE", 0x0098a8d8, 1);
+    }
+    return 0;
+}
+
+int jp_draw_button(int x0, int y0, int x1, int y1, char *label, int primary) {
+    int hov = 0;
+    if (jp_mouse_inside == 1) {
+        if (jp_in(jp_mouse_x, jp_mouse_y, x0, y0, x1, y1)) { hov = 1; }
+    }
+    int fill = 0x00182046;
+    int edge = 0x003a4a88;
+    int tc = 0x00cfd8ff;
+    if (hov == 1) {
+        fill = 0x00243466;
+        edge = 0x0050d8ff;
+        tc = 0x00ffffff;
+    }
+    if (primary == 1) {
+        fill = 0x003a2c10;
+        edge = 0x00ffc84a;
+        tc = 0x00fff0c0;
+        if (hov == 1) {
+            fill = 0x005a4218;
+            edge = 0x00ffe08a;
+        }
+    }
+    jp_fb_rrect(x0 - 1, y0 - 1, x1 + 1, y1 + 1, 10, edge);
+    jp_fb_rrect(x0, y0, x1, y1, 9, fill);
+    jp_fb_text_c((x0 + x1) / 2, (y0 + y1) / 2 - 3, label, tc, 1);
+    return 0;
+}
+
+int jp_draw_bottom_buttons() {
+    jp_fb_blend_rect(0, 234, JPW, 270, 0x00040818, 150);
+    jp_draw_button(44, 238, 126, 262, jp_btn_label(0), 1);
+    jp_draw_button(132, 238, 202, 262, jp_btn_label(1), 0);
+    jp_draw_button(208, 238, 278, 262, jp_btn_label(2), 0);
+    jp_draw_button(284, 238, 354, 262, jp_btn_label(3), 0);
+    jp_draw_button(360, 238, 430, 262, jp_btn_label(4), 0);
+    return 0;
+}
+
+int jp_draw_ready() {
+    jp_fb_panel(120, 70, 360, 202, 14, 0x0058e4ff, 0x00111a3c);
+    jp_fb_rrect(126, 76, 354, 96, 8, 0x001b2850);
+    jp_fb_text_c(240, 82, "JUMP JOY", 0x00ffe08a, 2);
+    jp_fb_text_c(240, 112, "ONE PAGE  MOUSE ONLY", 0x0088f4ff, 1);
+    jp_fb_text_c(240, 128, "HOLD LEFT MOUSE TO CHARGE", 0x00cfd8ff, 1);
+    jp_fb_text_c(240, 140, "RELEASE TO JUMP", 0x00cfd8ff, 1);
+    jp_draw_button(180, 158, 300, 184, "START GAME", 1);
+    return 0;
+}
+
+int jp_draw_over() {
+    jp_fb_panel(130, 72, 350, 208, 14, 0x00ff9a7a, 0x00141832);
+    jp_fb_text_c(240, 88, "GAME OVER", 0x00ff9a7a, 2);
+    jp_fb_text(174, 118, "SCORE", 0x008e9cc8, 1);
+    jp_fb_num(220, 114, jp_score, 0x00ffffff, 2);
+    jp_fb_text(174, 140, "BEST", 0x008e9cc8, 1);
+    jp_fb_num(220, 140, jp_best, 0x00ffe08a, 1);
+    jp_draw_button(148, 162, 236, 188, "RETRY", 1);
+    jp_draw_button(244, 162, 332, 188, "CLOSE", 0);
+    return 0;
+}
+
+int jp_draw_ach() {
+    jp_fb_panel(110, 56, 370, 212, 14, 0x0058e4ff, 0x00111a3c);
+    jp_fb_rrect(116, 62, 364, 84, 8, 0x001b2850);
+    jp_fb_text_c(240, 67, "ACHIEVEMENTS", 0x00ffe08a, 2);
+    int i = 0;
+    while (i < 4) {
+        int ry = 98 + i * 22;
+        if (jp_ach[i] == 1) {
+            jp_fb_text(128, ry, "[X]", 0x007fe0f0, 1);
+            jp_fb_text(162, ry, jp_ach_name(i), 0x00f0e2c8, 1);
+        } else {
+            jp_fb_text(128, ry, "[ ]", 0x006a6688, 1);
+            jp_fb_text(162, ry, jp_ach_name(i), 0x006a6688, 1);
+        }
+        i = i + 1;
+    }
+    jp_draw_button(200, 180, 280, 202, "CLOSE", 0);
+    return 0;
+}
+
+int jp_draw_shop() {
+    jp_fb_panel(96, 42, 384, 226, 14, 0x0058e4ff, 0x00111a3c);
+    jp_fb_rrect(102, 48, 378, 70, 8, 0x001b2850);
+    jp_fb_text_c(212, 53, "SHOP", 0x00ffe08a, 2);
+    jp_fb_disc(300, 60, 4, 0x00ffc84a);
+    jp_fb_text(308, 56, "COINS", 0x008e9cc8, 1);
+    jp_fb_num(344, 56, jp_coins, 0x00ffe08a, 1);
+
+    int i = 0;
+    while (i < 3) {
+        int ry = 76 + i * 36;
+        int hov = 0;
+        if (jp_mouse_inside == 1) {
+            if (jp_in(jp_mouse_x, jp_mouse_y, 108, ry, 372, ry + 28)) { hov = 1; }
+        }
+        int fill = 0x00182248;
+        int edge = 0x002c3a6a;
+        if (hov == 1) { fill = 0x00243666; edge = 0x0058e4ff; }
+        jp_fb_rrect(108, ry, 372, ry + 28, 8, edge);
+        jp_fb_rrect(109, ry + 1, 371, ry + 27, 7, fill);
+        jp_fb_text(118, ry + 5, jp_shop_name(i), 0x00f0e2c8, 1);
+        jp_fb_text(118, ry + 16, jp_shop_desc(i), 0x007a86b0, 1);
+        jp_fb_disc(282, ry + 12, 4, 0x00ffc84a);
+        jp_fb_num(290, ry + 9, jp_shop_price(i), 0x00ffe08a, 1);
+        int bx0 = 312;
+        int bx1 = 364;
+        if (jp_owned[i] == 1) {
+            jp_fb_rrect(bx0, ry + 4, bx1, ry + 24, 8, 0x004a3a10);
+            jp_fb_text_c((bx0 + bx1) / 2, ry + 11, "OWNED", 0x00ffe08a, 1);
+        } else {
+            int bc = 0x00101a34;
+            if (hov == 1) { bc = 0x00204060; }
+            jp_fb_rrect(bx0, ry + 4, bx1, ry + 24, 8, 0x0058e4ff);
+            jp_fb_rrect(bx0 + 1, ry + 5, bx1 - 1, ry + 23, 7, bc);
+            jp_fb_text_c((bx0 + bx1) / 2, ry + 11, "BUY", 0x00cfd8ff, 1);
+        }
+        i = i + 1;
+    }
+    jp_draw_button(200, 194, 280, 218, "CLOSE", 0);
+    return 0;
+}
+
+int jp_draw_toast() {
+    if (jp_toast_t <= 0) { return 0; }
+    int w = jp_text_w(&jp_toast[0], 1) + 20;
+    int x0 = 240 - w / 2;
+    int y0 = 38;
+    jp_fb_rrect(x0 - 1, y0 - 1, x0 + w + 1, y0 + 15, 7, 0x0058e4ff);
+    jp_fb_rrect(x0, y0, x0 + w, y0 + 14, 6, 0x00182248);
+    jp_fb_text_c(240, y0 + 4, &jp_toast[0], 0x00fff0b0, 1);
+    return 0;
+}
+
+int jp_draw_all() {
+    jp_draw_bg();
+    jp_draw_platforms();
+    jp_draw_trail();
+    jp_draw_character();
+    jp_draw_particles();
+    jp_draw_popup();
+    jp_draw_mist();
+    jp_draw_hud();
+    if (jp_overlay == 0) {
+        if (jp_state == 0) { jp_draw_ready(); }
+        if (jp_state == 4) { jp_draw_over(); }
+    }
+    jp_draw_play_hint();
+    jp_draw_bottom_buttons();
+    if (jp_overlay == 1) { jp_draw_ach(); }
+    if (jp_overlay == 2) { jp_draw_shop(); }
+    jp_draw_toast();
+    return 0;
+}
+
+int jp_draw() {
+    if (jp_fb_begin() == 0) { return 0; }
+    jp_draw_all();
+    jp_fb_end();
+    return 0;
+}
+
+int jp_snapshot(char *path) {
+    if (jp_fb_begin() == 0) { return 0; }
+    jp_draw_all();
+    int ok = jp_save_bmp(path);
+    jp_fb_end();
+    return ok;
+}

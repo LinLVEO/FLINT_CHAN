@@ -1,0 +1,538 @@
+include "core.fl"
+
+int jp_pl_x[3];
+int jp_pl_y[3];
+int jp_pl_w[3];
+int jp_pl_tone[3];
+
+int jp_state = 0;
+int jp_score = 0;
+int jp_best = 0;
+int jp_coins = 0;
+int jp_perfects = 0;
+int jp_ach[4];
+int jp_owned[3];
+int jp_overlay = 0;
+int jp_charging = 0;
+int jp_power = 0;
+int jp_chx = 0;
+int jp_chy = 0;
+int jp_camx = 0;
+int jp_jump_x0 = 0;
+int jp_jump_y0 = 0;
+int jp_land_x = 0;
+int jp_land_y = 0;
+int jp_jump_hit = 0;
+int jp_anim_t = 0;
+int jp_anim_dur = 30;
+int jp_fall_vy = 0;
+int jp_mouse_prev = 0;
+int jp_tickn = 0;
+int jp_toast_t = 0;
+char jp_toast[64];
+int jp_popup_t = 0;
+char jp_popup[32];
+int jp_popup_x = 0;
+int jp_popup_y = 0;
+int jp_rand_seed = 20261218;
+
+int jp_pt_x[40];
+int jp_pt_y[40];
+int jp_pt_vx[40];
+int jp_pt_vy[40];
+int jp_pt_life[40];
+int jp_pt_col[40];
+
+int jp_tr_x[12];
+int jp_tr_y[12];
+int jp_tr_t[12];
+int jp_tr_cur = 0;
+
+int jp_rnd() {
+    jp_rand_seed = (jp_rand_seed * 1103515245 + 12345) & 0x7FFFFFFF;
+    return jp_rand_seed;
+}
+
+int jp_rnd_range(int lo, int hi) {
+    if (hi <= lo) { return lo; }
+    return lo + (jp_rnd() % (hi - lo + 1));
+}
+
+char *jp_ach_name(int i) {
+    if (i == 0) { return "FIRST JUMP"; }
+    if (i == 1) { return "PERFECT x3"; }
+    if (i == 2) { return "SCORE 10"; }
+    if (i == 3) { return "SHOPPER"; }
+    return "";
+}
+
+char *jp_shop_name(int i) {
+    if (i == 0) { return "GOLDEN PAWN"; }
+    if (i == 1) { return "AURORA TRAIL"; }
+    if (i == 2) { return "STEADY CORE"; }
+    return "";
+}
+
+char *jp_shop_desc(int i) {
+    if (i == 0) { return "SHINY GOLD SKIN"; }
+    if (i == 1) { return "RAINBOW JUMP TRAIL"; }
+    if (i == 2) { return "WIDER LANDING ZONE"; }
+    return "";
+}
+
+int jp_shop_price(int i) {
+    if (i == 0) { return 3; }
+    if (i == 1) { return 4; }
+    if (i == 2) { return 5; }
+    return 0;
+}
+
+int jp_toast_set(char *s) {
+    jp_copy(&jp_toast[0], s);
+    jp_toast_t = 130;
+    return 0;
+}
+
+int jp_popup_set(char *s, int x, int y) {
+    jp_copy(&jp_popup[0], s);
+    jp_popup_t = 50;
+    jp_popup_x = x;
+    jp_popup_y = y;
+    return 0;
+}
+
+int jp_fx_clear() {
+    int i = 0;
+    while (i < 40) { jp_pt_life[i] = 0; i = i + 1; }
+    return 0;
+}
+
+int jp_fx_spawn(int x, int y, int vx, int vy, int life, int col) {
+    int i = 0;
+    while (i < 40) {
+        if (jp_pt_life[i] <= 0) {
+            jp_pt_x[i] = x;
+            jp_pt_y[i] = y;
+            jp_pt_vx[i] = vx;
+            jp_pt_vy[i] = vy;
+            jp_pt_life[i] = life;
+            jp_pt_col[i] = col;
+            return 1;
+        }
+        i = i + 1;
+    }
+    return 0;
+}
+
+int jp_fx_burst(int x, int y, int n, int col) {
+    int i = 0;
+    while (i < n) {
+        int vx = jp_rnd_range(-3, 3);
+        int vy = jp_rnd_range(-5, -1);
+        int life = jp_rnd_range(18, 34);
+        jp_fx_spawn(x + jp_rnd_range(-4, 4), y - 2, vx, vy, life, col);
+        i = i + 1;
+    }
+    return 0;
+}
+
+int jp_fx_tick() {
+    int i = 0;
+    while (i < 40) {
+        if (jp_pt_life[i] > 0) {
+            jp_pt_x[i] = jp_pt_x[i] + jp_pt_vx[i];
+            jp_pt_y[i] = jp_pt_y[i] + jp_pt_vy[i];
+            jp_pt_vy[i] = jp_pt_vy[i] + 1;
+            jp_pt_life[i] = jp_pt_life[i] - 1;
+        }
+        i = i + 1;
+    }
+    return 0;
+}
+
+int jp_trail_clear() {
+    int i = 0;
+    while (i < 12) { jp_tr_t[i] = 0; i = i + 1; }
+    return 0;
+}
+
+int jp_trail_push(int x, int y) {
+    jp_tr_x[jp_tr_cur] = x;
+    jp_tr_y[jp_tr_cur] = y;
+    jp_tr_t[jp_tr_cur] = 16;
+    jp_tr_cur = jp_tr_cur + 1;
+    if (jp_tr_cur >= 12) { jp_tr_cur = 0; }
+    return 0;
+}
+
+int jp_trail_tick() {
+    int i = 0;
+    while (i < 12) {
+        if (jp_tr_t[i] > 0) { jp_tr_t[i] = jp_tr_t[i] - 1; }
+        i = i + 1;
+    }
+    return 0;
+}
+
+int jp_gen_next(int cx, int cw, int cy, int slot) {
+    int nw = jp_rnd_range(54, 84);
+    int gap = jp_rnd_range(34, 84);
+    int nx = cx + cw / 2 + gap + nw / 2;
+    int ny = cy + jp_rnd_range(-8, 8);
+    if (ny < 166) { ny = 166; }
+    if (ny > 200) { ny = 200; }
+    jp_pl_x[slot] = nx;
+    jp_pl_y[slot] = ny;
+    jp_pl_w[slot] = nw;
+    jp_pl_tone[slot] = jp_rnd() % 3;
+    return 0;
+}
+
+int jp_scene_new() {
+    jp_pl_x[0] = -120; jp_pl_y[0] = 190; jp_pl_w[0] = 60; jp_pl_tone[0] = 1;
+    jp_pl_x[1] = 190; jp_pl_y[1] = 190; jp_pl_w[1] = 74; jp_pl_tone[1] = 0;
+    jp_gen_next(jp_pl_x[1], jp_pl_w[1], jp_pl_y[1], 2);
+    jp_chx = jp_pl_x[1];
+    jp_chy = jp_pl_y[1];
+    jp_camx = jp_pl_x[1] - 130;
+    if (jp_camx < 0) { jp_camx = 0; }
+    jp_anim_t = 0;
+    jp_fall_vy = 0;
+    jp_charging = 0;
+    jp_power = 0;
+    jp_jump_hit = 0;
+    jp_fx_clear();
+    jp_trail_clear();
+    jp_state = 0;
+    return 0;
+}
+
+int jp_start_run() {
+    jp_score = 0;
+    jp_perfects = 0;
+    jp_overlay = 0;
+    jp_scene_new();
+    jp_state = 1;
+    jp_popup_t = 0;
+    jp_toast_t = 0;
+    jp_toast_set("GO!");
+    return 0;
+}
+
+int jp_in(int x, int y, int x0, int y0, int x1, int y1) {
+    if (x < x0) { return 0; }
+    if (x >= x1) { return 0; }
+    if (y < y0) { return 0; }
+    if (y >= y1) { return 0; }
+    return 1;
+}
+
+int jp_btn_at(int mx, int my) {
+    if (my < 238) { return -1; }
+    if (my >= 262) { return -1; }
+    if (mx >= 44) {
+        if (mx < 126) { return 0; }
+    }
+    if (mx >= 132) {
+        if (mx < 202) { return 1; }
+    }
+    if (mx >= 208) {
+        if (mx < 278) { return 2; }
+    }
+    if (mx >= 284) {
+        if (mx < 354) { return 3; }
+    }
+    if (mx >= 360) {
+        if (mx < 430) { return 4; }
+    }
+    return -1;
+}
+
+int jp_shop_row_at(int mx, int my) {
+    if (mx < 108) { return -1; }
+    if (mx >= 372) { return -1; }
+    if (my >= 76) {
+        if (my < 104) { return 0; }
+    }
+    if (my >= 112) {
+        if (my < 140) { return 1; }
+    }
+    if (my >= 148) {
+        if (my < 176) { return 2; }
+    }
+    return -1;
+}
+
+int jp_ach_unlock(int i) {
+    if (i < 0) { return 0; }
+    if (i > 3) { return 0; }
+    if (jp_ach[i] == 1) { return 0; }
+    jp_ach[i] = 1;
+    jp_toast_set("ACHIEVEMENT UNLOCKED");
+    return 1;
+}
+
+int jp_buy(int idx) {
+    if (idx < 0) { return 0; }
+    if (idx > 2) { return 0; }
+    if (jp_owned[idx] == 1) { jp_toast_set("ALREADY OWNED"); return 0; }
+    int price = jp_shop_price(idx);
+    if (jp_coins < price) { jp_toast_set("NOT ENOUGH COINS"); return 0; }
+    jp_coins = jp_coins - price;
+    jp_owned[idx] = 1;
+    if (jp_ach[3] == 0) { jp_ach[3] = 1; }
+    jp_toast_set("PURCHASED!");
+    return 1;
+}
+
+int jp_release_jump() {
+    if (jp_state != 1) { return 0; }
+    int d = jp_power * 18 / 10;
+    int landx = jp_chx + d;
+    int nx = jp_pl_x[2];
+    int nw = jp_pl_w[2];
+    int tol = nw / 2 - 5;
+    if (jp_owned[2] == 1) { tol = tol + 3; }
+    jp_jump_hit = 0;
+    if (landx >= nx - tol) {
+        if (landx <= nx + tol) { jp_jump_hit = 1; }
+    }
+    jp_jump_x0 = jp_chx;
+    jp_jump_y0 = jp_chy;
+    jp_land_x = landx;
+    if (jp_jump_hit == 1) { jp_land_y = jp_pl_y[2]; }
+    else { jp_land_y = jp_chy; }
+    jp_anim_t = 0;
+    jp_anim_dur = 30;
+    jp_state = 2;
+    jp_charging = 0;
+    return 0;
+}
+
+int jp_landing() {
+    if (jp_jump_hit == 1) {
+        int nx = jp_pl_x[2];
+        int off = jp_abs(jp_chx - nx);
+        int perfect = 0;
+        if (off <= 4) { perfect = 1; }
+        jp_score = jp_score + 1;
+        jp_coins = jp_coins + 1;
+        if (perfect == 1) {
+            jp_coins = jp_coins + 1;
+            jp_perfects = jp_perfects + 1;
+            jp_popup_set("PERFECT!", jp_chx - jp_camx, jp_chy - 34);
+        } else {
+            jp_popup_set("+1", jp_chx - jp_camx, jp_chy - 34);
+        }
+        if (jp_ach[0] == 0) { jp_ach_unlock(0); }
+        if (jp_perfects >= 3) {
+            if (jp_ach[1] == 0) { jp_ach_unlock(1); }
+        }
+        if (jp_score >= 10) {
+            if (jp_ach[2] == 0) { jp_ach_unlock(2); }
+        }
+        jp_pl_x[0] = jp_pl_x[1]; jp_pl_y[0] = jp_pl_y[1]; jp_pl_w[0] = jp_pl_w[1]; jp_pl_tone[0] = jp_pl_tone[1];
+        jp_pl_x[1] = jp_pl_x[2]; jp_pl_y[1] = jp_pl_y[2]; jp_pl_w[1] = jp_pl_w[2]; jp_pl_tone[1] = jp_pl_tone[2];
+        jp_gen_next(jp_pl_x[1], jp_pl_w[1], jp_pl_y[1], 2);
+        jp_chy = jp_pl_y[1];
+        jp_state = 1;
+        jp_fx_burst(jp_chx, jp_chy, 10, 0x00aefcff);
+    } else {
+        jp_state = 3;
+        jp_fall_vy = 0;
+    }
+    return 0;
+}
+
+int jp_logic_tick() {
+    jp_tickn = jp_tickn + 1;
+    jp_fx_tick();
+    jp_trail_tick();
+    if (jp_toast_t > 0) { jp_toast_t = jp_toast_t - 1; }
+    if (jp_popup_t > 0) { jp_popup_t = jp_popup_t - 1; }
+    if (jp_overlay != 0) { return 0; }
+
+    int target = jp_pl_x[1] - 130;
+    if (target < 0) { target = 0; }
+    jp_camx = jp_camx + (target - jp_camx) / 5;
+
+    if (jp_state == 1) {
+        if (jp_charging == 1) {
+            jp_power = jp_power + 2;
+            if (jp_power > 100) { jp_power = 100; }
+        }
+    } else if (jp_state == 2) {
+        jp_anim_t = jp_anim_t + 1;
+        if (jp_owned[1] == 1) {
+            if (jp_anim_t % 2 == 0) { jp_trail_push(jp_chx, jp_chy); }
+        }
+        int t = jp_anim_t * 100 / jp_anim_dur;
+        if (t > 100) { t = 100; }
+        jp_chx = jp_jump_x0 + (jp_land_x - jp_jump_x0) * t / 100;
+        int yline = jp_jump_y0 + (jp_land_y - jp_jump_y0) * t / 100;
+        int arc = 66 * 4 * t * (100 - t) / 10000;
+        jp_chy = yline - arc;
+        if (jp_anim_t >= jp_anim_dur) {
+            jp_chx = jp_land_x;
+            jp_chy = jp_land_y;
+            jp_landing();
+        }
+    } else if (jp_state == 3) {
+        jp_fall_vy = jp_fall_vy + 1;
+        jp_chy = jp_chy + jp_fall_vy;
+        if (jp_chy > 310) {
+            jp_state = 4;
+            if (jp_score > jp_best) { jp_best = jp_score; }
+        }
+    }
+    return 0;
+}
+
+int jp_save_to(char *path) {
+    int v[16];
+    int i = 0;
+    while (i < 16) { v[i] = 0; i = i + 1; }
+    v[0] = 2;
+    v[1] = jp_coins;
+    v[2] = jp_best;
+    v[3] = jp_ach[0];
+    v[4] = jp_ach[1];
+    v[5] = jp_ach[2];
+    v[6] = jp_ach[3];
+    v[7] = jp_owned[0];
+    v[8] = jp_owned[1];
+    v[9] = jp_owned[2];
+    char buf[128];
+    int n = save_pack(&buf[0], 128, &v[0], 10);
+    if (n <= 0) { return 0; }
+    return std::file_write(path, &buf[0], n);
+}
+
+int jp_load_from(char *path) {
+    char buf[256];
+    int got = std::file_read(path, &buf[0], 256);
+    if (got < 44) { return 0; }
+    int v[16];
+    int n = save_unpack(&buf[0], got, &v[0], 16);
+    if (n < 10) { return 0; }
+    if (v[0] != 2) { return 0; }
+    jp_coins = v[1];
+    jp_best = v[2];
+    jp_ach[0] = v[3];
+    jp_ach[1] = v[4];
+    jp_ach[2] = v[5];
+    jp_ach[3] = v[6];
+    jp_owned[0] = v[7];
+    jp_owned[1] = v[8];
+    jp_owned[2] = v[9];
+    return 1;
+}
+
+int jp_save_game() {
+    if (jp_save_to("apps\\jumpjoy\\save.dat") == 1) { return 1; }
+    return jp_save_to("save.dat");
+}
+
+int jp_load_game() {
+    if (jp_load_from("apps\\jumpjoy\\save.dat") == 1) { return 1; }
+    return jp_load_from("save.dat");
+}
+
+int jp_button_action(int b) {
+    if (b == 0) { jp_start_run(); return 0; }
+    if (b == 1) {
+        if (jp_save_game() == 1) { jp_toast_set("SAVED"); }
+        else { jp_toast_set("SAVE FAILED"); }
+        return 0;
+    }
+    if (b == 2) {
+        if (jp_load_game() == 1) {
+            jp_overlay = 0;
+            jp_charging = 0;
+            jp_power = 0;
+            jp_scene_new();
+            jp_state = 0;
+            jp_toast_set("LOADED");
+        } else {
+            jp_toast_set("NO SAVE");
+        }
+        return 0;
+    }
+    if (b == 3) {
+        jp_overlay = 1;
+        jp_charging = 0;
+        jp_power = 0;
+        return 0;
+    }
+    if (b == 4) {
+        jp_overlay = 2;
+        jp_charging = 0;
+        jp_power = 0;
+        return 0;
+    }
+    return 0;
+}
+
+int jp_handle_press() {
+    int mx = jp_mouse_x;
+    int my = jp_mouse_y;
+    if (jp_overlay == 1) {
+        if (jp_in(mx, my, 200, 180, 280, 202)) { jp_overlay = 0; return 0; }
+        if (jp_in(mx, my, 110, 56, 370, 212) == 0) { jp_overlay = 0; }
+        return 0;
+    }
+    if (jp_overlay == 2) {
+        if (jp_in(mx, my, 200, 194, 280, 218)) { jp_overlay = 0; return 0; }
+        int r = jp_shop_row_at(mx, my);
+        if (r >= 0) { jp_buy(r); return 0; }
+        if (jp_in(mx, my, 96, 42, 384, 226) == 0) { jp_overlay = 0; }
+        return 0;
+    }
+    int b = jp_btn_at(mx, my);
+    if (b >= 0) { jp_button_action(b); return 0; }
+    if (jp_state == 0) {
+        if (jp_in(mx, my, 180, 158, 300, 184)) { jp_start_run(); }
+        return 0;
+    }
+    if (jp_state == 4) {
+        if (jp_in(mx, my, 148, 162, 236, 188)) { jp_start_run(); return 0; }
+        if (jp_in(mx, my, 244, 162, 332, 188)) {
+            jp_charging = 0;
+            jp_power = 0;
+            jp_scene_new();
+            jp_state = 0;
+            return 0;
+        }
+        return 0;
+    }
+    if (jp_state == 1) {
+        if (my >= 32) {
+            if (my < 232) {
+                jp_charging = 1;
+                jp_power = 0;
+            }
+        }
+    }
+    return 0;
+}
+
+int jp_step() {
+    int down = jp_mouse_down;
+    int pressed = 0;
+    if (down == 1) {
+        if (jp_mouse_prev == 0) { pressed = 1; }
+    }
+    int released = 0;
+    if (down == 0) {
+        if (jp_mouse_prev == 1) { released = 1; }
+    }
+    if (pressed == 1) {
+        if (jp_mouse_inside == 1) { jp_handle_press(); }
+    }
+    if (released == 1) {
+        if (jp_charging == 1) { jp_release_jump(); }
+    }
+    jp_mouse_prev = down;
+    jp_logic_tick();
+    return 0;
+}

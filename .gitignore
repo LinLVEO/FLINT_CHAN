@@ -1,5 +1,6 @@
 flint.exe
 hlc.exe
+!hlc.exe
 flint_*.exe
 build/
 
@@ -84,3 +85,5 @@ __pycache__/
 site/node_modules/
 site/.vitepress/dist/
 site/.vitepress/cache/
+!boot/b1_emit.exe
+!boot/b1_parse.exe

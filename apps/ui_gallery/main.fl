@@ -72,7 +72,7 @@ int num_str(char *b, int v) {
 }
 
 int dump_state(int clicks, int chk, int scr, int frames, int rad, int vol) {
-  int *f = CreateFileA("E:\\FLINT-lab\\tmp\\row-probe\\ui-gallery-dump.txt", 0x40000000, 0, 0, 2, 0, 0);
+  int *f = CreateFileA("tmp\\row-probe\\ui-gallery-dump.txt", 0x40000000, 0, 0, 2, 0, 0);
   if (f == 0 - 1) { return 0; }
   wbytes(f, "btn=", 4); wnum(f, clicks);
   wbytes(f, " chk=", 5); wnum(f, chk);

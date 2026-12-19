@@ -1,6 +1,3 @@
-// f132_json.fl -- json_lib 探针：完整 JSON 解析（扁平节点池）
-// 判据：8 位掩码全亮（255）-> 退出 42。
-//
 //   bit0  解析 {"a":1,"b":[2,3],"c":"hi"} 返回根 0
 //   bit1  根 type==6（object），有 3 个子节点
 //   bit2  键 "a"、type==3（number）、值 1
@@ -17,7 +14,6 @@ int f132_len(char *s) {
   return n;
 }
 
-// 在对象 obj 的子节点里按键 key 找第一个匹配，返回下标；-1 = 没有
 int f132_find(char *src, struct JNode *nd, int obj, char *key) {
   char kb[32];
   int c = std::json_child(nd, obj);
@@ -53,7 +49,6 @@ int main() {
   int i = 0;
   int ok = 0;
 
-  // bit0/1/2/3/4：主样例
   src[0] = 0;
   {
     char *s = "{\"a\":1,\"b\":[2,3],\"c\":\"hi\"}";
@@ -90,7 +85,6 @@ int main() {
     }
   }
 
-  // bit5：转义
   src[0] = 0;
   {
     char *s = "{\"s\":\"a\\nb\"}";
@@ -108,7 +102,6 @@ int main() {
     }
   }
 
-  // bit6：非法 JSON
   src[0] = 0;
   {
     char *s = "{\"a\":";
@@ -118,7 +111,6 @@ int main() {
   }
   if (std::json_parse(src, n, nd, 64) == -1) { mask = mask | 64; }
 
-  // bit7：嵌套
   src[0] = 0;
   {
     char *s = "{\"o\":{\"x\":7}}";

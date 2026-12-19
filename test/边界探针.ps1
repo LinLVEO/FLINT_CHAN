@@ -147,8 +147,8 @@ int main() {
   @{ n='fields_129';       kind='wall'; err='结构体字段上限 128';  note='struct 字段上限 128（2026-09-27 由 64 抬到 128；更早旧写 32）';
      src=('struct Big {' + "`n" + (GenFields 129) + "`n}" + "`n" + 'int main() { struct Big b; b.f129 = 42; return b.f129; }') }
 
-  @{ n='str_escape_unknown'; kind='wall'; err='未知转义'; note='字符串**转义**只认少数几个 ⇒ 路径写 `"E:\FLINT-lab"` 报「未知转义」（Windows 路径必须写 `/`；`\q` 这类也拒）';
-     src='int main() { char *s = "E:\FLINT-lab"; return 42; }' }
+  @{ n='str_escape_unknown'; kind='wall'; err='未知转义'; note='字符串**转义**只认少数几个 ⇒ 路径写 `"C:\q"` 报「未知转义」（Windows 路径必须写 `/`；`\q` 这类也拒）';
+     src='int main() { char *s = "C:\q"; return 42; }' }
   @{ n='api_ret_type_char'; kind='wall'; err='api 返回类型须为 int / int_64 / uint_64 / void / ptr / double'; note='api 返回类型只有这六种（`char` / `long` 都拒；`int_64`/`uint_64` 2026-11-04 起已开，`double` 能编）';
      src='api kernel32 char GetTickCount();' + "`n" + 'int main() { return 42; }' }
   @{ n='api_modname_dot'; kind='wall'; err='api 返回类型须为 int / int_64 / uint_64 / void / ptr / double'; note='**裸模块名不吃 `.`**：写 `api kernel32.dll` 被读成「模块名 kernel32 ＋ 返回类型 dll」⇒ 报的是返回类型那句（**文案指错方向**，报错列落在 `.` 之后）；要带 `.dll` 得用字符串形式';

@@ -422,7 +422,7 @@ int main() {
       app("\nTOTAL lines=");
       app_num(total);
       app("\n");
-      std::file_write("E:\\FLINT-lab\\tmp\\ai_test_log.txt", &g_log[0], g_len);
+      std::file_write("tmp\\ai_test_log.txt", &g_log[0], g_len);
       return total & 255;
     }
     y = 0;
@@ -455,7 +455,7 @@ int main() {
   app("TOTAL lines=");
   app_num(total);
   app("\n");
-  std::file_write("E:\\FLINT-lab\\tmp\\ai_test_log.txt", &g_log[0], g_len);
+  std::file_write("tmp\\ai_test_log.txt", &g_log[0], g_len);
   lines = total;
   return lines & 255;
 }

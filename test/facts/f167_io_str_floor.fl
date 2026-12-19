@@ -1,5 +1,4 @@
 // f167 2026-12-14
-// scope: lib/str_lib.fl:7,14,27,42,50,59,78 lib/io_lib.fl:7,8,9,10,11,12,16,27,39,49,64,67,85,94,103,113,121,129
 include "../../lib/io_lib.fl"
 include "../../lib/str_lib.fl"
 

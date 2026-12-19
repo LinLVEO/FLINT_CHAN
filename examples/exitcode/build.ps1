@@ -48,7 +48,7 @@ Write-Host ("[{0}] compiled: {1} bytes" -f $name, (Get-Item $exe).Length)
 $bad = 0
 $cases = @(
   'flint',
-  'FLINT-lab',
+  'FLINT-proj',
   'Zz9',
   'abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 )

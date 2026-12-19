@@ -371,7 +371,7 @@ int main() {
   char cfgbuf[2048];
   struct Cfg cfg;
   cfg_default(&cfg);
-  cfg_load("E:\\FLINT-lab\\apps\\m2_float\\config.json", cfgbuf, 2048, &cfg);
+  cfg_load("apps\\m2_float\\config.json", cfgbuf, 2048, &cfg);
   g_cfg_x = cfg.x; g_cfg_y = cfg.y; g_cfg_hxy = cfg.have_xy;
   g_cfg_font = cfg.fontsize; g_cfg_op = cfg.opacity; g_cfg_lock = cfg.locked;
   g_cfg_mini = cfg.minimode; g_cfg_off = cfg.cpu_offset; g_cfg_sw = cfg.sw;
@@ -491,18 +491,18 @@ int main() {
                                                                             
                                                   
                                                                                 
-  int *dumpf = CreateFileA("E:\\FLINT-lab\\tmp\\row-probe\\selfcheck\\dump.on", 0x80000000, 1, 0, 3, 0, 0);
+  int *dumpf = CreateFileA("tmp\\row-probe\\selfcheck\\dump.on", 0x80000000, 1, 0, 3, 0, 0);
   if (dumpf != 0 - 1) { dump_mode = 1; CloseHandle(dumpf); }
-  int *demof = CreateFileA("E:\\FLINT-lab\\tmp\\row-probe\\selfcheck\\demo.on", 0x80000000, 1, 0, 3, 0, 0);
+  int *demof = CreateFileA("tmp\\row-probe\\selfcheck\\demo.on", 0x80000000, 1, 0, 3, 0, 0);
   if (demof != 0 - 1) { demo_mode = 1; CloseHandle(demof); }
                                                                    
   int http_mode = 0;
-  int *httpf = CreateFileA("E:\\FLINT-lab\\tmp\\row-probe\\http.on", 0x80000000, 1, 0, 3, 0, 0);
+  int *httpf = CreateFileA("tmp\\row-probe\\http.on", 0x80000000, 1, 0, 3, 0, 0);
   if (httpf != 0 - 1) { http_mode = 1; CloseHandle(httpf); }
                                                                      
                                                    
   int stitch_mode = 0;
-  int *stitchf = CreateFileA("E:\\FLINT-lab\\tmp\\row-probe\\stitch.on", 0x80000000, 1, 0, 3, 0, 0);
+  int *stitchf = CreateFileA("tmp\\row-probe\\stitch.on", 0x80000000, 1, 0, 3, 0, 0);
   if (stitchf != 0 - 1) { stitch_mode = 1; CloseHandle(stitchf); }
                                               
   char hbuf[4096];
@@ -591,7 +591,7 @@ int main() {
         GetWindowRect(h, &wr);
         if (wr.l != cfg.x || wr.t != cfg.y) {
           cfg.x = wr.l; cfg.y = wr.t; cfg.have_xy = 1;
-          g_cfg_save = cfg_save("E:\\FLINT-lab\\apps\\m2_float\\config.json", &cfg);
+          g_cfg_save = cfg_save("apps\\m2_float\\config.json", &cfg);
           g_cfg_x = cfg.x; g_cfg_y = cfg.y; g_cfg_hxy = 1;
         }
       }
@@ -730,7 +730,7 @@ int main() {
                                                                                     
                                                          
         g_dump_t0 = GetTickCount();
-        int *dwf = CreateFileA("E:\\FLINT-lab\\tmp\\row-probe\\rows-dump.txt", 0x40000000, 0, 0, 2, 0, 0);
+        int *dwf = CreateFileA("tmp\\row-probe\\rows-dump.txt", 0x40000000, 0, 0, 2, 0, 0);
         if (dwf != 0) { dump_rows(dwf, &rows, &sg, &rd); CloseHandle(dwf); }
       }
       if (cfg.minimode == 1) {
@@ -789,7 +789,7 @@ int main() {
   if (dump_mode == 0 && demo_mode == 0) {
     GetWindowRect(h, &wr);
     cfg.x = wr.l; cfg.y = wr.t; cfg.have_xy = 1;
-    g_cfg_save = cfg_save("E:\\FLINT-lab\\apps\\m2_float\\config.json", &cfg);
+    g_cfg_save = cfg_save("apps\\m2_float\\config.json", &cfg);
   }
   return 0;
 }

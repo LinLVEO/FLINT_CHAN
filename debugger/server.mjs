@@ -204,7 +204,7 @@ function findRowForLine(art, file, line) {
                                                                         
 function ensureCore() {
   if (fs.existsSync(CORE_EXE)) return CORE_EXE;
-  const cands = [process.env.FLINT_GCC, 'gcc', 'E:\\mingw64\\bin\\gcc.exe'].filter(Boolean);
+  const cands = [process.env.FLINT_GCC, 'gcc'].filter(Boolean);
   const tried = [];
   for (const gcc of cands) {
     const r = spawnSync(gcc, ['-O2', '-o', CORE_EXE, CORE_SRC], { encoding: 'utf8', windowsHide: true });

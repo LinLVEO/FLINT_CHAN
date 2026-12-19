@@ -1,6 +1,3 @@
-// f094_slash_sdf.fl -- M4 第五刀：SDF 半圆弧刀光（替代贝塞尔采样点）
-// 判据：8 位位掩码全亮（255）-> 退出 42。
-//
 //   bit0  fx_isqrt(0) == 0
 //   bit1  fx_isqrt(1) == 1
 //   bit2  fx_isqrt(4) == 2

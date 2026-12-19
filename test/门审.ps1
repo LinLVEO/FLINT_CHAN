@@ -73,8 +73,6 @@ try {
     $gos_tmpRel = 'test/facts/' + $gos_tmpName
     $gos_base = $gos_orig.Replace($gos_self, $gos_tmpRel)
 
-    try { [void](Update-MHStatus -Tower $Tower -Mode 'start' -Verdict '' -Code $null -TimeoutMs 1500) } catch { }
-
     Say '=== 二、编译 ==='
     [IO.File]::WriteAllText($gos_tmpTower, $gos_base, $gos_enc)
     $gos_c = & $gos_hlc -o $gos_out $gos_tmpTower 2>&1
@@ -129,8 +127,5 @@ try {
 } finally {
     if ($gos_tmpTower -ne '' -and (Test-Path $gos_tmpTower)) { Remove-Item $gos_tmpTower -Force -ErrorAction SilentlyContinue }
     if (-not $Keep -and (Test-Path $gos_out)) { try { Remove-Item $gos_out -Force -ErrorAction SilentlyContinue } catch { } }
-    $mh_v = if ($gos_done -and $gos_fail.Count -eq 0) { 'green' } elseif ($gos_done) { 'red' } else { 'fault' }
-    $mh_c = if ($mh_v -eq 'green') { 0 } else { 1 }
-    try { [void](Update-MHStatus -Tower $Tower -Mode 'end' -Verdict $mh_v -Code $mh_c -TimeoutMs 2000) } catch { }
     Exit-MHLock 'Gate'
 }

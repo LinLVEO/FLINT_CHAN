@@ -15,7 +15,6 @@ param(
     [string]$Zone = '',
     [switch]$Json,
     [switch]$Report,
-    [string]$Why = '',
     [int]$Bit = -1,
     [switch]$ReportAll,
     [switch]$Change
@@ -130,7 +129,7 @@ foreach ($e in $towerEntries) {
 
                                                  
 if (-not (Test-Path $logPath)) {
-    [IO.File]::WriteAllText($logPath, "{`"说明`":`"位域修改日志`",`"条目`":[]}", (New-Object Text.UTF8Encoding($false)))
+    [IO.File]::WriteAllText($logPath, "{`"条目`":[]}", (New-Object Text.UTF8Encoding($false)))
 }
 $log = Get-Content $logPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $logRows = @()
@@ -152,12 +151,18 @@ if ($Report -or $ReportAll) {
         if ($fp -eq '') { Say ('SKIP ' + $e.tower + ' bit' + $e.bit + ' 当前行读不到，无法报备'); continue }
         $logRows += [pscustomobject]@{
             tower = $e.tower; bit = $e.bit; file = $e.file; name = $e.name
-            fp = $fp; at = $now; why = $(if ($Why -ne '') { $Why } else { '未注明' }); by = 'lead'
+            fp = $fp; at = $now; by = 'lead'
             kind = $(if ($Change) { 'change' } else { 'init' })
         }
         $added++
         Say ('REPORT ' + $e.tower + ' bit' + $e.bit + ' fp=' + $fp + '  ' + $e.file + ' ' + $e.name)
     }
+    $dedup = @(); $idxByKey = @{}
+    foreach ($r in $logRows) {
+        $k = $r.tower + '#' + $r.bit
+        if ($idxByKey.ContainsKey($k)) { $dedup[$idxByKey[$k]] = $r } else { $idxByKey[$k] = $dedup.Count; $dedup += $r }
+    }
+    $logRows = $dedup
     $log | Add-Member -NotePropertyName 条目 -NotePropertyValue $logRows -Force
     Write-MHJsonAtomic $logPath $log 6
     Say ('报备完成 ' + $added + ' 条 -> ' + $logPath)
@@ -192,7 +197,7 @@ foreach ($e in $towerEntries) {
         if ($at -gt $bd) {
             $staleTower += [pscustomobject]@{
                 tower = $e.tower; bit = $e.bit; tower_date = $td
-                log_at = $at.ToString('yyyy-MM-dd HH:mm:ss'); why = $m.why
+                log_at = $at.ToString('yyyy-MM-dd HH:mm:ss')
             }
         }
     }
@@ -276,7 +281,7 @@ foreach ($x in $unreported) { Say ('    X ' + $x.tower + ' bit' + $x.bit + '  �
 Say ('  从未报备: ' + $noReport.Count)
 foreach ($x in $noReport) { Say ('    O ' + $x.tower + ' bit' + $x.bit + '  现状fp=' + $x.fp + '  （用 -Report 报备）') }
 Say ('  层2 完工后此地被改过: ' + $staleTower.Count)
-foreach ($x in $staleTower) { Say ('    S ' + $x.tower + ' bit' + $x.bit + '  塔完工于 ' + $x.tower_date + '，日志 ' + $x.log_at + ' 有报备：' + $x.why) }
+foreach ($x in $staleTower) { Say ('    S ' + $x.tower + ' bit' + $x.bit + '  塔完工于 ' + $x.tower_date + '，日志 ' + $x.log_at + ' 有报备') }
 Say ('  UNAVAILABLE 位域资产: ' + $unavailable.Count)
 foreach ($k in ($unavailable.Keys | Sort-Object)) { Say ('    ! ' + $k + ' 修复前不可用') }
 Say ('  VERDICT ' + $result.verdict)

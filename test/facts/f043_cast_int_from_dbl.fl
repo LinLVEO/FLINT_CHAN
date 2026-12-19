@@ -1,19 +1,3 @@
-// f043_cast_int_from_dbl.fl -- v1.8.0 C-style cast: `(int)x` where x is double.
-//
-// WHY THIS PROBE EXISTS: the double -> int row must truncate TOWARD ZERO (C semantics) and
-// return 0x80000000 for values that do not fit in 32 bits (the same rule as to_int and as the
-// hardware cvttsd2si). Rounding (3.9 -> 4) or modulo wrapping (-3.9 -> huge) would both be
-// silent wrong values; the boundaries 2147483647 / 2147483648 / -2147483648 / -2147483649 pin
-// exactly where "fits" ends.
-//
-// HOW THE EXPECTED VALUES WERE COMPUTED (never hand-typed):
-//   node test\facts\cast-exp.js        (section "== f043"; d2i32 = trunc, OOR -> 0x80000000)
-//   -> 3.9 -> 3 ｜ -3.9 -> -3 ｜ 0.5 -> 0 ｜ -0.5 -> 0 ｜ 2147483647.0 -> 2147483647 ｜
-//      2147483648.0 -> -2147483648 ｜ -2147483648.0 -> -2147483648 ｜
-//      -2147483649.0 -> -2147483648 ｜ 1.0 -> 1 ｜ 1000000.75 -> 1000000
-//
-// SENTINEL: one bit per check; exit 42 only when the mask is 1023 (all ten bits).
-// ASCII only, no BOM. No includes.
 int main() {
   double d0 = 3.9;
   double d1 = 0.0 - 3.9;

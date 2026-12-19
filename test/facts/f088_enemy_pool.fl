@@ -1,7 +1,3 @@
-// f088_enemy_pool.fl -- M5 第四刀：敌人池 + AI 更新循环（无渲染汇合）
-// 判据：8 位位掩码全亮（255）-> 退出 42。
-//
-// 字段：0=x 1=y 2=state（stride 3）。玩家固定在 (0,0)。
 //   bit0  8 个 alloc 后 top == 0
 //   bit1  第 9 个 alloc == -1
 //   bit2  1000 帧 AI 更新后，敌人 0（x=150 远）state == 0（巡逻）
@@ -13,7 +9,6 @@
 include "../../lib/pool.fl"
 include "../../lib/enemy.fl"
 
-// 跑 1000 帧 AI，返回 8 个敌人 state 的混合值
 int ai_run(struct Pool *p) {
   int f = 0;
   int i = 0;
@@ -67,7 +62,6 @@ int main() {
   if (p.top == 0) { mask = mask | 1; }
   if (pool_alloc(&p) == -1) { mask = mask | 2; }
 
-  // 敌人 0 距离 0（x=0）-> 攻击；敌人 7 x=140 -> 巡逻
   s1 = ai_run(&p);
   if (pool_get(&p, 0, 2) == 2) { mask = mask | 4; }
   if (p.top == 0) { mask = mask | 8; }

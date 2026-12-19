@@ -108,7 +108,6 @@ int f239_tokpos(char *s) {
   return -1;
 }
 
-// 定义行判据：行首到名字之间不含 '(' 或 ';'，且本行或其下一行出现 '{'
 int f239_isdef(int p, int sl) {
   int bol = p;
   int k = 0;

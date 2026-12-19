@@ -62,3 +62,6 @@ docs/编译器体检报告.md         export-ignore
 docs/文档书写规则.md           export-ignore
 tools/错误台账.md              export-ignore
 apps/tower/gaps.md             export-ignore
+hlc.exe -export-ignore
+boot/b1_emit.exe -export-ignore
+boot/b1_parse.exe -export-ignore

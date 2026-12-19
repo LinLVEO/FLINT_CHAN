@@ -1644,7 +1644,7 @@ int do_run(int mode) {
   path_join(&logp[0], &sdir[0], "_studio_run.log");
   std::file_write(&srcp[0], g_src, g_srclen);
   p = 0;
-  p = ap2(cmd, p, "cmd.exe /c \"\"E:\\FLINT-lab\\hlc.exe\" \"");
+  p = ap2(cmd, p, "cmd.exe /c \"\"hlc.exe\" \"");
   p = ap2(cmd, p, &srcp[0]);
   p = ap2(cmd, p, "\" -o \"");
   p = ap2(cmd, p, &exep[0]);
@@ -2493,7 +2493,7 @@ int do_compile() {
   path_join(&logp[0], &sdir[0], "_studio_edit.log");
   std::file_write(&srcp[0], g_src, g_srclen);
   p = 0;
-  p = ap2(cmd, p, "cmd.exe /c \"\"E:\\FLINT-lab\\hlc.exe\" \"");
+  p = ap2(cmd, p, "cmd.exe /c \"\"hlc.exe\" \"");
   p = ap2(cmd, p, &srcp[0]);
   p = ap2(cmd, p, "\" -o \"");
   p = ap2(cmd, p, &exep[0]);

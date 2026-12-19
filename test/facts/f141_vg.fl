@@ -1,10 +1,3 @@
-// f141_vg.fl -- lib\vg.fl 判据（2026-11-25）
-//
-// 真矢量填充的对错只有一件事可测：**填出来的像素数 = 解析面积**。
-// 矩形、三角形、圆三种形状都有闭式解，直接对表。
-//
-// 判据：exit 42。
-// ⚠️ 只在真 flint 端跑（boot 没有 double）。
 
 include "../../lib/vg.fl"
 
@@ -41,20 +34,17 @@ int main() {
   if (fb == 0) { return 1; }
   struct VPath p;
 
-  // 1) 矩形 40x30 = 1200（轴对齐，扫描线精确命中）
   vg_begin(&p, 10.0, 10.0);
   vg_line(&p, 50.0, 10.0);
   vg_line(&p, 50.0, 40.0);
   vg_line(&p, 10.0, 40.0);
   eq(vg_fill(fb, w, h, &p, 0xFFFFFF), 1200);
 
-  // 2) 三角形 底 100 高 100 = 5000；离散化误差给 300
   vg_begin(&p, 0.0, 0.0);
   vg_line(&p, 100.0, 0.0);
   vg_line(&p, 0.0, 100.0);
   near(vg_fill(fb, w, h, &p, 0xFFFFFF), 5000, 300);
 
-  // 3) 圆：四段三次贝塞尔近似，k = 0.5522847498 * R，R = 50 -> pi*2500 = 7854
   double R = 50.0;
   double k = 27.61423749;            // 0.5522847498 * 50
   vg_begin(&p, 100.0, 50.0);
@@ -64,7 +54,6 @@ int main() {
   vg_cubic(&p, 50.0, 100.0 - k, 100.0 - k, 50.0, 100.0, 50.0);
   near(vg_fill(fb, w, h, &p, 0xFFFFFF), 7854, 250);
 
-  // 4) 变换：平移不改变面积
   vg_begin(&p, 10.0, 10.0);
   vg_line(&p, 50.0, 10.0);
   vg_line(&p, 50.0, 40.0);
@@ -74,7 +63,6 @@ int main() {
   vg_path_xform(&p, &m);
   eq(vg_fill(fb, w, h, &p, 0xFFFFFF), 1200);
 
-  // 5) 旋转 90 度：宽 40 高 30 变成宽 30 高 40，面积仍是 1200
   vg_begin(&p, 0.0, 0.0);
   vg_line(&p, 40.0, 0.0);
   vg_line(&p, 40.0, 30.0);
@@ -83,7 +71,6 @@ int main() {
   vg_path_xform(&p, &m);
   near(vg_fill(fb, w, h, &p, 0xFFFFFF), 1200, 40);
 
-  // 6) 奇偶规则：两个同心矩形 -> 中间镂空
   vg_begin(&p, 10.0, 10.0);
   vg_line(&p, 90.0, 10.0);
   vg_line(&p, 90.0, 90.0);
@@ -95,7 +82,6 @@ int main() {
   vg_line(&p, 70.0, 30.0);
   vg_line(&p, 30.0, 30.0);
   vg_line(&p, 30.0, 10.0);
-  // 外 80x80 = 6400，内 40x40 = 1600 -> 4800
   near(vg_fill(fb, w, h, &p, 0xFFFFFF), 4800, 200);
 
   print(["checks=", g_n, " fail=", g_fail]);

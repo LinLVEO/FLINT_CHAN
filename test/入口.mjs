@@ -5,17 +5,16 @@ import { spawnSync } from 'node:child_process';
 
 const LAB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BITMAP = path.join(LAB, 'test', '位图.json');
-const PS = path.join(LAB, 'test', '位图.ps1');
 const GATE = path.join(LAB, 'test', '门审.ps1');
-const AUDIT = path.join(LAB, 'tmp', 'mh_audit.json');
-const LOCKS = path.join(LAB, 'tmp', 'mh_locks');
+const HLC = path.join(LAB, 'hlc.exe');
 const ZONE_ROOTS = { core: 'src/ boot/', sub: 'lib/', project: 'apps/ games/' };
 const CORE_DIRS = ['src', 'boot'];
 const BAD_NAME = new Set(['if', 'for', 'while', 'switch', 'return', 'sizeof', 'do', 'else', 'case', 'break', 'continue', 'defined', 'api', 'struct', 'enum', 'typedef', 'union']);
 const BAD_PREFIX = /\b(if|for|while|switch|return|sizeof|else|case|do)\b/;
 
-const norm = (s) => String(s || '').replace(/\\/g, '/').replace(/^\.\//, '').replace(/^[A-Za-z]:\/FLINT-lab\//i, '').toLowerCase();
-const bitmap = () => JSON.parse(fs.readFileSync(BITMAP, 'utf8'));
+const norm = (s) => String(s || '').replace(/\\/g, '/').replace(/^\.\//, '').toLowerCase();
+const rawBitmap = () => JSON.parse(fs.readFileSync(BITMAP, 'utf8'));
+const bitmap = () => ({ 条目: [...collectHeads().entries, ...rawBitmap().条目.filter(isSpecial)] });
 const isSpecial = (e) => e && e.kind === 'special';
 
 function walkGaps(dir, zone, covered, out) {
@@ -39,73 +38,6 @@ function gapList(zone) {
     for (const d of dirs[z]) walkGaps(path.join(LAB, d), z, covered, out);
   }
   return out.sort((a, b) => a.zone === b.zone ? a.file.localeCompare(b.file) : a.zone.localeCompare(b.zone));
-}
-
-function mhProcessAlive(pid) {
-  if (!pid) return false;
-  try { process.kill(pid, 0); return true; }
-  catch (e) { return e && e.code === 'EPERM'; }
-}
-
-function mhLocks() {
-  const out = [];
-  if (!fs.existsSync(LOCKS)) return out;
-  for (const f of fs.readdirSync(LOCKS)) {
-    if (!f.endsWith('.json')) continue;
-    try {
-      const info = JSON.parse(fs.readFileSync(path.join(LOCKS, f), 'utf8'));
-      if (mhProcessAlive(info.pid)) out.push(info);
-    } catch { }
-  }
-  return out;
-}
-
-function mhAudit() {
-  try { return JSON.parse(fs.readFileSync(AUDIT, 'utf8')); } catch { return null; }
-}
-
-function mhHealth(j) {
-  const es = j.条目 || [];
-  const st = j.状态 || {};
-  const towers = [...new Set(es.filter((e) => !isSpecial(e)).map((e) => e.tower))];
-  const counts = { green: 0, red: 0, fault: 0, unknown: 0 };
-  let latest = null;
-  for (const tw of towers) {
-    let best = null;
-    for (const e of es) {
-      if (e.tower !== tw || isSpecial(e)) continue;
-      const h = st[e.id] && st[e.id].health;
-      if (h && h.verdict && h.verdict !== 'unknown' && h.at && (!best || h.at > best.at)) best = { ...h, tower: tw };
-    }
-    if (!best) { counts.unknown++; continue; }
-    counts[best.verdict] = (counts[best.verdict] || 0) + 1;
-    if (!latest || best.at > latest.at) latest = best;
-  }
-  const occupy = [];
-  const seenOcc = new Set();
-  for (const [id, v] of Object.entries(st)) {
-    if (v && v.occupy && v.occupy.by) {
-      const e = es.find((x) => x.id === id);
-      const tower = e ? e.tower : id;
-      const key = tower + '|' + v.occupy.by + '|' + v.occupy.since;
-      if (seenOcc.has(key)) continue;
-      seenOcc.add(key);
-      occupy.push({ id, tower, by: v.occupy.by, since: v.occupy.since });
-    }
-  }
-  return { counts, latest, occupy, towers: towers.length };
-}
-
-function mhSummary(j) {
-  const out = [];
-  const h = mhHealth(j);
-  out.push(`health: green=${h.counts.green} red=${h.counts.red} fault=${h.counts.fault} unknown=${h.counts.unknown} / towers=${h.towers}` + (h.latest ? `  latest=${h.latest.tower} ${h.latest.verdict} @${h.latest.at}` : ''));
-  const locks = mhLocks();
-  out.push(locks.length ? ('busy: ' + locks.map((l) => `${l.name}=${l.op} by ${l.by} pid ${l.pid} since ${l.since}`).join(' | ')) : 'busy: none');
-  if (h.occupy.length) out.push('occupy: ' + h.occupy.map((o) => `${o.tower} by ${o.by} since ${o.since}`).join(' | '));
-  const a = mhAudit();
-  out.push(a ? `last audit: ${a.verdict} @${a.at} bits=${a.bits} towers=${a.towers} gaps=${a.gaps}` : 'last audit: no record (run test/位图.ps1)');
-  return out;
 }
 
 function moduleFiles() {
@@ -168,16 +100,13 @@ function opt(name) {
 const flag = (name) => argv.includes(name);
 
 const USAGE = [
-  'node test/入口.mjs                     三区 + 核心函数表 + 标准库',
-  'node test/入口.mjs find --file <path>  该模块有哪些函数 / 哪些有塔',
-  'node test/入口.mjs find --fn <name>    按函数名定位位域塔',
-  'node test/入口.mjs find --kw <word>    按文件/函数/说明查',
-  'node test/入口.mjs show <id|tower>     位域详情 + 塔/门审命令',
-  'node test/入口.mjs gaps --zone <z>     该区空缺文件(无位域)',
-  'node test/入口.mjs check --file <path> 对相关塔跑门审',
-  'node test/入口.mjs changed [--check]   git 改动文件 -> 相关塔',
-  'node test/入口.mjs 迷雾海 (status)     机制 + 当前情况(health/锁/最近审计)',
-  'GAP / NO-TOWER / NO-TRUSTED-INPUT -> 退出码 2',
+  'node test/入口.mjs                     站',
+  'node test/入口.mjs 图 [--write]        塔头 <-> 位图（--write 重建位图）',
+  'node test/入口.mjs 报 <q>              位域 / 塔 / 文件 / 词 查询',
+  'node test/入口.mjs 塔 <tower>          塔文件 + 位域 + 跑法',
+  'node test/入口.mjs 潮 --all|--file X|--tower T|--bit ID   跑塔报健康',
+  'node test/入口.mjs 审 <tower>          门审',
+  'node test/入口.mjs find|show|gaps|check|changed   旧命令',
 ].join('\n');
 
 function coveredByFile(es) {
@@ -189,90 +118,169 @@ function coveredByFile(es) {
   return m;
 }
 
-function overview() {
-  const j = bitmap();
-  const es = j.条目;
-  const lines = ['zones:'];
-  for (const z of ['core', 'sub', 'project']) {
-    const zs = es.filter((e) => e.zone === z);
-    const mods = [...new Set(zs.map((e) => e.file))];
-    const gaps = gapList(z).length;
-    lines.push(`  ${z.padEnd(8)} ${ZONE_ROOTS[z].padEnd(16)} modules=${String(mods.length).padEnd(3)} bits=${String(zs.length).padEnd(3)} gaps=${gaps}`);
-  }
-  const towers = [...new Set(es.filter((e) => !isSpecial(e)).map((e) => e.tower))];
-  const specials = es.filter(isSpecial).length;
-  lines.push(`bitmap: ${es.length} bits / ${towers.length} towers` + (specials ? ` / ${specials} special` : ''));
-  for (const mline of mhSummary(j)) lines.push(mline);
-  const covered = coveredByFile(es);
-  lines.push('fundefs (core, scanned):');
-  for (const rel of moduleFiles()) {
-    if (!rel.startsWith('src/') && !rel.startsWith('boot/')) continue;
-    const fns = definitions(rel);
-    const bits = covered.get(rel) || [];
-    lines.push(`  ${rel} (${fns.length}${bits.length ? ', covered ' + bits.length : ''}): ${fns.map((x) => x.name).join(' ')}`);
-  }
-  lines.push('stdlib: ' + moduleFiles().filter((m) => m.startsWith('lib/')).join(' '));
-  lines.push(USAGE);
-  console.log(lines.join('\n'));
-}
-
 function noMatch(msg) {
   console.log(msg);
   process.exitCode = 2;
 }
 
-function find() {
+function overview() {
   const j = bitmap();
   const es = j.条目;
+  const lines = [];
+  for (const z of ['core', 'sub', 'project']) {
+    const zs = es.filter((e) => e.zone === z);
+    const mods = new Set(zs.map((e) => e.file));
+    lines.push(`${z.padEnd(8)} modules=${mods.size} bits=${zs.length} gaps=${gapList(z).length}`);
+  }
+  const towers = new Set(es.filter((e) => !isSpecial(e)).map((e) => e.tower));
+  const specials = es.filter(isSpecial).length;
+  lines.push(`bitmap: ${es.length} / ${towers.size} towers` + (specials ? ` / ${specials} special` : ''));
+  lines.push('tools: 图 报 塔 潮 审');
+  console.log(lines.join('\n'));
+}
+
+function collectHeads() {
+  const dir = path.join(LAB, 'test', 'facts');
+  const out = [];
+  const noZone = [];
+  const files = fs.readdirSync(dir).filter((f) => /^f.*\.fl$/i.test(f)).sort();
+  for (const f of files) {
+    const tower = f.replace(/\.fl$/i, '');
+    const lines = fs.readFileSync(path.join(dir, f), 'utf8').split(/\r?\n/);
+    let zone = '';
+    let hasBits = false;
+    for (const l of lines) {
+      let m = l.match(/^\s*\/\/\s*zone:\s*(\S+)/);
+      if (m) { zone = m[1]; continue; }
+      m = l.match(/^\s*\/\/\s*bit(\d+)\s+(\S+\.(?:fl|c|h))\s+(\S+)/);
+      if (m) { hasBits = true; out.push({ id: tower.split('_')[0] + '#' + m[1], tower, bit: Number(m[1]), zone, file: m[2].replace(/\\/g, '/'), name: m[3], does: m[3], sample: 'test/facts/' + tower + '.fl' }); }
+    }
+    if (hasBits && !zone) noZone.push(tower);
+  }
+  out.sort((a, b) => (a.tower < b.tower ? -1 : a.tower > b.tower ? 1 : a.bit - b.bit));
+  return { entries: out, noZone };
+}
+
+function cmdMap() {
+  const cur = rawBitmap().条目 || [];
+  const specials = cur.filter(isSpecial);
+  const curTower = cur.filter((e) => !isSpecial(e));
+  const { entries: head, noZone } = collectHeads();
+  const hk = new Map(head.map((e) => [e.tower + '#' + e.bit, e]));
+  const ck = new Map(curTower.map((e) => [e.tower + '#' + e.bit, e]));
+  const notReg = head.filter((e) => !ck.has(e.tower + '#' + e.bit));
+  const stale = curTower.filter((e) => !hk.has(e.tower + '#' + e.bit));
+  const mismatch = [];
+  const textDrift = curTower.filter((e) => e.does !== e.name);
+  for (const e of curTower) {
+    const h = hk.get(e.tower + '#' + e.bit);
+    if (!h) continue;
+    if (h.file !== e.file || h.name !== e.name || h.zone !== e.zone) mismatch.push(e.id);
+  }
+  const drift = notReg.length + stale.length + mismatch.length + textDrift.length + noZone.length;
+  if (flag('--write')) {
+    const out = [...head, ...specials];
+    fs.writeFileSync(BITMAP, JSON.stringify({ 条目: out }, null, 2) + '\n', 'utf8');
+    console.log(`WROTE test/位图.json bits=${out.length} tower=${head.length} special=${specials.length} noZone=${noZone.length}`);
+    if (drift) console.log(`drift not-registered=${notReg.length} stale=${stale.length} mismatch=${mismatch.length} text-drift=${textDrift.length}`);
+    return;
+  }
+  console.log(`head=${head.length} map=${cur.length} special=${specials.length}`);
+  console.log(`not-registered=${notReg.length} stale=${stale.length} mismatch=${mismatch.length} text-drift=${textDrift.length} no-zone=${noZone.length}`);
+  for (const e of notReg.slice(0, 20)) console.log(`  + ${e.id} ${e.file} ${e.name}`);
+  for (const e of stale.slice(0, 20)) console.log(`  - ${e.id} ${e.file} ${e.name}`);
+  console.log(`gaps: core=${gapList('core').length} sub=${gapList('sub').length} project=${gapList('project').length}`);
+  console.log('VERDICT ' + (drift ? 'drift' : 'consistent'));
+  if (drift) process.exitCode = 1;
+}
+
+function queryFile(file) {
+  const es = bitmap().条目;
+  const f = norm(file);
+  const bits = es.filter((e) => norm(e.file) === f);
+  const rels = moduleFiles().filter((m) => norm(m) === f);
+  if (rels.length) {
+    const rel = rels[0];
+    const fns = definitions(rel);
+    const cov = new Map(bits.map((e) => [e.name, e.id]));
+    const gz = bits.length ? bits[0].zone : ((gapList().find((g) => norm(g.file) === f) || {}).zone || 'core');
+    console.log(`${rel}  [${gz}]  ${fns.length} funcs, ${bits.length} covered` + (bits.length ? '' : '  GAP'));
+    for (const x of fns) if (cov.has(x.name)) console.log(`  ${cov.get(x.name)}  ${x.name}`);
+    const rest = fns.filter((x) => !cov.has(x.name));
+    if (rest.length) console.log(`  --  ${rest.map((x) => x.name).join(' ')}`);
+    if (!bits.length) process.exitCode = 2;
+    return;
+  }
+  if (!bits.length) {
+    const g = gapList().find((x) => norm(x.file) === f);
+    return noMatch(g ? `GAP ${norm(file)} (zone=${g.zone}, no bitfields)` : `NO-TRUSTED-INPUT ${norm(file)}`);
+  }
+  console.log(`${bits[0].file}  [${bits[0].zone}]  ${bits.length} bits`);
+  for (const e of bits) console.log(`  ${e.id}  ${e.name}`);
+}
+
+function queryFn(fn) {
+  const es = bitmap().条目;
+  const q = fn.toLowerCase();
+  const exact = es.filter((e) => e.name.toLowerCase() === q);
+  const rest = es.filter((e) => e.name.toLowerCase() !== q && e.name.toLowerCase().includes(q));
+  const hits = [...exact, ...rest];
+  if (hits.length) {
+    for (const e of hits) console.log(`${e.id}  ${e.zone}  ${e.file}  ${e.name}`);
+    return;
+  }
+  for (const rel of moduleFiles()) {
+    const d = definitions(rel).find((x) => x.name.toLowerCase() === q);
+    if (d) { console.log(`NO-TOWER ${rel}:${d.line} ${d.name}`); process.exitCode = 2; return; }
+  }
+  return noMatch(`NO-TRUSTED-INPUT fn=${fn}`);
+}
+
+function towerInfo(t) {
+  const es = bitmap().条目.filter((e) => !isSpecial(e) && e.tower.toLowerCase() === t.toLowerCase());
+  if (!es.length) return noMatch('NO-TOWER ' + t);
+  const tower = es[0].tower;
+  const rel = `test/facts/${tower}.fl`;
+  const exists = fs.existsSync(path.join(LAB, rel));
+  console.log(`${tower}  ${rel}  bits=${es.length}${exists ? '' : '  MISSING'}`);
+  for (const e of es) console.log(`  ${e.id}  ${e.file}  ${e.name}`);
+  console.log(`  run:  .\\hlc.exe ${rel.replace(/\//g, '\\')} -o tmp\\${tower}.exe`);
+  console.log(`  gate: pwsh -NoProfile -ExecutionPolicy Bypass -File test\\门审.ps1 -Tower ${tower}`);
+  if (!exists) process.exitCode = 2;
+}
+
+function queryAny(q) {
+  const es = bitmap().条目;
+  if (!q) return noMatch('NEED-QUERY');
+  if (q.includes('#')) {
+    const hits = es.filter((e) => e.id.toLowerCase() === q.toLowerCase());
+    if (!hits.length) return noMatch('NO-BIT ' + q);
+    const e = hits[0];
+    console.log(`${e.id}  ${e.zone}  ${e.file}  ${e.name}`);
+    if (isSpecial(e)) { console.log('  kind: special'); return; }
+    console.log(`  tower:  test/facts/${e.tower}.fl`);
+    console.log(`  gate:   pwsh -NoProfile -ExecutionPolicy Bypass -File test\\门审.ps1 -Tower ${e.tower}`);
+    return;
+  }
+  const ql = q.toLowerCase();
+  const tws = [...new Set(es.filter((e) => !isSpecial(e)).map((e) => e.tower))];
+  const twExact = tws.find((t) => t.toLowerCase() === ql);
+  const twPrefix = tws.filter((t) => t.toLowerCase().startsWith(ql));
+  if (twExact || (twPrefix.length === 1 && !/[\\/.]/.test(q))) return towerInfo(twExact || twPrefix[0]);
+  if (/[\\/]/.test(q) || /\.[A-Za-z0-9]+$/.test(q)) return queryFile(q);
+  return queryFn(q);
+}
+
+function find() {
   const file = opt('--file');
   const fn = opt('--fn');
   const kw = opt('--kw');
-  if (file) {
-    const f = norm(file);
-    const bits = es.filter((e) => norm(e.file) === f);
-    const rels = moduleFiles().filter((m) => norm(m) === f);
-    if (rels.length) {
-      const rel = rels[0];
-      const fns = definitions(rel);
-      const cov = new Map(bits.map((e) => [e.name, e.id]));
-      const gz = bits.length ? bits[0].zone : ((gapList().find((g) => norm(g.file) === f) || {}).zone || 'core');
-      console.log(`${rel}  [${gz}]  ${fns.length} funcs, ${bits.length} covered` + (bits.length ? '' : '  GAP'));
-      for (const x of fns) if (cov.has(x.name)) console.log(`  ${cov.get(x.name)}  ${x.name}`);
-      const rest = fns.filter((x) => !cov.has(x.name));
-      if (rest.length) console.log(`  --  ${rest.map((x) => x.name).join(' ')}`);
-      if (!bits.length) process.exitCode = 2;
-      return;
-    }
-    if (!bits.length) {
-      const g = gapList().find((x) => norm(x.file) === f);
-      return noMatch(g ? `GAP ${norm(file)} (zone=${g.zone}, no bitfields; build a tower first)` : `NO-TRUSTED-INPUT ${norm(file)}`);
-    }
-    console.log(`${bits[0].file}  [${bits[0].zone}]  ${bits.length} bits`);
-    for (const e of bits) console.log(`  ${e.id}  ${e.name}`);
-    return;
-  }
-  if (fn) {
-    const q = fn.toLowerCase();
-    const exact = es.filter((e) => e.name.toLowerCase() === q);
-    const rest = es.filter((e) => e.name.toLowerCase() !== q && e.name.toLowerCase().includes(q));
-    const hits = [...exact, ...rest];
-    if (hits.length) {
-      for (const e of hits) console.log(`${e.id}  ${e.zone}  ${e.file}  ${e.name}`);
-      return;
-    }
-    for (const rel of moduleFiles()) {
-      const d = definitions(rel).find((x) => x.name.toLowerCase() === q);
-      if (d) {
-        console.log(`NO-TOWER ${rel}:${d.line} ${d.name}`);
-        process.exitCode = 2;
-        return;
-      }
-    }
-    return noMatch(`NO-TRUSTED-INPUT fn=${fn}`);
-  }
+  if (file) return queryFile(file);
+  if (fn) return queryFn(fn);
   if (kw) {
     const q = kw.toLowerCase();
-    const hits = es.filter((e) => (e.name + ' ' + e.file + ' ' + (e.does || '')).toLowerCase().includes(q));
+    const es = bitmap().条目;
+    const hits = es.filter((e) => (e.name + ' ' + e.file).toLowerCase().includes(q));
     if (!hits.length) return noMatch(`NO-TRUSTED-INPUT kw=${kw}`);
     for (const e of hits.slice(0, 40)) console.log(`${e.id}  ${e.zone}  ${e.file}  ${e.name}`);
     if (hits.length > 40) console.log(`... ${hits.length - 40} more`);
@@ -284,59 +292,9 @@ function find() {
 function show() {
   const q = argv[1] || '';
   if (!q || q.startsWith('-')) return noMatch('show needs <id|tower>');
-  const j = bitmap();
-  const es = j.条目;
-  let hits;
-  if (q.includes('#')) hits = es.filter((e) => e.id.toLowerCase() === q.toLowerCase());
-  else {
-    const ql = q.toLowerCase();
-    hits = es.filter((e) => e.tower.toLowerCase() === ql);
-    if (!hits.length) hits = es.filter((e) => e.tower.toLowerCase().startsWith(ql) || String(e.bit) === ql);
-  }
-  if (!hits.length) return noMatch(`NO-BIT ${q}`);
-  if (hits.length > 1) {
-    const tw = [...new Set(hits.map((e) => e.tower))];
-    console.log(`towers: ${tw.join(' ')}`);
-    for (const e of hits) console.log(`  ${e.id}  ${e.zone}  ${e.file}  ${e.name}`);
-    return;
-  }
-  const e = hits[0];
-  const h = j.状态 && j.状态[e.id] && j.状态[e.id].health ? j.状态[e.id].health : null;
-  console.log(`${e.id}  ${e.zone}  ${e.file}  ${e.name}`);
-  console.log(`  does:   ${e.does || ''}`);
-  if (isSpecial(e)) {
-    console.log('  kind:   special (不立塔核心件)');
-    console.log('  gate:   N/A (特别位不跑门审)');
-  } else {
-    console.log(`  tower:  ${e.sample || ('test/facts/' + e.tower + '.fl')}`);
-    console.log(`  gate:   pwsh -NoProfile -ExecutionPolicy Bypass -File test\\门审.ps1 -Tower ${e.tower}`);
-  }
-  console.log(`  health: ${h ? h.verdict + (h.code === null || h.code === undefined ? '' : ' exit=' + h.code) + (h.at ? ' at=' + h.at : '') : 'unknown'}`);
-  const oc = j.状态 && j.状态[e.id] && j.状态[e.id].occupy;
-  console.log(`  occupy: ${oc && oc.by ? oc.by + ' since ' + oc.since : '-'}`);
-}
-
-function mistsea() {
-  const j = bitmap();
-  const es = j.条目 || [];
-  const lines = ['== 迷雾海 · 机制 =='];
-  lines.push('入口：node test/入口.mjs；找文件 find --file / 找函数 find --fn / 查塔 show / 查改动 changed / 检塔 check');
-  lines.push('概念：源码受控点（文件:行 + 函数名）-> 位域 bit，写进塔头；样本(exit 42) 证明它可用；门审证明位域会抓错');
-  lines.push('塔 = test/facts 下写有位域头的可执行判据 + 样本 + 门审；test/位图.json 是全部位域的唯一索引；project 区不立塔');
-  lines.push('改受覆盖函数后：test/位图.ps1 -Report -> test/门审.ps1 -Tower <tower> -> test/位图.ps1 必须 VERDICT consistent');
-  lines.push('门审在 test/facts 的临时塔副本上做 INVALID/FILE-MISSING，不改源码/塔原件；门审 Gate 锁串行、位图/立塔 State 锁串行');
-  lines.push('读入口命令可并行；门审与位图可并行；源码编辑不要插进门审运行中（门审实时读源码做锚点检查）');
-  lines.push('');
-  lines.push('== 迷雾海 · 情况 ==');
-  for (const z of ['core', 'sub', 'project']) {
-    const zs = es.filter((e) => e.zone === z);
-    lines.push(`  ${z.padEnd(8)} modules=${String(new Set(zs.map((e) => e.file)).size).padEnd(3)} bits=${String(zs.length).padEnd(3)} gaps=${gapList(z).length}`);
-  }
-  const towers = new Set(es.filter((e) => !isSpecial(e)).map((e) => e.tower)).size;
-  const specials = es.filter(isSpecial).length;
-  lines.push(`  bitmap: ${es.length} bits / ${towers} towers / ${specials} special`);
-  for (const mline of mhSummary(j)) lines.push('  ' + mline);
-  console.log(lines.join('\n'));
+  const hitsTower = bitmap().条目.filter((e) => !isSpecial(e) && e.tower.toLowerCase() === q.toLowerCase());
+  if (!q.includes('#') && hitsTower.length) return towerInfo(q);
+  return queryAny(q);
 }
 
 function gaps() {
@@ -345,7 +303,7 @@ function gaps() {
   const gs = gapList();
   const by = (zz) => gs.filter((g) => g.zone === zz);
   console.log(`gaps: core=${by('core').length} sub=${by('sub').length} project=${by('project').length} total=${gs.length}`);
-  let list = z ? by(z) : gs;
+  const list = z ? by(z) : gs;
   const cap = all ? 100000 : 40;
   for (const g of list.slice(0, cap)) console.log(`  ${g.zone}  ${g.file}`);
   if (list.length > cap) console.log(`... ${list.length - cap} more (use --all)`);
@@ -372,9 +330,16 @@ function runGates(towers) {
   if (!towers.length) return noMatch('NO-TRUSTED-INPUT (no towers matched)');
   let fail = false;
   for (const tw of [...new Set(towers)]) {
-    const r = spawnSync('pwsh', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', GATE, '-Tower', tw], {
-      cwd: LAB, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
-    });
+    let r;
+    try {
+      r = spawnSync('pwsh', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', GATE, '-Tower', tw], {
+        cwd: LAB, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 600000,
+      });
+    } catch (e) {
+      console.log(`GATE ${tw} error=${String(e && e.message || e).slice(0, 80)}`);
+      fail = true;
+      continue;
+    }
     const lines = String(r.stdout || '').split(/\r?\n/).filter(Boolean);
     const sum = lines.find((l) => l.includes('GATE-SUMMARY')) || lines.slice(-2).join(' | ');
     console.log(`${tw}: ${sum.trim()} (exit=${r.status})`);
@@ -390,28 +355,97 @@ function runGates(towers) {
 function changed() {
   const r = spawnSync('git', ['diff', '--name-only', 'HEAD'], { cwd: LAB, encoding: 'utf8' });
   const files = String(r.stdout || '').split(/\r?\n/).map(norm).filter(Boolean);
-  if (!files.length) return noMatch('NO-DIFF (git diff --name-only HEAD is empty)');
+  if (!files.length) return noMatch('NO-DIFF');
   const es = bitmap().条目;
   const towers = [];
-  console.log('changed:');
   for (const f of files) {
     const hits = es.filter((e) => norm(e.file) === f);
     if (!hits.length) continue;
     const tws = [...new Set(hits.filter((e) => !isSpecial(e)).map((e) => e.tower))];
-    if (!tws.length && hits.some(isSpecial)) {
-      console.log(`  ${f} -> [special]`);
-      continue;
-    }
+    if (!tws.length && hits.some(isSpecial)) { console.log(`  ${f} -> [special]`); continue; }
     console.log(`  ${f} -> ${tws.join(' ')}`);
     towers.push(...tws);
   }
-  if (!towers.length) return noMatch('NO-TOWER (changed files have no bitfields)');
+  if (!towers.length) return noMatch('NO-TOWER');
   if (flag('--check')) runGates(towers);
-  else console.log('run: node test/入口.mjs check --file <path>');
+}
+
+function cmdTide() {
+  const es = bitmap().条目.filter((e) => !isSpecial(e));
+  let towers = [];
+  if (flag('--all')) towers = [...new Set(es.map((e) => e.tower))];
+  else if (opt('--file')) { const f = norm(opt('--file')); towers = es.filter((e) => norm(e.file) === f).map((e) => e.tower); }
+  else if (opt('--tower')) { const t = opt('--tower').toLowerCase(); towers = es.filter((e) => e.tower.toLowerCase() === t).map((e) => e.tower); }
+  else if (opt('--bit')) { const id = opt('--bit').toLowerCase(); towers = es.filter((e) => e.id.toLowerCase() === id).map((e) => e.tower); }
+  towers = [...new Set(towers)].sort();
+  if (!towers.length) return noMatch('NEED-SELECTOR --all|--file <path>|--tower <name>|--bit <id>');
+  const cnt = new Map();
+  for (const e of es) cnt.set(e.tower, (cnt.get(e.tower) || 0) + 1);
+  const outDir = path.join(LAB, 'tmp', 'station-tide');
+  fs.mkdirSync(outDir, { recursive: true });
+  let ok = 0, red = 0;
+  for (const tw of towers) {
+    const src = path.join(LAB, 'test', 'facts', tw + '.fl');
+    const exe = path.join(outDir, tw + '.exe');
+    const bits = cnt.get(tw) || 0;
+    try {
+      if (!fs.existsSync(src)) { console.log(`RED ${tw} bits=${bits} missing-source`); red++; continue; }
+      const c = spawnSync(HLC, [src, '-o', exe], { cwd: LAB, encoding: 'utf8', timeout: 60000, maxBuffer: 16 * 1024 * 1024 });
+      if (c.error || c.status !== 0) { console.log(`RED ${tw} bits=${bits} compile=${c.status === null ? 'timeout' : c.status}`); red++; continue; }
+      const r = spawnSync(exe, [], { cwd: LAB, encoding: 'utf8', timeout: 60000, maxBuffer: 16 * 1024 * 1024 });
+      if (!r.error && r.status === 42) { console.log(`OK ${tw} bits=${bits}`); ok++; }
+      else {
+        const stdout = String(r.stdout || '');
+        const mm = stdout.match(/MASK\s+(\d+)/);
+        let extra = '';
+        if (mm) {
+          const mask = parseInt(mm[1], 10);
+          const failed = es.filter((e) => e.tower === tw && !(mask & Math.pow(2, e.bit))).map((e) => e.id);
+          extra = ` mask=${mask}` + (failed.length ? ` failed=${failed.join(',')}` : '');
+        }
+        const out = (stdout + String(r.stderr || '')).split(/\r?\n/).filter(Boolean);
+        const last = out.length ? out[out.length - 1].slice(0, 100) : '';
+        console.log(`RED ${tw} bits=${bits} exit=${r.status === null ? 'timeout' : r.status}${extra}${last ? ' :: ' + last : ''}`);
+        red++;
+      }
+    } catch (e) {
+      console.log(`RED ${tw} bits=${bits} error=${String(e && e.message || e).slice(0, 80)}`);
+      red++;
+    } finally {
+      try { fs.unlinkSync(exe); } catch { }
+    }
+  }
+  console.log(`tide towers=${towers.length} ok=${ok} red=${red}`);
+  if (red) process.exitCode = 2;
+}
+
+function report() {
+  if (flag('--gaps')) return gaps();
+  const file = opt('--file');
+  const fn = opt('--fn');
+  const kw = opt('--kw');
+  if (file) return queryFile(file);
+  if (fn) return queryFn(fn);
+  if (kw) return findKw(kw);
+  const q = argv[1] && !argv[1].startsWith('-') ? argv[1] : '';
+  return queryAny(q);
+}
+
+function findKw(kw) {
+  const q = kw.toLowerCase();
+  const hits = bitmap().条目.filter((e) => (e.name + ' ' + e.file).toLowerCase().includes(q));
+  if (!hits.length) return noMatch(`NO-TRUSTED-INPUT kw=${kw}`);
+  for (const e of hits.slice(0, 40)) console.log(`${e.id}  ${e.zone}  ${e.file}  ${e.name}`);
+  if (hits.length > 40) console.log(`... ${hits.length - 40} more`);
 }
 
 switch (cmd) {
-  case 'overview': overview(); break;
+  case 'overview': case '迷雾海': case 'status': case 'method': overview(); break;
+  case '图': case 'map': cmdMap(); break;
+  case '报': case 'report': report(); break;
+  case '塔': case 'tower': towerInfo(argv[1] || ''); break;
+  case '潮': case 'tide': cmdTide(); break;
+  case '审': case 'gate': runGates(argv[1] && !argv[1].startsWith('-') ? [argv[1]] : towersFor('')); break;
   case 'find': find(); break;
   case 'show': show(); break;
   case 'gaps': gaps(); break;
@@ -421,7 +455,6 @@ switch (cmd) {
     break;
   }
   case 'changed': changed(); break;
-  case '迷雾海': case 'status': case 'method': mistsea(); break;
   case 'help': case '--help': case '-h': console.log(USAGE); break;
-  default: noMatch(`未知命令 ${cmd}\n${USAGE}`);
+  default: noMatch(`UNKNOWN ${cmd}\n${USAGE}`);
 }

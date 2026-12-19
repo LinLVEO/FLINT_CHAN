@@ -1,5 +1,3 @@
-// f005_buf.fl -- probe for lib\buf_lib.fl (growable byte buffer), used by assertion F-005.
-// Bit per check; all 8 bits lit (mask 255) => exit 42.
 //   bit0  1  init(cap 0) works; buf_s is usable at once (first byte 0, strlen 0)
 //   bit1  2  add "hello" == 5 and the content reads back
 //   bit2  4  addc ',' == 6 and the content reads back
@@ -8,8 +6,6 @@
 //   bit5 32  after growth every one of the 600 bytes matches the generator, plus trailing NUL
 //   bit6 64  failure path: on an uninitialised struct add < 0, buf_s == 0, free is idempotent
 //   bit7 128  failure path: repeated init < 0 while the first buffer stays usable
-// The content checks borrow the untouched str_lib so the probe is not judging itself.
-// Modeled on the verified sample tmp\buflib\probe_buf.fl (rewritten pure ASCII).
 
 include "../../lib/str_lib.fl"
 include "../../lib/buf_lib.fl"

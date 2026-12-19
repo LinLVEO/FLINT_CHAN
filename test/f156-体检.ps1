@@ -1,4 +1,4 @@
-﻿                                           
+                                           
  
                                                                                          
                                               
@@ -16,7 +16,6 @@ $mainC   = Join-Path $root 'src\main.c'
 $judgeJs = Join-Path $testDir 'facts\f156_cli_contract.js'
 $work    = Join-Path $root 'tmp\f156\bodycheck'
 $prodHlc = Join-Path $root 'hlc.exe'
-$env:PATH = "E:\mingw64\bin;$env:PATH"
 
 $srcList = @('src\main.c','src\parse.c','src\codegen.c','src\pe.c','src\slotmap.c','src\tokenize.c','src\debug.c')
 

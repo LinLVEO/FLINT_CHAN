@@ -1,4 +1,4 @@
-﻿                                                                                    
+                                                                                    
                                                                                           
                                                                                                    
  
@@ -42,8 +42,8 @@
 param(
   [string[]]$Samples = @('ctrl1.fl','comp1.fl','st1.fl','arr1.fl','api2.fl','dbgcond.fl'),
   [string]$BaselineExe = '',
-  [string]$Objdump = 'E:\mingw64\bin\objdump.exe',
-  [string]$Addr2line = 'E:\mingw64\bin\addr2line.exe'
+  [string]$Objdump = 'objdump.exe',
+  [string]$Addr2line = 'addr2line.exe'
 )
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)

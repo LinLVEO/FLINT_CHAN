@@ -1,21 +1,3 @@
-// f045_cast_char.fl -- v1.8.0 C-style cast: `(char)x` where x is int / int_64 / char.
-//
-// WHY THIS PROBE EXISTS: FLINT's char is an UNSIGNED byte (0..255). `(char)x` must therefore be
-// a modulo-256 truncation into 0..255, not a sign-extension of the low byte and not a clamp.
-// The negative inputs are the discriminating cases: -1 must be 255 and -300 must be 212
-// (a signed-byte implementation would give -1 and 44... i.e. a different value class entirely).
-// int_64 inputs prove the truncation is done on the low 8 bits of the FULL 64-bit value
-// (2^32+65 must be 65, not the low byte of the low 32 bits of some 32-bit read -- those agree
-// here, so 2^32+65 also pins that the cast does not touch the upper half first).
-//
-// HOW THE EXPECTED VALUES WERE COMPUTED (never hand-typed):
-//   node test\facts\cast-exp.js        (section "== f045"; charOf = ((v % 256) + 256) % 256)
-//   -> int 300 -> 44 ｜ -1 -> 255 ｜ 256 -> 0 ｜ 255 -> 255 ｜ -300 -> 212 ｜ 0 -> 0 ｜
-//      int_64 4294967361 -> 65 ｜ int_64 -4294967296 -> 0 ｜ char 200 -> 200 ｜
-//      int_64 4294967295 -> 255
-//
-// SENTINEL: one bit per check; exit 42 only when the mask is 1023 (all ten bits).
-// ASCII only, no BOM. No includes.
 int main() {
   int i0 = 300;
   int i1 = 0 - 1;

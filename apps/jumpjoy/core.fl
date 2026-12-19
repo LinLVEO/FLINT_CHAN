@@ -1,0 +1,633 @@
+include "../../lib/ui_lib.fl"
+include "../../lib/hud_font.fl"
+include "../../lib/save.fl"
+
+api user32 int PostQuitMessage(int);
+api user32 int GetAsyncKeyState(int);
+api user32 int TranslateMessage(int);
+api user32 int AdjustWindowRectEx(int, int, int, int);
+api gdi32 int SetStretchBltMode(int, int);
+api gdi32 int StretchBlt(int, int, int, int, int, int, int, int, int, int, int, int);
+
+int JPW = 480;
+int JPH = 270;
+int JP_PW = 12;
+int JP_PH = 16;
+
+struct JpFB { char *bits; int w; int h; int stride; }
+struct JpFB jp_fb;
+int jp_font[665];
+
+int *jp_hwnd;
+int *jp_memdc;
+int *jp_dib;
+int *jp_bits;
+int jp_running = 1;
+int jp_fb_fail = 0;
+
+int jp_fb_begin() {
+    if (jp_bits == 0) { jp_fb_fail = jp_fb_fail + 1; return 0; }
+    jp_fb.bits = (char *)jp_bits;
+    jp_fb.w = JPW;
+    jp_fb.h = JPH;
+    jp_fb.stride = JPW;
+    return 1;
+}
+int jp_fb_end() {
+    jp_gdi_present();
+    return 0;
+}
+
+char jp_bmp[519000];
+
+int jp_put16(char *p, int off, int v) {
+    p[off] = v & 255;
+    p[off + 1] = (v >> 8) & 255;
+    return 0;
+}
+
+int jp_put32(char *p, int off, int v) {
+    p[off] = v & 255;
+    p[off + 1] = (v >> 8) & 255;
+    p[off + 2] = (v >> 16) & 255;
+    p[off + 3] = (v >> 24) & 255;
+    return 0;
+}
+
+int jp_save_bmp(char *path) {
+    int w = jp_fb.w;
+    int h = jp_fb.h;
+    int row = w * 4;
+    int size = row * h;
+    char *p = &jp_bmp[0];
+    p[0] = 66;
+    p[1] = 77;
+    jp_put32(p, 2, 54 + size);
+    jp_put32(p, 6, 0);
+    jp_put32(p, 10, 54);
+    jp_put32(p, 14, 40);
+    jp_put32(p, 18, w);
+    jp_put32(p, 22, h);
+    jp_put16(p, 26, 1);
+    jp_put16(p, 28, 32);
+    jp_put32(p, 30, 0);
+    jp_put32(p, 34, size);
+    jp_put32(p, 38, 2835);
+    jp_put32(p, 42, 2835);
+    jp_put32(p, 46, 0);
+    jp_put32(p, 50, 0);
+    int y = 0;
+    while (y < h) {
+        int sy = h - 1 - y;
+        int off = sy * jp_fb.stride * 4;
+        int i = 0;
+        int dst = 54 + y * row;
+        while (i < row) {
+            p[dst + i] = jp_fb.bits[off + i];
+            i = i + 1;
+        }
+        y = y + 1;
+    }
+    return std::file_write(path, p, 54 + size);
+}
+
+int jp_fb_clear(int color) {
+    int v = 0xFF000000 | (color & 0x00FFFFFF);
+    int y = 0;
+    while (y < jp_fb.h) {
+        int *row = (int *)(jp_fb.bits + y * jp_fb.stride * 4);
+        int x = 0;
+        while (x < jp_fb.w) {
+            row[x] = v;
+            x = x + 1;
+        }
+        y = y + 1;
+    }
+    return 0;
+}
+
+int jp_fb_px(int x, int y, int color) {
+    if (x < 0) { return 0; }
+    if (y < 0) { return 0; }
+    if (x >= jp_fb.w) { return 0; }
+    if (y >= jp_fb.h) { return 0; }
+    int *cell = (int *)(jp_fb.bits + (y * jp_fb.stride + x) * 4);
+    *cell = 0xFF000000 | (color & 0x00FFFFFF);
+    return 1;
+}
+
+int jp_fb_rect(int x0, int y0, int x1, int y1, int color) {
+    if (x0 < 0) { x0 = 0; }
+    if (y0 < 0) { y0 = 0; }
+    if (x1 > jp_fb.w) { x1 = jp_fb.w; }
+    if (y1 > jp_fb.h) { y1 = jp_fb.h; }
+    if (x0 >= x1) { return 0; }
+    if (y0 >= y1) { return 0; }
+    int v = 0xFF000000 | (color & 0x00FFFFFF);
+    int y = y0;
+    while (y < y1) {
+        int *row = (int *)(jp_fb.bits + y * jp_fb.stride * 4);
+        int x = x0;
+        while (x < x1) {
+            row[x] = v;
+            x = x + 1;
+        }
+        y = y + 1;
+    }
+    return 1;
+}
+
+int jp_fb_vgrad(int y0, int y1, int c0, int c1) {
+    if (y0 < 0) { y0 = 0; }
+    if (y1 > jp_fb.h) { y1 = jp_fb.h; }
+    if (y0 >= y1) { return 0; }
+    int r0 = (c0 >> 16) & 255; int g0 = (c0 >> 8) & 255; int b0 = c0 & 255;
+    int r1 = (c1 >> 16) & 255; int g1 = (c1 >> 8) & 255; int b1 = c1 & 255;
+    int span = y1 - y0;
+    int y = y0;
+    while (y < y1) {
+        int t = y - y0;
+        int r = r0 + (r1 - r0) * t / span;
+        int g = g0 + (g1 - g0) * t / span;
+        int b = b0 + (b1 - b0) * t / span;
+        int v = 0xFF000000 | (r << 16) | (g << 8) | b;
+        int *row = (int *)(jp_fb.bits + y * jp_fb.stride * 4);
+        int x = 0;
+        while (x < jp_fb.w) {
+            row[x] = v;
+            x = x + 1;
+        }
+        y = y + 1;
+    }
+    return 1;
+}
+
+int jp_fb_disc(int cx, int cy, int r, int color) {
+    if (r <= 0) { return 0; }
+    int y = -r;
+    while (y <= r) {
+        int dy = y;
+        int hw = 0;
+        while (hw * hw + dy * dy <= r * r) { hw = hw + 1; }
+        hw = hw - 1;
+        if (hw >= 0) { jp_fb_rect(cx - hw, cy + y, cx + hw + 1, cy + y + 1, color); }
+        y = y + 1;
+    }
+    return 1;
+}
+
+int jp_fb_line(int x0, int y0, int x1, int y1, int color) {
+    int dx = x1 - x0; if (dx < 0) { dx = -dx; }
+    int dy = y1 - y0; if (dy < 0) { dy = -dy; }
+    int sx = 1; if (x0 > x1) { sx = -1; }
+    int sy = 1; if (y0 > y1) { sy = -1; }
+    int err = dx - dy;
+    int guard = 0;
+    while (guard < 4096) {
+        jp_fb_px(x0, y0, color);
+        if (x0 == x1) {
+            if (y0 == y1) { return 0; }
+        }
+        int e2 = err * 2;
+        if (e2 > -dy) { err = err - dy; x0 = x0 + sx; }
+        if (e2 < dx) { err = err + dx; y0 = y0 + sy; }
+        guard = guard + 1;
+    }
+    return 0;
+}
+
+int jp_fb_frame(int x0, int y0, int x1, int y1, int color) {
+    jp_fb_rect(x0, y0, x1, y0 + 1, color);
+    jp_fb_rect(x0, y1 - 1, x1, y1, color);
+    jp_fb_rect(x0, y0, x0 + 1, y1, color);
+    jp_fb_rect(x1 - 1, y0, x1, y1, color);
+    return 0;
+}
+
+int jp_fb_blend_px(int x, int y, int color, int a) {
+    if (x < 0) { return 0; }
+    if (y < 0) { return 0; }
+    if (x >= jp_fb.w) { return 0; }
+    if (y >= jp_fb.h) { return 0; }
+    if (a <= 0) { return 0; }
+    if (a > 255) { a = 255; }
+    int *cell = (int *)(jp_fb.bits + (y * jp_fb.stride + x) * 4);
+    int d = *cell;
+    int dr = (d >> 16) & 255;
+    int dg = (d >> 8) & 255;
+    int db = d & 255;
+    int sr = (color >> 16) & 255;
+    int sg = (color >> 8) & 255;
+    int sb = color & 255;
+    int r = dr + (sr - dr) * a / 255;
+    int g = dg + (sg - dg) * a / 255;
+    int b = db + (sb - db) * a / 255;
+    *cell = 0xFF000000 | (r << 16) | (g << 8) | b;
+    return 1;
+}
+
+int jp_fb_blend_rect(int x0, int y0, int x1, int y1, int color, int a) {
+    if (x0 < 0) { x0 = 0; }
+    if (y0 < 0) { y0 = 0; }
+    if (x1 > jp_fb.w) { x1 = jp_fb.w; }
+    if (y1 > jp_fb.h) { y1 = jp_fb.h; }
+    if (x0 >= x1) { return 0; }
+    if (y0 >= y1) { return 0; }
+    int y = y0;
+    while (y < y1) {
+        int x = x0;
+        while (x < x1) {
+            jp_fb_blend_px(x, y, color, a);
+            x = x + 1;
+        }
+        y = y + 1;
+    }
+    return 1;
+}
+
+int jp_fb_blend_disc(int cx, int cy, int r, int color, int a) {
+    if (r <= 0) { return 0; }
+    int y = -r;
+    while (y <= r) {
+        int hw = 0;
+        while (hw * hw + y * y <= r * r) { hw = hw + 1; }
+        hw = hw - 1;
+        if (hw >= 0) { jp_fb_blend_rect(cx - hw, cy + y, cx + hw + 1, cy + y + 1, color, a); }
+        y = y + 1;
+    }
+    return 1;
+}
+
+int jp_fb_ellipse(int cx, int cy, int rx, int ry, int color) {
+    if (rx <= 0) { return 0; }
+    if (ry <= 0) { return 0; }
+    int y = -ry;
+    while (y <= ry) {
+        int hw = 0;
+        while ((hw + 1) * (hw + 1) * ry * ry + y * y * rx * rx <= rx * rx * ry * ry) { hw = hw + 1; }
+        jp_fb_rect(cx - hw, cy + y, cx + hw + 1, cy + y + 1, color);
+        y = y + 1;
+    }
+    return 1;
+}
+
+int jp_fb_blend_ellipse(int cx, int cy, int rx, int ry, int color, int a) {
+    if (rx <= 0) { return 0; }
+    if (ry <= 0) { return 0; }
+    int y = -ry;
+    while (y <= ry) {
+        int hw = 0;
+        while ((hw + 1) * (hw + 1) * ry * ry + y * y * rx * rx <= rx * rx * ry * ry) { hw = hw + 1; }
+        jp_fb_blend_rect(cx - hw, cy + y, cx + hw + 1, cy + y + 1, color, a);
+        y = y + 1;
+    }
+    return 1;
+}
+
+int jp_fb_rrect(int x0, int y0, int x1, int y1, int r, int color) {
+    if (x0 >= x1) { return 0; }
+    if (y0 >= y1) { return 0; }
+    if (r < 1) { return jp_fb_rect(x0, y0, x1, y1, color); }
+    if (r * 2 > x1 - x0) { r = (x1 - x0) / 2; }
+    if (r * 2 > y1 - y0) { r = (y1 - y0) / 2; }
+    if (r < 1) { return jp_fb_rect(x0, y0, x1, y1, color); }
+    jp_fb_rect(x0 + r, y0, x1 - r, y1, color);
+    jp_fb_rect(x0, y0 + r, x0 + r, y1 - r, color);
+    jp_fb_rect(x1 - r, y0 + r, x1, y1 - r, color);
+    jp_fb_disc(x0 + r, y0 + r, r, color);
+    jp_fb_disc(x1 - r - 1, y0 + r, r, color);
+    jp_fb_disc(x0 + r, y1 - r - 1, r, color);
+    jp_fb_disc(x1 - r - 1, y1 - r - 1, r, color);
+    return 0;
+}
+
+int jp_fb_panel(int x0, int y0, int x1, int y1, int r, int edge, int fill) {
+    jp_fb_rrect(x0 - 1, y0 - 1, x1 + 1, y1 + 1, r + 1, edge);
+    jp_fb_rrect(x0, y0, x1, y1, r, fill);
+    return 0;
+}
+
+struct JpPt { int x; int y; }
+struct JpRc { int l; int t; int r; int b; }
+
+api user32 int GetClientRect(int, int);
+api user32 int ScreenToClient(int, int);
+api user32 int GetSystemMetrics(int);
+api user32 ptr LoadIconA(int, int);
+api user32 ptr SendMessageA(int, int, int, int);
+api user32 int SetWindowTextA(int, int);
+api kernel32 ptr GetConsoleWindow();
+
+int jp_hide_console() {
+    int *cw = GetConsoleWindow();
+    if (cw != 0) { ShowWindow(cw, 0); }
+    return 0;
+}
+
+int jp_win_proc(int *h, int msg, int *wp, int *lp) {
+    if (msg == 0x0002) {
+        jp_running = 0;
+        PostQuitMessage(0);
+        return 0;
+    }
+    if (msg == 0x0014) { return 1; }
+    if (msg == 0x000F) {
+        ValidateRect(h, 0);
+        return 0;
+    }
+    return DefWindowProcA(h, msg, wp, lp);
+}
+
+int jp_win_init() {
+    struct WNDCLASS wc;
+    wc.style = 0x0003;
+    wc.fn = &jp_win_proc;
+    wc.cb1 = 0;
+    wc.cb2 = 0;
+    wc.inst = GetModuleHandleA(0);
+    wc.icon = LoadIconA(0, 32512);
+    wc.cur = LoadCursorA(0, 32512);
+    wc.brush = CreateSolidBrush(0x000b1024);
+    wc.menu = 0;
+    wc.cls = "FLC_JUMPJOY";
+    RegisterClassA(&wc);
+
+    struct JpRc rc;
+    rc.l = 0; rc.t = 0; rc.r = 960; rc.b = 540;
+    AdjustWindowRectEx(&rc, 0x00CF0000, 0, 0);
+    int ow = rc.r - rc.l;
+    int oh = rc.b - rc.t;
+    int sw = GetSystemMetrics(0);
+    int sh = GetSystemMetrics(1);
+    int wx = (sw - ow) / 2;
+    int wy = (sh - oh) / 2;
+    if (wx < 0) { wx = 0; }
+    if (wy < 0) { wy = 0; }
+    int *h = CreateWindowExA(0, "FLC_JUMPJOY", "JUMP JOY", 0x00CF0000, wx, wy, ow, oh, 0, 0, 0, 0);
+    if (h == 0) { return 1; }
+    jp_hwnd = h;
+    ShowWindow(h, 5);
+    return 0;
+}
+
+int jp_gfx_init() {
+    int *screen = GetDC(0);
+    if (screen == 0) { return 1; }
+    jp_memdc = CreateCompatibleDC(screen);
+    ReleaseDC(0, screen);
+    if (jp_memdc == 0) { return 2; }
+    struct BMIH bmi;
+    bmi.size = 40;
+    bmi.w = JPW;
+    bmi.h = 0 - JPH;
+    bmi.p1 = 1;
+    bmi.p2 = 0;
+    bmi.bc1 = 32;
+    bmi.bc2 = 0;
+    bmi.comp = 0;
+    bmi.szimg = 0;
+    bmi.xppm = 0;
+    bmi.yppm = 0;
+    bmi.clrused = 0;
+    bmi.clrimp = 0;
+    int *bits = 0;
+    jp_dib = CreateDIBSection(jp_memdc, &bmi, 0, &bits, 0, 0);
+    if (jp_dib == 0) { return 3; }
+    SelectObject(jp_memdc, jp_dib);
+    jp_bits = bits;
+    if (jp_bits == 0) { return 4; }
+    jp_fb.bits = (char *)jp_bits;
+    jp_fb.w = JPW;
+    jp_fb.h = JPH;
+    jp_fb.stride = JPW;
+    return 0;
+}
+
+int jp_gdi_present() {
+    if (jp_hwnd == 0) { return 0; }
+    if (jp_memdc == 0) { return 0; }
+    struct JpRc rc;
+    rc.l = 0; rc.t = 0; rc.r = 0; rc.b = 0;
+    GetClientRect(jp_hwnd, &rc);
+    int cw = rc.r - rc.l;
+    int ch = rc.b - rc.t;
+    if (cw <= 0) { return 0; }
+    if (ch <= 0) { return 0; }
+    int *dc = GetDC(jp_hwnd);
+    if (dc == 0) { return 0; }
+    SetStretchBltMode(dc, 3);
+    StretchBlt(dc, 0, 0, cw, ch, jp_memdc, 0, 0, JPW, JPH, 0x00CC0020);
+    ReleaseDC(jp_hwnd, dc);
+    return 1;
+}
+
+int jp_poll() {
+    struct MSG msg;
+    while (PeekMessageA(&msg, 0, 0, 0, 1) != 0) {
+        TranslateMessage(&msg);
+        DispatchMessageA(&msg);
+    }
+    return jp_running;
+}
+
+int jp_mouse_x = 240;
+int jp_mouse_y = 135;
+int jp_mouse_down = 0;
+int jp_mouse_inside = 0;
+
+int jp_mouse_poll() {
+    if (jp_hwnd == 0) { return 0; }
+    struct JpPt pt;
+    pt.x = 0; pt.y = 0;
+    GetCursorPos(&pt);
+    ScreenToClient(jp_hwnd, &pt);
+    struct JpRc rc;
+    rc.l = 0; rc.t = 0; rc.r = 0; rc.b = 0;
+    GetClientRect(jp_hwnd, &rc);
+    int cw = rc.r - rc.l;
+    int ch = rc.b - rc.t;
+    if (cw <= 0) { return 0; }
+    if (ch <= 0) { return 0; }
+    jp_mouse_x = pt.x * JPW / cw;
+    jp_mouse_y = pt.y * JPH / ch;
+    jp_mouse_inside = 0;
+    if (pt.x >= 0) {
+        if (pt.y >= 0) {
+            if (pt.x < cw) {
+                if (pt.y < ch) { jp_mouse_inside = 1; }
+            }
+        }
+    }
+    jp_mouse_down = 0;
+    if ((GetAsyncKeyState(1) & 0x8000) != 0) { jp_mouse_down = 1; }
+    return 0;
+}
+
+int jp_fb_char(int x, int y, int ch, int col, int scale) {
+    if (scale < 1) { scale = 1; }
+    if (ch < 32) { return 0; }
+    if (ch > 126) { return 0; }
+    if (ch >= 97) {
+        if (ch <= 122) { ch = ch - 32; }
+    }
+    int row = 0;
+    while (row < 7) {
+        int bits = jp_font[(ch - 32) * 7 + row];
+        int c = 0;
+        while (c < 5) {
+            if ((bits & (16 >> c)) != 0) {
+                int px = x + c * scale;
+                int py = y + row * scale;
+                int i = 0;
+                while (i < scale) {
+                    int j = 0;
+                    while (j < scale) {
+                        jp_fb_px(px + i, py + j, col);
+                        j = j + 1;
+                    }
+                    i = i + 1;
+                }
+            }
+            c = c + 1;
+        }
+        row = row + 1;
+    }
+    return ch;
+}
+
+int jp_fb_text(int x, int y, char *s, int col, int scale) {
+    if (scale < 1) { scale = 1; }
+    int i = 0;
+    int cx = x;
+    while (s[i] != 0) {
+        jp_fb_char(cx, y, s[i], col, scale);
+        cx = cx + 6 * scale;
+        i = i + 1;
+    }
+    return cx;
+}
+
+int jp_text_w(char *s, int scale) {
+    if (scale < 1) { scale = 1; }
+    int i = 0;
+    while (s[i] != 0) { i = i + 1; }
+    if (i == 0) { return 0; }
+    return (i * 6 - 1) * scale;
+}
+
+int jp_fb_text_c(int cx, int y, char *s, int col, int scale) {
+    int w = jp_text_w(s, scale);
+    return jp_fb_text(cx - w / 2, y, s, col, scale);
+}
+
+int jp_fb_num(int x, int y, int v, int col, int scale) {
+    if (scale < 1) { scale = 1; }
+    int cx = x;
+    if (v < 0) {
+        jp_fb_char(cx, y, 45, col, scale);
+        cx = cx + 6 * scale;
+        v = 0 - v;
+    }
+    int digits[12];
+    int nd = 0;
+    if (v == 0) {
+        digits[0] = 0;
+        nd = 1;
+    } else {
+        while (v > 0) {
+            if (nd < 12) { digits[nd] = v % 10; }
+            v = v / 10;
+            nd = nd + 1;
+        }
+    }
+    if (nd > 12) { nd = 12; }
+    int k = nd - 1;
+    while (k >= 0) {
+        jp_fb_char(cx, y, 48 + digits[k], col, scale);
+        cx = cx + 6 * scale;
+        k = k - 1;
+    }
+    return cx;
+}
+
+int jp_fb_time(int x, int y, int frames, int col, int scale) {
+    int sec = frames / 60;
+    int tenth = (frames * 10 / 60) % 10;
+    int cx = jp_fb_num(x, y, sec, col, scale);
+    cx = jp_fb_text(cx, y, ".", col, scale);
+    cx = jp_fb_num(cx, y, tenth, col, scale);
+    return cx;
+}
+
+int jp_key(int vk) {
+    if ((GetAsyncKeyState(vk) & 0x8000) != 0) { return 1; }
+    return 0;
+}
+
+int jp_abs(int v) {
+    if (v < 0) { return -v; }
+    return v;
+}
+
+int jp_findstr(char *s, char *needle) {
+    if (s == 0) { return -1; }
+    if (needle == 0) { return -1; }
+    if (needle[0] == 0) { return 0; }
+    int i = 0;
+    while (s[i] != 0) {
+        int j = 0;
+        int k = 0;
+        int same = 1;
+        while (needle[j] != 0) {
+            if (s[i + k] == 0) { same = 0; break; }
+            if (s[i + k] != needle[j]) { same = 0; break; }
+            j = j + 1;
+            k = k + 1;
+        }
+        if (same == 1) { return i; }
+        i = i + 1;
+    }
+    return -1;
+}
+
+int jp_copy(char *dst, char *src) {
+    if (dst == 0) { return 0; }
+    if (src == 0) { return 0; }
+    int i = 0;
+    while (src[i] != 0 && i < 60) {
+        dst[i] = src[i];
+        i = i + 1;
+    }
+    dst[i] = 0;
+    return i;
+}
+
+api kernel32 int QueryPerformanceCounter(ptr);
+api kernel32 int QueryPerformanceFrequency(ptr);
+int_64 jp_freq = 0;
+int_64 jp_prev = 0;
+
+int_64 jp_qpc_now() {
+    int_64 t = 0;
+    QueryPerformanceCounter(&t);
+    return t;
+}
+
+int jp_timer_init() {
+    int_64 f = 0;
+    QueryPerformanceFrequency(&f);
+    jp_freq = f;
+    jp_prev = jp_qpc_now();
+    return 0;
+}
+
+int jp_timer_step() {
+    int_64 now = jp_qpc_now();
+    int_64 d = now - jp_prev;
+    jp_prev = now;
+    if (jp_freq <= 0) { return 16667; }
+    int us = (int)(d * 1000000 / jp_freq);
+    if (us < 0) { us = 0; }
+    if (us > 200000) { us = 200000; }
+    return us;
+}

@@ -1,9 +1,3 @@
-// f070_gfx_dib -- 像素层（M0）：Surf.bits 直写通道 ＋ gfx.fl 的 attach/clear/px/rect/get
-// 判据：本样本编译通过且退出 42（8 项位掩码全亮）。
-// 为什么不开窗：surf_init 只要一个内存 DC ＋ DIB（不需要窗口）⇒ 纯进程内可判，适合进门。
-// 覆盖的坑：① 行宽 = DIB 位图宽 bw（不是逻辑宽 w）——末像素那条判据专门钉它；
-//           ② 字节序 B,G,R,A（照 ui_lib.fl 的 surf_alpha 抄，不自己推）；
-//           ③ 越界写必须被丢（gfx_px 返回 0）。
 include "../../lib/gfx.fl"
 
 int main() {

@@ -1,13 +1,3 @@
-// f001_utf8src.fl -- ASSERTION F-001: a FLINT source file may carry non-ASCII text.
-//
-// DELIBERATE EXCEPTION to the "pure ASCII probe" rule: the assertion under test IS
-// "non-ASCII characters can be written straight into a .fl source file", so this file
-// must contain them. Every other probe in this directory is pure ASCII.
-//
-// File encoding: UTF-8, NO BOM. The literal below is the 3 chars  C JK A  (see bytes).
-// Expected UTF-8 bytes:  E4 B8 AD | E6 96 87 | 41 | 00
-// exit 0 = both the compiler and the produced program handled the bytes verbatim.
-// Any mismatch returns the 1-based index of the first wrong byte.
 
 int main() {
   char *s = "中文A";

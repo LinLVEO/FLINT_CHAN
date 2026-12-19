@@ -1,9 +1,3 @@
-// f010_method_ci.fl -- pins the NAME-CONVENTION FALLBACK that the repo's existing libraries need:
-// the sugar name is <Struct>_<method>; when the exact spelling is absent, the compiler accepts a
-// UNIQUE candidate whose struct-name segment differs only in ASCII case (struct Seg <-> seg_mk,
-// struct Db <-> db_list). That is what lets apps\student\student.fl call db.find(id) for db_find.
-// More than one candidate = loud compile error (-224 / ambiguity), never a guess.
-// Bits: 1 value receiver, 2 zero args, 4 pointer receiver; all lit => exit 42.
 struct Seg { int n; int k; }
 
 int seg_mk(struct Seg *s, int n, int k) { s->n = n; s->k = k; return n + k; }

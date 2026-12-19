@@ -531,7 +531,7 @@ int handle_req(int slot) {
     {
       int p = 0;
       p = ap(g_cmd, 0, "cmd.exe /c \"\"");
-      p = ap(g_cmd, p, "E:\\FLINT-lab\\hlc.exe");
+      p = ap(g_cmd, p, "hlc.exe");
       p = ap(g_cmd, p, "\" ");
       if (dbg != 0) { p = ap(g_cmd, p, "-debug "); }
       p = ap(g_cmd, p, g_ws);
@@ -861,7 +861,7 @@ int main() {
                                                               
   g_caplen = std::file_read("interface\\capabilities.json", g_capjson, 16000);
   if (g_caplen <= 0) { g_caplen = std::file_read("..\\..\\interface\\capabilities.json", g_capjson, 16000); }
-  if (g_caplen <= 0) { g_caplen = std::file_read("E:\\FLINT-lab\\interface\\capabilities.json", g_capjson, 16000); }
+  if (g_caplen <= 0) { g_caplen = std::file_read("interface\\capabilities.json", g_capjson, 16000); }
   if (g_caplen > 0) {
                                                
     k = 0;

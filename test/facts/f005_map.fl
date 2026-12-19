@@ -1,6 +1,3 @@
-// f005_map.fl -- probe for lib\map_lib.fl (open-addressing hash map, key = NUL-terminated
-// byte string, value = 8-byte slot), used by assertion F-005.
-// Bit per check; all 9 bits lit (mask 511) => exit 42.
 //   bit0   1  init(cap 0) ok; count 0; a missing key reads back 0
 //   bit1   2  8-byte scalar round trip is byte-exact
 //   bit2   4  putting the same key again returns 1, count unchanged, value really replaced
@@ -10,9 +7,6 @@
 //   bit6  64  missing keys (including near-prefixes and the empty key) read back 0
 //   bit7 128  keys are copied in: mutating the caller's key buffer does not move the entry
 //   bit8 256  failure paths: uninitialised put/get/count/del, huge cap, NUL key
-// The content checks borrow the untouched str_lib so the probe is not judging itself.
-// Modeled on the verified sample tmp\buflib\probe_map.fl (rewritten pure ASCII, and the
-// MEM_TOP_DOWN >4GB pointer bit of that sample is intentionally NOT reproduced here).
 
 include "../../lib/str_lib.fl"
 include "../../lib/map_lib.fl"

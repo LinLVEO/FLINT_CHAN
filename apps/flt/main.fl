@@ -115,9 +115,9 @@ int fl_scan_all(char *dir, int depth) {
   fl_poff = 1;
   fl_pool[0] = 0;
   if (dir[0] != 0) { fl_scan(dir, depth); } else {
-    fl_scan("E:/FLINT-lab/apps", 1);
-    fl_scan("E:/FLINT-lab/lib", 0);
-    fl_scan("E:/FLINT-lab/src", 0);
+    fl_scan("apps", 1);
+    fl_scan("lib", 0);
+    fl_scan("src", 0);
   }
   return fl_n;
 }
@@ -264,8 +264,8 @@ int fl_build(char *path) {
   er_src[0] = 0;
   er_fix[0] = 0;
   if (path[0] == 0) { return 3; }
-  t = svc_build("E:/FLINT-lab/hlc.exe", path, "E:/FLINT-lab/tmp/flt_build.log");
-  n = svc_open("E:/FLINT-lab/tmp/flt_build.log", &log[0], 4000);
+  t = svc_build("hlc.exe", path, "tmp/flt_build.log");
+  n = svc_open("tmp/flt_build.log", &log[0], 4000);
   if (n <= 0) { return 3; }
   log[n] = 0;
   if (t == 0) { er_state = 1; return 0; }
@@ -318,9 +318,9 @@ int fl_dis_cache(char *path) {
   ds_n = 0;
   ds_ready = 1;
   if (path[0] == 0) { return 0; }
-  svc_join(&exe[0], 512, "E:/FLINT-lab/tmp", "flt_dis.exe");
-  svc_join(&lp[0], 600, "E:/FLINT-lab/tmp", "flt_dis.log");
-  t = svc_build_dbg("E:/FLINT-lab/hlc.exe", path, &exe[0], &lp[0]);
+  svc_join(&exe[0], 512, "tmp", "flt_dis.exe");
+  svc_join(&lp[0], 600, "tmp", "flt_dis.log");
+  t = svc_build_dbg("hlc.exe", path, &exe[0], &lp[0]);
   if (t != 0) { return 0; }
   k = 0;
   while (exe[k] != 0) { lp[k] = exe[k]; k = k + 1; }
@@ -393,9 +393,9 @@ int fl_dbg_cache(char *path) {
   dbg_frame = 0;
   dbg_ready = 1;
   if (path[0] == 0) { return 0; }
-  svc_join(&exe[0], 512, "E:/FLINT-lab/tmp", "flt_dbg.exe");
-  svc_join(&lp[0], 600, "E:/FLINT-lab/tmp", "flt_dbg.log");
-  t = svc_build_dbg("E:/FLINT-lab/hlc.exe", path, &exe[0], &lp[0]);
+  svc_join(&exe[0], 512, "tmp", "flt_dbg.exe");
+  svc_join(&lp[0], 600, "tmp", "flt_dbg.log");
+  t = svc_build_dbg("hlc.exe", path, &exe[0], &lp[0]);
   if (t != 0) { return 0; }
   k = 0;
   while (exe[k] != 0) { lp[k] = exe[k]; k = k + 1; }
@@ -513,23 +513,30 @@ int cmd_stat(char *path) {
                                                                 
 int cmd_probe(char *path) {
   char exe[512];
+  char runexe[512];
   char nb[16];
   int t = 0;
+  int ri = 0;
   if (path[0] == 0) { return 2; }
-  if (svc_join(&exe[0], 512, "E:/FLINT-lab/tmp", "flt_probe.exe") < 0) { return 2; }
-  char *cc = str(["cmd /c E:/FLINT-lab/hlc.exe -o ", exe, " ", path, " > E:/FLINT-lab/tmp/flt_probe.log 2>&1"]);
+  if (svc_join(&exe[0], 512, "tmp", "flt_probe.exe") < 0) { return 2; }
+  char *cc = str(["cmd /c hlc.exe -o ", exe, " ", path, " > tmp/flt_probe.log 2>&1"]);
   t = system(cc);
   svc_out(path);
   if (t != 0) {
     svc_out("  COMPILE FAIL\n");
-    svc_out("  日志：E:/FLINT-lab/tmp/flt_probe.log（或跑 flt err <文件> 取位置/码/修法）\n");
+    svc_out("  日志：tmp/flt_probe.log（或跑 flt err <文件> 取位置/码/修法）\n");
     svc_out("\n");
     return 4;
   }
   svc_out("  OK -> ");
   svc_out(&exe[0]);
   svc_out("\n");
-  t = system(exe);
+  while (ri < 511 && exe[ri] != 0) {
+    if (exe[ri] == 47) { runexe[ri] = 92; } else { runexe[ri] = exe[ri]; }
+    ri = ri + 1;
+  }
+  runexe[ri] = 0;
+  t = system(&runexe[0]);
   svc_out("  exit  ");
   svc_dec_out(t, &nb[0], 16);
   svc_out(&nb[0]);

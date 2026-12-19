@@ -1,4 +1,4 @@
-﻿                                               
+                                               
  
                                 
                                                    
@@ -33,7 +33,7 @@ $ErrorActionPreference = 'Stop'
 
 $tools = $PSScriptRoot
 $root  = Split-Path $tools -Parent
-$objdump = 'E:\mingw64\bin\objdump.exe'
+$objdump = 'objdump.exe'
 if (-not (Test-Path -LiteralPath $objdump)) { Write-Host "!! 找不到 objdump: $objdump"; exit 2 }
 
                               

@@ -1,11 +1,3 @@
-// f138_fmath.fl -- lib\fmath_lib.fl 精度判据（2026-11-24）
-//
-// WHY: lib\ 从 2026-09 建库到 2026-11 一直没有 sin/cos/sqrt。apps\shoot\math3.fl
-//   自己写了 Taylor 到 x^13 的全区间版本，自述误差 3e-6。这个探针把新库钉在 1e-14。
-//
-// 期望值来源：.NET Math.Sin / Math.Cos / Math.Sqrt（IEEE-754 双精度）。
-// 判据：exit 42 = 34 项全部落在容差内；任何一项超差 -> exit 1。
-// ⚠️ 只在真 flint 端跑（boot 端没有 double，属既有双端缺口，同 f136 / f137）。
 
 include "../../lib/fmath_lib.fl"
 
@@ -24,7 +16,6 @@ int main() {
   double s = 0.0;
   double c = 0.0;
 
-  // ---- sin/cos over [-PI, PI]
   fm_sincos(0.1, &s, &c);
   chk(s, 0.09983341664682815, 1e-14);
   chk(c, 0.9950041652780258, 1e-14);
@@ -57,12 +48,10 @@ int main() {
   chk(s, 1.2246467991473532e-16, 1e-14);
   chk(c, 0.0 - 1.0, 1e-14);
 
-  // ---- negative angle
   fm_sincos(0.0 - 0.7, &s, &c);
   chk(s, 0.0 - 0.644217687237691, 1e-14);
   chk(c, 0.7648421872844885, 1e-14);
 
-  // ---- range reduction: large arguments (the three-part Cody-Waite test)
   fm_sincos(10.0, &s, &c);
   chk(s, 0.0 - 0.5440211108893698, 1e-14);
 
@@ -75,11 +64,9 @@ int main() {
   fm_sincos(1000000.0, &s, &c);
   chk(s, 0.0 - 0.34999350217129294, 1e-12);
 
-  // ---- single-value entry points
   chk(fm_sin(1.0), 0.8414709848078965, 1e-14);
   chk(fm_cos(2.0), 0.0 - 0.4161468365471424, 1e-14);
 
-  // ---- sqrt (two-sided seed: x < 1 is the case the one-sided seed got wrong)
   chk(fm_sqrt(2.0), 1.4142135623730951, 1e-15);
   chk(fm_sqrt(3.0), 1.7320508075688772, 1e-15);
   chk(fm_sqrt(1000000.0), 1000.0, 1e-12);
@@ -89,7 +76,6 @@ int main() {
   chk(fm_sqrt(0.0), 0.0, 1e-30);
   chk(fm_sqrt(0.0 - 1.0), 0.0, 1e-30);
 
-  // ---- abs
   chk(fm_abs(0.0 - 2.5), 2.5, 0.0);
   chk(fm_abs(3.5), 3.5, 0.0);
 

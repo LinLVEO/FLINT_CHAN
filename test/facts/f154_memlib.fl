@@ -1,54 +1,26 @@
-// f154_memlib.fl -- lib\mem_lib.fl 的判据：8 位掩码全亮（mask==255）-> 退出 42。
-// 建立者：2 号探索者（2026-12-14）。编号 f154 由 test\facts\塔簿.ps1 分配/校验（无占用）。
-//
-// 为什么需要这盏塔：
-//   lib\mem_lib.fl 的 std::memcpy / std::memset / std::memcmp 是字节块原语，被
-//   lib\buf_lib.fl / apps 侧多处调用，但 test\facts 下没有一盏塔 include 过它
-//   （facts 目录 include 表里 mem_lib 出现 0 次）。字节块函数坏了，症状是"某些数据
-//   偶尔不对"，最不该缺判据。
-//
-// 期望值来源（不是抄实现）：
-//   C 语义 + .NET 独立预言机（[byte]321 -> 65 = 'A'；memcmp 逐字节；n=0 恒等）+ 实测只用于
-//   确认当前实现落在哪一档（见 test\facts\体检-2号.txt 的三态记录）。
-//
-// 判据（每条都真跑，逐项独立）：
 //   bit0  memcpy 基本：内容逐字节相等 + 返回值 == n + 结尾之后 canary 不动
 //   bit1  memcpy 边界：n=0 不写任何字节且返回 0；n=1 只写 1 字节；n=16 写满
 //   bit2  memcpy 越界窗口粒度：dst 16 字节预填 canary，拷 6 字节后 **a[6..15] 每一个字节**
-//         都必须是 canary（不是抽两个点看，见体检记录里的"粗粒度漏检"实验）
 //   bit3  memset 值语义：填 'A' 4 字节 -> a[0..3] 全 'A'、a[4] canary、返回 4
 //   bit4  memset 截断语义：val=321（0x141）-> 低 8 位 0x41='A'，且返回 3
 //   bit5  memset 全窗口：填 7 字节后 a[7..15] 逐字节 canary；n=0 时 16 字节全 canary、返回 0
 //   bit6  memcmp 语义：相等->1；首位差->0；末位差->0；n=0->1；**不读越过 n**（前 2 相等、
-//         第 3 不同，取 n=2 必须得 1）
 //   bit7  组合往返：memcpy 后 memcmp==1；改 1 字节后 memcmp==0；memset 置 0 后与全零块
-//         memcmp==1；memset 覆盖后 memcpy 回来的内容与原文 memcmp==1
-//
-// 已知缺口（本塔**不**钉，钉住等于把调用方错误写成契约）：
-//   - 负 n：std::memcpy(dst,src,-1) 实测不写任何字节、返回 -1。这是调用方错误，本塔只钉
-//     "不写"（bit1 里的负数探针只在体检记录里做过，不进掩码）。
-//   - 重叠区间 memcpy（dst 与 src 交叠）是未定义行为，本塔不钉。
-//   - char 的有无符号（实测写 255 读回 ==255、!= -1）属于编译器语义，不归本塔管。
-//   - memcmp 的"差值"模型：本函数返回 0/1 而不是负数/正数差值，本塔只钉 0/1。
 
 include "../../lib/mem_lib.fl"
 
-// 整段填充 canary
 int f154_fill(char *p, int n, int v) {
   int i = 0;
   while (i < n) { p[i] = v; i = i + 1; }
   return n;
 }
 
-// 灌一段字面量到 p（判据自带的赋值循环，故意不用 std::memcpy：否则 memcpy 一坏，bit6 也跟着红，
-// bit 独立性就没了——见体检记录里 n01 的签名）
 int f154_put(char *p, char *s, int n) {
   int i = 0;
   while (i < n) { p[i] = s[i]; i = i + 1; }
   return n;
 }
 
-// a[from..to-1] 全部等于 v -> 1
 int f154_all(char *p, int from, int to, int v) {
   int i = from;
   while (i < to) {
@@ -66,7 +38,6 @@ int main() {
   int r = 0;
   int ok = 1;
 
-  // ── bit0：memcpy 基本 ──
   ok = 1;
   f154_fill(a, 16, '#');
   r = std::memcpy(a, "abcde", 5);
@@ -78,7 +49,6 @@ int main() {
   if (a[6] != '#') { ok = 0; }
   if (ok == 1) { mask = mask | 1; }
 
-  // ── bit1：memcpy 边界 n=0 / n=1 / n=16 ──
   ok = 1;
   f154_fill(a, 16, '@');
   r = std::memcpy(a, "xyz", 0);
@@ -98,7 +68,6 @@ int main() {
   if (a[15] != 'f') { ok = 0; }
   if (ok == 1) { mask = mask | 2; }
 
-  // ── bit2：越界窗口逐字节（b[6..15] 全 canary）──
   ok = 1;
   f154_fill(b, 16, '#');
   r = std::memcpy(b, "abcdef", 6);
@@ -112,7 +81,6 @@ int main() {
   if (f154_all(b, 6, 16, '#') != 1) { ok = 0; }
   if (ok == 1) { mask = mask | 4; }
 
-  // ── bit3：memset 值语义 ──
   ok = 1;
   f154_fill(a, 16, '#');
   r = std::memset(a, 'A', 4);
@@ -122,7 +90,6 @@ int main() {
   if (a[15] != '#') { ok = 0; }
   if (ok == 1) { mask = mask | 8; }
 
-  // ── bit4：memset 低 8 位截断（321 -> 0x41 'A'）──
   ok = 1;
   f154_fill(a, 16, 0);
   r = std::memset(a, 321, 3);
@@ -131,7 +98,6 @@ int main() {
   if (a[3] != 0) { ok = 0; }
   if (ok == 1) { mask = mask | 16; }
 
-  // ── bit5：memset 全窗口 + n=0 ──
   ok = 1;
   f154_fill(c, 16, '#');
   r = std::memset(c, 'z', 7);
@@ -145,7 +111,6 @@ int main() {
   if (f154_all(c, 0, 16, '#') != 1) { ok = 0; }
   if (ok == 1) { mask = mask | 32; }
 
-  // ── bit6：memcmp 语义 + 不读越过 n ──
   ok = 1;
   f154_fill(a, 16, 0);
   f154_fill(b, 16, 0);
@@ -164,7 +129,6 @@ int main() {
   if (std::memcmp(a, b, 5) != 0) { ok = 0; }
   if (std::memcmp(a, b, 4) != 1) { ok = 0; }
 
-  // 只比前 2 字节：第 3 字节不同也必须判相等（否则说明读了越过 n 的字节）
   f154_fill(a, 16, 0);
   f154_fill(b, 16, 0);
   f154_put(a, "ab9", 3);
@@ -173,7 +137,6 @@ int main() {
   if (std::memcmp(a, b, 3) != 0) { ok = 0; }
   if (ok == 1) { mask = mask | 64; }
 
-  // ── bit7：组合往返 ──
   ok = 1;
   f154_fill(a, 16, 0);
   f154_fill(b, 16, 0);

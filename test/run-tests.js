@@ -3424,6 +3424,10 @@ compileCases.push(
                                                             
                                              
 {
+  const fixtureDir = path.join(__dirname, "..", "tmp", "flsvc");
+  fs.mkdirSync(fixtureDir, { recursive: true });
+  fs.writeFileSync(path.join(fixtureDir, "t_good.fl"), "int main() { return 42; }");
+  fs.writeFileSync(path.join(fixtureDir, "t_bad.fl"), "int main()\n{\n  y = 1;\n  return 0;\n}");
   const src = path.join(__dirname, "..", "apps", "ide", "main.fl");
   const exe = path.join(TMP, "ide6.exe");
   const r = run(["-o", exe, src]);
@@ -3823,6 +3827,29 @@ compileCases.push(
     check("module: 跨模块 struct/全局/enum 输出 5 10 0 10 退出码 5",
       res.code === 5 && String(res.out || "").trim() === "5 10 0 10",
       `code=${res.code} out=${JSON.stringify(res.out)}`);
+  }
+}
+{
+  const node = process.execPath;
+  const entry = path.join(__dirname, "入口.mjs");
+  const runEntry = (args) => {
+    try { return { code: 0, out: execFileSync(node, [entry, ...args], { encoding: "utf8", timeout: 120000, windowsHide: true }) }; }
+    catch (e) { return { code: e.status, out: String((e.stdout || "") + (e.stderr || "")) }; }
+  };
+  const g = runEntry(["图"]);
+  check("站: 图 VERDICT consistent", g.code === 0 && /VERDICT consistent/.test(g.out), `code=${g.code} out=${(g.out || "").slice(-120)}`);
+  const b = runEntry(["报", "f292#3"]);
+  check("站: 报 位域给塔指针", b.code === 0 && /f292#3/.test(b.out) && /tower:\s+test\/facts\/f292_intel_station\.fl/.test(b.out), `code=${b.code} out=${(b.out || "").slice(-160)}`);
+  const t = runEntry(["潮", "--tower", "f292_intel_station"]);
+  check("站: 潮 跑塔 exit42", t.code === 0 && /OK f292_intel_station/.test(t.out) && /tide towers=1 ok=1 red=0/.test(t.out), `code=${t.code} out=${(t.out || "").slice(-160)}`);
+  const n = runEntry(["报"]);
+  check("站: 无参数退出码 2", n.code === 2, `code=${n.code}`);
+  const jj = path.join(TMP, "jumpjoy_probe.exe");
+  const jc = run(["-o", jj, path.join(__dirname, "..", "apps", "jumpjoy", "main.fl")]);
+  check("jumpjoy: 编译", jc.ok, jc.ok ? "" : (jc.stderr || "").trim().slice(0, 120));
+  if (jc.ok) {
+    const jr = runExeArgsOut(jj, ["-probe"]);
+    check("jumpjoy: probe pass=10 fail=0 exit 42", jr.code === 42 && /PROBE pass=10 fail=0/.test(jr.out || ""), `code=${jr.code} out=${JSON.stringify((jr.out || "").slice(-120))}`);
   }
 }
 console.log("==== FLINT v0.9 野路子测试 ====");

@@ -1,5 +1,3 @@
-// f120_hash.fl -- hash_lib 探针：MD5 / SHA1 / SHA256（8 位掩码全亮 255 -> 退出 42）
-// 判据（期望值 = 公开测试向量，先由 test\tmp\t120_dump.fl 跑出实际字节、核对一致后才写死）：
 //   bit0  std::md5("", 0, d) == 16，逐字节等于 d41d8cd98f00b204e9800998ecf8427e
 //   bit1  std::md5("abc", 3, d) == 16，逐字节等于 900150983cd24fb0d6963f7d28e17f72
 //   bit2  std::sha1("", 0, d) == 20，逐字节等于 da39a3ee5e6b4b0d3255bfef95601890afd80709
@@ -8,10 +6,8 @@
 //   bit5  std::sha256("abc", 3, d) == 32，逐字节等于 ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
 //   bit6  同一输入连续两次 sha256：返回 32 且两段结果逐字节相同（确定性，且与 bit5 向量一致）
 //   bit7  长度参数被尊重：同一块内存（"abcd"）n=3 与 n=4 的结果不同，且 n=3 等于 "abc" 向量
-//         （同一个指针只改 n ⇒ 证明走的是 n，不是 strlen 把尾巴吃掉）
 include "../../lib/codec_lib.fl"
 
-// 逐字节比两段（长度 n）：相等 1 / 不等 0
 int f120_eq(char *a, char *b, int n) {
   int i = 0;
   while (i < n) {
@@ -29,7 +25,6 @@ int main() {
   int n = 0;
   int n2 = 0;
 
-  // ---- 期望向量（公开测试值，逐字节赋值：char 数组不支持整体初始化/字符串初始化）----
   char v0[16];   // MD5("")
   char v1[16];   // MD5("abc")
   char v2[20];   // SHA1("")
@@ -77,50 +72,42 @@ int main() {
   v5[24] = 0xb4; v5[25] = 0x10; v5[26] = 0xff; v5[27] = 0x61;
   v5[28] = 0xf2; v5[29] = 0x00; v5[30] = 0x15; v5[31] = 0xad;
 
-  // ---- bit0：MD5("") ----
   n = std::md5("", 0, d);
   if (n == 16) {
     if (f120_eq(d, v0, 16) == 1) { mask = mask | 1; }
   }
 
-  // ---- bit1：MD5("abc") ----
   n = std::md5("abc", 3, d);
   if (n == 16) {
     if (f120_eq(d, v1, 16) == 1) { mask = mask | 2; }
   }
 
-  // ---- bit2：SHA1("") ----
   n = std::sha1("", 0, d);
   if (n == 20) {
     if (f120_eq(d, v2, 20) == 1) { mask = mask | 4; }
   }
 
-  // ---- bit3：SHA1("abc") ----
   n = std::sha1("abc", 3, d);
   if (n == 20) {
     if (f120_eq(d, v3, 20) == 1) { mask = mask | 8; }
   }
 
-  // ---- bit4：SHA256("") ----
   n = std::sha256("", 0, d);
   if (n == 32) {
     if (f120_eq(d, v4, 32) == 1) { mask = mask | 16; }
   }
 
-  // ---- bit5：SHA256("abc") ----
   n = std::sha256("abc", 3, d);
   if (n == 32) {
     if (f120_eq(d, v5, 32) == 1) { mask = mask | 32; }
   }
 
-  // ---- bit6：确定性（同一输入连跑两次，两段结果逐字节相同，且都等于向量）----
   n = std::sha256("abc", 3, d);
   n2 = std::sha256("abc", 3, d2);
   if (n == 32 && n2 == 32) {
     if (f120_eq(d, d2, 32) == 1 && f120_eq(d, v5, 32) == 1) { mask = mask | 64; }
   }
 
-  // ---- bit7：长度参数被尊重（同一块内存 "abcd"：n=3 与 n=4 必须不同；n=3 还得等于 "abc"）----
   src4[0] = 0x61;   // 'a'
   src4[1] = 0x62;   // 'b'
   src4[2] = 0x63;   // 'c'

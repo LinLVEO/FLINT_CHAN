@@ -1,21 +1,3 @@
-// f044_cast_i64_from_int_dbl.fl -- v1.8.0 C-style cast: `(int_64)x` where x is int / char / double.
-//
-// WHY THIS PROBE EXISTS: this row is the one the language previously refused outright
-// ("v1.7.0 P0/P1: int_64 and double do not convert"), so it has no legacy spelling to lean on.
-// Two things must hold: (a) int/char -> int_64 SIGN-extends (a 32-bit read that forgets
-// `movsxd` would turn -5 into 4294967291); (b) double -> int_64 uses the 64-bit cvttsd2si
-// (truncation, out-of-range -> 0x8000000000000000), which is a DIFFERENT instruction from the
-// 32-bit form -- using the 32-bit one would silently clamp at 2^31.
-//
-// HOW THE EXPECTED VALUES WERE COMPUTED (never hand-typed):
-//   node test\facts\cast-exp.js        (section "== f044"; asI64 for int/char, d2i64 for double)
-//   -> int -5 -> -5 ｜ int 2147483647 -> 2147483647 ｜ char 200 -> 200 ｜
-//      3.9 -> 3 ｜ -3.9 -> -3 ｜ 1234567890123.0 -> 1234567890123 ｜
-//      2^64 -> -9223372036854775808 ｜ 2^62 -> 4611686018427387904 ｜
-//      -2^64 -> -9223372036854775808
-//
-// SENTINEL: one bit per check; exit 42 only when the mask is 511 (all nine bits).
-// ASCII only, no BOM. No includes.
 int main() {
   int i0 = 0 - 5;
   int i1 = 2147483647;

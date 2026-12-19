@@ -1,7 +1,3 @@
-// tmp\p3_probe.fl -- persp.fl judgement: projection table + zoom law + depth order
-//
-// No framebuffer: p3_begin(&w, &c, 0) then p3_end sorts but never paints,
-// so every check below is pure arithmetic. exit 42 = all pass.
 
 include "../../lib/persp.fl"
 
@@ -30,7 +26,6 @@ int main() {
   struct P3Cam c;
   struct P3World w;
 
-  // camera at origin, facing +z, 240 focal, 480x270 screen centre
   if (p3_cam(&c, 0.0, 0.0, 0.0, 0.0, 0.0, 90.0, 240, 135) == 0) { return 1; }
 
   int sx = 0;
@@ -38,7 +33,6 @@ int main() {
   int iz = 0;
   double k = 0.0;
 
-  // --- projection table (same expected values as tmp\proj_selftest.fl)
   if (p3_project(&c, 0.0, 0.0, 5.0, &sx, &sy, &iz, &k) == 0) { return 1; }
   eq(sx, 240);
   eq(sy, 135);
@@ -51,10 +45,8 @@ int main() {
   eq(sx, 192);
   eq(sy, 183);
 
-  // behind the near plane -> culled
   eq(p3_project(&c, 0.0, 0.0, 0.4, &sx, &sy, &iz, &k), 0);
 
-  // --- zoom law: distance x2 => screen size /2
   p3_begin(&w, &c, 0);
   p3_spot(&w, 0.0, 0.0, 5.0, 1.0, 1.0, 0xE8663C);
   eq(w.iw[0], 24);
@@ -67,26 +59,20 @@ int main() {
   eq(w.iw[0], 12);
   eq(w.ih[0], 12);
 
-  // never smaller than one pixel
   p3_begin(&w, &c, 0);
   p3_spot(&w, 0.0, 0.0, 100.0, 1.0, 1.0, 0xE8663C);
   eq(w.iw[0], 1);
 
-  // --- upright: (x,y,z) is the bottom centre, full height scales by k
   p3_begin(&w, &c, 0);
   p3_upright(&w, 0.0, 0.0, 5.0, 1.0, 1.0, 0x7FD8E8);
   eq(w.iy[0], 135);
   eq(w.ih[0], 48);
   eq(w.kind[0], 1);
 
-  // --- grid: (nx+1) + (nz+1) lines, all in front of the camera so none is culled.
-  //   NOTE: p3_grid does not skip cells behind the near plane by itself -- it relies
-  //   on p3_line dropping a segment when either end is culled. Keep the grid in front.
   p3_begin(&w, &c, 0);
   p3_grid(&w, 0.0, 0.0 - 4.0, 2.0, 8, 8, 1.0, 0x1B2340);
   eq(w.n, 18);
 
-  // --- depth order: far first. Add near first, far second; ord[0] must be far.
   p3_begin(&w, &c, 0);
   p3_spot(&w, 0.0, 0.0, 4.0, 1.0, 1.0, 0x111111);   // near  (index 0)
   p3_spot(&w, 0.0, 0.0, 20.0, 1.0, 1.0, 0x222222);  // far   (index 1)
@@ -96,7 +82,6 @@ int main() {
   eq(w.ord[1], 2);
   eq(w.ord[2], 0);
 
-  // --- same depth keeps insertion order (stable, no flicker)
   p3_begin(&w, &c, 0);
   p3_spot(&w, 0.0, 0.0, 6.0, 1.0, 1.0, 0xAAAAAA);
   p3_spot(&w, 0.0, 0.0, 6.0, 1.0, 1.0, 0xBBBBBB);
@@ -104,15 +89,11 @@ int main() {
   eq(w.ord[0], 0);
   eq(w.ord[1], 1);
 
-  // --- orbit camera: angle 0 puts the camera in front of the target, looking back
   if (p3_orbit(&c, 0.0, 1.0, 5.0, 6.0, 0.0, 0.0, 60.0, 240, 135) == 0) { return 1; }
   if (p3_project(&c, 0.0, 1.0, 5.0, &sx, &sy, &iz, &k) == 0) { return 1; }
   eq(sx, 240);
   eq(sy, 135);
 
-  // --- crescent: n+1 segments; the middle segment must be the widest (????),
-  //   and on the horizontal plane the depth must vary along the arc (that is what
-  //   makes a side-view slash read as a crescent instead of a line).
   p3_cam(&c, 0.0, 0.0, 0.0, 0.0, 0.0, 90.0, 240, 135);
 
   p3_begin(&w, &c, 0);

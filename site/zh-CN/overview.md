@@ -1,0 +1,45 @@
+# 总览
+
+> **当前只面向 AI agent。** 面向人类的 IDE 尚未完成；等 IDE 做完后，人类再使用 FLINT。
+
+FLINT 是一门面向 Windows x64 的实验性编程语言与编译器工具链，从零自建。编译器 `hlc` 直接生成 x86-64 机器码并自己写出 PE 可执行文件。标准库是 FLINT 源码，GUI 库自绘控件，行为由可执行断言验证。
+
+## 仓库里有什么
+
+| 路径 | 是什么 |
+|---|---|
+| `hlc.exe` | 预构建的 Windows x64 编译器。要和同级 `lib\` 放在一起。 |
+| `src/` | C 写的编译器本体：tokenize → parse → codegen → PE。 |
+| `boot/` | 用 FLINT 自己写的第二套编译器。 |
+| `lib/` | 源码级标准库与 FLGUI。 |
+| `test/` | 完整的迷雾海实装：塔、位图、门审、回归测试。 |
+| `apps/`、`games/` | 能跑的 FLINT 程序，包括《雾海 MIST SEA》演示。 |
+| `examples/` | 最小 FLINT 程序。 |
+| `site/` | 本站，中英双语文档源文件。 |
+
+## 直接运行仓库自带的编译器
+
+仅支持 Windows x64。仓库根目录已经带了编译器成品：
+
+```powershell
+.\hlc.exe examples\hello\hello.fl
+.\examples\hello\hello.exe
+```
+
+`hlc.exe` 会从同级目录的 `lib\` 找标准库。挪走它时，把 `lib\` 一起挪走。从源码重建需要 MinGW-w64 `gcc`：
+
+```powershell
+cmd /c "gcc -O2 src\*.c -o hlc.exe"
+```
+
+## 状态与限制
+
+- 只支持 Windows x64。
+- 没有泛型，没有线程/并发，没有包管理；`module` / `import` v0 已有。
+- 安全方向——默认安全语义、显式 `unsafe`、切片、`defer`、代际句柄——正在推进，尚未完成。
+- **面向人类的 IDE 尚未完成。FLINT 当前只为 AI agent 铺路，暂不提供人类使用教学。**
+- 真值源是 `test/` 里能跑的判据；文档只做索引。
+
+## 文档范围
+
+本站只讲项目总览、编译器架构和迷雾海。FLINT 目前面向 AI agent，因此刻意不提供语言教学。

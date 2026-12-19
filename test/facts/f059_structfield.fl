@@ -1,6 +1,3 @@
-// f059_structfield.fl — 2026-10-24(v2.3)：struct 指针**字段**（`struct S *next;`）双端判据
-//   9 位掩码全亮 = 退出码 42。覆盖：自引用字段、两跳链、字段指针下标、传给 struct* 形参、
-//   局部指针从字段初始化、经局部指针写、取字段内元素的地址、链上写入。
 struct Node { int v; struct Node *next; }
 
 int val_of(struct Node *p) { return p->v; }

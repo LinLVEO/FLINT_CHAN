@@ -1,30 +1,3 @@
-// f037_i64_shift.fl -- int_64 P1 #2: << and >> (arithmetic/sign-propagating) at 64-bit width.
-//
-// WHAT IS UNDER TEST: `int_64 << n` / `int_64 >> n`. Three separate claims:
-//   (a) the instruction is 64-bit (`shl rax,cl` / `sar rax,cl`), not `eax` -- 1<<32 proves it;
-//   (b) `>>` is ARITHMETIC: the sign bit is replicated, so -8>>1 = -4 and MIN>>63 = -1;
-//   (c) the shift count is masked to 0..63 (x86 `count & 63`), so 1<<64 = 1, 1<<65 = 2,
-//       1<<127 = 1<<63, and a negative count -1 behaves as 63. THIS IS THE DOCUMENTED
-//       SEMANTICS OF THIS ROUND (same family as the int side's `count & 31`); it is NOT
-//       an error and NOT undefined behaviour -- see the P1 report's semantics section.
-//
-// SENTINEL: one bit per check; exit 42 only when the whole mask is 134217727.
-// The program prints every computed value first, so a failure shows the offending value.
-//
-// HOW THE EXPECTED VALUES WERE COMPUTED (never hand-typed): Node.js BigInt, one shot:
-//   node -e "const M=(1n<<64n)-1n;const w=x=>{x&=M;return x>=(1n<<63n)?x-(1n<<64n):x};
-//            const MIN=-9223372036854775808n, MAX=9223372036854775807n;
-//            for (const s of [0,1,31,32,62,63,64,65,127,-1]) { const k=BigInt(s)&63n;
-//              console.log(s, w(1n<<k), w(-8n>>k), w(MIN>>k), w(MAX>>k)); }
-//            console.log(w(-8n<<1n), w(-1n<<63n), w(1n<<40n), w(MAX<<1n));"
-//   -> 1<<63 = -9223372036854775808, MIN>>32 = -2147483648, MAX>>32 = 2147483647,
-//      -8<<1 = -16, 1<<40 = 1099511627776, MAX<<1 = -2 (the full table is in the run log).
-//
-// REVIEW COMMAND (worktree: replace E:\FLINT-lab with E:\FLINT-lab\tmp\int64p1):
-//   powershell -NoProfile -ExecutionPolicy Bypass -File "E:\FLINT-lab\test\facts\facts-run.ps1" -Probe f037_i64_shift -Compiler flint -ExpectExit 42
-// criterion: program exit = 42, stdout contains "mask=134217727"
-//
-// ASCII only, no BOM. No includes. 42 = all bits set, 7 = at least one bit missing.
 int main() {
   int_64 one = 1;
   int_64 neg = 0 - 8;

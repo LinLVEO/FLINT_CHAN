@@ -1,17 +1,3 @@
-// f151_tui.fl —— lib\fltui.fl 的行为判据（2026-12-13）
-//
-// WHY:
-//   图形前端要求人看着屏幕手敲；终端界面只要"能看、能查、能定位"，而且**输出是可捕获的
-//   字节流**，判据能自动比对。本判据把库的契约逐条钉死，全程不需要看屏幕：
-//   尺寸降级 / 中文列宽 / 越界安全 / 行级差分 / 颜色变化触发重绘 / invalidate 全量重绘。
-//
-// 关键判据是**输出字节数的单调性**（tu_out_bytes 给的累计数）：
-//   第一次 flush 必有输出；内容没变的第二次 flush 必须**一个字节都不发**（这就是差分的意义）；
-//   改一格只重绘那一行；只改颜色也必须重绘（可视化里颜色就是信息）。
-//
-// 口径：回归跑在私有桌面上，stdout 是**管道** ⇒ tu_init 会走降级路径：
-//   tu_is_console()=0、尺寸 = 默认 100x30。真控制台那条路（cols=120 rows=41、VT 可开、
-//   注入 KEY_EVENT 读回 vk=65/uChar=97）用 tmp\tui\p1,p2 两个探针在真控制台里验过。
 include "fltui.fl"
 
 int main() {
@@ -24,40 +10,28 @@ int main() {
   int b5 = 0;
   int e = 0;
 
-  // ① 初始化：管道下也必须成功，尺寸降级到 100x30
   if (tu_init() == 0) { return 11; }
   if (tu_cols() != 100) { return 12; }
   if (tu_rows() != 30) { return 13; }
   if (tu_is_console() != 0) { return 14; }
 
-  // ② 中文占 2 列、ASCII 占 1 列：\"中文ab\" = 2+2+1+1 = 6 列
   e = tu_text(0, 0, "中文ab", tu_c_white(), tu_c_black(), 0);
   if (e != 6) { return 15; }
-  // ②·补 宽字符的**续列必须是占位、不是空格**（2026-12-13 截图发现的真 bug）：
-  //   若续列写空格，终端上就变成"中文 + 空格" = 3 列宽，整行后面的字全部右移，
-  //   状态栏会挤成一团。查网格：第 0 格 = "中"，第 1 格 = 空串（占位），不是 " "。
   if (tu_cell_at(0, 0, &big[0], 16) != 3) { return 92; }
   if (big[0] != (char) 0xE4) { return 93; }
   if (tu_cell_at(1, 0, &big[0], 16) != 0) { return 94; }
   if (big[0] != 0) { return 95; }
-  // 普通空格格必须真的是 " "（别把占位规则漏到填充上）
   if (tu_cell_at(9, 9, &big[0], 16) != 1) { return 96; }
   if (big[0] != 32) { return 97; }
-  // 限宽裁切：只给 3 列 ⇒ 中(2) 放得下、文(2) 放不下 ⇒ 结束列 = 2
   e = tu_text(0, 1, "中文ab", tu_c_white(), tu_c_black(), 3);
   if (e != 2) { return 16; }
 
-  // ③ 越界一律不崩（负坐标 / 超出右下角 / 超宽文本）
   tu_ch(200, 200, 65, tu_c_red(), tu_c_black());
   tu_ch(-3, 0, 65, tu_c_red(), tu_c_black());
   tu_fill(-5, -5, 10, 10, tu_c_red(), tu_c_black());
   tu_box(95, 27, 20, 20, tu_c_cyan(), tu_c_black());
   tu_text(98, 29, "abcdefgh", tu_c_white(), tu_c_black(), 0);
 
-  // ④ 全量重绘：每次 flush 都有输出，且**内容不变时两次输出量相同**
-  //   ⚠️ 2026-12-13 起 tu_flush 放弃差分（改成 ESC[H 归位 + 逐行全量输出）：
-  //      差分一旦有一帧错位，"只重画变化的行"会把错位永久保留（真窗口截屏实锤）。
-  //      所以"内容不变 ⇒ 零字节"这条契约作废，改成"无随机性"。
   b0 = tu_out_bytes();
   if (tu_flush() != 1) { return 17; }
   b1 = tu_out_bytes();
@@ -66,34 +40,28 @@ int main() {
   b2 = tu_out_bytes();
   if (b2 - b1 != b1 - b0) { return 19; }
 
-  // ⑤ 改一格 ⇒ 只重绘那一行（输出必须增加）
   tu_ch(5, 3, 88, tu_c_red(), tu_c_black());
   tu_flush();
   b3 = tu_out_bytes();
   if (b3 <= b2) { return 20; }
-  // 全量重绘：每次 flush 都有输出（"内容不变 ⇒ 零字节"的旧契约已作废）
   int q0 = tu_out_bytes();
   tu_flush();
   if (tu_out_bytes() <= q0) { return 21; }
 
-  // ⑥ 只改颜色（同一个字符）也必须重绘 —— 颜色是可视化里的信息，不是装饰
   tu_ch(5, 3, 88, tu_c_green(), tu_c_black());
   tu_flush();
   b4 = tu_out_bytes();
   if (b4 <= b3) { return 22; }
 
-  // ⑦ invalidate 之后全量重绘（30 行都算脏 ⇒ 至少几百字节）
   tu_invalidate();
   tu_flush();
   b5 = tu_out_bytes();
   if (b5 - b4 < 200) { return 23; }
 
-  // ⑧ 全量重绘：再 flush 一次仍然有输出（旧契约"零输出"已作废）
   int q8 = tu_out_bytes();
   tu_flush();
   if (tu_out_bytes() <= q8) { return 24; }
 
-  // ⑨ 长文本不许越界写坏缓冲（写满一行 300 字节的串）
   int i = 0;
   while (i < 60) { big[i] = 65 + (i % 26); i = i + 1; }
   big[60] = 0;

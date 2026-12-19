@@ -1,5 +1,4 @@
 {
-  "说明": "统一位图：全部位域及其坐标。普通条目来自塔头；kind=special 为不立塔核心件（无塔坐标，按文件登记）。",
   "条目": [
     {
       "id": "f177#0",
@@ -73,53 +72,53 @@
     },
     {
       "id": "f179#0",
-      "sample": "test/facts/f179_buf_lib.fl",
+      "tower": "f179_buf_lib",
       "bit": 0,
-      "does": "std::buf_init",
-      "name": "std::buf_init",
-      "file": "lib/buf_lib.fl",
       "zone": "sub",
-      "tower": "f179_buf_lib"
+      "file": "lib/buf_lib.fl",
+      "name": "std::buf_init",
+      "does": "std::buf_init",
+      "sample": "test/facts/f179_buf_lib.fl"
     },
     {
       "id": "f179#1",
-      "sample": "test/facts/f179_buf_lib.fl",
+      "tower": "f179_buf_lib",
       "bit": 1,
-      "does": "std::buf_add",
-      "name": "std::buf_add",
-      "file": "lib/buf_lib.fl",
       "zone": "sub",
-      "tower": "f179_buf_lib"
+      "file": "lib/buf_lib.fl",
+      "name": "std::buf_add",
+      "does": "std::buf_add",
+      "sample": "test/facts/f179_buf_lib.fl"
     },
     {
       "id": "f179#2",
-      "sample": "test/facts/f179_buf_lib.fl",
+      "tower": "f179_buf_lib",
       "bit": 2,
-      "does": "std::buf_addc",
-      "name": "std::buf_addc",
-      "file": "lib/buf_lib.fl",
       "zone": "sub",
-      "tower": "f179_buf_lib"
+      "file": "lib/buf_lib.fl",
+      "name": "std::buf_addc",
+      "does": "std::buf_addc",
+      "sample": "test/facts/f179_buf_lib.fl"
     },
     {
       "id": "f179#3",
-      "sample": "test/facts/f179_buf_lib.fl",
+      "tower": "f179_buf_lib",
       "bit": 3,
-      "does": "std::buf_s",
-      "name": "std::buf_s",
-      "file": "lib/buf_lib.fl",
       "zone": "sub",
-      "tower": "f179_buf_lib"
+      "file": "lib/buf_lib.fl",
+      "name": "std::buf_s",
+      "does": "std::buf_s",
+      "sample": "test/facts/f179_buf_lib.fl"
     },
     {
       "id": "f179#4",
-      "sample": "test/facts/f179_buf_lib.fl",
+      "tower": "f179_buf_lib",
       "bit": 4,
-      "does": "std::buf_free",
-      "name": "std::buf_free",
-      "file": "lib/buf_lib.fl",
       "zone": "sub",
-      "tower": "f179_buf_lib"
+      "file": "lib/buf_lib.fl",
+      "name": "std::buf_free",
+      "does": "std::buf_free",
+      "sample": "test/facts/f179_buf_lib.fl"
     },
     {
       "id": "f180#0",
@@ -4992,26 +4991,84 @@
       "sample": "test/facts/f257_http_lib.fl"
     },
     {
-      "id": "special#diag_ids",
-      "tower": "",
-      "bit": -1,
-      "zone": "core",
-      "file": "src/diag_ids.h",
-      "name": "diag_ids.h",
-      "does": "diag_ids.h",
-      "sample": "",
-      "kind": "special"
+      "id": "f258#0",
+      "tower": "f258_d3d9",
+      "bit": 0,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_proc",
+      "does": "d3d_proc",
+      "sample": "test/facts/f258_d3d9.fl"
     },
     {
-      "id": "special#slotmap",
-      "tower": "",
-      "bit": -1,
-      "zone": "core",
-      "file": "src/slotmap.h",
-      "name": "slotmap.h",
-      "does": "slotmap.h",
-      "sample": "",
-      "kind": "special"
+      "id": "f258#1",
+      "tower": "f258_d3d9",
+      "bit": 1,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_i2f",
+      "does": "d3d_i2f",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f258#2",
+      "tower": "f258_d3d9",
+      "bit": 2,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_init",
+      "does": "d3d_init",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f258#3",
+      "tower": "f258_d3d9",
+      "bit": 3,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_texw",
+      "does": "d3d_texw",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f258#4",
+      "tower": "f258_d3d9",
+      "bit": 4,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_texh",
+      "does": "d3d_texh",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f258#5",
+      "tower": "f258_d3d9",
+      "bit": 5,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_pitch",
+      "does": "d3d_pitch",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f258#6",
+      "tower": "f258_d3d9",
+      "bit": 6,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_frames",
+      "does": "d3d_frames",
+      "sample": "test/facts/f258_d3d9.fl"
+    },
+    {
+      "id": "f258#7",
+      "tower": "f258_d3d9",
+      "bit": 7,
+      "zone": "sub",
+      "file": "lib/d3d9.fl",
+      "name": "d3d_poll",
+      "does": "d3d_poll",
+      "sample": "test/facts/f258_d3d9.fl"
     },
     {
       "id": "f259#0",
@@ -5762,86 +5819,6 @@
       "name": "scene_to_grid",
       "does": "scene_to_grid",
       "sample": "test/facts/f268_scene.fl"
-    },
-    {
-      "id": "f258#0",
-      "tower": "f258_d3d9",
-      "bit": 0,
-      "zone": "sub",
-      "file": "lib/d3d9.fl",
-      "name": "d3d_proc",
-      "does": "d3d_proc",
-      "sample": "test/facts/f258_d3d9.fl"
-    },
-    {
-      "id": "f258#1",
-      "tower": "f258_d3d9",
-      "bit": 1,
-      "zone": "sub",
-      "file": "lib/d3d9.fl",
-      "name": "d3d_i2f",
-      "does": "d3d_i2f",
-      "sample": "test/facts/f258_d3d9.fl"
-    },
-    {
-      "id": "f258#2",
-      "tower": "f258_d3d9",
-      "bit": 2,
-      "zone": "sub",
-      "file": "lib/d3d9.fl",
-      "name": "d3d_init",
-      "does": "d3d_init",
-      "sample": "test/facts/f258_d3d9.fl"
-    },
-    {
-      "id": "f258#3",
-      "tower": "f258_d3d9",
-      "bit": 3,
-      "zone": "sub",
-      "file": "lib/d3d9.fl",
-      "name": "d3d_texw",
-      "does": "d3d_texw",
-      "sample": "test/facts/f258_d3d9.fl"
-    },
-    {
-      "id": "f258#4",
-      "tower": "f258_d3d9",
-      "bit": 4,
-      "zone": "sub",
-      "file": "lib/d3d9.fl",
-      "name": "d3d_texh",
-      "does": "d3d_texh",
-      "sample": "test/facts/f258_d3d9.fl"
-    },
-    {
-      "id": "f258#5",
-      "tower": "f258_d3d9",
-      "bit": 5,
-      "zone": "sub",
-      "file": "lib/d3d9.fl",
-      "name": "d3d_pitch",
-      "does": "d3d_pitch",
-      "sample": "test/facts/f258_d3d9.fl"
-    },
-    {
-      "id": "f258#6",
-      "tower": "f258_d3d9",
-      "bit": 6,
-      "zone": "sub",
-      "file": "lib/d3d9.fl",
-      "name": "d3d_frames",
-      "does": "d3d_frames",
-      "sample": "test/facts/f258_d3d9.fl"
-    },
-    {
-      "id": "f258#7",
-      "tower": "f258_d3d9",
-      "bit": 7,
-      "zone": "sub",
-      "file": "lib/d3d9.fl",
-      "name": "d3d_poll",
-      "does": "d3d_poll",
-      "sample": "test/facts/f258_d3d9.fl"
     },
     {
       "id": "f269#0",
@@ -6742,1395 +6719,108 @@
       "name": "gui_gpu_render",
       "does": "gui_gpu_render",
       "sample": "test/facts/f281_gpu_bridge.fl"
+    },
+    {
+      "id": "f292#0",
+      "tower": "f292_intel_station",
+      "bit": 0,
+      "zone": "sub",
+      "file": "apps/promo/jpeg.fl",
+      "name": "jpeg_frame",
+      "does": "jpeg_frame",
+      "sample": "test/facts/f292_intel_station.fl"
+    },
+    {
+      "id": "f292#1",
+      "tower": "f292_intel_station",
+      "bit": 1,
+      "zone": "sub",
+      "file": "apps/promo/font.fl",
+      "name": "font_text",
+      "does": "font_text",
+      "sample": "test/facts/f292_intel_station.fl"
+    },
+    {
+      "id": "f292#2",
+      "tower": "f292_intel_station",
+      "bit": 2,
+      "zone": "sub",
+      "file": "apps/promo/font.fl",
+      "name": "f_open",
+      "does": "f_open",
+      "sample": "test/facts/f292_intel_station.fl"
+    },
+    {
+      "id": "f292#3",
+      "tower": "f292_intel_station",
+      "bit": 3,
+      "zone": "sub",
+      "file": "apps/mistsea/scene.fl",
+      "name": "sea_frame",
+      "does": "sea_frame",
+      "sample": "test/facts/f292_intel_station.fl"
+    },
+    {
+      "id": "f292#4",
+      "tower": "f292_intel_station",
+      "bit": 4,
+      "zone": "sub",
+      "file": "apps/mistsea/sound.fl",
+      "name": "snd_mix",
+      "does": "snd_mix",
+      "sample": "test/facts/f292_intel_station.fl"
+    },
+    {
+      "id": "f292#5",
+      "tower": "f292_intel_station",
+      "bit": 5,
+      "zone": "sub",
+      "file": "apps/promo/promo7.fl",
+      "name": "mp4_write_moov",
+      "does": "mp4_write_moov",
+      "sample": "test/facts/f292_intel_station.fl"
+    },
+    {
+      "id": "f292#6",
+      "tower": "f292_intel_station",
+      "bit": 6,
+      "zone": "sub",
+      "file": "apps/promo/promo7.fl",
+      "name": "rec_frames",
+      "does": "rec_frames",
+      "sample": "test/facts/f292_intel_station.fl"
+    },
+    {
+      "id": "f292#7",
+      "tower": "f292_intel_station",
+      "bit": 7,
+      "zone": "sub",
+      "file": "apps/promo/promo7.fl",
+      "name": "upscale",
+      "does": "upscale",
+      "sample": "test/facts/f292_intel_station.fl"
+    },
+    {
+      "id": "special#diag_ids",
+      "tower": "",
+      "bit": -1,
+      "zone": "core",
+      "file": "src/diag_ids.h",
+      "name": "diag_ids.h",
+      "does": "diag_ids.h",
+      "sample": "",
+      "kind": "special"
+    },
+    {
+      "id": "special#slotmap",
+      "tower": "",
+      "bit": -1,
+      "zone": "core",
+      "file": "src/slotmap.h",
+      "name": "slotmap.h",
+      "does": "slotmap.h",
+      "sample": "",
+      "kind": "special"
     }
-  ],
-  "状态": {
-    "说明": "由 位图.ps1 -Judge 刷新：occupy=谁在动这块地；health=上次判决（green/red/fault + 退出码 + 时刻）",
-    "f253#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:49.3621763+08:00"
-      }
-    },
-    "f253#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:49.3621763+08:00"
-      }
-    },
-    "f253#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:49.3621763+08:00"
-      }
-    },
-    "f253#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:49.3621763+08:00"
-      }
-    },
-    "f253#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:49.3621763+08:00"
-      }
-    },
-    "f253#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:49.3621763+08:00"
-      }
-    },
-    "f253#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:49.3621763+08:00"
-      }
-    },
-    "f253#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:49.3621763+08:00"
-      }
-    },
-    "f264#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:54.6026515+08:00"
-      }
-    },
-    "f264#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:54.6026515+08:00"
-      }
-    },
-    "f264#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:54.6026515+08:00"
-      }
-    },
-    "f264#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:54.6026515+08:00"
-      }
-    },
-    "f264#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:54.6026515+08:00"
-      }
-    },
-    "f264#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:54.6026515+08:00"
-      }
-    },
-    "f264#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:54.6026515+08:00"
-      }
-    },
-    "f264#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:46:54.6026515+08:00"
-      }
-    },
-    "f270#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:07.5466513+08:00"
-      }
-    },
-    "f270#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:07.5466513+08:00"
-      }
-    },
-    "f270#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:07.5466513+08:00"
-      }
-    },
-    "f270#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:07.5466513+08:00"
-      }
-    },
-    "f270#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:07.5466513+08:00"
-      }
-    },
-    "f270#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:07.5466513+08:00"
-      }
-    },
-    "f270#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:07.5466513+08:00"
-      }
-    },
-    "f270#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:07.5466513+08:00"
-      }
-    },
-    "f271#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:09.4629895+08:00"
-      }
-    },
-    "f271#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:09.4629895+08:00"
-      }
-    },
-    "f271#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:09.4629895+08:00"
-      }
-    },
-    "f271#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:09.4629895+08:00"
-      }
-    },
-    "f271#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:09.4629895+08:00"
-      }
-    },
-    "f271#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:09.4629895+08:00"
-      }
-    },
-    "f271#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:09.4629895+08:00"
-      }
-    },
-    "f271#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:47:09.4629895+08:00"
-      }
-    },
-    "f269#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:56:38.2407793+08:00"
-      }
-    },
-    "f269#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:56:38.2407793+08:00"
-      }
-    },
-    "f269#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:56:38.2407793+08:00"
-      }
-    },
-    "f269#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:56:38.2407793+08:00"
-      }
-    },
-    "f269#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:56:38.2407793+08:00"
-      }
-    },
-    "f269#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:56:38.2407793+08:00"
-      }
-    },
-    "f269#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:56:38.2407793+08:00"
-      }
-    },
-    "f269#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T02:56:38.2407793+08:00"
-      }
-    },
-    "f263#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T16:53:41.012326+08:00"
-      }
-    },
-    "f263#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T16:53:41.012326+08:00"
-      }
-    },
-    "f263#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T16:53:41.012326+08:00"
-      }
-    },
-    "f263#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T16:53:41.012326+08:00"
-      }
-    },
-    "f263#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T16:53:41.012326+08:00"
-      }
-    },
-    "f263#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T16:53:41.012326+08:00"
-      }
-    },
-    "f263#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T16:53:41.012326+08:00"
-      }
-    },
-    "f263#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T16:53:41.012326+08:00"
-      }
-    },
-    "f276#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:53.738264+08:00"
-      }
-    },
-    "f276#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:53.738264+08:00"
-      }
-    },
-    "f276#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:53.738264+08:00"
-      }
-    },
-    "f276#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:53.738264+08:00"
-      }
-    },
-    "f276#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:53.738264+08:00"
-      }
-    },
-    "f276#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:53.738264+08:00"
-      }
-    },
-    "f276#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:53.738264+08:00"
-      }
-    },
-    "f276#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:53.738264+08:00"
-      }
-    },
-    "f277#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:55.8265827+08:00"
-      }
-    },
-    "f277#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:55.8265827+08:00"
-      }
-    },
-    "f277#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:55.8265827+08:00"
-      }
-    },
-    "f277#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:55.8265827+08:00"
-      }
-    },
-    "f277#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:55.8265827+08:00"
-      }
-    },
-    "f277#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:55.8265827+08:00"
-      }
-    },
-    "f277#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:55.8265827+08:00"
-      }
-    },
-    "f277#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:55.8265827+08:00"
-      }
-    },
-    "f278#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:57.6735638+08:00"
-      }
-    },
-    "f278#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:57.6735638+08:00"
-      }
-    },
-    "f278#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:57.6735638+08:00"
-      }
-    },
-    "f278#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:57.6735638+08:00"
-      }
-    },
-    "f278#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:57.6735638+08:00"
-      }
-    },
-    "f278#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:57.6735638+08:00"
-      }
-    },
-    "f278#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:57.6735638+08:00"
-      }
-    },
-    "f278#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:57.6735638+08:00"
-      }
-    },
-    "f279#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:59.5773165+08:00"
-      }
-    },
-    "f279#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:59.5773165+08:00"
-      }
-    },
-    "f279#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:59.5773165+08:00"
-      }
-    },
-    "f279#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:59.5773165+08:00"
-      }
-    },
-    "f279#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:59.5773165+08:00"
-      }
-    },
-    "f279#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:59.5773165+08:00"
-      }
-    },
-    "f279#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:59.5773165+08:00"
-      }
-    },
-    "f279#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:20:59.5773165+08:00"
-      }
-    },
-    "f280#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:21:01.4685681+08:00"
-      }
-    },
-    "f280#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:21:01.4685681+08:00"
-      }
-    },
-    "f280#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:21:01.4685681+08:00"
-      }
-    },
-    "f280#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:21:01.4685681+08:00"
-      }
-    },
-    "f280#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:21:01.4685681+08:00"
-      }
-    },
-    "f281#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:42:37.8354953+08:00"
-      }
-    },
-    "f281#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T17:42:37.8354953+08:00"
-      }
-    },
-    "f275#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:08:52.0359204+08:00"
-      }
-    },
-    "f275#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:08:52.0359204+08:00"
-      }
-    },
-    "f275#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:08:52.0359204+08:00"
-      }
-    },
-    "f275#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:08:52.0359204+08:00"
-      }
-    },
-    "f275#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:08:52.0359204+08:00"
-      }
-    },
-    "f275#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:08:52.0359204+08:00"
-      }
-    },
-    "f275#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:08:52.0359204+08:00"
-      }
-    },
-    "f275#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:08:52.0359204+08:00"
-      }
-    },
-    "f178#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:08:56.5820841+08:00"
-      }
-    },
-    "f177#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:09:01.3535557+08:00"
-      }
-    },
-    "f177#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:09:01.3535557+08:00"
-      }
-    },
-    "f177#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:09:01.3535557+08:00"
-      }
-    },
-    "f177#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:09:01.3535557+08:00"
-      }
-    },
-    "f177#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:09:01.3535557+08:00"
-      }
-    },
-    "f177#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:09:01.3535557+08:00"
-      }
-    },
-    "f242#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:21:53.1259046+08:00"
-      }
-    },
-    "f242#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:21:53.1259046+08:00"
-      }
-    },
-    "f242#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:21:53.1259046+08:00"
-      }
-    },
-    "f242#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:21:53.1259046+08:00"
-      }
-    },
-    "f242#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:21:53.1259046+08:00"
-      }
-    },
-    "f242#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:21:53.1259046+08:00"
-      }
-    },
-    "f242#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:21:53.1259046+08:00"
-      }
-    },
-    "f242#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-15T20:21:53.1259046+08:00"
-      }
-    },
-    "f197#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:00:46.1161764+08:00"
-      }
-    },
-    "f197#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:00:46.1161764+08:00"
-      }
-    },
-    "f197#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:00:46.1161764+08:00"
-      }
-    },
-    "f197#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:00:46.1161764+08:00"
-      }
-    },
-    "f197#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:00:46.1161764+08:00"
-      }
-    },
-    "f197#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:00:46.1161764+08:00"
-      }
-    },
-    "f197#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:00:46.1161764+08:00"
-      }
-    },
-    "f197#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:00:46.1161764+08:00"
-      }
-    },
-    "f186#0": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:21:43.8324090+08:00"
-      }
-    },
-    "f186#1": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:21:43.8324090+08:00"
-      }
-    },
-    "f186#2": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:21:43.8324090+08:00"
-      }
-    },
-    "f186#3": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:21:43.8324090+08:00"
-      }
-    },
-    "f186#4": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:21:43.8324090+08:00"
-      }
-    },
-    "f186#5": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:21:43.8324090+08:00"
-      }
-    },
-    "f186#6": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:21:43.8324090+08:00"
-      }
-    },
-    "f186#7": {
-      "occupy": {
-        "by": null,
-        "since": null
-      },
-      "health": {
-        "verdict": "green",
-        "code": 0,
-        "at": "2026-12-16T20:21:43.8324090+08:00"
-      }
-    }
-  }
+  ]
 }

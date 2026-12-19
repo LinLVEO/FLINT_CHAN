@@ -88,13 +88,13 @@ int cmd_build(int arg) {
   int n = 0;
   if (ide_path[0] == 0) { return 0; }
   fw_text(ide_msg_h, "编译中…");
-  rc = svc_build("E:/FLINT-lab/hlc.exe", ide_path, "E:/FLINT-lab/tmp/ide_build.log");
+  rc = svc_build("hlc.exe", ide_path, "tmp/ide_build.log");
   if (rc == 0) {
     ide_err_line = -1;
     fw_text(ide_msg_h, "编译通过");
     return 0;
   }
-  n = svc_open("E:/FLINT-lab/tmp/ide_build.log", ide_logbuf, 2000);
+  n = svc_open("tmp/ide_build.log", ide_logbuf, 2000);
   if (n > 0) {
     ide_logbuf[n] = 0;
     ide_err_line = svc_first_err_line(ide_logbuf, n);
@@ -253,7 +253,6 @@ int ide_node_path(int h, char *out, int cap) {
   int i = 0;
   int w = 0;
   int k = 0;
-  char *pre = str(["E:/FLINT-lab"]);
   out[0] = 0;
   while (p > 0) {
     if (n >= 16) { return -1; }
@@ -266,16 +265,13 @@ int ide_node_path(int h, char *out, int cap) {
   if (fw_kind[chain[k]] == fw_tree()) { k = k - 1; }                        
   if (k < 0) { return -1; }
   i = 0;
-  while (pre[i] != 0) {
-    if (i + 2 >= cap) { return -1; }
-    out[i] = pre[i];
-    i = i + 1;
-  }
-                         
   while (k >= 0) {
     char *nm = fw_s(chain[k]);
-    out[i] = 47;                               
-    i = i + 1;
+    if (i > 0) {
+      if (i + 2 >= cap) { return -1; }
+      out[i] = 47;
+      i = i + 1;
+    }
     w = 0;
     while (nm[w] != 0) {
       if (i + 2 >= cap) { return -1; }
@@ -319,15 +315,15 @@ int ide_v_files(int pg) {
   fw_text(c1, "apps");
   fw_state_set(c1, 1);
   fw_setid(c1, 911);
-  ide_scan(c1, "E:/FLINT-lab/apps", 1, 1, &saw);
+  ide_scan(c1, "apps", 1, 1, &saw);
   c1 = fw_add(fw_node(), t);
   fw_text(c1, "lib");
   fw_state_set(c1, 1);
-  ide_scan(c1, "E:/FLINT-lab/lib", 0, 1, &saw);
+  ide_scan(c1, "lib", 0, 1, &saw);
   c1 = fw_add(fw_node(), t);
   fw_text(c1, "src");
   fw_state_set(c1, 1);
-  ide_scan(c1, "E:/FLINT-lab/src", 0, 1, &saw);
+  ide_scan(c1, "src", 0, 1, &saw);
   return 0;
 }
 
@@ -503,15 +499,15 @@ int main() {
     p = fw_add(fw_node(), root);
     fw_text(p, "apps");
     fw_state_set(p, 1);
-    ide_scan(p, "E:/FLINT-lab/apps", 1, 1, &saw);
+    ide_scan(p, "apps", 1, 1, &saw);
     p = fw_add(fw_node(), root);
     fw_text(p, "lib");
     fw_state_set(p, 1);
-    ide_scan(p, "E:/FLINT-lab/lib", 0, 1, &saw);
+    ide_scan(p, "lib", 0, 1, &saw);
     p = fw_add(fw_node(), root);
     fw_text(p, "src");
     fw_state_set(p, 1);
-    ide_scan(p, "E:/FLINT-lab/src", 0, 1, &saw);
+    ide_scan(p, "src", 0, 1, &saw);
     if (ide_tree_nodes < 150) { return 91; }                                                  
     if (ide_tree_nodes > 400) { return 92; }                                    
     if (saw != 1) { return 93; }                                       
@@ -524,7 +520,7 @@ int main() {
   if (ide_filetest == 1) {
     int t = 0;
            
-    t = svc_open("E:/FLINT-lab/tmp/flsvc/t_good.fl", fw_ta_buf, 65000);
+    t = svc_open("tmp/flsvc/t_good.fl", fw_ta_buf, 65000);
     if (t <= 0) { return 70; }
     fw_ta_buf[t] = 0;
     fw_ta_set_raw(fw_ta_buf);
@@ -534,31 +530,31 @@ int main() {
     fw_ta_len = fw_ta_len + 1;
     fw_ta_buf[fw_ta_len] = 0;
            
-    if (svc_save("E:/FLINT-lab/tmp/flsvc/t_edit.fl", fw_ta_buf, fw_ta_len) != 1) { return 72; }
+    if (svc_save("tmp/flsvc/t_edit.fl", fw_ta_buf, fw_ta_len) != 1) { return 72; }
                
-    t = svc_open("E:/FLINT-lab/tmp/flsvc/t_edit.fl", ide_logbuf, 2000);
+    t = svc_open("tmp/flsvc/t_edit.fl", ide_logbuf, 2000);
     if (t != fw_ta_len) { return 73; }
               
-    if (svc_build("E:/FLINT-lab/hlc.exe", "E:/FLINT-lab/tmp/flsvc/t_edit.fl", "E:/FLINT-lab/tmp/ide_build.log") != 0) { return 74; }
+    if (svc_build("hlc.exe", "tmp/flsvc/t_edit.fl", "tmp/ide_build.log") != 0) { return 74; }
               
-    t = svc_open("E:/FLINT-lab/tmp/flsvc/t_bad.fl", fw_ta_buf, 65000);
+    t = svc_open("tmp/flsvc/t_bad.fl", fw_ta_buf, 65000);
     if (t <= 0) { return 75; }
     fw_ta_buf[t] = 0;
-    if (svc_save("E:/FLINT-lab/tmp/flsvc/t_bad2.fl", fw_ta_buf, t) != 1) { return 76; }
-    if (svc_build("E:/FLINT-lab/hlc.exe", "E:/FLINT-lab/tmp/flsvc/t_bad2.fl", "E:/FLINT-lab/tmp/ide_build.log") == 0) { return 77; }
+    if (svc_save("tmp/flsvc/t_bad2.fl", fw_ta_buf, t) != 1) { return 76; }
+    if (svc_build("hlc.exe", "tmp/flsvc/t_bad2.fl", "tmp/ide_build.log") == 0) { return 77; }
              
-    t = svc_open("E:/FLINT-lab/tmp/ide_build.log", ide_logbuf, 2000);
+    t = svc_open("tmp/ide_build.log", ide_logbuf, 2000);
     if (t <= 0) { return 78; }
     ide_logbuf[t] = 0;
     if (svc_first_err_line(ide_logbuf, t) != 3) { return 79; }
                                                     
     int saw = 0;
-    int nlib = ide_scan(0, "E:/FLINT-lab/lib", 0, 0, &saw);
+    int nlib = ide_scan(0, "lib", 0, 0, &saw);
     if (nlib < 60) { return 81; }                              
     if (saw != 1) { return 82; }                                      
-    int nsrc = ide_scan(0, "E:/FLINT-lab/src", 0, 0, &saw);
+    int nsrc = ide_scan(0, "src", 0, 0, &saw);
     if (nsrc < 10) { return 83; }                                              
-    int napp = ide_scan(0, "E:/FLINT-lab/apps", 1, 0, &saw);
+    int napp = ide_scan(0, "apps", 1, 0, &saw);
     if (napp < 100) { return 84; }                                 
     return 42;
   }
@@ -587,15 +583,15 @@ int main() {
     pg = fw_add(fw_node(), g);
     fw_text(pg, "lib");
     fw_state_set(pg, 1);
-    ide_scan(pg, "E:/FLINT-lab/lib", 0, 1, &saw);
+    ide_scan(pg, "lib", 0, 1, &saw);
     if (saw != 1) { return 92; }
     if (ide_node_path(pg, &path[0], 512) < 0) { return 93; }
-    if (fwc_same(&path[0], "E:/FLINT-lab/lib") != 1) { return 94; }
+    if (fwc_same(&path[0], "lib") != 1) { return 94; }
 
     tgt = ide_find_node(g, "flwin_ui.fl");
     if (tgt == 0) { return 95; }
     if (ide_node_path(tgt, &path[0], 512) < 0) { return 96; }
-    if (fwc_same(&path[0], "E:/FLINT-lab/lib/flwin_ui.fl") != 1) { return 97; }
+    if (fwc_same(&path[0], "lib/flwin_ui.fl") != 1) { return 97; }
     len = svc_open(&path[0], fw_ta_buf, 60000);
     if (len < 1000) { return 98; }
     fw_ta_buf[len] = 0;
@@ -604,15 +600,15 @@ int main() {
     pg = fw_add(fw_node(), g);
     fw_text(pg, "apps");
     fw_state_set(pg, 1);
-    ide_scan(pg, "E:/FLINT-lab/apps", 1, 1, &saw);
+    ide_scan(pg, "apps", 1, 1, &saw);
     ide_dir = ide_find_node(pg, "ide");
     if (ide_dir == 0) { return 101; }
     if (ide_node_path(ide_dir, &path[0], 512) < 0) { return 102; }
-    if (fwc_same(&path[0], "E:/FLINT-lab/apps/ide") != 1) { return 103; }
+    if (fwc_same(&path[0], "apps/ide") != 1) { return 103; }
     tgt = ide_find_node(ide_dir, "main.fl");
     if (tgt == 0) { return 104; }
     if (ide_node_path(tgt, &path[0], 512) < 0) { return 105; }
-    if (fwc_same(&path[0], "E:/FLINT-lab/apps/ide/main.fl") != 1) { return 106; }
+    if (fwc_same(&path[0], "apps/ide/main.fl") != 1) { return 106; }
     len = svc_open(&path[0], fw_ta_buf, 60000);
     if (len < 1000) { return 107; }
     fw_ta_buf[len] = 0;

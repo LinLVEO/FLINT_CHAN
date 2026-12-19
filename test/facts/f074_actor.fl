@@ -1,6 +1,3 @@
-// f074_actor.fl -- M2 角色状态机：actor_frame / actor_state_for
-// 判据：8 位位掩码全亮（255）-> 退出 42。
-//
 //   bit0  站（state 0）任何 tick -> 帧 0
 //   bit1  走（state 1）tick 0..7 -> 帧 1
 //   bit2  走 tick 8..15 -> 帧 2

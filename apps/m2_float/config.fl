@@ -312,5 +312,5 @@ int cfg_flip(struct Cfg *c, int bit) {
 
                                                
 int cfg_save_default(struct Cfg *c) {
-  return cfg_save("E:\\FLINT-lab\\apps\\m2_float\\config.json", c);
+  return cfg_save("apps\\m2_float\\config.json", c);
 }
