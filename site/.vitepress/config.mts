@@ -22,7 +22,7 @@ const en = {
   outline: { level: [2, 3], label: 'On this page' },
   docFooter: { prev: 'Previous', next: 'Next' },
   footer: {
-    message: 'FLINT_CHAN — a language built for AI agents',
+    message: 'FLINT_CHAN — exploring new possibilities in the AI era',
     copyright: 'MIT / CC BY 4.0',
   },
 }
@@ -47,7 +47,7 @@ const zh = {
   outline: { level: [2, 3], label: '本页目录' },
   docFooter: { prev: '上一页', next: '下一页' },
   footer: {
-    message: 'FLINT_CHAN —— 一门为 AI agent 铺路的语言',
+    message: 'FLINT_CHAN —— 探索 AI 时代新可能',
     copyright: 'MIT / CC BY 4.0',
   },
   search: {
@@ -72,15 +72,15 @@ export default defineConfig({
     root: {
       label: 'English',
       lang: 'en-US',
-      title: 'FLINT_CHAN — A Language Built for AI Agents',
-      description: 'A self-contained Windows x64 language, compiler, standard library and executable-assertion system.',
+      title: 'FLINT_CHAN — Exploring New Possibilities in the AI Era',
+      description: 'A self-contained Windows x64 language, compiler, standard library and executable-assertion system exploring new possibilities in the AI era.',
       themeConfig: { ...en, socialLinks: [{ icon: 'github', link: repo }] },
     },
     'zh-CN': {
       label: '简体中文',
       lang: 'zh-CN',
-      title: 'FLINT_CHAN —— 一门为 AI agent 铺路的语言',
-      description: '一个自包含的 Windows x64 语言、编译器、标准库与可执行断言系统。',
+      title: 'FLINT_CHAN —— 探索 AI 时代新可能',
+      description: '一个自包含的 Windows x64 语言、编译器、标准库与可执行断言系统，探索 AI 时代新可能。',
       themeConfig: { ...zh, socialLinks: [{ icon: 'github', link: repo }] },
     },
   },

@@ -1,12 +1,12 @@
-# FLINT_CHAN —— 一门为 AI agent 铺路的语言
+# FLINT_CHAN —— 探索 AI 时代新可能
 
 **FLC（FLINT_CHAN 编译器）：一个自包含的 Windows x64 工具链——编译器、标准库、GUI 库与可执行断言系统——不借 LLVM、不借汇编器、不借链接器、不背 C 运行时。**
 
 [English](README.md) | 中文
 
-> **当前只面向 AI agent。** 面向人类的 IDE 尚未完成；等 IDE 做完后，人类再使用 FLINT_CHAN。
+> **当前阶段：只开放给 AI agent。** 面向人类的 IDE 尚未完成；等 IDE 做完后，人类即可使用 FLINT_CHAN。
 
-FLINT_CHAN 是一门面向 Windows x64 的实验性编程语言。编译器直接把 FLINT_CHAN 源码变成 x86-64 机器码，并自己写出 PE 可执行文件。标准库就是 FLINT_CHAN 源码，直接 `include`；GUI 库自己绘制控件；行为由可执行断言检查，不靠注释。
+FLINT_CHAN 是一门面向 Windows x64 的实验性编程语言，探索 AI 时代的新可能。编译器直接把 FLINT_CHAN 源码变成 x86-64 机器码，并自己写出 PE 可执行文件。标准库就是 FLINT_CHAN 源码，直接 `include`；GUI 库自己绘制控件；行为由可执行断言检查，不靠注释。
 
 ## 仓库里有什么
 
@@ -61,7 +61,7 @@ FLINT_CHAN 是实验，不是成品。
 - 只支持 Windows x64。
 - 没有泛型，没有线程/并发，没有包管理；两套编译器都已支持 `module` / `import` v0。
 - 安全方向——默认安全语义、显式 `unsafe`、切片、`defer`、代际句柄——正在推进，尚未完成。
-- **面向人类的 IDE 尚未完成。FLINT_CHAN 当前只为 AI agent 铺路，暂不提供人类使用教学。**
+- **面向人类的 IDE 尚未完成。当前阶段由 AI agent 使用，待 IDE 完成后人类可用。暂不提供人类使用教学。**
 - 仓库里是能跑的可执行判据；文档只做索引。
 
 ## 仓库地图

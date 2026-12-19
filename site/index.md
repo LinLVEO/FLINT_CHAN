@@ -2,7 +2,7 @@
 layout: home
 hero:
   name: FLINT_CHAN
-  text: A Windows x64 language built for AI agents
+  text: A Windows x64 language exploring new possibilities in the AI era
   tagline: FLC is a self-contained compiler, standard library, GUI library, and executable-assertion system. No LLVM, no assembler, no linker, no C runtime.
   actions:
     - theme: brand
@@ -15,8 +15,8 @@ hero:
       text: GitHub
       link: https://github.com/LinLVEO/FLINT_CHAN
 features:
-  - title: Current audience — AI agents only
-    details: The human-facing IDE is not finished yet. Humans should wait until the IDE is complete.
+  - title: Current phase — AI agents only
+    details: The human-facing IDE is not finished yet. Humans can use FLINT_CHAN once the IDE is complete.
   - title: Compiler binary included
     details: hlc.exe ships in the repository root, with the source-level standard library in lib/.
   - title: Whole chain is owned

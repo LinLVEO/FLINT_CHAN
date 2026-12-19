@@ -1,12 +1,12 @@
-# FLINT_CHAN — A Language Built for AI Agents
+# FLINT_CHAN — Exploring New Possibilities in the AI Era
 
 **FLC (the FLINT_CHAN compiler): a self-contained Windows x64 toolchain — compiler, standard library, GUI library, and executable-assertion system — built without LLVM, an assembler, a linker, or a C runtime.**
 
 English | [中文](README.zh-CN.md)
 
-> **Current audience: AI agents only.** The human-facing IDE is not ready yet. Humans should wait until the IDE is complete before using FLINT_CHAN.
+> **Current phase: AI agents only.** The human-facing IDE is not ready yet. Humans can use FLINT_CHAN once the IDE is complete.
 
-FLINT_CHAN is an experimental programming language for Windows x64. The compiler turns FLINT_CHAN source directly into x86-64 machine code and writes the PE executable itself. The standard library is FLINT_CHAN source and is included directly; the GUI library draws its own controls; behavior is checked by executable assertions, not by comments.
+FLINT_CHAN is an experimental programming language for Windows x64, exploring new possibilities in the AI era. The compiler turns FLINT_CHAN source directly into x86-64 machine code and writes the PE executable itself. The standard library is FLINT_CHAN source and is included directly; the GUI library draws its own controls; behavior is checked by executable assertions, not by comments.
 
 ## What is here
 
@@ -61,7 +61,7 @@ FLINT_CHAN is an experiment, not a finished product.
 - Windows x64 is the only target.
 - There are no generics, no threads/concurrency, and no package manager. `module` / `import` v0 exists in both compiler implementations.
 - The safety direction — default-safe semantics, explicit `unsafe`, slices, `defer`, generation handles — is in progress, not complete.
-- **The human-facing IDE is not finished. FLINT_CHAN is currently intended for AI agents only, and no human usage tutorials are provided yet.**
+- **The human-facing IDE is not finished. In this phase FLINT_CHAN is used by AI agents; humans can use it once the IDE is complete. No human usage tutorials are provided yet.**
 - The repository contains the executable checks. Documentation only indexes them.
 
 ## Repository map
