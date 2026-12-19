@@ -1,7 +1,7 @@
 ---
 layout: home
 hero:
-  name: FLINT
+  name: FLINT_CHAN
   text: A Windows x64 language built for AI agents
   tagline: FLC is a self-contained compiler, standard library, GUI library, and executable-assertion system. No LLVM, no assembler, no linker, no C runtime.
   actions:

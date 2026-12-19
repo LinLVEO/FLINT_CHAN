@@ -5,7 +5,7 @@
 `src/` is the original compiler, written in C. It does not use LLVM, an assembler, a linker, or a C runtime.
 
 ```text
-FLINT source
+FLINT_CHAN source
   → tokenize.c
   → parse.c        syntax, semantic checks, AST
   → codegen.c      x86-64 machine code
@@ -20,7 +20,7 @@ FLINT source
 
 ## Self-hosting
 
-`boot/` is a second implementation written in FLINT itself: `b1_token.fl`, `b1_parse.fl`, `b1_emit.fl`, and the supporting `lib_*.fl` files. The C compiler and the self-hosted compiler are checked against each other by the differential gate by behavior — compile, run, compare — not by byte equality.
+`boot/` is a second implementation written in FLINT_CHAN itself: `b1_token.fl`, `b1_parse.fl`, `b1_emit.fl`, and the supporting `lib_*.fl` files. The C compiler and the self-hosted compiler are checked against each other by the differential gate by behavior — compile, run, compare — not by byte equality.
 
 The boot side has a narrower type universe than the full compiler. Known differences are tracked by the differential gate, and `boot/verify.ps1` runs the bootstrap verification.
 

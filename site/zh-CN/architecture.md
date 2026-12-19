@@ -5,7 +5,7 @@
 `src/` 是 C 写的第一套编译器，不使用 LLVM、汇编器、链接器或 C 运行时。
 
 ```text
-FLINT 源码
+FLINT_CHAN 源码
   → tokenize.c
   → parse.c        语法、语义检查、AST
   → codegen.c      x86-64 机器码
@@ -20,7 +20,7 @@ FLINT 源码
 
 ## 自举
 
-`boot/` 是用 FLINT 自己写的第二套实现：`b1_token.fl`、`b1_parse.fl`、`b1_emit.fl` 以及配套的 `lib_*.fl`。C 编译器与自举编译器由差分门按行为对账——同源编译、运行、比较——不要求产物逐字节相同。
+`boot/` 是用 FLINT_CHAN 自己写的第二套实现：`b1_token.fl`、`b1_parse.fl`、`b1_emit.fl` 以及配套的 `lib_*.fl`。C 编译器与自举编译器由差分门按行为对账——同源编译、运行、比较——不要求产物逐字节相同。
 
 自举端的类型宇宙比真编译器窄；已知差异由差分门记录，`boot/verify.ps1` 负责自举验证。
 

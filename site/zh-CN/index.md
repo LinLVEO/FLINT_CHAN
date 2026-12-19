@@ -1,7 +1,7 @@
 ---
 layout: home
 hero:
-  name: FLINT
+  name: FLINT_CHAN
   text: 一门为 AI agent 铺路的 Windows x64 语言
   tagline: FLC 是自包含的编译器、标准库、GUI 库与可执行断言系统。不借 LLVM、不借汇编器、不借链接器、不背 C 运行时。
   actions:
@@ -16,7 +16,7 @@ hero:
       link: https://github.com/LinLVEO/FLINT_CHAN
 features:
   - title: 当前只面向 AI agent
-    details: 面向人类的 IDE 尚未完成；等 IDE 做完后，人类再使用 FLINT。
+    details: 面向人类的 IDE 尚未完成；等 IDE 做完后，人类再使用 FLINT_CHAN。
   - title: 仓库自带编译器成品
     details: hlc.exe 就在仓库根目录，源码级标准库在 lib/。
   - title: 整条链都是自己的

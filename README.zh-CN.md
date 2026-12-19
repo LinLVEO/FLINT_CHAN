@@ -1,21 +1,21 @@
-# FLINT —— 一门为 AI agent 铺路的语言
+# FLINT_CHAN —— 一门为 AI agent 铺路的语言
 
-**FLC：一个自包含的 Windows x64 编译器、标准库、GUI 库与可执行断言系统——不借 LLVM、不借汇编器、不借链接器、不背 C 运行时。**
+**FLC（FLINT_CHAN 编译器）：一个自包含的 Windows x64 工具链——编译器、标准库、GUI 库与可执行断言系统——不借 LLVM、不借汇编器、不借链接器、不背 C 运行时。**
 
 [English](README.md) | 中文
 
-> **当前只面向 AI agent。** 面向人类的 IDE 尚未完成；等 IDE 做完后，人类再使用 FLINT。
+> **当前只面向 AI agent。** 面向人类的 IDE 尚未完成；等 IDE 做完后，人类再使用 FLINT_CHAN。
 
-FLINT 是一门面向 Windows x64 的实验性编程语言。编译器直接把 FLINT 源码变成 x86-64 机器码，并自己写出 PE 可执行文件。标准库就是 FLINT 源码，直接 `include`；GUI 库自己绘制控件；行为由可执行断言检查，不靠注释。
+FLINT_CHAN 是一门面向 Windows x64 的实验性编程语言。编译器直接把 FLINT_CHAN 源码变成 x86-64 机器码，并自己写出 PE 可执行文件。标准库就是 FLINT_CHAN 源码，直接 `include`；GUI 库自己绘制控件；行为由可执行断言检查，不靠注释。
 
 ## 仓库里有什么
 
 - **`hlc.exe`** —— 仓库根目录直接附带 Windows x64 编译器成品。把它和 `lib\` 放在一起。
 - **`src/`** —— C 写的第一套编译器：`tokenize → parse → codegen → PE`，十来个文件。
-- **`boot/`** —— 用 FLINT 自己写的第二套编译器；两套实现由差分门按行为对账。
+- **`boot/`** —— 用 FLINT_CHAN 自己写的第二套编译器；两套实现由差分门按行为对账。
 - **`lib/`** —— 源码级标准库：字符串、编码、网络、HTTP、图像、音频、游戏支持、FLGUI。
 - **`test/`** —— 完整的迷雾海实装：塔、位域、位图、门审和潮（全塔运行器）。
-- **`apps/` 与 `games/`** —— 能跑的 FLINT 程序，包括《雾海 MIST SEA》单文件演示及其离线 AVI 录制器。
+- **`apps/` 与 `games/`** —— 能跑的 FLINT_CHAN 程序，包括《雾海 MIST SEA》单文件演示及其离线 AVI 录制器。
 - **`site/`** —— 中英双语项目文档站。它记录项目本身，不教人怎么学这门语言。
 
 ## 直接运行编译器
@@ -56,12 +56,12 @@ node test\入口.mjs gate f177_buf_le_writer
 
 ## 状态与限制
 
-FLINT 是实验，不是成品。
+FLINT_CHAN 是实验，不是成品。
 
 - 只支持 Windows x64。
 - 没有泛型，没有线程/并发，没有包管理；两套编译器都已支持 `module` / `import` v0。
 - 安全方向——默认安全语义、显式 `unsafe`、切片、`defer`、代际句柄——正在推进，尚未完成。
-- **面向人类的 IDE 尚未完成。FLINT 当前只为 AI agent 铺路，暂不提供人类使用教学。**
+- **面向人类的 IDE 尚未完成。FLINT_CHAN 当前只为 AI agent 铺路，暂不提供人类使用教学。**
 - 仓库里是能跑的可执行判据；文档只做索引。
 
 ## 仓库地图
@@ -70,11 +70,11 @@ FLINT 是实验，不是成品。
 |---|---|
 | `hlc.exe` | 预构建的 Windows x64 编译器 |
 | `src/` | C 写的编译器本体 |
-| `boot/` | FLINT 自举编译器 |
+| `boot/` | FLINT_CHAN 自举编译器 |
 | `lib/` | 标准库与 FLGUI |
 | `test/` | 迷雾海塔、位图、门与回归测试 |
-| `apps/`、`games/` | FLINT 应用与游戏 |
-| `examples/` | 最小 FLINT 程序 |
+| `apps/`、`games/` | FLINT_CHAN 应用与游戏 |
+| `examples/` | 最小 FLINT_CHAN 程序 |
 | `site/` | 中英双语文档站源文件 |
 | `tools/` | 构建与资源辅助工具 |
 

@@ -1,21 +1,21 @@
-# FLINT — A Language Built for AI Agents
+# FLINT_CHAN — A Language Built for AI Agents
 
-**FLC: a self-contained Windows x64 compiler, standard library, GUI library, and executable-assertion system — built without LLVM, an assembler, a linker, or a C runtime.**
+**FLC (the FLINT_CHAN compiler): a self-contained Windows x64 toolchain — compiler, standard library, GUI library, and executable-assertion system — built without LLVM, an assembler, a linker, or a C runtime.**
 
 English | [中文](README.zh-CN.md)
 
-> **Current audience: AI agents only.** The human-facing IDE is not ready yet. Humans should wait until the IDE is complete before using FLINT.
+> **Current audience: AI agents only.** The human-facing IDE is not ready yet. Humans should wait until the IDE is complete before using FLINT_CHAN.
 
-FLINT is an experimental programming language for Windows x64. The compiler turns FLINT source directly into x86-64 machine code and writes the PE executable itself. The standard library is FLINT source and is included directly; the GUI library draws its own controls; behavior is checked by executable assertions, not by comments.
+FLINT_CHAN is an experimental programming language for Windows x64. The compiler turns FLINT_CHAN source directly into x86-64 machine code and writes the PE executable itself. The standard library is FLINT_CHAN source and is included directly; the GUI library draws its own controls; behavior is checked by executable assertions, not by comments.
 
 ## What is here
 
 - **`hlc.exe`** — the prebuilt Windows x64 compiler, included in the repository root. Keep `lib\` next to it.
 - **`src/`** — the original compiler in C: `tokenize → parse → codegen → PE`, in about a dozen files.
-- **`boot/`** — a second compiler implementation written in FLINT itself. The two implementations are checked against each other by the differential gate.
+- **`boot/`** — a second compiler implementation written in FLINT_CHAN itself. The two implementations are checked against each other by the differential gate.
 - **`lib/`** — the source-level standard library: strings, encoding, networking, HTTP, images, audio, game support, FLGUI.
 - **`test/`** — the complete Mistsea implementation: towers, bit declarations, the bitmap, gate mutation audits, and the tide runner.
-- **`apps/` and `games/`** — working FLINT programs, including *MIST SEA*, a single-file demo with its own offline AVI recorder.
+- **`apps/` and `games/`** — working FLINT_CHAN programs, including *MIST SEA*, a single-file demo with its own offline AVI recorder.
 - **`site/`** — the bilingual project documentation site. It documents the project, not how to learn the language.
 
 ## Run the compiler
@@ -56,12 +56,12 @@ The methodology and a small three-bit JavaScript demo are in the separate [mists
 
 ## Status and limitations
 
-FLINT is an experiment, not a finished product.
+FLINT_CHAN is an experiment, not a finished product.
 
 - Windows x64 is the only target.
 - There are no generics, no threads/concurrency, and no package manager. `module` / `import` v0 exists in both compiler implementations.
 - The safety direction — default-safe semantics, explicit `unsafe`, slices, `defer`, generation handles — is in progress, not complete.
-- **The human-facing IDE is not finished. FLINT is currently intended for AI agents only, and no human usage tutorials are provided yet.**
+- **The human-facing IDE is not finished. FLINT_CHAN is currently intended for AI agents only, and no human usage tutorials are provided yet.**
 - The repository contains the executable checks. Documentation only indexes them.
 
 ## Repository map
@@ -70,11 +70,11 @@ FLINT is an experiment, not a finished product.
 |---|---|
 | `hlc.exe` | Prebuilt Windows x64 compiler |
 | `src/` | Compiler core in C |
-| `boot/` | Self-hosted compiler in FLINT |
+| `boot/` | Self-hosted compiler in FLINT_CHAN |
 | `lib/` | Standard library and FLGUI |
 | `test/` | Mistsea towers, bitmap, gates, and regression tests |
-| `apps/`, `games/` | FLINT applications and games |
-| `examples/` | Minimal FLINT programs |
+| `apps/`, `games/` | FLINT_CHAN applications and games |
+| `examples/` | Minimal FLINT_CHAN programs |
 | `site/` | Bilingual documentation site source |
 | `tools/` | Build and asset helpers |
 

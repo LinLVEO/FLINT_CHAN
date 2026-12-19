@@ -11,7 +11,7 @@ const en = {
   ],
   sidebar: [
     {
-      text: 'FLINT',
+      text: 'FLINT_CHAN',
       items: [
         { text: 'Overview', link: '/overview' },
         { text: 'Compiler and verification', link: '/architecture' },
@@ -22,7 +22,7 @@ const en = {
   outline: { level: [2, 3], label: 'On this page' },
   docFooter: { prev: 'Previous', next: 'Next' },
   footer: {
-    message: 'FLINT — a language built for AI agents',
+    message: 'FLINT_CHAN — a language built for AI agents',
     copyright: 'MIT / CC BY 4.0',
   },
 }
@@ -36,7 +36,7 @@ const zh = {
   ],
   sidebar: [
     {
-      text: 'FLINT',
+      text: 'FLINT_CHAN',
       items: [
         { text: '总览', link: '/zh-CN/overview' },
         { text: '编译器与验证', link: '/zh-CN/architecture' },
@@ -47,7 +47,7 @@ const zh = {
   outline: { level: [2, 3], label: '本页目录' },
   docFooter: { prev: '上一页', next: '下一页' },
   footer: {
-    message: 'FLINT —— 一门为 AI agent 铺路的语言',
+    message: 'FLINT_CHAN —— 一门为 AI agent 铺路的语言',
     copyright: 'MIT / CC BY 4.0',
   },
   search: {
@@ -72,14 +72,14 @@ export default defineConfig({
     root: {
       label: 'English',
       lang: 'en-US',
-      title: 'FLINT — A Language Built for AI Agents',
+      title: 'FLINT_CHAN — A Language Built for AI Agents',
       description: 'A self-contained Windows x64 language, compiler, standard library and executable-assertion system.',
       themeConfig: { ...en, socialLinks: [{ icon: 'github', link: repo }] },
     },
     'zh-CN': {
       label: '简体中文',
       lang: 'zh-CN',
-      title: 'FLINT —— 一门为 AI agent 铺路的语言',
+      title: 'FLINT_CHAN —— 一门为 AI agent 铺路的语言',
       description: '一个自包含的 Windows x64 语言、编译器、标准库与可执行断言系统。',
       themeConfig: { ...zh, socialLinks: [{ icon: 'github', link: repo }] },
     },

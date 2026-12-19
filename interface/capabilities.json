@@ -271,7 +271,7 @@
     {
       "id": "D-1",
       "status": "implemented",
-      "summary": "已实现（2026-10-21）：-debug 在 <输出>.exe 旁写 <输出>.dbg.json（version 1）的 functions[].vars[]——name/type/kind/slot/line；slot = -LVar.offset（数组/结构体给首槽），kind = local/param/aggregate，type 用 FLINT 写法（int/int_64/char*/uint_32/int[5]/struct 名）。与 DWARF 行表、TSV 同源（同一张 parse 变量表），不重新解析源码。判据 = test\\debug-verify.ps1 第 [8] 段：变量数+名字集与源码现算一致、槽位在帧内且不重复、类型白名单、两次编译 SHA256 相同（6 样本 × 9 条）"
+      "summary": "已实现（2026-10-21）：-debug 在 <输出>.exe 旁写 <输出>.dbg.json（version 1）的 functions[].vars[]——name/type/kind/slot/line；slot = -LVar.offset（数组/结构体给首槽），kind = local/param/aggregate，type 用 FLINT_CHAN 写法（int/int_64/char*/uint_32/int[5]/struct 名）。与 DWARF 行表、TSV 同源（同一张 parse 变量表），不重新解析源码。判据 = test\\debug-verify.ps1 第 [8] 段：变量数+名字集与源码现算一致、槽位在帧内且不重复、类型白名单、两次编译 SHA256 相同（6 样本 × 9 条）"
     },
     {
       "id": "D-2",
