@@ -5,6 +5,8 @@ description: FLINT 校验系统入口。走系统总门调用原生 FLC 工具�
 
 # FLINT 校验系统
 
+[English](SKILL.en.md) | 中文
+
 走系统总门即可开始。
 
 系统总门只负责调用工具，不承载校验业务逻辑。所有系统工具都由 FLC 编写并由 hlc 编译为原生 exe。

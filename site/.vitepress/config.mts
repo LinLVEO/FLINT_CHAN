@@ -26,7 +26,7 @@ const en = {
   outline: { level: [2, 3], label: 'On this page' },
   docFooter: { prev: 'Previous', next: 'Next' },
   footer: {
-    message: 'FLINT_CHAN — exploring new possibilities in the AI era',
+    message: 'FLINT_CHAN — agent-native toolchain',
     copyright: 'MIT / CC BY 4.0',
   },
 }
@@ -55,7 +55,7 @@ const zh = {
   outline: { level: [2, 3], label: '本页目录' },
   docFooter: { prev: '上一页', next: '下一页' },
   footer: {
-    message: 'FLINT_CHAN —— 探索 AI 时代新可能',
+    message: 'FLINT_CHAN —— 面向 agent 全链路开发',
     copyright: 'MIT / CC BY 4.0',
   },
   search: {
@@ -80,14 +80,14 @@ export default defineConfig({
     root: {
       label: 'English',
       lang: 'en-US',
-      title: 'FLINT_CHAN — Exploring New Possibilities in the AI Era',
+      title: 'FLINT_CHAN — agent-native toolchain',
       description: 'A self-contained Windows x64 language and toolchain for agent-driven development, with a native FLC validation chain built around TIOW.',
       themeConfig: { ...en, socialLinks: [{ icon: 'github', link: repo }] },
     },
     'zh-CN': {
       label: '简体中文',
       lang: 'zh-CN',
-      title: 'FLINT_CHAN —— 探索 AI 时代新可能',
+      title: 'FLINT_CHAN —— 面向 agent 全链路开发',
       description: '面向 agent 全链路开发的 Windows x64 自包含语言与工具链，以 TIOW 方法组织原生 FLC 校验链。',
       themeConfig: { ...zh, socialLinks: [{ icon: 'github', link: repo }] },
     },
