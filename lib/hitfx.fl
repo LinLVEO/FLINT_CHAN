@@ -8,6 +8,7 @@
 struct HitFx { int freeze; int shake; int flash; int seed; }
 
                                 
+//@fn 1 9f436af8b7090cbe7c41f1194861e250ac772cef18745c9d3894fc71cbdcc58c #00732
 int hitfx_start(struct HitFx *h, int freeze, int shake, int flash) {
   if (h == 0) { return 0; }
   h->freeze = freeze;
@@ -18,6 +19,7 @@ int hitfx_start(struct HitFx *h, int freeze, int shake, int flash) {
 }
 
                                            
+//@fn 1 d532be323950c03a0d4fa1d6dcb3207257fe405dc3bd0d26140b5f938e16d0ac #00733
 int hitfx_tick(struct HitFx *h) {
   if (h == 0) { return 0; }
   if (h->freeze > 0) { h->freeze = h->freeze - 1; }
@@ -26,12 +28,14 @@ int hitfx_tick(struct HitFx *h) {
 }
 
                            
+//@fn 1 d6eda71b07fe308b68f5307879e098c8034b1cc30b967bc900d573e327f5b7c1 #00734
 int hitfx_rand(struct HitFx *h) {
   h->seed = h->seed * 1103515245 + 12345;
   return (h->seed >> 16) & 32767;
 }
 
                                                    
+//@fn 1 75a7bb6cc4d4eb3c0e0d32fb073f18a4d73f266d0a0288d533d818bc86ac14f3 #00735
 int hitfx_shake_x(struct HitFx *h) {
   int r = 0;
   int span = 0;
@@ -42,6 +46,7 @@ int hitfx_shake_x(struct HitFx *h) {
 }
 
                      
+//@fn 1 34bef78aba2f23e4de539183a46fea309496e3554c9d3fa9b3c2ee9990ac1baa #00736
 int hitfx_shake_y(struct HitFx *h) {
   return hitfx_shake_x(h);
 }

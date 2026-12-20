@@ -7,6 +7,7 @@ int s3_cos[37];
 int s3_sin[37];
 int s3_ready = 0;
 
+//@fn 1 63ead7c5e7ac4c0ad27367f27d72057d343553843b2a86cbee7abc209b416be7 #00940
 int s3_init() {
   if (s3_ready == 1) { return 1; }
   s3_cos[0] = 1000; s3_sin[0] = 0;
@@ -51,9 +52,13 @@ int s3_init() {
 }
 
                                                           
+//@fn 1 c98637fd3d1c42caa8d5b0176611cb4b95cd6fe21dcd7abe4493d94e8951535a #00941
 int s3_cam_x() { return 60; }
+//@fn 1 4e35a4b4d1420745b840901674836075880d95d0f86754d7c87583090e60f528 #00942
 int s3_cam_y() { return 40; }
+//@fn 1 a4a9f1da9ed9df623f19bbe49c59d3352a00ef01e20b42134c5e9cbb2aba58fd #00943
 int s3_sx(int x, int z, int cam_x) { return x - z * s3_cam_x() / 100 - cam_x; }
+//@fn 1 287869a9217fc968f979a320b27139d75cdf26633383a64415e3edaff2b0f938 #00944
 int s3_sy(int y, int z, int cam_y) { return y - z * s3_cam_y() / 100 - cam_y; }
 
                                                       
@@ -62,9 +67,11 @@ int s3_px_y[128];
 int s3_px_n = 0;
                                           
 int s3_flip = 0;
+//@fn 1 0ea9c1c6b36afb7a9d7b21e86214ec5010102c2e9a414c6849f80691192c6c2e #00945
 int s3_set_flip(int f) { s3_flip = f; return 1; }
 
                                                         
+//@fn 1 5167be9887570344112ff2b1ade76ef4ce0a31ef180849ac81b108dd7facbaf4 #00946
 int s3_arc(struct GfxBuf *b, int cx, int cy, int cz, int R, int a0, int a1, int n, int base, int alpha, int cam_x, int cam_y, int plane) {
   int i = 0;
   int a = 0;
@@ -134,6 +141,7 @@ int s3_arc(struct GfxBuf *b, int cx, int cy, int cz, int R, int a0, int a1, int 
 
                                              
                                                                       
+//@fn 1 084c1dcc60f68d64f59e30fb7928544dbf7bc7365a1dae55e4d51caef4f6685f #00947
 int s3_emit_arc(struct Particle *ps, int n, int cnt, int up) {
   int i = 0;
   int k = 0;

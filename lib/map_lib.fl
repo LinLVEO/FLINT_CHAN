@@ -58,6 +58,7 @@ api kernel32 int VirtualFree(int, int, int);
 struct Map { int *tab; int cap; int count; int used; }
 
                    
+//@fn 1 75649d13d58b8ea678e10f8e4e8d7ec211c8bc2d29b5265b3093d10d93b78847 #00824
 int map_icopy(char *dst, char *src, int n) {
   int i = 0;
   while (i < n) { dst[i] = src[i]; i = i + 1; }
@@ -67,12 +68,14 @@ int map_icopy(char *dst, char *src, int n) {
                                             
                                                             
                                      
+//@fn 1 bf9c0a652fa0db5a072978a4ced2f859d90333503757a8e799483ecaff10be7c #00825
 int map_izput(char *base, int off, char *srca) {
   map_icopy(base + off, srca, 8);
   return 0;
 }
 
                                              
+//@fn 1 401d1e03da6c91ec0621c42e38756e47dfb33807fa4e0727d05ba314ddd6a688 #00826
 char *map_inewtab(int ncap) {
   char *t = VirtualAlloc(0, ncap * 16, 0x3000, 4);
   if (t == 0) { return 0; }
@@ -82,6 +85,7 @@ char *map_inewtab(int ncap) {
 }
 
                          
+//@fn 1 dbacf2a7c0c6fbb76830b06c5c3bc37d7c58d4b76255456cc9a808e5338d6a84 #00827
 int map_hash(char *k) {
   int h = 0x811C9DC5;
   int i = 0;
@@ -94,6 +98,7 @@ int map_hash(char *k) {
 }
 
                            
+//@fn 1 36f7350f5d1521c86d40d09d48aa426bdd03837241277a9003e9630cf2aae2e7 #00828
 int map_keq(char *a, char *b) {
   int i = 0;
   int r = 2;
@@ -106,6 +111,7 @@ int map_keq(char *a, char *b) {
 }
 
                                                
+//@fn 1 02b0e9898a60a0efca5306b96dfe565892c8917a743731645cc0d44eab89bc4c #00829
 char *map_keyat(char *tab, int i) {
   char *kp = 0;
   map_icopy(&kp, tab + i * 16, 8);
@@ -113,6 +119,7 @@ char *map_keyat(char *tab, int i) {
 }
 
                                            
+//@fn 1 a3c0a2ecc48d7f1c602b31245928aa39028684b9f6e3e0e9af8617c9a87c9797 #00830
 int map_islot(struct Map *m, char *key) {
   char *tab = m->tab;
   int mask = m->cap - 1;
@@ -133,6 +140,7 @@ int map_islot(struct Map *m, char *key) {
 }
 
                                        
+//@fn 1 519c5fbf47fa81830c201b682c5ec717e7f9fcbc00b83f2e4e393fb90f7eea7c #00831
 int map_ifree_slot(struct Map *m, char *key) {
   char *tab = m->tab;
   int mask = m->cap - 1;
@@ -158,6 +166,7 @@ int map_ifree_slot(struct Map *m, char *key) {
 
                                                        
                               
+//@fn 1 76c3359f24685e32f79c5402e40ee597151d9d85dffee3d55d660cc0ad87ced7 #00832
 int map_iplace(struct Map *m, int idx, char *key, int *valptr) {
   int klen = 0;
   while (key[klen] != 0) { klen = klen + 1; }
@@ -173,6 +182,7 @@ int map_iplace(struct Map *m, int idx, char *key, int *valptr) {
 }
 
                                                          
+//@fn 1 816c058b8b2de36c1564cadac31f486b8e950019b7b45108ecfc276070b30723 #00833
 int map_irehash(struct Map *m, int ncap) {
   if (ncap > 0x08000000) { return -1; }                                                                
   char *otab = m->tab;
@@ -204,6 +214,7 @@ int map_irehash(struct Map *m, int ncap) {
 }
 
                                                                   
+//@fn 1 261df63ff5fb2a8c3d77bd6c8270685d5be2b6037d28e0c4cbf17e454b128ec0 #00834
 int std::map_init(struct Map *m, int cap) {
   if (m == 0) { return -1; }
   if (m->tab != 0) { return -1; }
@@ -224,6 +235,7 @@ int std::map_init(struct Map *m, int cap) {
 }
 
                                               
+//@fn 1 25acc40a898103fe3593fe92b6589aa13138ac86d3384905df60266315e0f28a #00835
 int std::map_put(struct Map *m, char *key, int *valptr) {
   if (m == 0) { return -1; }
   if (m->tab == 0) { return -1; }
@@ -253,6 +265,7 @@ int std::map_put(struct Map *m, char *key, int *valptr) {
 }
 
                                            
+//@fn 1 804218a8229044de0c1374f2a684017158a072db5f65b33381ee78e4fc06a733 #00836
 int *std::map_get(struct Map *m, char *key) {
   if (m == 0) { return 0; }
   if (m->tab == 0) { return 0; }
@@ -265,6 +278,7 @@ int *std::map_get(struct Map *m, char *key) {
 }
 
                                             
+//@fn 1 c0f322876945d4c2fbd5ff82b43ec7359a715e2443723950b59722c5c2268d42 #00837
 int std::map_del(struct Map *m, char *key) {
   if (m == 0) { return -1; }
   if (m->tab == 0) { return -1; }
@@ -281,6 +295,7 @@ int std::map_del(struct Map *m, char *key) {
 }
 
                 
+//@fn 1 4357f5ddaf7c8b4788a27622feb8a1b0a869c6cf7296ab4823d968c29485a828 #00838
 int std::map_count(struct Map *m) {
   if (m == 0) { return 0; }
   if (m->tab == 0) { return 0; }
@@ -288,6 +303,7 @@ int std::map_count(struct Map *m) {
 }
 
                                 
+//@fn 1 2d8a86a49aa83e5db70bf755226595772066010da34814705cb10adef99e0c6b #00839
 int std::map_free(struct Map *m) {
   if (m == 0) { return 0; }
   char *tab = m->tab;

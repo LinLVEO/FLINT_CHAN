@@ -1325,40 +1325,40 @@
       "bit": 4,
       "file": "src/pe.c",
       "name": "pe_write_headers",
-      "fp": "80D0456E",
-      "at": "2026-12-17T03:29:02.8352948+08:00",
+      "fp": "BBFD95A0",
+      "at": "2026-12-19T23:38:42.857+08:00",
       "by": "lead",
-      "kind": "init"
+      "kind": "change"
     },
     {
       "tower": "f196_pe",
       "bit": 5,
       "file": "src/pe.c",
       "name": "pe_write_sections",
-      "fp": "81A7AF6D",
-      "at": "2026-12-17T03:29:02.8352948+08:00",
+      "fp": "283A66FF",
+      "at": "2026-12-19T23:38:42.857+08:00",
       "by": "lead",
-      "kind": "init"
+      "kind": "change"
     },
     {
       "tower": "f196_pe",
       "bit": 6,
       "file": "src/pe.c",
       "name": "pe_check_layout",
-      "fp": "813E0002",
-      "at": "2026-12-17T03:29:02.8352948+08:00",
+      "fp": "FBD4198F",
+      "at": "2026-12-19T23:38:42.857+08:00",
       "by": "lead",
-      "kind": "init"
+      "kind": "change"
     },
     {
       "tower": "f196_pe",
       "bit": 7,
       "file": "src/pe.c",
       "name": "pe_build",
-      "fp": "C397C20C",
-      "at": "2026-12-17T03:29:02.8352948+08:00",
+      "fp": "764EF26E",
+      "at": "2026-12-19T23:38:42.857+08:00",
       "by": "lead",
-      "kind": "init"
+      "kind": "change"
     },
     {
       "tower": "f197_main",
@@ -1385,10 +1385,10 @@
       "bit": 2,
       "file": "src/main.c",
       "name": "read_file",
-      "fp": "8B90D3FA",
-      "at": "2026-12-17T03:29:02.8352948+08:00",
+      "fp": "EE601C4D",
+      "at": "2026-12-19T23:38:42.857+08:00",
       "by": "lead",
-      "kind": "init"
+      "kind": "change"
     },
     {
       "tower": "f197_main",
@@ -6877,6 +6877,46 @@
       "name": "upscale",
       "fp": "D8518D38",
       "at": "2026-12-17T03:29:02.8352948+08:00",
+      "by": "lead",
+      "kind": "init"
+    },
+    {
+      "tower": "f293_stamp",
+      "bit": 0,
+      "file": "src/stamp.c",
+      "name": "stamp_set_enabled",
+      "fp": "C993D7C2",
+      "at": "2026-12-19T23:38:42.857+08:00",
+      "by": "lead",
+      "kind": "init"
+    },
+    {
+      "tower": "f293_stamp",
+      "bit": 1,
+      "file": "src/stamp.c",
+      "name": "stamp_record_source",
+      "fp": "04896B57",
+      "at": "2026-12-19T23:38:42.857+08:00",
+      "by": "lead",
+      "kind": "init"
+    },
+    {
+      "tower": "f293_stamp",
+      "bit": 2,
+      "file": "src/stamp.c",
+      "name": "stamp_blob",
+      "fp": "79C265C6",
+      "at": "2026-12-19T23:38:42.857+08:00",
+      "by": "lead",
+      "kind": "init"
+    },
+    {
+      "tower": "f293_stamp",
+      "bit": 3,
+      "file": "src/stamp.c",
+      "name": "stamp_write",
+      "fp": "78812822",
+      "at": "2026-12-19T23:38:42.857+08:00",
       "by": "lead",
       "kind": "init"
     }

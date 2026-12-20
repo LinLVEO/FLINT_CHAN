@@ -30,6 +30,7 @@ api kernel32 int WideCharToMultiByte(int, int, int, int, int, int, int, int);
                                       
 
                                  
+//@fn 1 1967971fba7806995d27a21019ac39dd547b3b65a70b76fb3b89b9bcfde5c67e #00043
 int b64_ichr(int i) {
   if (i < 0) { return 0; }
   if (i < 26) { return 'A' + i; }
@@ -41,6 +42,7 @@ int b64_ichr(int i) {
 }
 
                                
+//@fn 1 222e5c1e91c9b632cf27578912c2f1507ccfaaf2964e6f33f855304139a9f869 #00044
 int b64_ival(int c) {
   if (c >= 'A' && c <= 'Z') { return c - 'A'; }
   if (c >= 'a' && c <= 'z') { return c - 'a' + 26; }
@@ -51,6 +53,7 @@ int b64_ival(int c) {
 }
 
                                    
+//@fn 1 8bf2bd0a5e03e21d0d08c0dc03a10c7145663de13ba9c04669ed4136825dd096 #00045
 int std::b64_len(int n) {
   if (n < 0) { return -1; }
   int q = n / 3;
@@ -61,6 +64,7 @@ int std::b64_len(int n) {
 }
 
                                          
+//@fn 1 25fb4702094d424c40d9fed633c9e49203f6548a1cbe0904fb07d96f4b9beee1 #00046
 int std::b64_encode(char *src, int n, char *dst, int cap) {
   if (dst == 0) { return -1; }
   if (n < 0) { return -1; }
@@ -102,6 +106,7 @@ int std::b64_encode(char *src, int n, char *dst, int cap) {
 }
 
                                          
+//@fn 1 123fc8f4b435a22acab4c9fb3f0bf46984fc834a85f5ea3337f81bf05c5ed2bf #00047
 int std::b64_decode(char *src, int n, char *dst, int cap) {
   if (n < 0) { return -1; }
   if (cap < 0) { return -1; }
@@ -159,6 +164,7 @@ int std::b64_decode(char *src, int n, char *dst, int cap) {
                                                            
 
                                         
+//@fn 1 01bee28986afabd75f16489aa0eee7bfd867871487b69b82a2423f7f0713d541 #00048
 int crc32_step(int state, int b) {
   int c = state ^ (b & 255);
   int k = 0;
@@ -174,6 +180,7 @@ int crc32_step(int state, int b) {
 }
 
                                              
+//@fn 1 0e8e5b76d3b52807fe146f66411a1d7891c4c491dfe5a1e0f12f936d75e8df9b #00049
 int std::crc32_update(int crc, char *buf, int n) {
   if (n <= 0) { return crc; }
   if (buf == 0) { return crc; }
@@ -187,6 +194,7 @@ int std::crc32_update(int crc, char *buf, int n) {
 }
 
                                         
+//@fn 1 99bed12bef0537674d85c5c951e9e9ec42ba452c4d2ee28268827c4be25d20c3 #00050
 int std::crc32(char *buf, int n) {
   return std::crc32_update(0, buf, n);
 }
@@ -197,6 +205,7 @@ int std::crc32(char *buf, int n) {
                                   
 
                                    
+//@fn 1 c7396ae49d3f1e917db5930f34824bde157706666293aac879d9c7bf548be0e0 #00051
 int std::md5(char *buf, int n, char *out) {
   int *hProv = 0;
   int *hHash = 0;
@@ -221,6 +230,7 @@ int std::md5(char *buf, int n, char *out) {
 }
 
                                     
+//@fn 1 cd92eb1b5707b89fbd1cf5a89e9c673ca4a3a1f3cc0ca00268e2a72f8197a8bf #00052
 int std::sha1(char *buf, int n, char *out) {
   int *hProv = 0;
   int *hHash = 0;
@@ -245,6 +255,7 @@ int std::sha1(char *buf, int n, char *out) {
 }
 
                                       
+//@fn 1 b49df6fdc21adffe8f41259847ec41e0b2e69a704e56414c95f8d8346333d000 #00053
 int std::sha256(char *buf, int n, char *out) {
   int *hProv = 0;
   int *hHash = 0;
@@ -290,6 +301,7 @@ int std::sha256(char *buf, int n, char *out) {
                                         
 
                                                           
+//@fn 1 59014a201cf429e83ad25aea09a66123021c8094711412cdae7caa84a49cf2bf #00054
 int utf16_units(char *utf8, int n) {
   int u = 0;
   if (n < 0) { return -1; }
@@ -301,6 +313,7 @@ int utf16_units(char *utf8, int n) {
 }
 
                                           
+//@fn 1 ffa96d4217c86fa4a8ad196d608c79d566970aebb56caaf1ad08f42b702935d9 #00055
 int std::utf16_len(char *utf8, int n) {
   int u = 0;
   u = utf16_units(utf8, n);
@@ -309,6 +322,7 @@ int std::utf16_len(char *utf8, int n) {
 }
 
                                                          
+//@fn 1 94257aeb0bc0f760b9336ab2c031b939c4fc07e1f0d34faaf5afec6c90f3a5b9 #00056
 int std::utf8_to_utf16(char *utf8, int n, char *out, int cap) {
   int u = 0;
   int need = 0;
@@ -331,6 +345,7 @@ int std::utf8_to_utf16(char *utf8, int n, char *out, int cap) {
 }
 
                                                     
+//@fn 1 9ed42abb350ebc85c82ba80ae7ec4b08cb7bbd54562c96df8c4a9b72931fae63 #00057
 int std::utf16_to_utf8(char *u16, int nbytes, char *out, int cap) {
   int units = 0;
   int need = 0;

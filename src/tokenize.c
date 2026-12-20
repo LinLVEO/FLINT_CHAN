@@ -42,6 +42,7 @@ static int n_src_spans = 0;
                                                                
                                     
                                                    
+//@fn 1 48eb811fcfafd5e99f03f17b89a6523128e6c333901d0c1689a1c482ac8a25fc #01692
 static int span_of(char *loc) {
   if (!loc) return -1;
   for (int i = 0; i < n_src_spans; i++)
@@ -49,8 +50,10 @@ static int span_of(char *loc) {
   return -1;
 }
 
+//@fn 1 9600337daa39065488978ac168c28826502d0f350222fb235ba93915f362fffb #01693
 int src_file_index_of(char *loc) { return span_of(loc); }
 
+//@fn 1 fc14db90e52d2f51fd2cf9e7700e33c2d0450e6d176109dfddd0b76579fbf44e #01694
 int src_line_of(char *loc) {
   int si = span_of(loc);
   if (si < 0) return 1;                                              
@@ -62,8 +65,10 @@ int src_line_of(char *loc) {
   return line;
 }
 
+//@fn 1 d130de571370bf312a356d75dd8f80e92e1104da36e6cab11ea4c8ea27cab6b2 #01695
 int src_file_count(void) { return n_src_spans; }
 
+//@fn 1 e5c5ec7a27a3b04514b9b24aa8ab75f7820357ef623b9e8e3f1c45adf761be47 #01696
 char *src_file_name(int i) {
   if (i < 0 || i >= n_src_spans) return NULL;
   return src_spans[i].file;
@@ -77,6 +82,7 @@ char *src_file_name(int i) {
                                                 
                            
                                                   
+//@fn 1 5e2055187ce9b2002d933adaecb607b17ba99da1f3557cf627299fe8750b6680 #01697
 static const char *diag_id_for(const char *msg) {
                                                            
                                                 
@@ -87,6 +93,7 @@ static const char *diag_id_for(const char *msg) {
 }
 
                     
+//@fn 1 b003857dc64931f9c1c9ced1effffc305faf8a629ad64dedc78c8f04aeb00a69 #01698
 static void verror_at(char *loc, char *fmt, va_list ap) {
                                       
   char *input = current_input;
@@ -150,6 +157,7 @@ static void verror_at(char *loc, char *fmt, va_list ap) {
                                                             
                                                   
                                                     
+//@fn 1 e98b5df9177b6ccdc2de61b7dcb01ecb282664f3c7a98ee3e7979a592c995b7f #01699
 void error_at(char *loc, char *fmt, ...) {
   va_list ap;
   va_start(ap, fmt);
@@ -160,6 +168,7 @@ void error_at(char *loc, char *fmt, ...) {
   exit(1);
 }
 
+//@fn 1 ea350a122e05a848267a5a1bd28d96fc6cfe61bbbbd048a41653bac0ca513192 #01700
 void error(char *fmt, ...) {
   va_list ap;
   va_start(ap, fmt);
@@ -181,19 +190,23 @@ void error(char *fmt, ...) {
 }
 
             
+//@fn 1 b71ee818e1bea0c540ee68dfe16d4d6bc54d0268952ae13bbca333af5e002a77 #01701
 static bool startswith(char *p, char *q) {
   return strncmp(p, q, strlen(q)) == 0;
 }
 
                
+//@fn 1 39084c5df69e9c26b76567842649f6a4bee34e208cb5d74fc8b0d78e0328e23f #01702
 static bool is_ident1(char c) {
   return ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '_';
 }
                     
+//@fn 1 7fdea7e5240194cb7b33d8bab6994ffb6ad00502e734d3e62ad5d6665234670e #01703
 static bool is_ident2(char c) {
   return is_ident1(c) || ('0' <= c && c <= '9');
 }
 
+//@fn 1 0b3c4f1347a840525c5891f6b7d34389fef0dcd372daeda54a2cad3ccbed5a89 #01704
 static Token *new_token(TokenKind kind, char *start, char *end) {
   Token *tok = calloc(1, sizeof(Token));
   tok->kind = kind;
@@ -204,6 +217,7 @@ static Token *new_token(TokenKind kind, char *start, char *end) {
 }
 
                                                                 
+//@fn 1 6fa2e75ea68497ce6fd5f00ec71fc245e06ba811bc173b7fd1ece965c74a484c #01705
 static char *parse_escape(char *loc, char *buf, unsigned char *out) {
   char c = buf[1];
   buf += 2;
@@ -233,6 +247,7 @@ static char *parse_escape(char *loc, char *buf, unsigned char *out) {
 }
 
                  
+//@fn 1 7228bb2111e7040110fac0eb28244de1367921d29c1fae0318286f839aab047b #01706
 Token *tokenize(char *p, char *filename) {
                                      
   size_t n = strlen(p) + 1;

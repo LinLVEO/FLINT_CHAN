@@ -78,9 +78,11 @@ api kernel32 int VirtualFree(int, int, int);
 struct Str { int *p; int len; int cap; }
 
                                                                
+//@fn 1 7de00c32f2b3d43730704effe3c83c9d0d6b10de03fe3faf8c33938c199c6bcb #00072
 int str_imax() { return 0x40000000; }
 
                                   
+//@fn 1 b00393e1feabf88612f96221fb982f44e0f0675c355565a22a35249aafcf19e4 #00073
 int str_icopy(char *dst, char *src, int n) {
   int i = 0;
   while (i < n) { dst[i] = src[i]; i = i + 1; }
@@ -90,6 +92,7 @@ int str_icopy(char *dst, char *src, int n) {
                                                       
                                                             
                                                            
+//@fn 1 6d173bbdf77ce0533ab25b9303862ae662e6225fdc2c2a4273d1d67e7449149e #00074
 int str_igrow(struct Str *s, int need) {
   if (s == 0) { return -1; }
   if (need < 1) { return -1; }                                     
@@ -113,6 +116,7 @@ int str_igrow(struct Str *s, int need) {
 }
 
                                                    
+//@fn 1 bdfb73bbf0ce2c764e199fcf5710a7972fd88080baad460bdc263561ddc3a6e0 #00075
 int str_ipush(struct Str *s, char *t, int n) {
   if (s == 0) { return -1; }
   if (s->p == 0) { return -1; }
@@ -131,6 +135,7 @@ int str_ipush(struct Str *s, char *t, int n) {
 }
 
                                                                       
+//@fn 1 1138bc3582943c3cea8760a4c52affaa6fbc1176630b074942daea2325212fe8 #00076
 int std::str_init(struct Str *s, int cap) {
   if (s == 0) { return -1; }
   if (s->p != 0) { return -1; }
@@ -146,6 +151,7 @@ int std::str_init(struct Str *s, int cap) {
 }
 
                                     
+//@fn 1 22a174fd85a0248732f5b4d4744005284844722b1e16d0c607a61f7e69d3df7c #00077
 int std::str_add(struct Str *s, char *t) {
   if (t == 0) { return -1; }
   int n = 0;
@@ -155,11 +161,13 @@ int std::str_add(struct Str *s, char *t) {
 
                                                 
                                            
+//@fn 1 c8dbe0f943220620048c742f4f1585f5fbcd1a4db5ec636e2cf139a4d365c456 #00078
 int std::str_addn(struct Str *s, char *t, int n) {
   return str_ipush(s, t, n);
 }
 
                                 
+//@fn 1 0eab355ac3013584160909270fe0df32d623d44db578d2e3e3b68c20465ee6be #00079
 int std::str_addc(struct Str *s, int c) {
   if (s == 0) { return -1; }
   if (s->p == 0) { return -1; }
@@ -173,6 +181,7 @@ int std::str_addc(struct Str *s, int c) {
 
                                  
                                                                
+//@fn 1 b554fea3895d15f8eefee2a77638d79bc0751e35a9b236774dbafb891b3944c6 #00080
 int std::str_addint(struct Str *s, int v) {
   if (s == 0) { return -1; }
   if (s->p == 0) { return -1; }
@@ -205,6 +214,7 @@ int std::str_addint(struct Str *s, int v) {
 }
 
                                            
+//@fn 1 70784f5c5d5ddcea2a704e683d8e68994cbba48a29ea7cfe661e433ae58669fa #00081
 int std::str_len(struct Str *s) {
   if (s == 0) { return -1; }
   if (s->p == 0) { return 0; }
@@ -213,6 +223,7 @@ int std::str_len(struct Str *s) {
 
                                           
                                             
+//@fn 1 fd68ffaea549e5c5f60418a7edbc9fd191d9fae83b1db55a3f6c1cbd0bddce2d #00082
 char *std::str_s(struct Str *s) {
   if (s == 0) { return 0; }
   if (s->p == 0) { return 0; }
@@ -221,6 +232,7 @@ char *std::str_s(struct Str *s) {
 }
 
                                                   
+//@fn 1 5d5c39ac776c4ce4452de0a01bb654bd351e1498109449df0a65d3416d170fce #00083
 int std::str_clear(struct Str *s) {
   if (s == 0) { return 0; }
   if (s->p == 0) { return 0; }
@@ -231,6 +243,7 @@ int std::str_clear(struct Str *s) {
 }
 
                                       
+//@fn 1 0c20e00ddc7517d0dc37903a50af8c119f1dba09318faba0b9472cd1b7ddd99e #00084
 int std::str_free(struct Str *s) {
   if (s == 0) { return 0; }
   char *q = s->p;

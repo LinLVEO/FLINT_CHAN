@@ -35,6 +35,7 @@ api kernel32 int GetFileAttributesA(ptr);
 int g_bgm_on = 0;
 
                                                        
+//@fn 1 965b9023bdbafa6aa61b1cbde9c58e6235a33e1c75e2fa8c94af9755b0b3573c #00012
 int bgm_play(char *path) {
   int r = 0;
   int attr = 0;
@@ -57,6 +58,7 @@ int bgm_play(char *path) {
 }
 
                                             
+//@fn 1 46726ca12146571da1c25bdde3df29f5a7b037c66537e78ff07030fc1ac1c820 #00013
 int bgm_stop() {
   int r = audio_stop();
   g_bgm_on = 0;
@@ -64,6 +66,7 @@ int bgm_stop() {
 }
 
                              
+//@fn 1 adbb8c08e926e02ab67583330b14c6ec70d64bfb2089774556d2689d542132db #00014
 int bgm_playing() {
   return g_bgm_on;
 }

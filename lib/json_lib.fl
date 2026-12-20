@@ -42,6 +42,7 @@ struct JP {
 }
 
             
+//@fn 1 a62fdc36ca42615779733f68160d1e04104df504e0a54e1719ea727ba24f1133 #00799
 int jp_ws(struct JP *j) {
   char *cs = j->s;
   int c = 0;
@@ -54,6 +55,7 @@ int jp_ws(struct JP *j) {
 }
 
                      
+//@fn 1 f72e840b6d7b85f23d55ccf69afa8c79c1803a3e50b1e7dafc24ae7cb0774ab6 #00800
 int jp_hex(int c) {
   if (c >= 48 && c <= 57) { return c - 48; }
   if (c >= 97 && c <= 102) { return c - 97 + 10; }
@@ -63,6 +65,7 @@ int jp_hex(int c) {
 
                                             
                                              
+//@fn 1 a0e3080411a77395cbe4cd18f667eae1fb616741980d1a73598501aa6d2fbe61 #00801
 int jp_strscan(struct JP *j, int *off, int *len) {
   char *cs = j->s;
   int q = 0;
@@ -91,6 +94,7 @@ int jp_strscan(struct JP *j, int *off, int *len) {
 }
 
                       
+//@fn 1 47eaaf0ee64e8e0e9e1d69f5e4c5dadcba61f3c0b204c535531d856b346378b8 #00802
 int jp_new(struct JP *j, int type, int parent) {
   int idx = 0;
   if (j->cnt >= j->cap) { return -1; }
@@ -108,6 +112,7 @@ int jp_new(struct JP *j, int type, int parent) {
 }
 
                                       
+//@fn 1 c2cd118a97487af078e2f99436f3d2802a0831baa0d08dcecfea30f60564a1dc #00803
 int jp_node(struct JP *j, int parent, int *out) {
   char *cs = j->s;
   int idx = 0;
@@ -241,6 +246,7 @@ int jp_node(struct JP *j, int parent, int *out) {
 }
 
                                  
+//@fn 1 045899d0b463968e605ae2645e0ed3daf40561b1e453f16bb296f66f22a14094 #00804
 int std::json_parse(char *src, int n, struct JNode *nodes, int nodecap) {
   struct JP j;
   int root = -1;
@@ -261,6 +267,7 @@ int std::json_parse(char *src, int n, struct JNode *nodes, int nodecap) {
 }
 
                   
+//@fn 1 361c7a31b263b8beba7439617b4933bab8140552a91b6291fd26b2638beb5953 #00805
 int std::json_type(struct JNode *nodes, int idx) {
   if (nodes == 0) { return -1; }
   if (idx < 0) { return -1; }
@@ -268,6 +275,7 @@ int std::json_type(struct JNode *nodes, int idx) {
 }
 
                    
+//@fn 1 8b182456c28dcdc42c31893472001de806946cf5b6cc2e6267db130fb717f837 #00806
 int std::json_child(struct JNode *nodes, int idx) {
   if (nodes == 0) { return -1; }
   if (idx < 0) { return -1; }
@@ -275,6 +283,7 @@ int std::json_child(struct JNode *nodes, int idx) {
 }
 
                     
+//@fn 1 633820c65eb0c0364699def8a0a7dcc759218f24464b68da53769c1c32ce9ea2 #00807
 int std::json_next(struct JNode *nodes, int idx) {
   if (nodes == 0) { return -1; }
   if (idx < 0) { return -1; }
@@ -282,6 +291,7 @@ int std::json_next(struct JNode *nodes, int idx) {
 }
 
                                         
+//@fn 1 baa95d9b086f49bb76ff6af6d0d4a21fff52320e1a918fd8f5e84c6eac07ed68 #00808
 int std::json_key(char *src, struct JNode *nodes, int idx, char *out, int cap) {
   int i = 0;
   if (src == 0) { return -1; }
@@ -299,6 +309,7 @@ int std::json_key(char *src, struct JNode *nodes, int idx, char *out, int cap) {
 }
 
                                            
+//@fn 1 68a24c6145aa47bb4ad2aa67272dcf248608b5633fa794c8fdcf311afbbae45d #00809
 int std::json_str(char *src, struct JNode *nodes, int idx, char *out, int cap) {
   int i = 0;
   int o = 0;
@@ -369,6 +380,7 @@ int std::json_str(char *src, struct JNode *nodes, int idx, char *out, int cap) {
 }
 
                                       
+//@fn 1 63f6af906c0f46bca9c8820851d00b38d3e5e1025d2262e97652ce798ed1ea30 #00810
 int std::json_num(char *src, struct JNode *nodes, int idx) {
   int i = 0;
   int neg = 0;

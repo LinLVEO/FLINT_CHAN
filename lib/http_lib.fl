@@ -49,11 +49,13 @@ api kernel32 int MultiByteToWideChar(int, int, ptr, int, ptr, int);
 struct HttpBuf { int *b; int cap; int n; }
 
                                      
+//@fn 1 e4986a37ab494fc20b3ab4f2170011fce44d21153f7a7c81ea1947b314c11288 #00739
 int http_pb(int *p, int i) {
   char *cp = p;
   return cp[i];
 }
 
+//@fn 1 7f3dc387103ddbb62b5807c368e2e9ff1ba6102c494b2f10ce5a418439f2f2cf #00740
 int http_sb(int *p, int i, int v) {
   char *cp = p;
   cp[i] = v;
@@ -62,11 +64,14 @@ int http_sb(int *p, int i, int v) {
 
                                 
                                          
+//@fn 1 37d176fc8d6b1e0988cfa6a62a25d7d0333adcd798f24cd861c6eb9c0205405c #00741
 int jdiv1000(int v) { return v / 1000; }
+//@fn 1 e6b4f203ae5339e44f0a8e3cf36c138910deeb55b85647edebd7d1a6b1c460e2 #00742
 int jmod1000(int v) { return v - (v / 1000) * 1000; }
 
                                                           
                                                               
+//@fn 1 7b19ab286c0e39bed4bb1cc3d82bc8a9878774ea9da83aa5609201e439af7fe1 #00743
 int std::http_get(char *host, int port, char *path, struct HttpBuf *hb) {
   char wsa[400];
   char sa[16];
@@ -156,6 +161,7 @@ int std::http_get(char *host, int port, char *path, struct HttpBuf *hb) {
 }
 
                                             
+//@fn 1 b79eb81d8c812192658eead30f22cc734530cb475f11c83794bc498e92cf96ff #00744
 int std::json_find(char *b, int n, int from, char *key) {
   int i = from;
   int j = 0;
@@ -175,6 +181,7 @@ int std::json_find(char *b, int n, int from, char *key) {
 }
 
                                                         
+//@fn 1 d82397692bcc7892cbd4b063de43699597b8a199e3d7e6de68c21d91bc622c23 #00745
 int std::json_obj(char *b, int n, char *marker) {
   int i = std::json_find(b, n, 0, marker);
   int j = 0;
@@ -188,6 +195,7 @@ int std::json_obj(char *b, int n, char *marker) {
 }
 
                                                
+//@fn 1 6b520bd45f71a5a1d74ce22ba2803a3ce5c51135341f9b1a2ae3db75ae830af3 #00746
 int std::json_obj_end(char *b, int n, int start) {
   int d = 0;
   int i = 0;
@@ -223,6 +231,7 @@ struct JSeg { int *b; int n; int from; int to; }
 struct JOut { int a; int v; }
 
                                                   
+//@fn 1 4284d4da15d0fcfb1c442abc75ffc45acb2b3a383b5753b73bcdc9f027cf71b2 #00747
 int std::json_num(struct JSeg *s, char *key, struct JOut *o) {
   int ki = 0;
   int i = 0;
@@ -307,6 +316,7 @@ struct ApiSnap {
 }
 
                                                                  
+//@fn 1 ed0baca8f9ff6a51abf1897461198177aec76b642b44d0da4c99471daa8c0732 #00748
 int std::json_to_snap(int *b, int n, struct ApiSnap *s) {
   struct JSeg seg;
   struct JOut o;
@@ -396,6 +406,7 @@ int std::json_to_snap(int *b, int n, struct ApiSnap *s) {
                                                                                
 
                                             
+//@fn 1 3bafb9dc8058e3d384a9336bc9aa02bced1f9579bf8b819849625e6d97e883a4 #00749
 int http_put(char *d, int at, char *s) {
   int i = 0;
   while (s[i] != 0) { d[at] = s[i]; at = at + 1; i = i + 1; }
@@ -403,6 +414,7 @@ int http_put(char *d, int at, char *s) {
 }
 
                             
+//@fn 1 98146803fe3c65fb22985a9013839b45d6f1c82489c289213eac87899e75a4f9 #00750
 int http_putn(char *d, int at, int v) {
   char t[12];
   int i = 0;
@@ -414,6 +426,7 @@ int http_putn(char *d, int at, int v) {
   return at;
 }
 
+//@fn 1 65bcf3559130e3c898f4d6455bc5d86fa0664bfdd88e6505601159c0c3003553 #00751
 int std::http_post(char *host, int port, char *path, char *body, int blen, struct HttpBuf *hb) {
   char wsa[400];
   char sa[16];
@@ -525,6 +538,7 @@ int std::http_post(char *host, int port, char *path, char *body, int blen, struc
 
                                                        
                                                
+//@fn 1 716b911ce0e596e595cd5e2097237b9d856e9c832b64bac9d66860ed92ef74f8 #00752
 int std::http_status(char *resp, int n) {
   int i = 5;
   int code = 0;
@@ -542,6 +556,7 @@ int std::http_status(char *resp, int n) {
 
                                              
                                                   
+//@fn 1 08f34b65921a9b0a7f721faa9be6f2bc19bb435e94ac03f45aeacf8a4f4446b2 #00753
 int std::http_header(char *resp, int n, char *name, char *out, int cap) {
   int i = 0;
   int j = 0;
@@ -619,6 +634,7 @@ int http_ready_state = 0;
                                                   
                                                           
                                                            
+//@fn 1 284284bca11a5385a38e48dc8d872b216d39ba413d4ef2df602f5cb7aa9a224c #00754
 int http_wide(char *ansi, char *wide, int capbytes) {
   int units = 0;
   int got = 0;
@@ -638,6 +654,7 @@ int http_wide(char *ansi, char *wide, int capbytes) {
                            
                                   
                                                                        
+//@fn 1 69c8f716add3e69295dc030d5f315053e3a12c78fc819e5f0a7e315f8046d88b #00755
 int std::https_get(char *host, int port, char *path, struct HttpBuf *hb) {
   char whost[256];
   char wpath[1024];
@@ -732,6 +749,7 @@ int std::https_get(char *host, int port, char *path, struct HttpBuf *hb) {
 }
 
                                                          
+//@fn 1 918b6c15105fa11922b33a97642286638bd4f1e8d831e1a3ac0457b8561cbd94 #00756
 int std::https_ready() {
   return http_ready_state;
 }

@@ -29,10 +29,12 @@
 
 struct SPool { int *block; int n; int stride; int nlive; }
 
+//@fn 1 1d416fad6656d9f89faa9ebd7180c472ecfa8d9ae8b48a04e0ccddb1e7188c12 #00975
 int sp_slot(struct SPool *p, int id, int f) {
     return 2 + id * p->stride + 1 + f;
 }
 
+//@fn 1 c9555d7b76291f5ff25bc5a60ee568db4a922f2ec4b8a14ecc7fb173652b84e6 #00976
 int sp_init(struct SPool *p, int *blk, int n, int stride) {
     if (p == 0) { return 0; }
     if (blk == 0) { return 0; }
@@ -52,6 +54,7 @@ int sp_init(struct SPool *p, int *blk, int n, int stride) {
     return 1;
 }
 
+//@fn 1 c0202dbe5ee554121342facda2e99afe95d7ce97d633a034b840f6d82db21ac0 #00977
 int sp_new(struct SPool *p) {
     if (p == 0) { return -1; }
     int i = 0;
@@ -70,6 +73,7 @@ int sp_new(struct SPool *p) {
     return -1;
 }
 
+//@fn 1 1eba95158953c8a8d623cc8f28fa9d911c2b0a07f8694b84f775bcd591bdcc80 #00978
 int sp_del(struct SPool *p, int id) {
     if (p == 0) { return 0; }
     if (id < 0) { return 0; }
@@ -81,6 +85,7 @@ int sp_del(struct SPool *p, int id) {
     return 1;
 }
 
+//@fn 1 9a7c97c0b7b7213d01ef8b1b778f52233a93a2a0fe7e75eb820d7b4f5230f09f #00979
 int sp_alive(struct SPool *p, int id) {
     if (p == 0) { return 0; }
     if (id < 0) { return 0; }
@@ -88,12 +93,14 @@ int sp_alive(struct SPool *p, int id) {
     return p->block[2 + id * p->stride];
 }
 
+//@fn 1 1cd4017322c6fb1239f1f13d8209a8f92e223b4582ba0df0377e2a2d1f89633a #00980
 int sp_count(struct SPool *p) {
     if (p == 0) { return 0; }
     return p->nlive;
 }
 
                               
+//@fn 1 145e3a84c9e8bb9bb6a8c6877dff730569c416183996841078b4425e04f887db #00981
 int sp_get(struct SPool *p, int id, int f) {
     if (p == 0) { return 0; }
     if (id < 0) { return 0; }
@@ -103,6 +110,7 @@ int sp_get(struct SPool *p, int id, int f) {
     return p->block[sp_slot(p, id, f)];
 }
 
+//@fn 1 0dded8ad797be006483639b7bb387e2362bb7e51b0d1c4c61d51675b78997c70 #00982
 int sp_set(struct SPool *p, int id, int f, int v) {
     if (p == 0) { return 0; }
     if (id < 0) { return 0; }
@@ -113,12 +121,14 @@ int sp_set(struct SPool *p, int id, int f, int v) {
     return 1;
 }
 
+//@fn 1 60b00092753140660546a68c1b83362e58161c9d2590aea32c11f166aff2aaf8 #00983
 int sp_add(struct SPool *p, int id, int f, int v) {
     sp_set(p, id, f, sp_get(p, id, f) + v);
     return 0;
 }
 
                                
+//@fn 1 4c671d9e8e95dd977f8c25b14013d204f5c5be948da388148da97401fd0b0b92 #00984
 int sp_next(struct SPool *p, int from) {
     if (p == 0) { return -1; }
     int i = from;
@@ -129,6 +139,7 @@ int sp_next(struct SPool *p, int from) {
     return -1;
 }
 
+//@fn 1 97bb4625b868f0a05cfaacbd68de9299c0c16fc75f0912aa20208aaa71333373 #00985
 int sp_clear(struct SPool *p) {
     if (p == 0) { return 0; }
     int i = 0;

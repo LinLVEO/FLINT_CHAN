@@ -15,6 +15,7 @@ include "gfx.fl"
 struct Grid { int *tiles; int w; int h; int tw; int th; }                         
 
                                                                 
+//@fn 1 c7fb435df13c71e005f196ac634752ba603d64dfb01ad8efb6b704fe4da47f05 #00727
 int grid_init(struct Grid *g, int *buf, int w, int h, int tw, int th) {
   if (buf == 0) { return 0; }
   if (w <= 0) { return 0; }
@@ -30,6 +31,7 @@ int grid_init(struct Grid *g, int *buf, int w, int h, int tw, int th) {
 }
 
                                      
+//@fn 1 b8633e861d0e0e3fbf34f29ed4af63e5064f4b02f4ec2bb87d8760d5d1913485 #00728
 int grid_at(struct Grid *g, int tx, int ty) {
   if (tx < 0) { return -1; }
   if (ty < 0) { return -1; }
@@ -39,6 +41,7 @@ int grid_at(struct Grid *g, int tx, int ty) {
 }
 
                                         
+//@fn 1 05043be6f83917602bcc65dbbf81684a2837a45aa2700775f3340a6682c2eb94 #00729
 int grid_floor_div(int a, int b) {
   int q = a / b;
   if (a < 0) {
@@ -48,6 +51,7 @@ int grid_floor_div(int a, int b) {
 }
 
                  
+//@fn 1 0e15b5addd2b2e07e2f0669d528d31f5bd9ca3fe47a3a297d904779752525d3b #00730
 int grid_ceil_div(int a, int b) {
   int q = a / b;
   if (a > 0) {
@@ -58,6 +62,7 @@ int grid_ceil_div(int a, int b) {
 
                                                          
                                                
+//@fn 1 6e4585c4c16700758f4daf92aec6046c9ed7063394d333fe823524e88bda671b #00731
 int grid_draw(struct GfxBuf *b, struct Grid *g, int cam_x, int cam_y) {
   int tx0 = 0;
   int tx1 = 0;

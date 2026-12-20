@@ -5,6 +5,7 @@
                                                                             
 
               
+//@fn 1 788639fcd5d3f0283dfab30b2a8f90086abd8c40fd5d85fd8a8fc1a13c6f4f47 #00662
 int std::fmt_str(char *buf, int pos, char *s) {
   int i = 0;
   while (s[i] != 0) { buf[pos + i] = s[i]; i = i + 1; }
@@ -12,6 +13,7 @@ int std::fmt_str(char *buf, int pos, char *s) {
 }
 
                      
+//@fn 1 977f817752dd84d68e1f199d47e1f7d3a6f9066858a4232cfb7152096b2436c8 #00663
 int std::fmt_int(char *buf, int pos, int n) {
   char tmp[12];
   int i = 0;
@@ -34,6 +36,7 @@ int std::fmt_int(char *buf, int pos, int n) {
 }
 
                                    
+//@fn 1 c51f2c8fca0127ec573472fe02d69ee1ebf152d6168d074e1991525fe6494887 #00664
 int std::fmt_hex(char *buf, int pos, int n) {
   char digits[16];
   digits[0] = '0'; digits[1] = '1'; digits[2] = '2'; digits[3] = '3';
@@ -59,6 +62,7 @@ int std::fmt_hex(char *buf, int pos, int n) {
 }
 
                                                     
+//@fn 1 0dced97550eb945676683eb8dbaa3e53d011f0dec5c3997cfcfcf27be964dc47 #00665
 int std::fmt_bin(char *buf, int pos, int n) {
   int i = 8;
   int j = pos;
@@ -71,12 +75,14 @@ int std::fmt_bin(char *buf, int pos, int n) {
 }
 
               
+//@fn 1 d887682aab52d66c997facd1f695141290397afcc4c3303a1ef23444670481f3 #00666
 int std::fmt_char(char *buf, int pos, int c) {
   buf[pos] = c;
   return pos + 1;
 }
 
                            
+//@fn 1 beb177e79a10f81b21702d052a143fdedcfcde3aa1072a9604ce13ea5673a805 #00667
 int std::fmt_end(char *buf, int pos) {
   buf[pos] = 0;
   return pos;

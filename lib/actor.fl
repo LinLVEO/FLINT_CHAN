@@ -8,6 +8,7 @@
 include "sprite.fl"
 
                              
+//@fn 1 56f671e73fa66c46601bc30f9f2328ac441d4a06d60db42a55e96daab07c60d4 #00001
 int actor_frame(int state, int tick) {
   if (state == 0) { return 0; }
   if (state == 1) {
@@ -18,6 +19,7 @@ int actor_frame(int state, int tick) {
 }
 
                      
+//@fn 1 262ef9857d79706c800f91d23b83a3e426e5cc3e547cd4419cc67e3bdfd808ce #00002
 int actor_state_for(int moving) {
   if (moving != 0) { return 1; }
   return 0;

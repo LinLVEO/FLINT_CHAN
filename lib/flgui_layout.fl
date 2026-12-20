@@ -38,7 +38,9 @@
 struct LayRect { int x; int y; int w; int h; }
 
                                                                
+//@fn 1 96c969375d843ab09198706ce86341ffd0f7dead07aeaae55ba1b187059a141b #00277
 int lay_col() { return 0; }              
+//@fn 1 08d89d2650f16774b9c7ed5be8ae829c7acca01f03c7665c09858ba36bf360cf #00278
 int lay_row() { return 1; }              
 
                       
@@ -70,6 +72,7 @@ int lay_gw = 0;
 int lay_gh = 0;
 
              
+//@fn 1 0f523f2718dbb270e8695e368e4d64967313093add9eac6a2863622afe6ab6b5 #00279
 int lay_fix(int t) {
   lay_cx[t] = lay_x[t] + lay_padv[t];
   lay_cy[t] = lay_y[t] + lay_padv[t];
@@ -81,6 +84,7 @@ int lay_fix(int t) {
 }
 
              
+//@fn 1 6c9632c39bf51e3e3361ff2f5dd2af7aab1eeceb6967b94eb4dc809f33046751 #00280
 int lay_rewind(int t) {
   if (lay_dir[t] == 1) {
     lay_cur[t] = lay_cx[t];
@@ -94,6 +98,7 @@ int lay_rewind(int t) {
 
                     
                                   
+//@fn 1 587c3ec3e4e73e21bb6d56db57e2af1451fe2ac5033205cff5a35c836ec81be6 #00281
 int lay_root(struct LayRect *r, int dir, int gap) {
   lay_n = 0;
   lay_ovf = 0;
@@ -102,6 +107,7 @@ int lay_root(struct LayRect *r, int dir, int gap) {
 
                                                   
                                           
+//@fn 1 964a2d371342a8a557906393da4ea51c09df168d34c1e0f7b8d244d87550666e #00282
 int lay_open(struct LayRect *r, int dir, int gap) {
   int t = lay_n;
   if (t >= 24) { lay_ovf = lay_ovf + 1; return 0 - 1; }
@@ -120,6 +126,7 @@ int lay_open(struct LayRect *r, int dir, int gap) {
 }
 
                             
+//@fn 1 117d7a4b85b61f9cb2b5c929685cd391e0b1e75b366767b63c44ace994cb941e #00283
 int lay_open_fill(int dir, int gap) {
   int t = lay_n - 1;
   struct LayRect r;
@@ -142,6 +149,7 @@ int lay_open_fill(int dir, int gap) {
 
                                 
                                             
+//@fn 1 606f763d760ef4625bc61086803fb2e1079274de4fe423f3191d68818a120c71 #00284
 int lay_pop() {
   if (lay_ovf > 0) { lay_ovf = lay_ovf - 1; return 0; }
   if (lay_n <= 0) { return 0; }
@@ -150,6 +158,7 @@ int lay_pop() {
 }
 
                      
+//@fn 1 7ffac6332f53265b41290e1b43d14e1ce59ff83ac422bb381479e9c76b066f7d #00285
 int lay_pad(int v) {
   int t = lay_n - 1;
   if (t < 0) { return 0; }
@@ -160,6 +169,7 @@ int lay_pad(int v) {
 }
 
                   
+//@fn 1 e352480d0fa9bad1ff780b2a166d4ed4c55bc199e0ef1e699d7701db76e8c67e #00286
 int lay_gapset(int v) {
   int t = lay_n - 1;
   if (t < 0) { return 0; }
@@ -168,6 +178,7 @@ int lay_gapset(int v) {
 }
 
                   
+//@fn 1 dfa0093132f99a15b58ae46c9d6f181fd29325fadd006814b05e58539e069b40 #00287
 int lay_next(int w, int h) {
   int t = lay_n - 1;
   int iw = 0;
@@ -215,6 +226,7 @@ int lay_next(int w, int h) {
 }
 
                                
+//@fn 1 c5a2521a129ed76d8d830f378d6a0dcb1a068565e228cf1dc39b7943afbf07a2 #00288
 int lay_next_end(int w, int h) {
   int t = lay_n - 1;
   int iw = 0;
@@ -257,6 +269,7 @@ int lay_next_end(int w, int h) {
 }
 
                              
+//@fn 1 f801a05bd6a29850b28b7a6f03b7ae9de760ab6349c81401ba3ce777b138f502 #00289
 int lay_skip(int n) {
   int t = lay_n - 1;
   if (t < 0) { return 0; }
@@ -265,6 +278,7 @@ int lay_skip(int n) {
 }
 
              
+//@fn 1 79e73b4550039c1a60f57bb4d44220455ff53085b03c57d987767c3490d146e6 #00290
 int lay_last(struct LayRect *r) {
   r->x = lay_gx;
   r->y = lay_gy;
@@ -274,6 +288,7 @@ int lay_last(struct LayRect *r) {
 }
 
                      
+//@fn 1 1c6aa808942d72976ee15605ae858347a364533f80863546c736dacac1b090e9 #00291
 int lay_box(struct LayRect *r) {
   int t = lay_n - 1;
   if (t < 0) { r->x = 0; r->y = 0; r->w = 0; r->h = 0; return 0; }
@@ -285,11 +300,13 @@ int lay_box(struct LayRect *r) {
 }
 
                                            
+//@fn 1 cd1b154d4f30bfa337fd33186467c71066f8686cf3e92aa3d3d3af0c9f0909b5 #00292
 int lay_depth() { return lay_n; }
 
                                      
                                                                
                                                                        
+//@fn 1 018efab77e20faa29f05d1f97164d79c053524816ac30eacb0bbc29ba53b8acf #00293
 int lay_free(int dir) {
   int t = lay_n - 1;
   if (t < 0) { return 0; }

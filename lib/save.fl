@@ -7,6 +7,7 @@
 include "io_lib.fl"
 
                                      
+//@fn 1 dd34e919d7f6f6fdac450e8958ac7e360eec4e5887f2e6e4df3e9247baf711b3 #00915
 int save_pack(char *buf, int cap, int *data, int n) {
   int i = 0;
   int v = 0;
@@ -31,6 +32,7 @@ int save_pack(char *buf, int cap, int *data, int n) {
 }
 
                             
+//@fn 1 de59840e46e68e5d26c2733ef2aab77756516404a1c42782797ef3d18ac864f4 #00916
 int save_unpack(char *buf, int len, int *data, int cap) {
   int n = 0;
   int i = 0;

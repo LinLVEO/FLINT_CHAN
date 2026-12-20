@@ -13,6 +13,7 @@ api kernel32 int SetFilePointer(int, int, int, int);
 
                                                 
                                       
+//@fn 1 767b6c3e53f86ed1524a5395809a5ab250cc7ccc243aafa2c20e0f104e388ec8 #00788
 int std::file_read(char *path, char *buf, int cap) {
   int got = 0;
   int *h = CreateFileA(path, 0x80000000, 0, 0, 3, 0x80, 0);                                  
@@ -24,6 +25,7 @@ int std::file_read(char *path, char *buf, int cap) {
 }
 
                                                   
+//@fn 1 a46a1a388671bb0a16fe52f30db5fe996b71852a86a04bd00bb2a9a3c33d5a2e #00789
 int std::file_write(char *path, char *buf, int len) {
   int wrote = 0;
   int *h = CreateFileA(path, 0x40000000, 0, 0, 2, 0x80, 0);                                   
@@ -36,6 +38,7 @@ int std::file_write(char *path, char *buf, int len) {
 }
 
                                          
+//@fn 1 de2263b3436bfab8e8f43a8a57307dc368e04b083dee9b4a7b3e4be7f1b831cb #00790
 int std::file_exists(char *path) {
   int *h = CreateFileA(path, 0x80000000, 0, 0, 3, 0x80, 0);
   if (h == 0) return 0;
@@ -46,6 +49,7 @@ int std::file_exists(char *path) {
 }
 
                         
+//@fn 1 6f7e9e4da5a290d9280d1c569bd85e0f4afe77422c6ac0468d92da6860bff23e #00791
 int std::file_size(char *path) {
   int *h = CreateFileA(path, 0x80000000, 0, 0, 3, 0x80, 0);
   if (h == 0) return -1;
@@ -64,6 +68,7 @@ int std::file_size(char *path) {
 struct FileSt { int *h; }
 
                                     
+//@fn 1 41be03abeb3e21f6f1320415c4010978c0b66381b5e362fc036f3d70546f1a63 #00792
 int std::open(struct FileSt *f, char *path, int mode) {
   if (mode == 0) {
     f->h = CreateFileA(path, 0x80000000, 0, 0, 3, 0x80, 0);                               
@@ -82,6 +87,7 @@ int std::open(struct FileSt *f, char *path, int mode) {
 }
 
                                  
+//@fn 1 5f8a73067541b9784723beee30a21084919196282ebfe44750181ca089558e37 #00793
 int std::close(struct FileSt *f) {
   if (f->h == 0) return 0;
   int r = CloseHandle(f->h);
@@ -91,6 +97,7 @@ int std::close(struct FileSt *f) {
 }
 
                                               
+//@fn 1 6fde9320e2e6ab6e003706b8d74f2b634f0ded3b21b271bd52f0c15de055dfa8 #00794
 int std::read(struct FileSt *f, char *buf, int len) {
   int got = 0;
   if (f->h == 0) return -1;
@@ -100,6 +107,7 @@ int std::read(struct FileSt *f, char *buf, int len) {
 }
 
                                   
+//@fn 1 777d0e9db1537e2f08944b084656a27399896f073412f0e30641e306f873988b #00795
 int std::write(struct FileSt *f, char *buf, int len) {
   int wrote = 0;
   if (f->h == 0) return -1;
@@ -110,6 +118,7 @@ int std::write(struct FileSt *f, char *buf, int len) {
 
                                                                
                                                                          
+//@fn 1 1337735310b2f0ae2c6b5656afd9cb9968028c82eb72a0a94639334c8eb3b5a2 #00796
 int std::seek(struct FileSt *f, int off, int whence) {
   if (f->h == 0) return -1;
   int p = SetFilePointer(f->h, off, 0, whence);
@@ -118,6 +127,7 @@ int std::seek(struct FileSt *f, int off, int whence) {
 }
 
                      
+//@fn 1 6f2f6287e946a00ede3106ca124b32d9e926ebc8bf15cf00db3ea525d4e5dccb #00797
 int std::tell(struct FileSt *f) {
   if (f->h == 0) return -1;
   int p = SetFilePointer(f->h, 0, 0, 1);                       
@@ -126,6 +136,7 @@ int std::tell(struct FileSt *f) {
 }
 
                                           
+//@fn 1 79e58eaae70dbd316ff07c8f61e3005de4f8bc39df7d62269782ef34fed94ed7 #00798
 int std::eof(struct FileSt *f) {
   if (f->h == 0) return -1;
   int sz = GetFileSize(f->h, 0);

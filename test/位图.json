@@ -6801,6 +6801,46 @@
       "sample": "test/facts/f292_intel_station.fl"
     },
     {
+      "id": "f293#0",
+      "tower": "f293_stamp",
+      "bit": 0,
+      "zone": "core",
+      "file": "src/stamp.c",
+      "name": "stamp_set_enabled",
+      "does": "stamp_set_enabled",
+      "sample": "test/facts/f293_stamp.fl"
+    },
+    {
+      "id": "f293#1",
+      "tower": "f293_stamp",
+      "bit": 1,
+      "zone": "core",
+      "file": "src/stamp.c",
+      "name": "stamp_record_source",
+      "does": "stamp_record_source",
+      "sample": "test/facts/f293_stamp.fl"
+    },
+    {
+      "id": "f293#2",
+      "tower": "f293_stamp",
+      "bit": 2,
+      "zone": "core",
+      "file": "src/stamp.c",
+      "name": "stamp_blob",
+      "does": "stamp_blob",
+      "sample": "test/facts/f293_stamp.fl"
+    },
+    {
+      "id": "f293#3",
+      "tower": "f293_stamp",
+      "bit": 3,
+      "zone": "core",
+      "file": "src/stamp.c",
+      "name": "stamp_write",
+      "does": "stamp_write",
+      "sample": "test/facts/f293_stamp.fl"
+    },
+    {
       "id": "special#diag_ids",
       "tower": "",
       "bit": -1,
@@ -6819,6 +6859,17 @@
       "file": "src/slotmap.h",
       "name": "slotmap.h",
       "does": "slotmap.h",
+      "sample": "",
+      "kind": "special"
+    },
+    {
+      "id": "special#stamp",
+      "tower": "",
+      "bit": -1,
+      "zone": "core",
+      "file": "src/stamp.h",
+      "name": "stamp.h",
+      "does": "stamp.h",
       "sample": "",
       "kind": "special"
     }

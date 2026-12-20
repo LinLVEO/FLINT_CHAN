@@ -34,6 +34,7 @@ struct EnemySys {
 
                                                        
                                                       
+//@fn 1 f458829f72bc41de072d64154439c7de167a91f63a0da4202d6843f5e49ae229 #00087
 int enemy_sys_init(struct EnemySys *s, int cap) {
   int i = 0;
   if (s == 0) { return 0; }
@@ -59,11 +60,13 @@ int enemy_sys_init(struct EnemySys *s, int cap) {
 
                                                       
                                                                        
+//@fn 1 e6899e4002e8aa339dc5f602fc93322fd20e25b40ab437e289f3a1c9a87130ae #00088
 int enemy_sys_spawn(struct EnemySys *s, int x, int y) {
   return enemy_sys_spawn_ex(s, x, y, 12, 12, 3, 0);
 }
 
                                                                
+//@fn 1 e077466a24d4f7bdf7bccbedc6eddb703d1bc64e3c2c1c7327683b984bc9a399 #00089
 int enemy_sys_spawn_ex(struct EnemySys *s, int x, int y, int w, int h, int hp, int kind) {
   int i = 0;
   if (s == 0) { return -1; }
@@ -89,6 +92,7 @@ int enemy_sys_spawn_ex(struct EnemySys *s, int x, int y, int w, int h, int hp, i
 }
 
                                                   
+//@fn 1 66c3810fec3d43ac5818c4a2db07f3cfe578f20396028a6e3717b047a7de4000 #00090
 int enemy_sys_kill(struct EnemySys *s, int i) {
   if (s == 0) { return 0; }
   if (i < 0) { return 0; }
@@ -103,6 +107,7 @@ int enemy_sys_kill(struct EnemySys *s, int i) {
                                                           
                                            
                                                      
+//@fn 1 c9974a7744140f8e91da1e13aa5141941b4fb821fa605e45fead7ca457cf8c59 #00091
 int enemy_sys_tick(struct EnemySys *s, int px, int py, int *map, int mw, int mh) {
   struct Grid g;
   int mask = 0;

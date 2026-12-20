@@ -4,6 +4,7 @@
                                                    
 
              
+//@fn 1 548e4057c969fc45282cb5bd67a1641489463538602a251615a0800f4221311b #00968
 int std::strlen(char *s) {
   int i = 0;
   while (s[i] != 0) { i = i + 1; }
@@ -11,6 +12,7 @@ int std::strlen(char *s) {
 }
 
               
+//@fn 1 8393573e3ecaef22b28111d7aa4903c831bdc819cbe26df6252c16d1f37901d8 #00969
 int std::streq(char *a, char *b) {
   int i = 0;
   int r = 0;
@@ -24,6 +26,7 @@ int std::streq(char *a, char *b) {
 }
 
                                     
+//@fn 1 af78fa54e652ccf8bede5d5a66e4ca20248feeba5b566b8b0f686d502eb2ec2e #00970
 int std::strcmp(char *a, char *b) {
   int i = 0;
   int r = 0;
@@ -39,6 +42,7 @@ int std::strcmp(char *a, char *b) {
 }
 
                                   
+//@fn 1 306f6b642e2b08f169dd4ca2ce72ee6ec72a43b01e8df39c14e973f0ca9a23e8 #00971
 int std::strcpy(char *dst, char *src) {
   int i = 0;
   while (src[i] != 0) { dst[i] = src[i]; i = i + 1; }
@@ -47,6 +51,7 @@ int std::strcpy(char *dst, char *src) {
 }
 
                               
+//@fn 1 881897df58eff2557de9cff42fe8858a69cc560a5a8934c891db978f3f5ed690 #00972
 int std::strcat(char *dst, char *src) {
   int d = std::strlen(dst);
   int i = 0;
@@ -56,6 +61,7 @@ int std::strcat(char *dst, char *src) {
 }
 
                                        
+//@fn 1 efac3fe9efffb028cd0e4d37b0b8eafb309dd04b200fc364777e5db2ad1b011e #00973
 int std::strstr(char *s, char *needle) {
   int n = std::strlen(needle);
   if (n == 0) { return 0; }
@@ -75,6 +81,7 @@ int std::strstr(char *s, char *needle) {
 }
 
                                      
+//@fn 1 4d65978d64e33eec14460f367e3d665189aac9c51c121631fc8def782f161538 #00974
 int std::strpre(char *s, char *prefix) {
   int i = 0;
   int r = 1;

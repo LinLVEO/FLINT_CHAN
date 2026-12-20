@@ -7,6 +7,7 @@
 struct Pool { int *data; int *free; int n; int stride; int top; }
 
                                                      
+//@fn 1 5d52a8fbd6476f8ceec0f315fab51c6a25c236c5a73b2a575b7c31a200736354 #00897
 int pool_init(struct Pool *p, int *data, int *freebuf, int n, int stride) {
   int i = 0;
   if (p == 0) { return 0; }
@@ -27,6 +28,7 @@ int pool_init(struct Pool *p, int *data, int *freebuf, int n, int stride) {
 }
 
                   
+//@fn 1 8ceba56cea1acec8750d2d4f2b712f0b5ef4cccbdbf99cf56a8a71174fc5718e #00898
 int pool_alloc(struct Pool *p) {
   if (p == 0) { return -1; }
   if (p->top <= 0) { return -1; }
@@ -35,6 +37,7 @@ int pool_alloc(struct Pool *p) {
 }
 
                    
+//@fn 1 ed16c4066e35939b693f2401988f89655495650c524f66fdde0ec836c0c95d82 #00899
 int pool_free(struct Pool *p, int idx) {
   if (p == 0) { return 0; }
   if (idx < 0) { return 0; }
@@ -46,6 +49,7 @@ int pool_free(struct Pool *p, int idx) {
 }
 
                                            
+//@fn 1 71fdd13889070e1161d63109addc1d3fd3fb919c48e6a16755916741235f419c #00900
 int pool_set(struct Pool *p, int idx, int field, int v) {
   int base = 0;
   if (p == 0) { return 0; }
@@ -59,6 +63,7 @@ int pool_set(struct Pool *p, int idx, int field, int v) {
 }
 
                                             
+//@fn 1 e3a2dcef5cafaa42eeebf1b695c0580b1960402e0dc2adb91a4a1316d7aff444 #00901
 int pool_get(struct Pool *p, int idx, int field) {
   int base = 0;
   if (p == 0) { return 0; }

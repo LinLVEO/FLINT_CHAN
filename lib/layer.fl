@@ -43,6 +43,7 @@ struct LayerSys {
   int n;
 }
 
+//@fn 1 72244fd83a390332ebd138133aaac8319f01376667e56c70362e3d98ead4a964 #00811
 int layer_start(struct LayerSys *ls) {
   ls->n = 0;
   ls->it[0].used = 0;
@@ -50,6 +51,7 @@ int layer_start(struct LayerSys *ls) {
 }
 
                      
+//@fn 1 c38aed1bcb6ddf36a2901687c7628d657688230c13ed850d8b2756ce7d8cdb6a #00812
 int layer_add(struct LayerSys *ls, int slot, int x, int y, int z, int ox, int oy, int snum, int sden, int flip) {
   if (ls->n >= 16) { return 0 - 1; }
   if (snum <= 0) { return 0 - 1; }
@@ -68,40 +70,47 @@ int layer_add(struct LayerSys *ls, int slot, int x, int y, int z, int ox, int oy
   return ls->n - 1;
 }
 
+//@fn 1 a8d17897cf3961509848c2fc7c8ed4966f9ba1e7c8776651d0c2d422a9ddbc0a #00813
 int layer_count(struct LayerSys *ls) {
   return ls->n;
 }
 
+//@fn 1 160a37f0a988eae3c162610b4c512ea917a19b4ef9a5671483424f5ffc0088ff #00814
 int layer_slot(struct LayerSys *ls, int k) {
   if (k < 0) { return 0; }
   if (k >= ls->n) { return 0; }
   return ls->it[k].slot;
 }
 
+//@fn 1 47d752ad14b3460f9303de6358e5b5f04b58ddf5e71bdbff4674c6c8e45ac4f1 #00815
 int layer_px(struct LayerSys *ls, int k) {
   if (k < 0) { return 0; }
   if (k >= ls->n) { return 0; }
   return ls->it[k].x + ls->it[k].ox;
 }
 
+//@fn 1 31e821aaa4276b48fe01283414f5cacdf50f84cd5bb4b8d716824dd6bcaac4a0 #00816
 int layer_py(struct LayerSys *ls, int k) {
   if (k < 0) { return 0; }
   if (k >= ls->n) { return 0; }
   return ls->it[k].y + ls->it[k].oy;
 }
 
+//@fn 1 9deb45adf6c9683b5f45e6e1eb73408d937d06fc14c887e27ef341a081c2ef86 #00817
 int layer_snum(struct LayerSys *ls, int k) {
   if (k < 0) { return 1; }
   if (k >= ls->n) { return 1; }
   return ls->it[k].snum;
 }
 
+//@fn 1 b39ccfc2c94f990b75748b338fa67c623686988ef4faefa1512694ad4a0e1f59 #00818
 int layer_sden(struct LayerSys *ls, int k) {
   if (k < 0) { return 1; }
   if (k >= ls->n) { return 1; }
   return ls->it[k].sden;
 }
 
+//@fn 1 062fe3d89dc037e907f482b432c34e284db6438b97c508961f2a606beb5adee6 #00819
 int layer_flip(struct LayerSys *ls, int k) {
   if (k < 0) { return 0; }
   if (k >= ls->n) { return 0; }
@@ -109,6 +118,7 @@ int layer_flip(struct LayerSys *ls, int k) {
 }
 
                             
+//@fn 1 191cfd8963efcded1f1e799fa9f4ce75a09b6bf27449b772c911c04a963d0c2c #00820
 int layer_pose(struct LayerSys *ls, int k, int ox, int oy) {
   if (k < 0) { return 0; }
   if (k >= ls->n) { return 0; }
@@ -118,6 +128,7 @@ int layer_pose(struct LayerSys *ls, int k, int ox, int oy) {
 }
 
                                           
+//@fn 1 eeecf27766223ff63d12ebbc0d7f4834b47c186f7cf8048aa49f3b5559af8c8c #00821
 int layer_scale(struct LayerSys *ls, int k, int snum, int sden) {
   if (k < 0) { return 0; }
   if (k >= ls->n) { return 0; }
@@ -129,6 +140,7 @@ int layer_scale(struct LayerSys *ls, int k, int snum, int sden) {
 }
 
                                                
+//@fn 1 eefe724f31db59d843515103ffea92293945cff24bebfa9a7a251ac64edbbe91 #00822
 int layer_swap(struct LayerSys *ls, int a, int b) {
   int t = 0;
   t = ls->it[a].slot;  ls->it[a].slot = ls->it[b].slot;  ls->it[b].slot = t;
@@ -145,6 +157,7 @@ int layer_swap(struct LayerSys *ls, int a, int b) {
 }
 
                          
+//@fn 1 0f6d758d662cd5f2dede85d15ed21c5c03b97e1df579fec4bc768778f858b430 #00823
 int layer_order(struct LayerSys *ls) {
   int i = 0;
   int j = 0;

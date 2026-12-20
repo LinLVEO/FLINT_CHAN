@@ -57,6 +57,7 @@ struct SZ { int cx; int cy; }
 struct Drw { int *dc; int *cw; }
 
                                    
+//@fn 1 baa8fb0393c99882ae7e1751ea58b2886835c21375b5974c9b2ad37a598c5587 #01015
 int ui_ch(struct Drw *d, int *x, int y, int ch) {
   struct C c;
   struct SZ sz;
@@ -81,8 +82,10 @@ int ui_ch(struct Drw *d, int *x, int y, int ch) {
                                             
                                                        
 struct Seg { int *p; int len; }
+//@fn 1 3696b7fd4783bf150c0d43809be9dd7de73af65076aac8b42a1d569384ab8e1a #01016
 int seg_mk(struct Seg *s, int *p, int len) { s->p = p; s->len = len; return 0; }
                                                          
+//@fn 1 2874ee83b09f5ed6eb8c5257c9c897fbd940ec3b4074e3f314331ed10158f494 #01017
 int ui_text(struct Drw *d, struct Seg *sg, int *x, int y) {
   struct SZ sz;
   if (sg->len <= 0) return 0;
@@ -93,6 +96,7 @@ int ui_text(struct Drw *d, struct Seg *sg, int *x, int y) {
 }
 
                                                         
+//@fn 1 74ca96f8738d41c2ae67a685509c681ea50d15f897e00c50440216b7b337d970 #01018
 int ui_num(struct Drw *d, int *x, int y, int n) {
   char b[8];
   struct SZ sz;
@@ -104,6 +108,7 @@ int ui_num(struct Drw *d, int *x, int y, int n) {
 }
 
                                        
+//@fn 1 a416942ea953152e9d45fbf5d9d4d6e62edc6dd20f32b308990dccb760f1991b #01019
 int ui_text_center(int *dc, int cw, int ch, char *s) {
   struct SZ sz;
   int n = 0;
@@ -115,6 +120,7 @@ int ui_text_center(int *dc, int cw, int ch, char *s) {
 }
 
                                
+//@fn 1 2252b8adce41c280694bb7b1ed060538db9da79d8f143a5313f77e7deb6fc139 #01020
 int ui_num_center(int *dc, int cw, int ch, int n) {
   char b[8];
   int L = std::itoa(n, b);
@@ -126,6 +132,7 @@ int ui_num_center(int *dc, int cw, int ch, int n) {
 
                                                
                                                                           
+//@fn 1 2f191de66e432df458e74548c863a391d34389a6d7ea2ea98fcb7f8962db6066 #01021
 int ui_wndproc(int *hwnd, int msg, int *wp, int *lp) {
   if (msg == 0x0F) { ValidateRect(hwnd, 0); return 0; }
   if (msg == 0x20) { SetCursor(LoadCursorA(0, 32512)); return 1; }                              
@@ -141,6 +148,7 @@ int ui_wndproc(int *hwnd, int msg, int *wp, int *lp) {
 }
 
                                                                   
+//@fn 1 bbfe9409941c636e485d7d21a5210d0d6e004ec7809bfa2450df1b6377eaf389 #01022
 int ui_putnum(int *dc, int x, int y, int n) {
   struct C c;
   int k = n / 1000;
@@ -156,6 +164,7 @@ int ui_putnum(int *dc, int x, int y, int n) {
 }
 
                           
+//@fn 1 6b6bc2419f0225e632609ffe627eda46f750ea18ed17e19afa7d5c41ea494aad #01023
 int ui_putch(int *dc, int x, int y, int ch) {
   struct C c;
   c.ch = ch;
@@ -164,6 +173,7 @@ int ui_putch(int *dc, int x, int y, int ch) {
 }
 
                                                     
+//@fn 1 660cba1f7f8bdb77b1626c4ab1e759120e616fee615d674d98883482ded12c18 #01024
 int ui_fill(int *dc, struct RECT *r, int brush) {
   return FillRect(dc, r, GetStockObject(brush));
 }
@@ -176,6 +186,7 @@ struct WndSt { int *cls; int w; int ht; int alpha; int *h; }
                                          
                                                        
                                                                
+//@fn 1 29963a5bcb8af60f2b78435f6df1572543b3750c2b4b0427776d9353e245d13c #01025
 int ui_make(struct WndSt *w) {
   struct WNDCLASS wc;
   wc.style = 0;
@@ -226,6 +237,7 @@ struct Surf { int *h; int *dc; int *dib; int *bits; int bw; int bh; int cw; int 
                                     
 
                                    
+//@fn 1 0399ecb1c7c9649b2a66fb6f05f18ae946cf1021649ecffa1d816f8073cc8d04 #01026
 int surf_init(struct Surf *s) {
   struct BMIH bmi;
   int *screen = GetDC(0);
@@ -250,6 +262,7 @@ int surf_init(struct Surf *s) {
 }
 
                                                          
+//@fn 1 936bd8a4bc57f7daadc35a5213391c593c366a37528d8a955412c4a35c939c89 #01027
 int surf_inside(struct Surf *s, int x, int y) {
   int dx; int dy; int r; int rr;
   if (x < 1 || y < 1 || x > s->cw - 2 || y > s->ch - 2) return 0;
@@ -280,6 +293,7 @@ int surf_inside(struct Surf *s, int x, int y) {
                                                                         
                                                                   
                                                      
+//@fn 1 79b09f2856773205e5f6108c66441d8252a182dad9bb7a9ca5ed8f41f4e91e5f #01028
 int surf_alpha(struct Surf *s) {
   char *px = s->bits;
   int cw = s->cw; int ch = s->ch; int bw = s->bw;
@@ -372,6 +386,7 @@ int surf_alpha(struct Surf *s) {
                                                                       
                                           
                                                               
+//@fn 1 1a514e2e364f6dcaced8b6fc6fe1de7980668f0c4430c7d2d289241aea051301 #01029
 int surf_paint(struct Surf *s, int fill, int ring) {
   struct RECT full;
   struct RECT fr;
@@ -385,6 +400,7 @@ int surf_paint(struct Surf *s, int fill, int ring) {
 }
 
                                                                   
+//@fn 1 247edcccb5b1f20295ef766b0ad76114c68959f3b1242cd5b9921fb06c42a73e #01030
 int surf_flush(struct Surf *s) {
   struct RECT wr;
   struct PT dst;
@@ -405,6 +421,7 @@ int surf_flush(struct Surf *s) {
 }
 
                                                                              
+//@fn 1 d83cd93884357144a41781ec59183718f8cb0f82ed1f6c26539478333a79b620 #01031
 int ui_make_top(struct WndSt *w) {
   struct WNDCLASS wc;
   wc.style = 8;                                                           
@@ -428,6 +445,7 @@ int ui_make_top(struct WndSt *w) {
                                                               
                                                                    
                                                   
+//@fn 1 a4b69bb390d2b674eef1279f794033d139b5bcb66c3b3c342cf17f3e1c554df3 #01032
 int *ui_font_make(int px) {
   return CreateFontA(px, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, "Consolas");
 }
@@ -443,6 +461,7 @@ int *ui_font_make(int px) {
                                                                 
                                                                     
                                        
+//@fn 1 5ba73119ea5e5a061304ef8b8db04922cb7140237bd0ea0a8af128c1234534ed #01033
 int ui_font_adv(int *hf) {
   struct SZ sz;
   int *dc = 0;
@@ -461,6 +480,7 @@ int ui_font_adv(int *hf) {
                                                     
                                                  
                                              
+//@fn 1 969aab379bc5be1292e1f522fb8f122a39d2b8c18d4d7c6771ec10be387ad79b #01034
 int *ui_font_use(int *dc, int *hf) {
   if (hf == 0) return 0;
   return SelectObject(dc, hf);
@@ -473,6 +493,7 @@ int *ui_font_use(int *dc, int *hf) {
 struct DragSt { int *h; int on; int sx; int sy; int wx; int wy; int w; int ht; }
 
                         
+//@fn 1 8a5d74c15c5f4fc82fd63bd58924457bee8f1429da92418b39dc6e9bbb6ff036 #01035
 int ui_drag_begin(struct DragSt *d) {
   struct P pt;
   struct RECT wr;
@@ -484,6 +505,7 @@ int ui_drag_begin(struct DragSt *d) {
 }
 
                                                
+//@fn 1 dfefda9a127d01a72b7af1814624b5819091bc31bca5d537228ab198bde9c1b7 #01036
 int ui_drag_frame(struct DragSt *d) {
   struct P pt;
   if (!d->on) return 0;
@@ -493,6 +515,7 @@ int ui_drag_frame(struct DragSt *d) {
 }
 
               
+//@fn 1 f8fb5246afbfd1b228e5bd56cf087683e4a9ee04aa9f222f469d68e264bdfaa5 #01037
 int ui_drag_end(struct DragSt *d) {
   d->on = 0;
   ReleaseCapture();
@@ -519,6 +542,7 @@ struct UiIn { int mx; int my; int down; int clicked; }
 struct UiBox { int l; int t; int r; int b; int *label; int len; int state; int total; int vis; }
 
                                      
+//@fn 1 e354d5d12a3d90fe5a5b163596de65d2e68285f0298b2c68a2782ac6e0a554aa #01038
 int ui_hit(struct UiIn *in, struct UiBox *x) {
   if (in->mx < x->l) return 0;
   if (in->mx >= x->r) return 0;
@@ -528,6 +552,7 @@ int ui_hit(struct UiIn *in, struct UiBox *x) {
 }
 
                                                          
+//@fn 1 d5391fc7d6e0b674ff4492cdec4da0c84caca4b51a515e314c5f710c50598c1d #01039
 int ui_fill_rgb(int *dc, struct RECT *rc, int rgb) {
   SetDCBrushColor(dc, rgb);
   FillRect(dc, rc, GetStockObject(18));
@@ -535,6 +560,7 @@ int ui_fill_rgb(int *dc, struct RECT *rc, int rgb) {
 }
 
                                       
+//@fn 1 d1347a31453ca69ebfd0b5abec922d04607ad09405a8c48f1e252bb9cd1ac5fd #01040
 int ui_frame_rgb(int *dc, struct RECT *rc, int rgb) {
   SetDCBrushColor(dc, rgb);
   FrameRect(dc, rc, GetStockObject(18));
@@ -542,6 +568,7 @@ int ui_frame_rgb(int *dc, struct RECT *rc, int rgb) {
 }
 
                                                            
+//@fn 1 8c570385362784289b20438267181ce73abd8e35aa041425e12a84cc8fd02ba2 #01041
 int ui_button(struct Drw *d, struct UiIn *in, struct UiBox *x) {
   struct RECT rc;
   struct SZ sz;
@@ -568,6 +595,7 @@ int ui_button(struct Drw *d, struct UiIn *in, struct UiBox *x) {
 }
 
                                             
+//@fn 1 7555c3603b6471c4f784e0dcac652090e1329aa3904b06e7070493eba7373ac9 #01042
 int ui_check(struct Drw *d, struct UiIn *in, struct UiBox *x, int on) {
   struct RECT rc;
   struct RECT ic;
@@ -596,6 +624,7 @@ int ui_check(struct Drw *d, struct UiIn *in, struct UiBox *x, int on) {
                                                         
                                                                       
                      
+//@fn 1 0c368cf7f223141e16de9e2041f1afeca8031d902c8a7eb210d37dab30ef4079 #01043
 int ui_scroll(struct Drw *d, struct UiIn *in, struct UiBox *x, int pos) {
   struct RECT rc;
   struct RECT th;
@@ -646,11 +675,13 @@ int ui_scroll(struct Drw *d, struct UiIn *in, struct UiBox *x, int pos) {
                                                           
                                                                                                
                                                
+//@fn 1 dca81be20227f3218f18eec94dce55ce34fb1103b71c6c643a3994a7e0a3c242 #01044
 int ui_clip_push(int *dc, struct UiBox *x) {
   SaveDC(dc);
   return IntersectClipRect(dc, x->l, x->t, x->r, x->b);
 }
 
+//@fn 1 8bf83a48b211a8da9c33a7dada4d4d767b4d9d70d2d523cb0e26caaded4cf8e8 #01045
 int ui_clip_pop(int *dc) {
   RestoreDC(dc, 0 - 1);
   return 0;

@@ -36,12 +36,14 @@ api user32 int TranslateMessage(int);
 api user32 int DispatchMessageA(int);
 
 int g_d3d_running = 1;
+//@fn 1 21279c67ae4fb664d3de03dfeaa32a2a48a022013b71c6ae14f0a6af9b3d67e4 #00061
 int d3d_proc(int *h, int msg, int *wp, int *lp) {
     if (msg == 0x0002) { g_d3d_running = 0; PostQuitMessage(0); return 0; }
     return DefWindowProcA(h, msg, wp, lp);
 }
 
                                                           
+//@fn 1 34df614213a91e2126fe5d3298be71576c76446d25a51ee9fda4c5e911a178a4 #00062
 int d3d_i2f(int v) {
     if (v <= 0) { return 0; }
     int e = 0;
@@ -75,6 +77,7 @@ int g_quad[24];
 
                                                        
                                             
+//@fn 1 1d0af2498de1cae4c4bd05367701111b6ce1d125b0d7dbd92a3fe112e189062c #00063
 int d3d_init(int win_w, int win_h, int tex_w, int tex_h, int interval, int sampler) {
     struct WNDCLASS wc;
     wc.style = 0x00000003;
@@ -188,12 +191,17 @@ int d3d_init(int win_w, int win_h, int tex_w, int tex_h, int interval, int sampl
     return 0;
 }
 
+//@fn 1 9db1f137d4a76cb3b486f15ca4e215096c1a12cf49bc7bd530d1b1d8fcef487f #00064
 int d3d_texw()  { return g_d3d.texw; }
+//@fn 1 b0777ed8afc52f369c4867ddefd30c98fa1016608e77cc862e64edc6e4fa0f51 #00065
 int d3d_texh()  { return g_d3d.texh; }
+//@fn 1 9fdd3d6f7d9fa69b164263f297067343151499b8b1351d2207003ceca1a31b86 #00066
 int d3d_pitch() { return g_d3d.pitch; }
+//@fn 1 48c55b5e9b8bb2326980025bb4fa9666e194f20d6d4d634886507872d8432c51 #00067
 int d3d_frames(){ return g_d3d.frames; }
 
                                          
+//@fn 1 59de6d6f75e52b41b51081c0a321dcf30804303be2b607c4060d6cbf0fc2e471 #00068
 char *d3d_lock() {
     int (*LockRect)(int *, int, int *, int *, int);
     int_64 *tt0 = (int_64 *)g_vt.tex;
@@ -209,6 +217,7 @@ char *d3d_lock() {
     return g_d3d.bits;
 }
 
+//@fn 1 831288665fdd6ed1acc3fe6fdd57be9ec4688704d3d1673c84f0b8b1ff7cac9c #00069
 int d3d_unlock() {
     int (*UnlockRect)(int *, int);
     int_64 *tt1 = (int_64 *)g_vt.tex;
@@ -218,6 +227,7 @@ int d3d_unlock() {
     return hr;
 }
 
+//@fn 1 106c7de59477d7a583d1cadbe9ce0523d60cbae2e94de2ac1baceaadeed7f2bd #00070
 int d3d_present() {
     int_64 *dt = (int_64 *)g_vt.dev;
     int (*BeginScene)(int *);
@@ -243,6 +253,7 @@ int d3d_present() {
 }
 
                        
+//@fn 1 0258073f5bcf5ff609679dfa3b045548102db26d85b4c832826452c376aa54d6 #00071
 int d3d_poll() {
     struct MSG msg;
     while (PeekMessageA(&msg, 0, 0, 0, 1) != 0) {

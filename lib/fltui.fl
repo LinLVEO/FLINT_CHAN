@@ -48,8 +48,11 @@ api kernel32 int SetConsoleOutputCP(int);
 api kernel32 int SetConsoleCP(int);
 
                                                    
+//@fn 1 a6ae6b72b6ecf0e3d29ac5649ef692c3904325f7dc9e5d440b0acdad2c3ef543 #00444
 int TU_WMAX() { return 120; }
+//@fn 1 8fa137a26eb2d0bf82f4584f00db7c9c68f6785b6a45300a4f5f54828720f34a #00445
 int TU_HMAX() { return 40; }
+//@fn 1 4ab91e36a7ac3cab21117a34722544df978d7795ee186fae2206a633070191d1 #00446
 int TU_CELL() { return 6; }
 
                  
@@ -68,37 +71,63 @@ char tu_prev[28800];
 char tu_eb[256];
 
                              
+//@fn 1 3c4d0e8973d9908c876a87678e7ace1acbc88119f4304eebad9f43c5d11a6c7a #00447
 int tu_c_black() { return 0; }
+//@fn 1 09a3416342d7afda4d046dd24b546d732565a91341e411d560dac720e8db7df1 #00448
 int tu_c_red() { return 1; }
+//@fn 1 2a5362fa8efe88a9925513ef3072b8b8de939d26845913e019e04122c627fd72 #00449
 int tu_c_green() { return 2; }
+//@fn 1 9b15df06d8817b86334fdd4ddea4ceaf71e20f69a18bcb253c5060c151173ca1 #00450
 int tu_c_yellow() { return 3; }
+//@fn 1 481aebf5ee1ddedc5506083b9107afbcba81d203e6146177cab21f286883f30d #00451
 int tu_c_blue() { return 4; }
+//@fn 1 4d81ea63f30f79e92967f9a1b2adc1395463dea968613503f127ce6e06c4dfc8 #00452
 int tu_c_magenta() { return 5; }
+//@fn 1 b943177f42cfc74caf6c0600f0411ba8e3cd72da37d2594b7cf490e33976ee14 #00453
 int tu_c_cyan() { return 6; }
+//@fn 1 11eacd496809463da0870dbfaacfc915d2e5d35a051f20d446354815e8b1eec1 #00454
 int tu_c_gray() { return 7; }
+//@fn 1 e918064830cdd3c93c7c97939857eaf28c6fac1298690e68fcba9bed0946b975 #00455
 int tu_c_dgray() { return 8; }
+//@fn 1 466ba44f5e46208c926ba5332bb48ea732e40b38a1a56a5a8473491e00fd7918 #00456
 int tu_c_bred() { return 9; }
+//@fn 1 408e7bee385db395d1be34e4fba58a4db40275a8b12cb000f965da473597f1e7 #00457
 int tu_c_bgreen() { return 10; }
+//@fn 1 f87fd46267bcfc95ac45d93ad8d72c463e3293303f9826a9985099bc1c02d95f #00458
 int tu_c_byellow() { return 11; }
+//@fn 1 076043aa9673409d6cc36803cf4d499619cdeceafe6fef9ee9102be3502ff1c4 #00459
 int tu_c_bblue() { return 12; }
+//@fn 1 97d430a050f85015ea2ee40d17447fb3836d8e5f493ddbd7ae703e631e29e002 #00460
 int tu_c_bmagenta() { return 13; }
+//@fn 1 abf7fed9607b73f8703a677aac4b241174a0a3fd3f3bca0073a79a98274bf705 #00461
 int tu_c_bcyan() { return 14; }
+//@fn 1 15aef5bffb69d204e2f866a529f7f3fb779e113c3985231567fd0727976a34f6 #00462
 int tu_c_white() { return 15; }
 
                                 
+//@fn 1 e8ca25df47e31fbaa46971965c6760d04cea24d7c8217ae248a5b5f69712e281 #00463
 int tu_k_up() { return 38; }
+//@fn 1 c9940fa72e10800eef77685d2d007d8074bc93f332e5e500df0aaa8d74f3befa #00464
 int tu_k_down() { return 40; }
+//@fn 1 7048b1ce4aeecc91e6bf217830b70f080081d071dbaba17805ca1544ccb12915 #00465
 int tu_k_left() { return 37; }
+//@fn 1 9689b4f54d7c28e4f3c6058eb00b3b6501d6452793aeb27b3bb471aeade99b60 #00466
 int tu_k_right() { return 39; }
+//@fn 1 d91c6c77f798bc0bb9f74e34787ed2dd79d3518684980cdde934797086d2f05e #00467
 int tu_k_enter() { return 13; }
+//@fn 1 6ed2851d04c6384e78ce2804217cd7f8d013db68ea54ac90ba4018cf0d0d7fd0 #00468
 int tu_k_esc() { return 27; }
+//@fn 1 8c4064c42a33f7217b691bb84fbe819448d32f86ff97ba0169dbf8fb5e426cfe #00469
 int tu_k_tab() { return 9; }
+//@fn 1 f8c43eb9edb693df6065c085e51028c99790d05a86820fb37484fcff53844e67 #00470
 int tu_k_back() { return 8; }
 
                    
+//@fn 1 16f6e7e0f02c936b4349add6e4a108550934402ce6ab8ef3e80bb56e483029d7 #00471
 int tu_u8(int c) { if (c < 0) { return c + 256; } return c; }
 
                   
+//@fn 1 644cdce40087d9676033c3f0a4978cf6110eb0dd8c9333c1dead11125909d1df #00472
 int tu_emit_byte(int c) {
   int w = 0;
   tu_eb[0] = c;
@@ -109,6 +138,7 @@ int tu_emit_byte(int c) {
 }
 
                   
+//@fn 1 267faf1867890e193a5a65e747ab82d93469373363f34a9bff85a9956646e85e #00473
 int tu_emit(int n) {
   int w = 0;
   if (n <= 0) { return 0; }
@@ -118,12 +148,14 @@ int tu_emit(int n) {
   return w;
 }
 
+//@fn 1 a8e81859e6d2f684e173dedff6c6cc419e975fb7e170740101292e33c2670d4e #00474
 int tu_putb(int n, int c) {
   if (n >= 240) { return n; }
   tu_eb[n] = c;
   return n + 1;
 }
 
+//@fn 1 c8cc883a2dd96c26677549c196f1c2a81a3aa6b3c5a0200dcaa4e76b67427609 #00475
 int tu_putd(int n, int v) {
   char t[16];
   int k = svc_dec_out(v, &t[0], 16);
@@ -134,6 +166,7 @@ int tu_putd(int n, int v) {
 }
 
               
+//@fn 1 dd7a87535dbc109b8c3136832110446b720ce2bb28e72c79e140adc7025db09d #00476
 int tu_emit_k() {
   int n = 0;
   n = tu_putb(n, 27);
@@ -143,6 +176,7 @@ int tu_emit_k() {
 }
 
                                                         
+//@fn 1 98bc5ecf648bc577fd38604459a88cdfb30122c971c51acece3e4f38fac87d43 #00477
 int tu_emit_color(int fg, int bg) {
   int n = 0;
   int fc = 0;
@@ -164,6 +198,7 @@ int tu_emit_color(int fg, int bg) {
 }
 
                                  
+//@fn 1 730be9dc3f6215e6ba5557ada3d76580601ba71ad225091d79ea345c399b480d #00478
 int tu_goto(int x, int y) {
   int n = 0;
   n = tu_putb(n, 27);
@@ -176,6 +211,7 @@ int tu_goto(int x, int y) {
 }
 
                        
+//@fn 1 60b5b7898bdfe27c472decc48a37a839824f25287b5f9b70e7b36d31ac60e2a0 #00479
 int tu_cls() {
   int n = 0;
   n = tu_putb(n, 27); n = tu_putb(n, 91); n = tu_putb(n, 50); n = tu_putb(n, 74);
@@ -186,6 +222,7 @@ int tu_cls() {
 }
 
                               
+//@fn 1 69e11463ad8cb844d99573dce86c777ec3d56bfc99f9fd6337836f777b8a4fbe #00480
 int tu_cursor(int on) {
   int n = 0;
   n = tu_putb(n, 27); n = tu_putb(n, 91); n = tu_putb(n, 63);
@@ -196,6 +233,7 @@ int tu_cursor(int on) {
 
                        
                                   
+//@fn 1 ebac92a016c9f4349cf163614e9acf3a4ef8a6787bcc54e288b2cb65ea571ae5 #00481
 int tu_init() {
   int *h = GetStdHandle(-11);
   int *hi = 0;
@@ -258,6 +296,7 @@ int tu_init() {
   return 1;
 }
 
+//@fn 1 31485f5e964cbe3001b78fd3b17bc2b0a73434ad8d5fafb7401b4631c187b9ad #00482
 int tu_done() {
   tu_emit_color(tu_c_gray(), tu_c_black());
   tu_cursor(1);
@@ -265,15 +304,21 @@ int tu_done() {
   return 1;
 }
 
+//@fn 1 aaf560bef87a62bb45bc290dda8cf69e50578297e8f5fb2a388fa979ae09ca2c #00483
 int tu_cols() { return tu_w; }
+//@fn 1 12e324aa585be08890d52049643c4e8cd817d3ec0bf29ef6de211d3d519d709a #00484
 int tu_rows() { return tu_h; }
+//@fn 1 5b06c63bbf03f27886eee3a439f3c8f40645292b4d83e59ae9dfab54bfaa939c #00485
 int tu_is_console() { return tu_iscon; }
+//@fn 1 b04037666403529a1575e682374e25d4cb5c9fec2c8387908afd344192bf2b3a #00486
 int tu_out_bytes() { return tu_outn; }
+//@fn 1 7b564b668e32c64394a16a75a2b1477916fc316955e872a84bd91a25a7421ec0 #00487
 int tu_ready_p() { return tu_ready; }
 
                                                  
                                                       
                             
+//@fn 1 02bd50eeabdf7a23754989bb9ee7330e21b15b867a7944886eb8838a49fbb56c #00488
 int tu_probe() {
   int *h = GetStdHandle(-11);
   char info[64];
@@ -284,6 +329,7 @@ int tu_probe() {
 
 
                   
+//@fn 1 8fd087a5544adffb0314b3b681d9535d4acff19b10c44f7a30d332e50047402b #00489
 int tu_off(int x, int y) {
   if (x < 0) { return -1; }
   if (y < 0) { return -1; }
@@ -293,12 +339,14 @@ int tu_off(int x, int y) {
 }
 
                                                                   
+//@fn 1 2b8e08ea90fe9908024b5d4700dafecd0d79f7d8bffc368520549672191ea9f0 #00490
 int tu_s16(char *p, int off) {
   int v = tu_u8(p[off]) + tu_u8(p[off + 1]) * 256;
   if (v >= 32768) { v = v - 65536; }
   return v;
 }
 
+//@fn 1 5f4e902d6429e2cb7e491ba65b9b05bafab9229e29699182720728034bab23a0 #00491
 int tu_u8len(int c) {
   if (c < 192) { return 1; }
   if (c < 224) { return 2; }
@@ -306,6 +354,7 @@ int tu_u8len(int c) {
   return 4;
 }
 
+//@fn 1 9066782078acbdd77088ac98186853561332fe42421363879769e9aad1668215 #00492
 int tu_u8cols(int c) {
   if (c < 224) { return 1; }
   return 2;
@@ -315,6 +364,7 @@ int tu_u8cols(int c) {
                                              
                                                             
                                                
+//@fn 1 2ee814f801c3a10e2773b4201dab2edc1ddcccc522eee9dc18114ed6b54698c9 #00493
 int tu_u8_cp(char *s, int i) {
   int c = tu_u8(s[i]);
   if (c < 0x80) { return c; }
@@ -329,6 +379,7 @@ int tu_u8_cp(char *s, int i) {
 }
 
                                 
+//@fn 1 78a810c9a33fe4b4d9101e72d98924389c487eec8bc6e393e818bc880853fc54 #00494
 int tu_cp_cols(int cp) {
   if (cp < 0x1100) { return 1; }
   if (cp >= 0x1100) { if (cp <= 0x115F) { return 2; } }
@@ -343,6 +394,7 @@ int tu_cp_cols(int cp) {
 }
 
                          
+//@fn 1 c4bfee3d50dd384b74da709a1201cf4591a24196410ce47b99e02f360e417ec7 #00495
 int tu_cell_raw(int off, char *s, int n, int fg, int bg) {
   int k = 0;
   while (k < 4) { tu_cell[off + k] = 0; k = k + 1; }
@@ -358,6 +410,7 @@ int tu_cell_raw(int off, char *s, int n, int fg, int bg) {
 }
 
                     
+//@fn 1 abc3f7120dbbcf09eee81ef335a9414fbb8deb729bc96343570b24ea7c0738ce #00496
 int tu_cell_blank(int off, int fg, int bg) {
   tu_cell[off] = 32;
   tu_cell[off + 1] = 0;
@@ -374,6 +427,7 @@ int tu_cell_blank(int off, int fg, int bg) {
                                             
                                              
                                           
+//@fn 1 7aef9b0641f221a8fcc459184f79c017e3c22b965e070d07ac544cf6473cc712 #00497
 int tu_cell_cont(int off, int fg, int bg) {
   tu_cell[off] = 1;
   tu_cell[off + 1] = 0;
@@ -387,6 +441,7 @@ int tu_cell_cont(int off, int fg, int bg) {
                                   
                                                 
                                  
+//@fn 1 633f8021b4fa7127656758e54713044f2878124c295b851ce5cc6b94bc9b2ca4 #00498
 int tu_cell_at(int x, int y, char *out, int cap) {
   int off = tu_off(x, y);
   int k = 0;
@@ -403,6 +458,7 @@ int tu_cell_at(int x, int y, char *out, int cap) {
   return k;
 }
 
+//@fn 1 18414c8e5f440e5ee815ecb40d21530e8bcad24a63620aefa68fdf54fa3f9d44 #00499
 int tu_fill(int x, int y, int w, int h, int fg, int bg) {
   int i = 0;
   int j = 0;
@@ -419,10 +475,12 @@ int tu_fill(int x, int y, int w, int h, int fg, int bg) {
   return 1;
 }
 
+//@fn 1 0ef3f8e61c66b3179b5783ef2315f24b96e02f2548abb92262fe63f33f5b547f #00500
 int tu_clear(int fg, int bg) { return tu_fill(0, 0, tu_w, tu_h, fg, bg); }
 
                                               
         
+//@fn 1 b96f2e11fc530af32388b36a69ec463230d77acb6744cefc798835b3b479f857 #00501
 int tu_text(int x, int y, char *s, int fg, int bg, int lim) {
   int i = 0;
   int cx = x;
@@ -450,6 +508,7 @@ int tu_text(int x, int y, char *s, int fg, int bg, int lim) {
   return cx;
 }
 
+//@fn 1 3389af9ef1fa5ec01c6c8f2dfa787b6df7bd02b7d3fbb0af5e40e6c9ccd54588 #00502
 int tu_ch(int x, int y, int c, int fg, int bg) {
   int off = tu_off(x, y);
   if (off < 0) { return x; }
@@ -462,12 +521,14 @@ int tu_ch(int x, int y, int c, int fg, int bg) {
   return x + 1;
 }
 
+//@fn 1 e882454be48b22b7b3dbcda9bf8c818cc96f598361a02d8182b6c78c167d4b8e #00503
 int tu_hline(int x, int y, int w, int fg, int bg) {
   int i = 0;
   while (i < w) { tu_ch(x + i, y, 45, fg, bg); i = i + 1; }
   return 1;
 }
 
+//@fn 1 dd0041a2116c09d7b39863a7d6492e0b6dd65c072298608ba800cab15e27fa54 #00504
 int tu_vline(int x, int y, int h, int fg, int bg) {
   int i = 0;
   while (i < h) { tu_ch(x, y + i, 124, fg, bg); i = i + 1; }
@@ -475,6 +536,7 @@ int tu_vline(int x, int y, int h, int fg, int bg) {
 }
 
                     
+//@fn 1 7361174cbb2ed27484e4fa1c1ed2a0d61221dee7f2dd137da00db3e7ea8ae163 #00505
 int tu_box(int x, int y, int w, int h, int fg, int bg) {
   int i = 0;
   if (w < 2) { return 0; }
@@ -514,6 +576,7 @@ int tu_box(int x, int y, int w, int h, int fg, int bg) {
                                                     
                                                 
                              
+//@fn 1 a21f715077f453aa3de1b70a05e34ad2cb098342b9c60121e8d55dbd996dd487 #00506
 int tu_flush() {
   int y = 0;
   int x = 0;
@@ -589,6 +652,7 @@ int tu_flush() {
   return 1;
 }
                        
+//@fn 1 cef44b646d24cb5c2b1ac85d9f4c12b2320edc7220ba843e538438b705f8e16d #00507
 int tu_invalidate() {
   int k = 0;
   while (k < 28800) { tu_prev[k] = 0 - 1; k = k + 1; }
@@ -606,8 +670,10 @@ int tu_invalidate() {
                                               
                               
 int tu_ctrl = 0;
+//@fn 1 0f1bd3f474663548fe45262302ccd02852b888f03495a3c5acefa9cd4b9fb25d #00508
 int tu_ctrl_get() { return tu_ctrl; }
 
+//@fn 1 a29a6536e17d41a9b01fb3cb2cc3dfcefdf42ed4f35f9ff13f452d6c8745e32e #00509
 int tu_key() {
   char rec[24];
   int nev = 0;
@@ -668,6 +734,7 @@ int tu_key() {
   return 0;
 }
                                              
+//@fn 1 eba8a081f7f815afc6df5ee308ca5a769c5a645e17cb60422c15bfcf16fd23ac #00510
 int tu_drain() {
   char rec[24];
   int nev = 0;
@@ -694,6 +761,7 @@ int tu_drain() {
                                                               
                      
                            
+//@fn 1 48a67789d866a61cd3d6ca0df0a7c4fe71d567505c997f59dcc1dd118c876037 #00511
 int tu_sync_size() {
   int *h = 0;
   char info[64];
@@ -740,6 +808,7 @@ int tu_sync_size() {
   
                                              
                           
+//@fn 1 ce12f974458ed9fe6dacfe2a0eef127326c8dc4bef8d0443b2cdf78e027f716c #00512
 int tu_scroll(int dy) {
   int n = 0;
   int y = 0;

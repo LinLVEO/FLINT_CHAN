@@ -13,6 +13,7 @@ FLINT_CHAN is an experimental Windows x64 programming language and compiler tool
 | `boot/` | A second compiler implementation written in FLINT_CHAN itself. |
 | `lib/` | Source-level standard library and FLGUI. |
 | `test/` | Complete Mistsea implementation: towers, bitmap, gate audits, regression tests. |
+| `tools/` | Provenance and compiler-version checks, including the embedded `.flcstmp` stamp tools. |
 | `apps/`, `games/` | Working FLINT_CHAN programs, including the *MIST SEA* demo. |
 | `examples/` | Minimal FLINT_CHAN programs. |
 | `site/` | This bilingual documentation site. |

@@ -1,0 +1,116 @@
+include "fls_core.fl"
+
+char pr_pool[16384];
+int pr_off[64];
+int pr_n = 0;
+
+int pr_store(char *s) {
+  int n = 0;
+  int i = 0;
+  int base = 1;
+  if (pr_n >= 64) { return 0; }
+  n = std::strlen(s);
+  if (pr_n > 0) {
+    base = pr_off[pr_n - 1];
+    while (pr_pool[base] != 0) { base = base + 1; }
+    base = base + 1;
+  }
+  if (base + n + 1 > 16384) { return 0; }
+  pr_off[pr_n] = base;
+  while (i < n) { pr_pool[base + i] = s[i]; i = i + 1; }
+  pr_pool[base + n] = 0;
+  pr_n = pr_n + 1;
+  return 1;
+}
+
+int pr_match(char *sel, char *file, char *name, int coord) {
+  char all[600];
+  int i = 0;
+  int v = 0;
+  int n = 0;
+  if (sel[0] == 35) {
+    n = std::strlen(sel);
+    v = fs_atoi_digits(&sel[1], n - 1);
+    if (v > 0 && v == coord) { return 1; }
+    return 0;
+  }
+  if (std::streq(sel, name) == 1) { return 1; }
+  fs_copy(&all[0], file, 600);
+  fs_append(&all[0], "#", 600);
+  fs_append(&all[0], name, 600);
+  if (std::streq(sel, &all[0]) == 1) { return 1; }
+  return 0;
+}
+
+int main() {
+  int argc = std::env_argc();
+  int ai = 1;
+  int all = 0;
+  int selected = 0;
+  int green = 0;
+  int red = 0;
+  int fi = 0;
+  int k = 0;
+  int issue = 0;
+  int hit = 0;
+  int coord = 0;
+  int si = 0;
+  char a[4096];
+  char *file = 0;
+  char *name = 0;
+  char *sel = 0;
+  while (ai < argc) {
+    if (std::env_arg(ai, &a[0], 4096) < 0) { print(["argument too long\n"]); return 2; }
+    if (std::streq(&a[0], "--all") == 1) { all = 1; }
+    else if (std::streq(&a[0], "--target") == 1 || std::streq(&a[0], "--coord") == 1 || std::streq(&a[0], "--function") == 1) {
+      ai = ai + 1;
+      if (ai >= argc) { print(["missing target value\n"]); return 2; }
+      if (std::env_arg(ai, &a[0], 4096) < 0) { print(["argument too long\n"]); return 2; }
+      if (pr_store(&a[0]) == 0) { print(["target list too large\n"]); return 2; }
+    }
+    else if (a[0] == 45) { print(["unknown option: ", a, "\n"]); return 2; }
+    else { print(["unexpected argument: ", a, "\n"]); return 2; }
+    ai = ai + 1;
+  }
+  if (all == 0 && pr_n == 0) { all = 1; }
+  fs_collect_files();
+  fs_scan_pass1();
+  while (fi < fs_file_n) {
+    if (fs_parse_current_file(fs_file_at(fi)) == 0) {
+      k = 0;
+      while (k < fs_fn_n) {
+        issue = fs_fn_issue[k];
+        coord = fs_fn_dcoord[k];
+        if (coord > 0 && coord < 100000 && fs_used[coord] == 2) { issue = issue | 32; }
+        file = fs_file_at(fi);
+        name = &fs_name_pool[fs_fn_name_off[k]];
+        if (all == 1) {
+          hit = 1;
+        } else {
+          hit = 0;
+          si = 0;
+          while (si < pr_n) {
+            sel = &pr_pool[pr_off[si]];
+            if (pr_match(sel, file, name, coord) == 1) { hit = 1; break; }
+            si = si + 1;
+          }
+        }
+        if (hit == 1) {
+          selected = selected + 1;
+          if (issue == 0) {
+            green = green + 1;
+            print(["GREEN ", file, "#", name, " ", coord, "\n"]);
+          } else {
+            red = red + 1;
+            print(["RED ", file, "#", name, " ", coord, " issues=", issue, "\n"]);
+          }
+        }
+        k = k + 1;
+      }
+    }
+    fi = fi + 1;
+  }
+  print(["probe selected=", selected, " green=", green, " red=", red, "\n"]);
+  if (selected == 0 || red > 0) { return 1; }
+  return 0;
+}

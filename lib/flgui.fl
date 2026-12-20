@@ -101,6 +101,7 @@ int gui_pop_cx;
                                                               
                                                                       
                                                                              
+//@fn 1 f39ff38a20ae77e6baf6ce7d9c40b3f52c9c332fce1124c0e23d92d0af3808b7 #00100
 int gui_shape_circle() { return 0x43495243; }                                            
 
 struct GuiInput { int mx; int my; int down; int pressed; int released; int wheel; int key; int ms; }
@@ -182,6 +183,7 @@ struct GuiCtx {
                                                                             
                                                                
                                                                           
+//@fn 1 d093959e641ce1186ee0028c236afe89236654a1e9d3f256e8fb0bd57aae067e #00101
 int gui_theme_default(struct GuiCtx *c) {
   c->theme_bg       = 0x00101010;         
   c->theme_panel    = 0x00202020;                  
@@ -214,6 +216,7 @@ int gui_theme_default(struct GuiCtx *c) {
                                                                                      
                                                                                                       
                                                                                             
+//@fn 1 8d66871cf56d18c1126779456073223792eed60e8604625ecce96cc98e68db2a #00102
 int gui_theme_light_blue(struct GuiCtx *c) {
   gui_theme_default(c);                                              
   c->theme_bg          = 0x00FBF6F3;              
@@ -244,6 +247,7 @@ int gui_theme_light_blue(struct GuiCtx *c) {
                                                                
                                                                
                                                                                            
+//@fn 1 3d442f5a2b460aae3738682d8f38f7560a92a72230460cfefd152b3bb14a5824 #00103
 int gui_dpi_scale(struct GuiCtx *c, int v) {
   int d = c->dpi;
   if (d <= 0) { d = 96; }
@@ -252,6 +256,7 @@ int gui_dpi_scale(struct GuiCtx *c, int v) {
 }
 
                                                      
+//@fn 1 a2422c9140aaebb05bb098adcd4c3643cf05d7cb278d352e267f873a0255e5f2 #00104
 int gui_hash(char *s) {
   int i = 0;
   int h = 5381;
@@ -266,22 +271,28 @@ int gui_hash(char *s) {
 }
 
                                                    
+//@fn 1 b1a97b5ff5ad54ac80c7286808e7921416e16f3ef939e6d42571c69c6da0c7a4 #00105
 int gui_id(char *s) { return gui_hash(s) & 0x7FFFFFFF; }
+//@fn 1 828273ccdffb688e6cb9f10b5bc1b6d6bba6d98a5146d14ab059760d8608e10b #00106
 int gui_id_in(char *s, int idx) { return (gui_hash(s) + idx * 7919 + 1) & 0x7FFFFFFF; }
 
                                                
+//@fn 1 d6e34c6de55439a0c764a2c742fb02354bf7a4dda3bb1d7d37fd850fb987e459 #00107
 int gui_pool_get(int id) { return gui_pool[(id % 512) * 4]; }
+//@fn 1 1436bd6e65417056d2a9f52ae4aa7a96169837586f47c852dd39859c45c5ae1a #00108
 int gui_pool_set(int id, int v) { gui_pool[(id % 512) * 4] = v; return v; }
 
                                                                    
                                                                  
                                                            
                                                            
+//@fn 1 daca2a2a7d1d90c9219ad0b4153d8ac44a9b42c29ca8d15fae8250368a9c2f88 #00109
 int gui_pool_at(int id, int k) {
   if (k < 0) { k = 0; }
   if (k > 3) { k = 3; }
   return gui_pool[(id % 512) * 4 + k];
 }
+//@fn 1 4ec0b8654cf3f9342a5122c980e916a2bc2b08ee2ddc78983ff25bd76a1d5986 #00110
 int gui_pool_put(int id, int k, int v) {
   if (k < 0) { k = 0; }
   if (k > 3) { k = 3; }
@@ -291,6 +302,7 @@ int gui_pool_put(int id, int k, int v) {
 
                                        
                                                                      
+//@fn 1 03fda995b5e362d316cf507632fdf53b568058d80349d6ed4232bc1bf58e96c3 #00111
 int gui_pool_sum() {
   int i = 0;
   int s = 0;
@@ -330,6 +342,7 @@ int gui_pool_sum() {
                                                            
                                                               
                                                        
+//@fn 1 7ddf14423955f89cc5c0af5afc67e9f8cebf3d50f4730e8a3a9354f74a78800c #00112
 int gui_focus_key() { return (gui_hash("__flgui_focus") ^ 0x464F4355) & 0x7FFFFFFF; }
                                                                          
                                                                  
@@ -362,6 +375,7 @@ int gui_focus_key() { return (gui_hash("__flgui_focus") ^ 0x464F4355) & 0x7FFFFF
                                                                  
                                                
                                                                     
+//@fn 1 ca47816955fe1da78d5e537932c9a920aba04e859e181e0203fe381dad20d365 #00113
 int gui_focus_reg(struct GuiCtx *c, int id) {
   int i = 0;
   int j = 0;
@@ -396,12 +410,14 @@ int gui_focus_reg(struct GuiCtx *c, int id) {
                                                   
                                                                                 
                                                                                  
+//@fn 1 8c362d0c6a02adea5be464704050e2d7ca74568b2d9ef457b3ea19f5bb304377 #00114
 int gui_focus_get(struct GuiCtx *c) { return gui_pool_at(gui_focus_key(), 3); }
 
                                                      
                                                                            
                                                 
                                                        
+//@fn 1 a1a6e8e521c68f96ff1b56098e197390639c184f8cb132379ffc04a65425991c #00115
 int gui_focus_next(struct GuiCtx *c) {
   int n = gui_pool_at(gui_focus_key(), 2);                           
   int i = gui_pool_at(gui_focus_key(), 1) - 1;                    
@@ -419,6 +435,7 @@ int gui_focus_next(struct GuiCtx *c) {
 
                                                            
                                                      
+//@fn 1 670b22b57f1840c47983351ac739fbde006b7173ba3e2a7a2a922515cf712150 #00116
 int gui_focus_prev(struct GuiCtx *c) {
   int n = gui_pool_at(gui_focus_key(), 2);
   int i = gui_pool_at(gui_focus_key(), 1) - 1;
@@ -446,12 +463,14 @@ int gui_focus_prev(struct GuiCtx *c) {
 int gui_char_adv = 8;                               
 int gui_char_adv_ok = 0;                             
 
+//@fn 1 823012b89735fc77c908d10826775ed3fcd75ae8a1d1001a971a0a2051d4f5f7 #00117
 int gui_text_w(char *s) {
   int i = 0;
   while (s[i] != 0) { i = i + 1; }
   return i * 8;                                                        
 }
 
+//@fn 1 71451e51d777210d8c4088bb7264cb51a3f89c40390a7ee887fd9be686b252b2 #00118
 int gui_text_put(struct GuiCtx *c, char *s) {
   int i = 0;
   int off = gui_text_n;
@@ -471,12 +490,14 @@ int gui_text_put(struct GuiCtx *c, char *s) {
 }
 
                                                   
+//@fn 1 da1a47f9579a57efc6d43f85fed253c15ed566b63707f9b3d06dd00c1e4060c4 #00119
 char *gui_text_at(int off) { return gui_text + off; }
 
                                                               
                                                                           
                                                                 
                                                    
+//@fn 1 fd11d81b72d738c603870181a7b97cd7f9ab544cc71740b4be17ff7180b0528f #00120
 int gui_text_put_n(struct GuiCtx *c, char *s, int len) {
   int i = 0;
   int off = gui_text_n;
@@ -496,6 +517,7 @@ int gui_text_put_n(struct GuiCtx *c, char *s, int len) {
 }
 
                                                                  
+//@fn 1 b72e28729c1e29ee496fb19559cfd09447f4372acf61abd8b28d51026b0fac63 #00121
 int gui_text_put_col_n(struct GuiCtx *c, char *s, int len, int color) {
   c->scratch_col = color;
   return gui_text_put_n(c, s, len);
@@ -504,12 +526,14 @@ int gui_text_put_col_n(struct GuiCtx *c, char *s, int len, int color) {
                                                                
                                                        
                                                  
+//@fn 1 e7e4382d3fcb2c49c0e0591a6de2365e6d66d1d7fb714adb753fc1ef596e2ee3 #00122
 int gui_text_put_col(struct GuiCtx *c, char *s, int color) {
   c->scratch_col = color;
   return gui_text_put(c, s);
 }
 
                                            
+//@fn 1 9fe018f52925375f5a6d776fb0840fc09ba998024f7290b5f8db6fc5eefa272f #00123
 int gui_push(struct GuiCtx *c, int kind) {
   if (gui_cmd_n >= 256) {
     gui_cmd_over = gui_cmd_over + 1;
@@ -540,6 +564,7 @@ int gui_push(struct GuiCtx *c, int kind) {
 }
 
                   
+//@fn 1 cef6d6d29634539cafe380ede7ee70da1d956eb4a6a6b3969dcde080da40ff64 #00124
 int gui_clip_contains(struct GuiCtx *c, int x, int y) {
   int i = c->clip_n - 1;
   if (i < 0) { return 1; }
@@ -551,6 +576,7 @@ int gui_clip_contains(struct GuiCtx *c, int x, int y) {
 }
 
                                  
+//@fn 1 70de53723934e35cf78231c3bf876af509a6ff1645da943ed2f3f582d41eb06c #00125
 int gui_clip_visible(struct GuiCtx *c) {
   int i = c->clip_n - 1;
   if (i < 0) { return 1; }
@@ -562,6 +588,7 @@ int gui_clip_visible(struct GuiCtx *c) {
 }
 
                                              
+//@fn 1 559c8c241a598e45ccbd0fb917a25320498ffd2e6bd4ce1fb10fa30fe86fdc2a #00126
 int gui_clip_push(struct GuiCtx *c, struct GuiRect *r) {
   int i = c->clip_n;
   int x0 = r->x;
@@ -586,6 +613,7 @@ int gui_clip_push(struct GuiCtx *c, struct GuiRect *r) {
   return c->clip_n;
 }
 
+//@fn 1 caa7b80550cf5630c88bf29938d5336de466345911a421cd644c24b8221ddd3d #00127
 int gui_clip_pop(struct GuiCtx *c) {
   if (c->clip_n <= 0) { c->err = c->err | 2; return 0; }
   c->clip_n = c->clip_n - 1;
@@ -604,11 +632,13 @@ int gui_clip_pop(struct GuiCtx *c) {
                                                                      
                                                     
                                               
+//@fn 1 3ec146969b990ec2ec6d5f9b7e127d87e9fa49ebb4b35e71e21414e1a336d778 #00128
 int gui_alpha_cur(struct GuiCtx *c) {
   if (c->alpha_n > 0) { return gui_alpha_v[c->alpha_n - 1]; }
   return 255;                                                            
 }
 
+//@fn 1 528611b274e48b18d2ad131709587bf0c8f3686e595f2bb70dbd5fb03c4cddc6 #00129
 int gui_alpha_push(struct GuiCtx *c, int a) {
   int i = c->alpha_n;
   if (a < 0) { a = 0; }                                           
@@ -621,6 +651,7 @@ int gui_alpha_push(struct GuiCtx *c, int a) {
   return a;
 }
 
+//@fn 1 bd37cd9b701be283a72395a774d7ce1bec45a8376b2ab013c6452007209122d2 #00130
 int gui_alpha_pop(struct GuiCtx *c) {
   if (c->alpha_n <= 0) { c->err = c->err | 32; return 0; }
   c->alpha_n = c->alpha_n - 1;
@@ -667,6 +698,7 @@ int gui_alpha_pop(struct GuiCtx *c) {
                                                                            
                                                         
                                                      
+//@fn 1 6211fb8a549642c493f6adb5d0f3728df615371baa294a5b419900973cba3878 #00131
 int gui_font_push(struct GuiCtx *c, int tier) {
   int fk = gui_hash("__flgui_font") ^ 0x464F4E54;
   int st = 0;
@@ -687,6 +719,7 @@ int gui_font_push(struct GuiCtx *c, int tier) {
 }
 
                                                           
+//@fn 1 54b634339f2ca2a3f015fd60093f8d1e7a1a782431f81ac2db87a21c0faccd69 #00132
 int gui_font_pop(struct GuiCtx *c) {
   int fk = gui_hash("__flgui_font") ^ 0x464F4E54;
   int st = 0;
@@ -707,6 +740,7 @@ int gui_font_pop(struct GuiCtx *c) {
 }
 
                                                  
+//@fn 1 a654857a05ca6c50b38075b3eb1b97aeaa96eb0b1339ad1f80f84101d7ab08a8 #00133
 int gui_layout_init(struct GuiCtx *c, int x, int y) {                                    
   c->lay_x = x;
   c->lay_y = y;
@@ -717,7 +751,9 @@ int gui_layout_init(struct GuiCtx *c, int x, int y) {
   return 0;
 }
 
+//@fn 1 9d6dceefc334d8a9135471deb55a1d9962c77e1bf3a610dbf4828e3a03f2a90f #00134
 int gui_same_line(struct GuiCtx *c) { c->same_line = 1; return 0; }
+//@fn 1 986fb170aa3527d4c8cbb610515161aa2940018000d2ee3be61b3ee06d0a771c #00135
 int gui_spacing(struct GuiCtx *c, int px) { c->spacing = px; return 0; }
 
                                                                
@@ -727,6 +763,7 @@ int gui_spacing(struct GuiCtx *c, int px) { c->spacing = px; return 0; }
                                                                               
                                                                     
                                                                    
+//@fn 1 1857157781a6fdb094afe356a32af9ecc81043848b3cd0bf51c1164d7b2fa9d8 #00136
 int gui_space_snap(int v, int n) {
   int r = 0;
   if (n <= 0) { return v; }
@@ -737,6 +774,7 @@ int gui_space_snap(int v, int n) {
 }
 
                                                                             
+//@fn 1 edb40232528cf1bd1058c4c9b57594a30f8d8d1e147f4924dffca24a50852ec6 #00137
 int gui_space_grid(struct GuiCtx *c, int n) {
   if (n <= 0) { return 0; }
   c->pad = gui_space_snap(c->pad, n);
@@ -745,6 +783,7 @@ int gui_space_grid(struct GuiCtx *c, int n) {
 }
 
                                               
+//@fn 1 b68e45b919a7d08f68903cc5acba0df2aa2a867bf500ac9422b19aa474a84ae5 #00138
 int gui_next_rect(struct GuiCtx *c, struct GuiRect *r) {
   c->next_x = r->x; c->next_y = r->y; c->next_w = r->w; c->next_h = r->h;
   c->has_next = 1;
@@ -754,6 +793,7 @@ int gui_next_rect(struct GuiCtx *c, struct GuiRect *r) {
                                                    
                                                                                               
                                                  
+//@fn 1 2c45dd87305273ce399be01100cbd48781875d0c576c798f7f7c2cafece9cc39 #00139
 int gui_item_at(struct GuiCtx *c, struct GuiRect *r) {
   c->cur_ix = r->x;
   c->cur_iy = r->y;
@@ -763,6 +803,7 @@ int gui_item_at(struct GuiCtx *c, struct GuiRect *r) {
 }
 
                             
+//@fn 1 d19a00b9071ca2ebc8916d55412c4fd8d2f3ffbe6cc718b0f7654b653733ff89 #00140
 int gui_item_rect(struct GuiCtx *c, int w, int h) {
   if (c->has_next) {
     c->cur_ix = c->next_x;
@@ -793,6 +834,7 @@ int gui_item_rect(struct GuiCtx *c, int w, int h) {
 }
 
                         
+//@fn 1 499a261962f6b1a06f7826ea3b85d56f670c69ff737f877693efc3e5e0e664a4 #00141
 int gui_hit(struct GuiCtx *c) {
   if (c->cur_iw <= 0) { return 0; }
   if (c->cur_ih <= 0) { return 0; }
@@ -805,6 +847,7 @@ int gui_hit(struct GuiCtx *c) {
 }
 
                                                         
+//@fn 1 0556985937a6ae9439b5753b26988745c73449aac7b77ee8b513eaaebbe5dd6e #00142
 int gui_control(struct GuiCtx *c, int id) {
   int over = gui_hit(c);
   int clicked = 0;
@@ -823,6 +866,7 @@ int gui_control(struct GuiCtx *c, int id) {
 }
 
                   
+//@fn 1 be980a1982360d9a6bd79a5f1f6fd9bfe0b3bd83bf5bc7abb66a3f2fb6b34945 #00143
 int gui_init(struct GuiCtx *c) {
   int i = 0;
   c->frame = 0;
@@ -868,6 +912,7 @@ int gui_init(struct GuiCtx *c) {
   return 0;
 }
 
+//@fn 1 ead0d1f26517f95ad3b271966088de14a2e85c527efd8653f5f3443724c62992 #00144
 int gui_begin(struct GuiCtx *c, struct GuiInput *in) {
   c->frame = c->frame + 1;
   c->mx = in->mx;
@@ -903,6 +948,7 @@ int gui_begin(struct GuiCtx *c, struct GuiInput *in) {
   return c->frame;
 }
 
+//@fn 1 86628b64df0b5a903a1dac669b9e49a2c828bf54c9442d6ba27f4c33043eeb25 #00145
 int gui_end(struct GuiCtx *c) {
   if (c->released) { c->active = 0; }                      
                                                 
@@ -928,6 +974,7 @@ int gui_end(struct GuiCtx *c) {
                                                              
                                                                    
                                                        
+//@fn 1 6474f13f86f4be8bb4aced2b85c1a0ba93ef4a5cb211beba6ba1d3256274a11b #00146
 int gui_anim_set(struct GuiCtx *c, int pct) {
   if (pct < 0) { pct = 0; }
   if (pct > 1000) { pct = 1000; }                                              
@@ -948,6 +995,7 @@ int gui_anim_set(struct GuiCtx *c, int pct) {
                                                                                        
                                                             
                                                                            
+//@fn 1 9bb73ee8decd37f95d2517de8aa0e1c278caa9990e2b5bbe28c37dd8e74eff7d #00147
 int gui_ease_out(int t) {
   if (t <= 0) { return 0; }
   if (t >= 256) { return 256; }
@@ -957,6 +1005,7 @@ int gui_ease_out(int t) {
                                                         
                                                                           
                                            
+//@fn 1 1912130789292da3baf76ed1d104aee3b768705e1f118119c19876fbeb54c1c3 #00148
 int gui_lerp(int a, int b, int t) {
   if (t <= 0) { return a; }
   if (t >= 256) { return b; }
@@ -972,6 +1021,7 @@ int gui_lerp(int a, int b, int t) {
                                                      
                                                       
                                                                  
+//@fn 1 aacd350e4711629f0f98e495228a48c019f04f50469a046b944a07220a6b6a3d #00149
 int gui_anim(struct GuiCtx *c, int id, int dur_ms) {
   int dur = 0;
   int el = 0;
@@ -996,6 +1046,7 @@ int gui_anim(struct GuiCtx *c, int id, int dur_ms) {
                                                            
                                                                                   
                                                    
+//@fn 1 bcac3e2e5d0de1012551370209b929f29ad55a5134866d3f7864253e84bb321b #00150
 int gui_frame_set(struct GuiCtx *c, int fps) {
   if (fps < 0) { fps = 0; }
   if (fps > 1000) { fps = 1000; }
@@ -1005,12 +1056,14 @@ int gui_frame_set(struct GuiCtx *c, int fps) {
 
                                             
                                                                                     
+//@fn 1 794921815077efbbe13ae3c27cd3baaa4bc12faeb524a1ff36c20837a7642d27 #00151
 int gui_frame_ms(struct GuiCtx *c) {
   if (c->frame_fps <= 0) { return 0; }
   return 1000 / c->frame_fps;
 }
 
                                                     
+//@fn 1 7a69451d5b22a7bd2736a54c461bf910000df47e0f5f19d6869602952b9d7c46 #00152
 int gui_dump(struct GuiCtx *c) {
   int i = 0;
   print(["FRAME ", c->frame, " mouse=", c->mx, ",", c->my, " in=", c->down, c->pressed, c->released,

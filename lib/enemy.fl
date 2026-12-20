@@ -8,6 +8,7 @@
                                                          
 enum ESt { ST_PATROL, ST_CHASE, ST_ATK, ST_DEAD }
 
+//@fn 1 0954e755c4f833fe8417fe33ab1b06efdccf6571cb4ee1c6984c8fbd23654894 #00085
 int enemy_next_state(int state, int dist) {
   if (state == 3) { return 3; }
   if (dist < 16) { return 2; }
@@ -16,6 +17,7 @@ int enemy_next_state(int state, int dist) {
 }
 
                                   
+//@fn 1 b0e246b728d6ce1c24f9a2b7d99ff6be34971f33c1dff5dce50da657c9f5efaa #00086
 int enemy_patrol_dir(int tick, int span) {
   if (span <= 0) { return 1; }
   if ((tick / span) % 2 == 0) { return 1; }

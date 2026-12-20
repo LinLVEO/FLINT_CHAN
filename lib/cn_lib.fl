@@ -61,6 +61,7 @@ char cn_sbuf[4096];
 
                                                                        
                                              
+//@fn 1 347eb4da4fe4b3c0084df31a10f18189532281bf1892d7d014f0a61dbfefdcc1 #00038
 int cn_conv(char *src, int n, char *dst, int cap) {
   int needw = 0;                 
   int needa = 0;                      
@@ -104,12 +105,14 @@ int cn_conv(char *src, int n, char *dst, int cap) {
 
                                              
                                                       
+//@fn 1 d79f7d99e438d5f54984e208b2d9d2701dbd41d79c869d04d65cd54b6e317107 #00039
 int std::cn_to_ansi(char *utf8, char *dst, int cap) {
   return cn_conv(utf8, 0 - 1, dst, cap);
 }
 
                                       
                                                
+//@fn 1 c440fdde9da6ff7d1f65b69679fc7b8cb28289a1ee3a4f014139fc4debfb3665 #00040
 int std::cn_to_ansi_n(char *utf8, int n, char *dst, int cap) {
   return cn_conv(utf8, n, dst, cap);
 }
@@ -117,6 +120,7 @@ int std::cn_to_ansi_n(char *utf8, int n, char *dst, int cap) {
                                     
                                                                               
                                         
+//@fn 1 154ac9ed6a058189682aa42fd385d6530ac333e97566f536b08ac915100e5585 #00041
 char *std::cn_ansi(char *utf8) {
   int n = 0;
   if (utf8 == 0) { return 0; }
@@ -126,6 +130,7 @@ char *std::cn_ansi(char *utf8) {
 }
 
                                                    
+//@fn 1 8021ae33b38892284fec69bb33a62d2251c7b2375562502067c0cc50c8df1b1d #00042
 int std::cn_ansi_cap() {
   return 4096;
 }

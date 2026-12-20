@@ -71,6 +71,7 @@
 struct Slice { int *p; int len; }
 
                                     
+//@fn 1 e36e29abd478350b00ef0d344d498a5975916ed0884312936cf6fc7b57b54ff2 #00955
 int slc_ihex(int c) {
   if (c >= '0' && c <= '9') { return c - '0'; }
   if (c >= 'a' && c <= 'f') { return c - 'a' + 10; }
@@ -79,6 +80,7 @@ int slc_ihex(int c) {
 }
 
                                                                           
+//@fn 1 6184ec6d49bdcc9dd514c40bd22e99bb9c63341027cc420ba5c9d39d4585248e #00956
 int std::slc_mk(struct Slice *v, char *base, int off, int n) {
   if (v == 0) { return -1; }
   if (base == 0) { return -1; }
@@ -90,12 +92,14 @@ int std::slc_mk(struct Slice *v, char *base, int off, int n) {
 }
 
                                         
+//@fn 1 0b747b0d7cee20c3e6463baeba2a0cfa098fd4d0c9bb7f247f37ea63505acc2e #00957
 int std::slc_len(struct Slice *v) {
   if (v == 0) { return -1; }
   return v->len;
 }
 
                                                       
+//@fn 1 38777a7c3e3c85870f88ed166f9d3b585ef65945dffe67a1308ba7c86f97eb5f #00958
 int std::slc_at(struct Slice *v, int i) {
   if (v == 0) { return -1; }
   if (i < 0) { return -1; }
@@ -105,6 +109,7 @@ int std::slc_at(struct Slice *v, int i) {
 }
 
                                            
+//@fn 1 e51051034cc8849f785dd24c65fe340f59563a158debe6c63ac02452c917452e #00959
 int std::slc_eq(struct Slice *v, char *t) {
   if (v == 0) { return -1; }
   if (t == 0) { return -1; }
@@ -120,6 +125,7 @@ int std::slc_eq(struct Slice *v, char *t) {
 }
 
                                                 
+//@fn 1 c395581945aa3fe403a213ce75257c88f31b538fae1a4e55ed9209caa2bce0c3 #00960
 int std::slc_eqs(struct Slice *a, struct Slice *b) {
   if (a == 0) { return -1; }
   if (b == 0) { return -1; }
@@ -136,6 +142,7 @@ int std::slc_eqs(struct Slice *a, struct Slice *b) {
 
                                                                         
                                           
+//@fn 1 f501e9edf8a1022f99d38d249ded857962ff56b31bddae9d0f3effd50841af6f #00961
 char *std::slc_find(struct Slice *v, char *needle) {
   if (v == 0) { return 0; }
   if (needle == 0) { return 0; }
@@ -161,6 +168,7 @@ char *std::slc_find(struct Slice *v, char *needle) {
 }
 
                                                              
+//@fn 1 dcbaa8e3f36d5349f5930bd3249b4589c67de03b6df0659a749fb668181d5941 #00962
 int std::slc_copy(char *dst, int cap, struct Slice *v) {
   if (dst == 0) { return -1; }
   if (v == 0) { return -1; }

@@ -31,6 +31,7 @@ char fwc_tmp[2048];
 api kernel32 int MultiByteToWideChar(int, int, int, int, int, int);
 api kernel32 int WideCharToMultiByte(int, int, int, int, int, int, int, int);
 
+//@fn 1 b9f3a75e95196447d52ccb25cf17c2ca20f54635fb2aea7eb92e0e3dca454530 #00668
 int fwc_put(char *s) {
   int off = 0;
   int need = 0;
@@ -64,6 +65,7 @@ int fwc_put(char *s) {
   return off;
 }
 
+//@fn 1 541dc806cffb03dc5dcd388b4211931f587bfa56e9347e2a564323308c4c5179 #00669
 int fwc_reset() {
   int i = 0;
   fwc_n = 0;
@@ -81,6 +83,7 @@ int fwc_reset() {
 }
 
                                 
+//@fn 1 a00d59a6e3d91956a021d2325c43555349d8e3bcd032c237687ed8fdda542a55 #00670
 int fwc_def(char *name, char *title, int group) {
   int i = 0;
   if (fwc_n >= 64) { return -1; }
@@ -97,22 +100,27 @@ int fwc_def(char *name, char *title, int group) {
   return fwc_n - 1;
 }
 
+//@fn 1 e934052bc404b253cc84880c046ef359941d480e52ea4092816bbcbf2ff640a2 #00671
 char *fwc_name(int i) {
   if (i < 0) { return &fwc_pool[0]; }
   if (i >= fwc_n) { return &fwc_pool[0]; }
   return &fwc_pool[fwc_name_off[i]];
 }
 
+//@fn 1 acdc65084c68f42c90307650b7f901360d253bb1e795532c9eb1faab72646865 #00672
 char *fwc_title(int i) {
   if (i < 0) { return &fwc_pool[0]; }
   if (i >= fwc_n) { return &fwc_pool[0]; }
   return &fwc_pool[fwc_title_off[i]];
 }
 
+//@fn 1 83c2f3025552914bd382c60a2a63b306cf07a82cdc6e8f3c9c867d6b9b2606b0 #00673
 int fwc_count() { return fwc_n; }
+//@fn 1 5b35052eff7e8ae3856584e9dd56d4c3e9ac3335e0edbc3a8edce761115ef96d #00674
 int fwc_group_of(int i) { if (i < 0) { return 0; } if (i >= fwc_n) { return 0; } return fwc_group[i]; }
 
                                      
+//@fn 1 b215508d47618dad9b039494edaa9d82a96ccf58e807e76524e2a4ac27f435e0 #00675
 int fwc_lc(int c) {
   if (c >= 65) {
     if (c <= 90) { return c + 32; }
@@ -120,6 +128,7 @@ int fwc_lc(int c) {
   return c;
 }
 
+//@fn 1 5985f1265147395b6668fe17a47d6be969fdbc1d211053a64f1d958643eb396d #00676
 int fwc_same(char *a, char *b) {
   int i = 0;
   while (1) {
@@ -133,6 +142,7 @@ int fwc_same(char *a, char *b) {
 
                                               
                            
+//@fn 1 f510da233890c15488b37ee267198c48d3aa02611d2de10b1ae934e544f80c79 #00677
 int fwc_has(char *hay, char *pat) {
   int i = 0;
   int j = 0;
@@ -154,6 +164,7 @@ int fwc_has(char *hay, char *pat) {
                                                        
 char fwc_pat_w[2048];
 char fwc_pat[1024];
+//@fn 1 a1d888d921fd1a93e1a6fb94a8881f5963b11a982fc46c63ed3e3b3a77829717 #00678
 int fwc_match(int i, char *pat) {
   int need = 0;
   int got = 0;
@@ -171,6 +182,7 @@ int fwc_match(int i, char *pat) {
 }
 
                                                    
+//@fn 1 b1330f2ebf3d9e0b81b7db7cf60c6245afffdd71fd141ba4f5c9a77c3aa2381f #00679
 int fwc_find(char *name) {
   int i = 0;
   while (i < fwc_n) {

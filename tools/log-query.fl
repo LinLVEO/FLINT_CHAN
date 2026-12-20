@@ -1,0 +1,172 @@
+include "fls_core.fl"
+
+char lq_line[8192];
+
+int lq_cmp_prefix(char *line, char *value, int *ok) {
+  int p = 0;
+  int n = 0;
+  int i = 0;
+  int c = 0;
+  p = std::strstr(line, "\"time\":\"");
+  *ok = 0;
+  if (p < 0) { return 0; }
+  p = p + 8;
+  n = std::strlen(value);
+  if (n == 0) { *ok = 1; return 1; }
+  while (i < n) {
+    if (line[p + i] == 0) { return 0; }
+    c = line[p + i] - value[i];
+    if (c < 0) { *ok = 1; return -1; }
+    if (c > 0) { *ok = 1; return 1; }
+    i = i + 1;
+  }
+  *ok = 1;
+  return 0;
+}
+
+int lq_has(char *line, char *needle) {
+  if (needle[0] == 0) { return 1; }
+  if (std::strstr(line, needle) >= 0) { return 1; }
+  return 0;
+}
+
+int lq_limit_value(char *s) {
+  int i = 0;
+  int v = 0;
+  if (s[0] == 0) { return 0; }
+  while (s[i] != 0) {
+    if (s[i] < 48 || s[i] > 57) { return 0; }
+    v = v * 10 + (s[i] - 48);
+    if (v > 1000000000) { return 0; }
+    i = i + 1;
+  }
+  return v;
+}
+
+int main() {
+  int argc = std::env_argc();
+  int ai = 1;
+  int n = 0;
+  int start = 0;
+  int end = 0;
+  int count = 0;
+  int limit = 0;
+  int ok = 0;
+  int cmp = 0;
+  int tlen = 0;
+  int li = 0;
+  int arglen = 0;
+  int lim = 0;
+  char a[4096];
+  char file[2048];
+  char kind[256];
+  char target[2048];
+  char field[256];
+  char since[128];
+  char until[128];
+  char pat[2300];
+  char *line = 0;
+  char *lq_buf = 0;
+  fs_copy(&file[0], "logs\\修改日志.jsonl", 2048);
+  kind[0] = 0; target[0] = 0; field[0] = 0; since[0] = 0; until[0] = 0;
+  while (ai < argc) {
+    arglen = std::env_arg(ai, &a[0], 4096);
+    if (arglen < 0) { print(["argument too long\n"]); return 2; }
+    if (std::streq(&a[0], "--file") == 1) {
+      ai = ai + 1;
+      if (ai >= argc) { print(["missing value for --file\n"]); return 2; }
+      if (std::env_arg(ai, &a[0], 4096) < 0) { print(["argument too long\n"]); return 2; }
+      if (fs_acp_to_utf8(&a[0], std::strlen(&a[0]), &file[0], 2048) < 0) { print(["invalid --file path\n"]); return 2; }
+    }
+    else if (std::streq(&a[0], "--kind") == 1) {
+      ai = ai + 1;
+      if (ai >= argc) { print(["missing value for --kind\n"]); return 2; }
+      if (std::env_arg(ai, &kind[0], 256) < 0) { print(["argument too long\n"]); return 2; }
+    }
+    else if (std::streq(&a[0], "--target") == 1) {
+      ai = ai + 1;
+      if (ai >= argc) { print(["missing value for --target\n"]); return 2; }
+      if (std::env_arg(ai, &a[0], 4096) < 0) { print(["argument too long\n"]); return 2; }
+      if (fs_acp_to_utf8(&a[0], std::strlen(&a[0]), &target[0], 2048) < 0) { print(["invalid --target value\n"]); return 2; }
+    }
+    else if (std::streq(&a[0], "--field") == 1) {
+      ai = ai + 1;
+      if (ai >= argc) { print(["missing value for --field\n"]); return 2; }
+      if (std::env_arg(ai, &field[0], 256) < 0) { print(["argument too long\n"]); return 2; }
+    }
+    else if (std::streq(&a[0], "--since") == 1) {
+      ai = ai + 1;
+      if (ai >= argc) { print(["missing value for --since\n"]); return 2; }
+      if (std::env_arg(ai, &since[0], 128) < 0) { print(["argument too long\n"]); return 2; }
+    }
+    else if (std::streq(&a[0], "--until") == 1) {
+      ai = ai + 1;
+      if (ai >= argc) { print(["missing value for --until\n"]); return 2; }
+      if (std::env_arg(ai, &until[0], 128) < 0) { print(["argument too long\n"]); return 2; }
+    }
+    else if (std::streq(&a[0], "--limit") == 1) {
+      ai = ai + 1;
+      if (ai >= argc) { print(["missing value for --limit\n"]); return 2; }
+      if (std::env_arg(ai, &a[0], 4096) < 0) { print(["argument too long\n"]); return 2; }
+      lim = lq_limit_value(&a[0]);
+      if (lim <= 0) { print(["invalid --limit value: ", a, "\n"]); return 2; }
+      limit = lim;
+    }
+    else if (a[0] == 45) {
+      print(["unknown option: ", a, "\n"]);
+      return 2;
+    }
+    else {
+      print(["unexpected argument: ", a, "\n"]);
+      return 2;
+    }
+    ai = ai + 1;
+  }
+  lq_buf = fs_read_wide_alloc(&file[0], &n);
+  if (lq_buf == 0) { print(["log not found or unreadable: ", file, "\n"]); return 1; }
+  while (start < n) {
+    end = start;
+    while (end < n && lq_buf[end] != 10) { end = end + 1; }
+    tlen = end - start;
+    if (tlen > 0 && tlen < 8191) {
+      li = 0;
+      while (li < tlen) { lq_line[li] = lq_buf[start + li]; li = li + 1; }
+      lq_line[tlen] = 0;
+      ok = 1;
+      if (kind[0] != 0) {
+        fs_copy(&pat[0], "\"kind\":\"", 2300);
+        fs_append(&pat[0], &kind[0], 2300);
+        fs_append(&pat[0], "\"", 2300);
+        if (lq_has(&lq_line[0], &pat[0]) == 0) { ok = 0; }
+      }
+      if (target[0] != 0 && ok == 1) {
+        fs_copy(&pat[0], "\"target\":\"", 2300);
+        fs_append(&pat[0], &target[0], 2300);
+        fs_append(&pat[0], "\"", 2300);
+        if (lq_has(&lq_line[0], &pat[0]) == 0) { ok = 0; }
+      }
+      if (field[0] != 0 && ok == 1) {
+        fs_copy(&pat[0], "\"field\":\"", 2300);
+        fs_append(&pat[0], &field[0], 2300);
+        fs_append(&pat[0], "\"", 2300);
+        if (lq_has(&lq_line[0], &pat[0]) == 0) { ok = 0; }
+      }
+      if (since[0] != 0 && ok == 1) {
+        cmp = lq_cmp_prefix(&lq_line[0], &since[0], &ok);
+        if (ok == 0 || cmp < 0) { ok = 0; }
+      }
+      if (until[0] != 0 && ok == 1) {
+        cmp = lq_cmp_prefix(&lq_line[0], &until[0], &ok);
+        if (ok == 0 || cmp > 0) { ok = 0; }
+      }
+      if (ok == 1) {
+        line = &lq_line[0];
+        print([line, "\n"]);
+        count = count + 1;
+        if (limit > 0 && count >= limit) { break; }
+      }
+    }
+    start = end + 1;
+  }
+  return 0;
+}

@@ -70,6 +70,7 @@ int P3_CAP = 96;
                                                                           
 
                                                                           
+//@fn 1 503841a8fcde0c34d7b24a45e3c1bc5527fa85182a9f679ac273369c56db1278 #00864
 int p3_cam(struct P3Cam *c, double px, double py, double pz,
            double yaw_deg, double pitch_deg, double fov_deg, int cx, int cy) {
   double half = fov_deg * 0.5 * P3_PI / 180.0;
@@ -90,6 +91,7 @@ int p3_cam(struct P3Cam *c, double px, double py, double pz,
                                                                             
                                                                 
                                                                     
+//@fn 1 a33cf8de7d4148cb959fd35b03238a5baa56d65a4ad9961eee67fb76b77d900a #00865
 int p3_orbit(struct P3Cam *c, double tx, double ty, double tz,
              double radius, double angle_deg, double height,
              double fov_deg, int cx, int cy) {
@@ -109,6 +111,7 @@ int p3_orbit(struct P3Cam *c, double tx, double ty, double tz,
                                                                            
 
                                                                               
+//@fn 1 a91417dc58484a533ff99b3cb62e7feff816b94dd722d3f3490d23d6a3658cb8 #00866
 int p3_project(struct P3Cam *c, double wx, double wy, double wz,
                int *ox, int *oy, int *oiz, double *ok) {
   double dx = wx - c->x;
@@ -141,6 +144,7 @@ int p3_project(struct P3Cam *c, double wx, double wy, double wz,
                                                                              
                                                                               
                                             
+//@fn 1 cbdfa158dca090b3e59c77e3f0273e0575d1e040b3713e04d4b932a5838c966c #00867
 int p3_project_f(struct P3Cam *c, double wx, double wy, double wz,
                  double *ox, double *oy, double *odepth) {
   double dx = wx - c->x;
@@ -163,6 +167,7 @@ int p3_project_f(struct P3Cam *c, double wx, double wy, double wz,
 
                                                                          
 
+//@fn 1 52568d2cc9a6670b632513b5e0709b00d38c3568768b668e9be57b1104dbeeb1 #00868
 int p3_begin(struct P3World *w, struct P3Cam *c, struct GfxBuf *b) {
   w->b = b;
   w->n = 0;
@@ -180,6 +185,7 @@ int p3_begin(struct P3World *w, struct P3Cam *c, struct GfxBuf *b) {
 
                                                                         
                                                                               
+//@fn 1 9c5a49aaab16c11d2d96ecd6b92a7433fd43ba7c9df88ad6286f463a3ed6a2da #00869
 int p3_spot(struct P3World *w, double x, double y, double z,
             double ww, double wh, int col) {
   if (w->n >= P3_CAP) { return 0; }
@@ -208,6 +214,7 @@ int p3_spot(struct P3World *w, double x, double y, double z,
 
                                                                              
                                                                               
+//@fn 1 efec6d43e2cb2b30b407dfd60eb0f9668c17f25e8fa4467db766f10901158c8f #00870
 int p3_upright(struct P3World *w, double x, double y, double z,
                double ww, double wh, int col) {
   if (w->n >= P3_CAP) { return 0; }
@@ -236,6 +243,7 @@ int p3_upright(struct P3World *w, double x, double y, double z,
 
                                                                                
                                                                   
+//@fn 1 94e50edf49b54e7621895a634968d7dfe1c4bf2ac2e3fae31f1b88abc0bfe862 #00871
 int p3_line(struct P3World *w, double x0, double y0, double z0,
             double x1, double y1, double z1, int col) {
   if (w->n >= P3_CAP) { return 0; }
@@ -270,6 +278,7 @@ int p3_line(struct P3World *w, double x0, double y0, double z0,
                                                                                
                                                                                 
                                                                                  
+//@fn 1 52a09b29520330ef3e15d130289ed174b219cf1a1cdeeb1610132f8367f7f291 #00872
 int p3_bgline(struct P3World *w, double x0, double y0, double z0,
               double x1, double y1, double z1, int col) {
   if (w->n >= P3_CAP) { return 0; }
@@ -297,6 +306,7 @@ int p3_bgline(struct P3World *w, double x0, double y0, double z0,
   return 1;
 }
 
+//@fn 1 2f918f98728592c144d35e827864b847d84b63803dd4b8cdc269b63e81b4db9a #00873
 int p3_grid(struct P3World *w, double y, double ox, double oz,
             int nx, int nz, double cell, int col) {
   int i = 0;
@@ -321,6 +331,7 @@ int p3_grid(struct P3World *w, double y, double ox, double oz,
                                                                             
 
                                                                    
+//@fn 1 68ac3b54dff0d27f51bc66671f2b7f86eccfa9a7c0b46104ccf69ec722f6f1e6 #00874
 int p3_mix(int a, int b, int t) {
   if (t < 0) { t = 0; }
   if (t > 256) { t = 256; }
@@ -351,6 +362,7 @@ int p3_mix(int a, int b, int t) {
   
                                          
                                     
+//@fn 1 6c0a40ce0a04a309ea1f6c5f952edde254e6c6748b6ea19f841fcfc37e996cb0 #00875
 int p3_crescent(struct P3World *w, double cx, double cy, double cz,
                 double radius, double a0_deg, double a1_deg, int n,
                 double thick, int core, int tail, int plane) {
@@ -383,10 +395,12 @@ int p3_crescent(struct P3World *w, double cx, double cy, double cz,
   return w->n;
 }
 
+//@fn 1 1062ca46304b6d8005294259746df6abde1cc51538c27ffa428eb2375a56d832 #00876
 int p3_draw_rect(struct P3World *w, int x, int y, int hw, int hh, int col) {
   return gfx_rect(w->b, x - hw, y - hh, x + hw, y + hh, col);
 }
 
+//@fn 1 a75438cb60eb8bd8bd3cc7b06af208e0286cf3dfb4df16cc4f9745ac377b8952 #00877
 int p3_draw_line(struct P3World *w, int x0, int y0, int x1, int y1, int col) {
   int dx = x1 - x0;
   int dy = y1 - y0;
@@ -413,6 +427,7 @@ int p3_draw_line(struct P3World *w, int x0, int y0, int x1, int y1, int col) {
   
                                                                                 
                                                                    
+//@fn 1 dbd6f87f67724dc2230992ffe1e29c32a4e7be9959807148d502c513d1d29ef2 #00878
 int p3_end(struct P3World *w) {
   int i = 0;
   while (i < w->n) {

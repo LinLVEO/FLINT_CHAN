@@ -44,6 +44,7 @@ api kernel32 int VirtualFree(int, int, int);
 struct Buf { int *p; int len; int cap; }
 
                                   
+//@fn 1 ac5a8c6f1f198000ce18d0b3a90910e686a05ccc986e3cc4cebb5c76c7f19ba1 #00022
 int buf_icopy(char *dst, char *src, int n) {
   int i = 0;
   while (i < n) { dst[i] = src[i]; i = i + 1; }
@@ -51,6 +52,7 @@ int buf_icopy(char *dst, char *src, int n) {
 }
 
                                                         
+//@fn 1 02712c0d434bab940e37d46c6de963b92b5410f29442b93c8309d46b343019e7 #00023
 int buf_igrow(struct Buf *b, int need) {
   if (b->cap >= need) { return 0; }
   int ncap = b->cap;
@@ -71,6 +73,7 @@ int buf_igrow(struct Buf *b, int need) {
 }
 
                                                                       
+//@fn 1 e9690f56637e178e48c78a0697f5455c34d094213e2d37c41848ee5292a253da #00024
 int std::buf_init(struct Buf *b, int cap) {
   if (b == 0) { return -1; }
   if (b->p != 0) { return -1; }
@@ -86,6 +89,7 @@ int std::buf_init(struct Buf *b, int cap) {
 }
 
                                     
+//@fn 1 9fa56428986243927de48c1cd5f9287eae01d70215786446b97517641c671e02 #00025
 int std::buf_add(struct Buf *b, char *s) {
   if (b == 0) { return -1; }
   if (b->p == 0) { return -1; }
@@ -102,6 +106,7 @@ int std::buf_add(struct Buf *b, char *s) {
 }
 
                                 
+//@fn 1 38e9cd82ef7b077ae77610f0392d5a8fd6a9a5bd67e900bf63352336184e2e6e #00026
 int std::buf_addc(struct Buf *b, int c) {
   if (b == 0) { return -1; }
   if (b->p == 0) { return -1; }
@@ -114,6 +119,7 @@ int std::buf_addc(struct Buf *b, int c) {
 }
 
                                            
+//@fn 1 c57ca6f51827c287a0331029b650e406c83f1420610fa84ab0595668d4b97f12 #00027
 char *std::buf_s(struct Buf *b) {
   if (b == 0) { return 0; }
   if (b->p == 0) { return 0; }
@@ -122,6 +128,7 @@ char *std::buf_s(struct Buf *b) {
 }
 
                        
+//@fn 1 b55211147eee256224bf8ae5eea09ece4a980f96b7b91558c2a54d25a1f56e24 #00028
 int std::buf_free(struct Buf *b) {
   if (b == 0) { return 0; }
   char *p = b->p;

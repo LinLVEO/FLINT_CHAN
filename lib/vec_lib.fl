@@ -51,12 +51,14 @@ include "mem_lib.fl"
 
                                                              
                                                         
+//@fn 1 a7d24ce49503944fb68bdecb32a1079ee0e75d20c775b2ba969c2f2722760869 #01046
 int vec_iset(char *v, int slot, char *valptr) {
   std::memcpy(v + slot * 8, valptr, 8);
   return 0;
 }
 
                                                                 
+//@fn 1 ecbf540265f55a7a6fde228b6e4b536b24e97da74e294468206fb38ac32da760 #01047
 int vec_iget(char *v, int slot) {
   int x = 0;
   std::memcpy(&x, v + slot * 8, 4);
@@ -64,6 +66,7 @@ int vec_iget(char *v, int slot) {
 }
 
                                                 
+//@fn 1 5aafe892d4c0ee4c9767c13b1f3fd288d9a42065cbfd92f7377a4616fcd26c3c #01048
 int vec_hset(char *v, int slot, int val) {
   char b[8];
   int i = 0;
@@ -73,6 +76,7 @@ int vec_hset(char *v, int slot, int val) {
   return 0;
 }
 
+//@fn 1 b6907b92ffc8b83a26a4fead54bb306ca9fd7618029edb9267e38f373b94efbf #01049
 char *std::vec_new(int cap) {
   if (cap < 1) { cap = 4; }
   char *v = VirtualAlloc(0, 16 + cap * 8, 0x3000, 4);
@@ -82,12 +86,14 @@ char *std::vec_new(int cap) {
   return v;
 }
 
+//@fn 1 f9a0428c774fa2c4ddcaef0e9d7d6adef93653beeaa15da5ed03e74c9ef30bf2 #01050
 int std::vec_len(char *v) {
   if (v == 0) { return 0; }
   return vec_iget(v, 0);
 }
 
                                                                             
+//@fn 1 4f5f5fb01d1c4a0c4fe31ba8ec12f395879bf816b78020b85edc5b2910e36ba5 #01051
 char *std::vec_get(char *v, int i) {
   if (v == 0) { return 0; }
   if (i < 0) { return 0; }
@@ -97,6 +103,7 @@ char *std::vec_get(char *v, int i) {
 
                                                                                
                                                                       
+//@fn 1 431d63d877f9fc8e95ace3e9b3011a74771ca96d109f1c996a1883818faf7448 #01052
 char *std::vec_push(char *v, char *valptr) {
   if (v == 0) { return 0; }
   if (valptr == 0) { return v; }
@@ -117,6 +124,7 @@ char *std::vec_push(char *v, char *valptr) {
   return v;
 }
 
+//@fn 1 755e0812461411429263e006378f45a9ff6b553281f9552048d4b3289114b3c3 #01053
 int std::vec_free(char *v) {
   if (v == 0) { return 0; }
   VirtualFree(v, 0, 0x8000);

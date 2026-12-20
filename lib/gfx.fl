@@ -20,6 +20,7 @@ include "ui_lib.fl"
 struct GfxBuf { int *bits; int w; int h; int stride; }                                                   
 
                                                
+//@fn 1 6a0a26f0272c31220e2681040416b697bb19253b7aa299c85f557b25765f0456 #00718
 int gfx_attach(struct GfxBuf *b, struct Surf *s, int w, int h) {
   if (s == 0) { return 0; }
   if (s->bits == 0) { return 0; }
@@ -37,6 +38,7 @@ int gfx_attach(struct GfxBuf *b, struct Surf *s, int w, int h) {
                                                 
                                                       
                                                         
+//@fn 1 88102a3679cbeae02d3da6994e29049824a55d547045ee534a35fd4fe564bdd2 #00719
 int gfx_clear(struct GfxBuf *b, int color) {
   char *px = b->bits;
   int bl = color & 255;
@@ -62,6 +64,7 @@ int gfx_clear(struct GfxBuf *b, int color) {
 }
 
                            
+//@fn 1 9aff66c680ffb7289387edb422de280eac38355301fa9e7653f2de9fefba6590 #00720
 int gfx_px(struct GfxBuf *b, int x, int y, int color) {
   char *px = b->bits;
   int i = 0;
@@ -78,6 +81,7 @@ int gfx_px(struct GfxBuf *b, int x, int y, int color) {
 }
 
                                        
+//@fn 1 8aa9cd467a179821dbb30f9a09031755ee1d586919401f1eab87dafd0266ebff #00721
 int gfx_get(struct GfxBuf *b, int x, int y) {
   char *px = b->bits;
   int i = 0;
@@ -94,6 +98,7 @@ int gfx_get(struct GfxBuf *b, int x, int y) {
 }
 
                                                     
+//@fn 1 d5099ca2e04a9233732b34b3921a3c22f7ea56d544c80c3103b5c658c1fe0461 #00722
 int gfx_rect(struct GfxBuf *b, int x0, int y0, int x1, int y1, int color) {
   char *px = b->bits;
   int bl = 0;
@@ -128,6 +133,7 @@ int gfx_rect(struct GfxBuf *b, int x0, int y0, int x1, int y1, int color) {
 }
 
               
+//@fn 1 53e9058c8468148d8a59a488d1c99089856941272baad1a51f404aa0d39f87a2 #00723
 int gfx_box(struct GfxBuf *b, int x0, int y0, int x1, int y1, int color) {
   int n = 0;
   n = n + gfx_rect(b, x0, y0, x1, y0 + 1, color);               
@@ -140,6 +146,7 @@ int gfx_box(struct GfxBuf *b, int x0, int y0, int x1, int y1, int color) {
                                                                        
                             
                            
+//@fn 1 c4b41d1b701d527553f79d6c0ffffd3b0588412f2a9d7ee9d992c63afb1eb5f9 #00724
 int gfx_present(struct Surf *s) {
   struct RECT wr;
   int gw = 0;
@@ -166,6 +173,7 @@ int gfx_present(struct Surf *s) {
                                          
                                                                     
                                               
+//@fn 1 d56f31b583b175421d91e4939fa653d753d2c3bf42a0d36baaaca849ba81448d #00725
 int gfx_flash(struct GfxBuf *b, int alpha) {
   char *px = 0;
   int y = 0;
@@ -200,6 +208,7 @@ int gfx_flash(struct GfxBuf *b, int alpha) {
                                                           
                                                
                                                                                      
+//@fn 1 421303de0fa70a109ffd9d480bc896d05b161e7f6fb1fa98f1e7f9df9fa97fa7 #00726
 int gfx_zoom(struct GfxBuf *src, struct Surf *dst, int scale) {
   char *sp = 0;
   char *dp = 0;

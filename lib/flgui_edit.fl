@@ -46,7 +46,9 @@ int gui_edit_blen[8];
 int gui_edit_maxlen[8];                          
 int gui_edit_on[8];                                  
 
+//@fn 1 a5aabdfde10951801a5fe7215cfa9e7f45b881251f9c5be3ba2fed9424713c5a #00161
 int gui_edit_slot_ok(int slot) { if (slot < 0) { return 0; } if (slot > 7) { return 0; } return 1; }
+//@fn 1 e4a88f221b256191e856f9d00f6ce0025d02fc255cf6d58a2acfec0d2f11bbfd #00162
 int gui_edit_cap(int slot) {
   int m = 0;
   if (gui_edit_slot_ok(slot) == 0) { return 0; }
@@ -55,14 +57,18 @@ int gui_edit_cap(int slot) {
   if (m > 127) { m = 127; }
   return m;
 }
+//@fn 1 bbec9805f097100ec163ef0754a2f5d90e88400f0c9072dafa25e5d88662eff5 #00163
 int gui_edit_offset(int slot) { return slot * 256 + 128; }           
+//@fn 1 0dde228be996e3d8a58c87ff5c2e2139750bc237b0199edf1bc44989b529bccf #00164
 int gui_edit_baseoff(int slot) { return slot * 256; }                
 
                              
+//@fn 1 dda05259bd985065ed778d72b47e6da9c6c0fbb83f9780f641236a2a3cae113a #00165
 char *gui_edit_text(int slot) {
   if (gui_edit_slot_ok(slot) == 0) { return gui_edit_buf; }
   return gui_edit_buf + gui_edit_offset(slot);
 }
+//@fn 1 9d42f74e5b7af3192eb2775b7dbc2aa123d54aab5178bf3fd3fff64ae99b3f0d #00166
 int gui_edit_size(int slot) {
   if (gui_edit_slot_ok(slot) == 0) { return 0; }
   return gui_edit_len[slot];
@@ -70,6 +76,7 @@ int gui_edit_size(int slot) {
 
                                                    
                                      
+//@fn 1 689da2c5014376b92122df72a9f586eba8453ef5425009b13d7fa574cee9c354 #00167
 int gui_edit_chlen(char *s, int i) {
   int hi = s[i];
   if (hi == 0) { return 0; }
@@ -83,6 +90,7 @@ int gui_edit_chlen(char *s, int i) {
 }
 
                                                     
+//@fn 1 372c88b4853efd02ba7cbc3bb7a2953e95dee512c695aa089221b6c21f58dac8 #00168
 int gui_edit_init(int slot, char *init, int maxlen) {
   int i = 0;
   int n = 0;
@@ -117,6 +125,7 @@ int gui_edit_init(int slot, char *init, int maxlen) {
                                                        
                                                          
                                                      
+//@fn 1 cd0fd2d6df70cd9ad8ca1cf3d2770ded6f5c0757ee99a95303c4411e5f1655a3 #00169
 int gui_edit_setmax(int slot, int maxlen) {
   int n = 0;
   int step = 0;
@@ -139,6 +148,7 @@ int gui_edit_setmax(int slot, int maxlen) {
 
                                              
                                                                                   
+//@fn 1 07dcb09c99efd97649cd377eb59f6c620fe11cd69842bef384978138c7cb2705 #00170
 int gui_edit_put(int slot, int key) {
   int off = 0;
   int n = 0;
@@ -157,6 +167,7 @@ int gui_edit_put(int slot, int key) {
 }
 
                                                 
+//@fn 1 21202bb69a1dd6d55d2b3a58a0f30919292816071be86622d0536eb925ed9f48 #00171
 int gui_edit_puts(int slot, char *s) {
   int i = 0;
   int step = 0;
@@ -175,6 +186,7 @@ int gui_edit_puts(int slot, char *s) {
 }
 
                                         
+//@fn 1 2e0609a21c26ab315d785d0921540bceda3bdeeef7c247961601cde677b2132e #00172
 int gui_edit_backspace(int slot) {
   int n = 0;
   int off = 0;
@@ -204,6 +216,7 @@ int gui_edit_backspace(int slot) {
 }
 
                                      
+//@fn 1 9f776684c51120f28aa5674a016b943ee07ce99141604b2598d7688fb4876b79 #00173
 int gui_edit_rollback(int slot) {
   int n = 0;
   int i = 0;
@@ -221,6 +234,7 @@ int gui_edit_rollback(int slot) {
 }
 
                                            
+//@fn 1 362e720bdcf1f112dd982a25744abb35bf67bdc35ba0c31c82c5f3714af49881 #00174
 int gui_edit_commit(int slot) {
   int n = 0;
   int i = 0;
@@ -239,12 +253,15 @@ int gui_edit_commit(int slot) {
 
                  
                                                                                
+//@fn 1 4cc8f1b45b7651e47068454e56f6750db04836e1276ed6ec4a95bd8de2c63ffb #00175
 int gui_edit_focused(struct GuiCtx *c) { return c->edit_slot; }
+//@fn 1 a4a52b642c1d977a29d3d123c7dfb2a2072da5be8421f5b607d41cbd18c568f5 #00176
 int gui_edit_focus(struct GuiCtx *c, int slot) {
   if (gui_edit_slot_ok(slot) == 0) { return 0; }
   c->edit_slot = slot;
   return 1;
 }
+//@fn 1 82866d77990dd9dc822a2791827e2a303f2b32f9033b728cc2dfa66d92ebf691 #00177
 int gui_edit_blur(struct GuiCtx *c) {
   c->edit_slot = 0 - 1;
   return 1;
@@ -255,6 +272,7 @@ int gui_edit_blur(struct GuiCtx *c) {
                                                                
                                                                         
                                                 
+//@fn 1 0270f4eec48fddcc1573c75edb3008346ba4b1acaae31f483922caea301e45a3 #00178
 int gui_edit_key(struct GuiCtx *c) {
   int k = c->key;
   int s = c->edit_slot;

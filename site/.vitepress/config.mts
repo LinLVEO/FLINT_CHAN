@@ -7,6 +7,7 @@ const en = {
     { text: 'Overview', link: '/overview' },
     { text: 'Architecture', link: '/architecture' },
     { text: 'Mistsea', link: '/mistsea' },
+    { text: 'Tools', link: '/tools' },
     { text: '中文', link: '/zh-CN/' },
   ],
   sidebar: [
@@ -16,6 +17,7 @@ const en = {
         { text: 'Overview', link: '/overview' },
         { text: 'Compiler and verification', link: '/architecture' },
         { text: 'Mistsea assertions', link: '/mistsea' },
+        { text: 'Tools', link: '/tools' },
       ],
     },
   ],
@@ -32,6 +34,7 @@ const zh = {
     { text: '总览', link: '/zh-CN/overview' },
     { text: '架构', link: '/zh-CN/architecture' },
     { text: '迷雾海', link: '/zh-CN/mistsea' },
+    { text: '工具', link: '/zh-CN/tools' },
     { text: 'English', link: '/' },
   ],
   sidebar: [
@@ -41,6 +44,7 @@ const zh = {
         { text: '总览', link: '/zh-CN/overview' },
         { text: '编译器与验证', link: '/zh-CN/architecture' },
         { text: '迷雾海断言', link: '/zh-CN/mistsea' },
+        { text: '工具', link: '/zh-CN/tools' },
       ],
     },
   ],

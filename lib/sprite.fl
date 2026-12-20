@@ -6,6 +6,7 @@
 include "gfx.fl"
 
                                              
+//@fn 1 19e54fb28b5cdf182ef9695fffb7ea78663ca9ec8b79e8a1eb1c3cd2310b719c #00963
 int sprite_pal_fill(int *pal) {
   pal[0] = 0;
   pal[1] = 0x000B0E1A;
@@ -19,6 +20,7 @@ int sprite_pal_fill(int *pal) {
 
                                             
                               
+//@fn 1 f6de1e40ceb56b2f0c61e7c94f951f8b83e54d029a5e763442dbe5b419a93590 #00964
 int sprite_blit(struct GfxBuf *b, int x, int y, int *data, int w, int h, int frame, int *pal, int ncol) {
   int fx = 0;
   int fy = 0;
@@ -48,6 +50,7 @@ int sprite_blit(struct GfxBuf *b, int x, int y, int *data, int w, int h, int fra
 
                                             
                                                    
+//@fn 1 0d34756c707a424e4b667942b4224bf7bbd9e9c7034a63398ca500d893936c6e #00965
 int sprite_blit_scale_flip(struct GfxBuf *b, int x, int y, int *data, int w, int h, int frame, int *pal, int ncol, int scale, int flip) {
   int fx = 0;
   int fy = 0;
@@ -80,6 +83,7 @@ int sprite_blit_scale_flip(struct GfxBuf *b, int x, int y, int *data, int w, int
 
                                                          
                                            
+//@fn 1 99d5d45888468430ae7b78a1d7f982752282351513c4cb2d2696e31d44d49175 #00966
 int sprite_blit_scale(struct GfxBuf *b, int x, int y, int *data, int w, int h, int frame, int *pal, int ncol, int scale) {  int fx = 0;
   int fy = 0;
   int v = 0;
@@ -111,6 +115,7 @@ int sprite_blit_scale(struct GfxBuf *b, int x, int y, int *data, int w, int h, i
                                              
                                                          
                                                                 
+//@fn 1 adc3bd41e7ca5d615a9c7f10360ceef28434aeb01579e95102addb6445e8a0dd #00967
 int sprite_blit_frac(struct GfxBuf *b, int x, int y, int *data, int w, int h, int frame, int *pal, int ncol, int snum, int sden, int flip) {
   int dx = 0;
   int dy = 0;

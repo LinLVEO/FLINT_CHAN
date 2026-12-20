@@ -17,6 +17,7 @@ include "io_lib.fl"
 api msvcrt int system(ptr);
 
                                    
+//@fn 1 487793fe8df56f242827a1fbdd0d716f2b543848d4a4408786bda4f01c8a3b54 #00398
 int svc_len(char *s) {
   int n = 0;
   while (s[n] != 0) { n = n + 1; }
@@ -24,23 +25,27 @@ int svc_len(char *s) {
 }
 
                                          
+//@fn 1 f6dde77950a3b68105bac0423772c58f49a19f1932681fb7bf30b09152a50973 #00399
 int svc_open(char *path, char *buf, int cap) {
   return std::file_read(path, buf, cap);
 }
 
                                    
+//@fn 1 d67fd1964ca63cf42a77285ceb6c02c0b354086a1c559f1f088d192d6bc5dd64 #00400
 int svc_save(char *path, char *buf, int len) {
   return std::file_write(path, buf, len);
 }
 
                                                             
                                           
+//@fn 1 709e05a08d9ea9db354f504686eb65c318fb70c76f1417ccf23b41e8ce95fb6b #00401
 int svc_build(char *hlc, char *src, char *log) {
   char *cmd = str(["cmd /c ", hlc, " ", src, " > ", log, " 2>&1"]);
   return system(cmd);
 }
 
                                               
+//@fn 1 446ca90ce0b5c63b5443d75d0a1b76c2d183bd8676b0f88b56afb0a1d4ebab61 #00402
 int svc_u8(char c) {
   int v = c;
   if (v < 0) { v = v + 256; }
@@ -49,6 +54,7 @@ int svc_u8(char c) {
 
                                  
                                                                       
+//@fn 1 9a648a4d292a8602431677532ac73cff4fd5e617576d6b95d6d8c745ee3ffa00 #00403
 int svc_line_of(char *s) {
   int i = 0;
   while (s[i] != 0) {
@@ -74,6 +80,7 @@ int svc_line_of(char *s) {
 }
 
                                 
+//@fn 1 528099815d907a371949a4545f9aadaeda813df35cdedff290ccf3a5d87c28d3 #00404
 int svc_first_err_line(char *logbuf, int len) {
   int i = 0;
   while (i < len) {
@@ -109,6 +116,7 @@ int svc_first_err_line(char *logbuf, int len) {
                                                                                
 
                  
+//@fn 1 ee0a046cc82217d1e4db37a76869acbebc1031f20fbcb151da0a2107f1b1c1ea #00405
 int svc_ident_ch(int c) {
   if (c >= 97) { if (c <= 122) { return 1; } }           
   if (c >= 65) { if (c <= 90) { return 1; } }            
@@ -117,6 +125,7 @@ int svc_ident_ch(int c) {
   return 0;
 }
 
+//@fn 1 7636650e36407d1bc6880693c92a43fcee6199d06732815d2f48e83cd440acbb #00406
 int svc_skip_sp(char *s, int i) {
   while (1) {
     if (s[i] == 32) { i = i + 1; continue; }
@@ -127,6 +136,7 @@ int svc_skip_sp(char *s, int i) {
 }
 
                                   
+//@fn 1 449be7d2c9f8bfbb6d2584ba87810b15c77748696548b36a59a5fa595850f3e6 #00407
 int svc_word_at(char *s, int at, char *w) {
   int i = 0;
   while (w[i] != 0) {
@@ -137,6 +147,7 @@ int svc_word_at(char *s, int at, char *w) {
 }
 
                                                       
+//@fn 1 4cb22913599f82425b08063c248ffbeb361fe62b54f3113899d0774833966a4a #00408
 int svc_word_is(char *s, int at, char *w) {
   int n = 0;
   if (svc_word_at(s, at, w) == 0) { return 0; }
@@ -146,6 +157,7 @@ int svc_word_is(char *s, int at, char *w) {
 }
 
                                   
+//@fn 1 7ca9d790e140c2f3b6ed24d831d8a9778cd811aae5f9e4b57e5fa2b462702e10 #00409
 int svc_read_ident(char *s, int i, char *out, int cap) {
   int n = 0;
   while (svc_ident_ch(svc_u8(s[i])) == 1) {
@@ -159,6 +171,7 @@ int svc_read_ident(char *s, int i, char *out, int cap) {
                                            
                                                                  
                                 
+//@fn 1 0d8c981a8bd2de6e6a95987b696f8149629220a676d8bb5ce748ea956f78c044 #00410
 int svc_skip_type(char *s, int at) {
   int p = 0;
   if (svc_word_is(s, at, "int_64") == 1) { p = at + 6; }
@@ -180,6 +193,7 @@ int svc_skip_type(char *s, int at) {
                                                                 
                                                  
                                                    
+//@fn 1 77795c3087c018a66ee05560fd74b0f9f4b0487d2c9205c100a9dc7275772a38 #00411
 int svc_sym_line(char *s, char *out, int cap) {
   int i = 0;
   int ind = 0;
@@ -228,6 +242,7 @@ int svc_sym_line(char *s, char *out, int cap) {
 }
 
                                           
+//@fn 1 96584fd5eb871996279fd4c4c016e249faff759f0041c8e909aabcb1afe56133 #00412
 int svc_sym_count(char *buf) {
   int i = 0;
   int n = 0;
@@ -246,6 +261,7 @@ int svc_sym_count(char *buf) {
 }
 
                                                    
+//@fn 1 5a1c28a17167792ef5ccc846e698fa5d782bd8ec46d01732955813fb37b917c9 #00413
 int svc_sym_at(char *buf, int nth, char *out, int cap, int *kind) {
   int i = 0;
   int k = 0;
@@ -268,6 +284,7 @@ int svc_sym_at(char *buf, int nth, char *out, int cap, int *kind) {
 }
 
                                 
+//@fn 1 d32ffe01c5cfe5a09c1512c2f2268e9c57dfdb038c4c467dc810c4bb77374f83 #00414
 int svc_sym_line_of(char *buf, char *name) {
   int i = 0;
   int ln = 1;
@@ -293,6 +310,7 @@ int svc_sym_line_of(char *buf, char *name) {
 
                           
                                                  
+//@fn 1 0b1452000bb32936159807a2bdfff77a7d5ba70d57e918cffe53b9e639121a2b #00415
 int svc_at(char *s, int at, char *needle) {
   int i = 0;
   while (needle[i] != 0) {
@@ -303,6 +321,7 @@ int svc_at(char *s, int at, char *needle) {
 }
 
                          
+//@fn 1 266c18bdcd0b6abd9118380c9ccb879da295d20d78217a4df0d42942171cd2df #00416
 int svc_find_line(char *buf, char *needle) {
   int i = 0;
   int ln = 1;
@@ -315,6 +334,7 @@ int svc_find_line(char *buf, char *needle) {
 }
 
                                  
+//@fn 1 185817fbca804f4c0729716a18f70db608331556fbd30abed84c57218582eb4d #00417
 int svc_count(char *buf, char *needle) {
   int i = 0;
   int n = 0;
@@ -329,6 +349,7 @@ int svc_count(char *buf, char *needle) {
 }
 
                                                  
+//@fn 1 486c3a89a65c050a30a8461990a6da9460ba00c50c71f7c56b40cbdfce5d96ba #00418
 int svc_find_all(char *buf, char *needle, int *out, int cap) {
   int i = 0;
   int ln = 1;
@@ -357,6 +378,7 @@ int svc_find_all(char *buf, char *needle, int *out, int cap) {
                                   
               
                                                                
+//@fn 1 80a9c04095c3c4b6e4614d22aaf3293fad15255ab4a9828f79578f8c656db4c0 #00419
 int svc_num_after_di(char *s, int nth) {
   int i = 0;
   int seen = 0;
@@ -387,9 +409,11 @@ int svc_num_after_di(char *s, int nth) {
   return -1;
 }
 
+//@fn 1 326fe95fc9960e4cd690614883092e1a30dfbc166fd24ae9851f698068096e2f #00420
 int svc_err_col(char *log) { return svc_num_after_di(log, 2); }
 
                                                
+//@fn 1 288e91b1e4450b26fb2c30331e37efdd767370e21850f7fd859e2cdd7dfab065 #00421
 int svc_err_code(char *log, char *out, int cap) {
   int i = 0;
   int n = 0;
@@ -413,6 +437,7 @@ int svc_err_code(char *log, char *out, int cap) {
                                  
                                                     
                                                 
+//@fn 1 493c04e041291a7c1473469cf33c71706e34eb4907ef759e4dcd603de53482df #00422
 int svc_line_at(char *buf, int pos) {
   int i = 0;
   int ln = 1;
@@ -423,6 +448,7 @@ int svc_line_at(char *buf, int pos) {
   return ln;
 }
 
+//@fn 1 397f7a79966d35d0106051443c754a39851c3b71fc3d6f892aa99feafbb3401c #00423
 int svc_col_at(char *buf, int pos) {
   int i = 0;
   int col = 1;
@@ -440,6 +466,7 @@ int svc_col_at(char *buf, int pos) {
                                                                             
                                                                   
                                                          
+//@fn 1 0c0c46ffb97899c4b315006e30f4ed20bfcf7ccb686549da1d2f3e3d961465ee #00424
 int svc_tsv_row(char *buf, int at) {
                                      
   if (buf[at] == 0) { return 0; }
@@ -449,6 +476,7 @@ int svc_tsv_row(char *buf, int at) {
   return 1;
 }
 
+//@fn 1 238a654aafcedb1ccbfb5d33d8d2654b108b1dadc318357ad53fe3cb91c29d6c #00425
 int svc_tsv_rows(char *buf) {
   int i = 0;
   int n = 0;
@@ -464,6 +492,7 @@ int svc_tsv_rows(char *buf) {
 }
 
                                      
+//@fn 1 85e1234cc38a05d17b6067cfad775e70fdc4a606ecc71aa4f1d2dd73990e7db7 #00426
 int svc_col_start(char *buf, int line_at, int col) {
   int p = line_at;
   int c = 0;
@@ -475,12 +504,14 @@ int svc_col_start(char *buf, int line_at, int col) {
   return -1;
 }
 
+//@fn 1 fb20037cd13638bf7121b985c02784a68ba30434c30bc602381bf7284c584cd6 #00427
 int svc_read_dec(char *s, int i) {
   int v = 0;
   while (s[i] >= 48 && s[i] <= 57) { v = v * 10 + (s[i] - 48); i = i + 1; }
   return v;
 }
 
+//@fn 1 86ba4bad16ba100e722e3828575c7409040863a7d8db7d499c34a6db3d73cafb #00428
 int_64 svc_hex64(char *s, int i) {
   int_64 v = 0;
   int p = i;
@@ -501,6 +532,7 @@ int_64 svc_hex64(char *s, int i) {
 }
 
                                           
+//@fn 1 8a748220dd82b88dbd8acd0e3998602e3b3bc13317671891b1a776f99cb7abc7 #00429
 int_64 svc_tsv_va(char *buf, int src_line) {
   int i = 0;
   int p = 0;
@@ -526,10 +558,12 @@ int_64 svc_tsv_va(char *buf, int src_line) {
                                   
                                               
                                                                
+//@fn 1 4bedf72230c61d3371900ca4598605bb95c0da723d4fcea13b222d1a3189c805 #00430
 int svc_dbg_funcs(char *buf) {
   return svc_count(buf, "\"name\":");
 }
 
+//@fn 1 a6605ecaaf390075309eb7f078ea2ed9a995c5493d8ee194681077c21a5baaf3 #00431
 int svc_dbg_frame_size(char *buf) {
   int i = 0;
   int p = 0;
@@ -556,6 +590,7 @@ int svc_dbg_frame_size(char *buf) {
                                                                    
                                          
                                                         
+//@fn 1 5037fe97f7d3e932236da1a7fd172fceb4b5285da982d4bce75c799bcf7d5161 #00432
 int svc_hex_out(int_64 v, char *out, int cap) {
   char tmp[24];
   int n = 0;
@@ -580,6 +615,7 @@ int svc_hex_out(int_64 v, char *out, int cap) {
 }
 
                          
+//@fn 1 970e17e9b82bcf54c5a539e7baa592b262a1538e5315e3db99b2516ad95619a6 #00433
 int svc_dec_out(int v, char *out, int cap) {
   char tmp[16];
   int n = 0;
@@ -615,6 +651,7 @@ int svc_dec_out(int v, char *out, int cap) {
 api kernel32 int GetFileAttributesA(ptr);
 
                                                        
+//@fn 1 337bdbd52f60ada33da15d482c7299809d352b94e5bad138d5244c118f95c39d #00434
 int svc_join(char *dst, int cap, char *a, char *b) {
   int i = 0;
   int n = 0;
@@ -639,6 +676,7 @@ int svc_join(char *dst, int cap, char *a, char *b) {
   return i + n;
 }
 
+//@fn 1 526d52fbf16f29c4b560c309c0dbeb8fb47b8316dff1c408fd23912f2828f81d #00435
 int svc_is_dir(char *path) {
   int a = GetFileAttributesA(path);
   if (a == -1) { return 0; }
@@ -649,6 +687,7 @@ int svc_is_dir(char *path) {
                                
                                                                  
                                                      
+//@fn 1 aee3793d9e80acd8b4b85162a8e496e1e101c53f940ecea236b622e9a533e803 #00436
 int svc_is_src(char *name) {
   int n = 0;
   while (name[n] != 0) { n = n + 1; }
@@ -666,6 +705,7 @@ int svc_is_src(char *name) {
 }
 
                      
+//@fn 1 e7e5aa77b7c156fc52bbf7111adc681a0982bdeb5f2ee9cba9c2ac95252048ee #00437
 int svc_u8len(int c) {
   if (c < 192) { return 1; }
   if (c < 224) { return 2; }
@@ -674,6 +714,7 @@ int svc_u8len(int c) {
 }
 
                                          
+//@fn 1 c82d87a000d8f8ab56e895114bed17093ac15f77c44c8924bc9ce5825481025d #00438
 int svc_eq(char *a, char *b) {
   int i = 0;
   while (a[i] != 0) {
@@ -685,6 +726,7 @@ int svc_eq(char *a, char *b) {
 }
 
                       
+//@fn 1 04f435a2a62926ae9636efbbca4d77833edcc881412f61d127b5d2aec2111252 #00439
 int svc_base(char *path, char *out, int cap) {
   int i = 0;
   int last = 0;
@@ -712,6 +754,7 @@ int svc_base(char *path, char *out, int cap) {
 api kernel32 ptr GetStdHandle(int);
 api kernel32 int WriteFile(int, int, int, int, int);
 
+//@fn 1 d636fb86febd3d962c9b57192562666a31e569afb105946c0f9ae1307b03c449 #00440
 int svc_out(char *s) {
   int *h = 0;
   int w = 0;
@@ -726,6 +769,7 @@ int svc_out(char *s) {
 }
 
                                                       
+//@fn 1 972528eb5e8a13eb788e654823e30cac4d4ab1979ab07efbc1a0b1d8cd3f5286 #00441
 int svc_line_text(char *buf, int ln, char *out, int cap) {
   int i = 0;
   int cur = 1;
@@ -749,6 +793,7 @@ int svc_line_text(char *buf, int ln, char *out, int cap) {
 
                                                                 
                                         
+//@fn 1 f7d48a32fc1d97b2c58c733845ff954b3e9f9a1eb24491ecbc5f3ba439a721d7 #00442
 int svc_tsv_at(char *buf, int idx, int *src_line, int_64 *va, int *nbytes, int *off_in_text) {
   int i = 0;
   int n = 0;
@@ -776,6 +821,7 @@ int svc_tsv_at(char *buf, int idx, int *src_line, int_64 *va, int *nbytes, int *
 
                                   
                                                                           
+//@fn 1 fa914678dd7952bcf0e6a9eee2bb1352e9cf8580095c9e71186cc444c971a084 #00443
 int svc_build_dbg(char *hlc, char *src, char *exe, char *log) {
   char *cmd = str(["cmd /c ", hlc, " -debug ", src, " -o ", exe, " > ", log, " 2>&1"]);
   return system(cmd);

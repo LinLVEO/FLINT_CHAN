@@ -99,15 +99,18 @@ int g_ng_xf_sp;
 int g_ng_xf_clip[8];
 int g_ng_xf_old[48];
 
+//@fn 1 257b09a87cb02a633ac71df0cfa4fa80dfa8945925971280916c81b2fc7a09f2 #00224
 int ng_clamp255(int v) {
   if (v < 0) { return 0; }
   if (v > 255) { return 255; }
   return v;
 }
 
+//@fn 1 32275417449323c71147e4211f704ebc73a4edb7c7e55c283faa44ab33b6d216 #00225
 int ng_signbit() { return 0 - 0x7fffffff - 1; }
 
                                                                            
+//@fn 1 be93efc74ffcd00ebb64dbe5aeb23948166d5c324bba8d8e86d70432e39676b2 #00226
 int ng_ib(int v) {
   int sign = 0;
   int e = 0;
@@ -125,6 +128,7 @@ int ng_ib(int v) {
 }
 
                                                                    
+//@fn 1 5d9184e3859c4ef8d6c0f301eb3a0bae61ca6607f1366b6a46970bcba493ee41 #00227
 int ng_f32(double x) {
   int sign = 0;
   int e = 0;
@@ -152,6 +156,7 @@ int ng_f32(double x) {
 }
 
                                                                                      
+//@fn 1 e613c6b9a8de492b8ee4385cc8a29b7bf4671ee5702e7abf51cc67285065c900 #00228
 double ng_f2d(int bits) {
   int sign = 0;
   int exp = 0;
@@ -171,6 +176,7 @@ double ng_f2d(int bits) {
 }
 
                                                                                           
+//@fn 1 f638d0f12d31ba32d842528cefbb44f6a60092ce5dfaab64e40c7e5f769e3861 #00229
 double ng_sin(double deg) {
   double x = deg * 0.017453292519943295;
   double x2 = 0.0;
@@ -190,6 +196,7 @@ double ng_sin(double deg) {
   return sum;
 }
 
+//@fn 1 9330cab09a9b419ede827760ac0281c91667ab2c121712ac0bed40e33fb07b98 #00230
 double ng_cos(double deg) {
   double x = deg * 0.017453292519943295;
   double x2 = 0.0;
@@ -208,6 +215,7 @@ double ng_cos(double deg) {
 }
 
                                                        
+//@fn 1 af56d7793131829b4d6fc57d8245445e612758eb128c27f5b6c8d95addb739b5 #00231
 double ng_fd(int bits) {
   double d = 0.0;
   int *p = 0;
@@ -218,6 +226,7 @@ double ng_fd(int bits) {
 }
 
                                                                               
+//@fn 1 d399d732beb933856758f93876b135ddda2de3c09bd01a3dcc0d2640d2b07206 #00232
 int_64 ng_pt(int xbits, int ybits) {
   int_64 v = 0;
   int *p = 0;
@@ -227,6 +236,7 @@ int_64 ng_pt(int xbits, int ybits) {
   return v;
 }
 
+//@fn 1 65a9c0b492bfe876a7da3425e104af25c94d7c08e8896df0848f1518b4c107a5 #00233
 int ng_release(int *obj) {
   int_64 *o = 0;
   int_64 *vt = 0;
@@ -238,6 +248,7 @@ int ng_release(int *obj) {
   return Release(obj);
 }
 
+//@fn 1 a120bd87fd5a5771af907129f58a78ccc086495d5bfaa2e06e37220add11f7ca #00234
 int ng_to_wide(char *s, int len, int *out) {
   int n = 0;
   n = MultiByteToWideChar(65001, 0, s, len, out, 4096);
@@ -245,6 +256,7 @@ int ng_to_wide(char *s, int len, int *out) {
   return n;
 }
 
+//@fn 1 d9f0d6bd7b9ed3e13619b23adfeaa77ee42812a387bb44b9cddb1cf6ea4377e0 #00235
 void ng_set_color(struct NgColor *c, int rgb, int alpha) {
   c->r = g_ng_f255[rgb & 255];
   c->g = g_ng_f255[(rgb >> 8) & 255];
@@ -252,6 +264,7 @@ void ng_set_color(struct NgColor *c, int rgb, int alpha) {
   c->a = g_ng_f255[ng_clamp255(alpha)];
 }
 
+//@fn 1 601d152c5720d1382e0c6344d537b68512c49ac59d0667520cc47e9e42066e0b #00236
 void ng_stop_set(int *st, int index, int posbits, int rgb, int alpha) {
   int o = index * 5;
   st[o] = posbits;
@@ -261,6 +274,7 @@ void ng_stop_set(int *st, int index, int posbits, int rgb, int alpha) {
   st[o + 4] = g_ng_f255[ng_clamp255(alpha)];
 }
 
+//@fn 1 447374a82c1027a73198149e74b5b271f3e08ca6f19e23bd6f72db69accd1625 #00237
 int *ng_brush(int rgb, int alpha) {
   int i = 0;
   int key = 0;
@@ -295,6 +309,7 @@ int *ng_brush(int rgb, int alpha) {
   return b;
 }
 
+//@fn 1 8cf0e29ea952636080ad8f86f778adb0ebcb3569d48f42954ffaeebf2dde6086 #00238
 void ng_clear_brush_cache() {
   int i = 0;
   while (i < g_ng_nbr) {
@@ -305,6 +320,7 @@ void ng_clear_brush_cache() {
   g_ng_nbr = 0;
 }
 
+//@fn 1 24ce0249181229364dfbb79e12898cab96e92f2e62b70d7e770a110f41009faa #00239
 void ng_clear_grad_cache() {
   int i = 0;
   while (i < g_ng_ngrad) {
@@ -315,6 +331,7 @@ void ng_clear_grad_cache() {
   g_ng_ngrad = 0;
 }
 
+//@fn 1 675fde57fcc86f30e733f7fb85e981eed92aacb5e94a0ee5378e2bb223d57281 #00240
 int *ng_gradient_brush(int idx, int alpha) {
   int mode = 0, dir = 0, c0 = 0, c1 = 0, c2 = 0, a0 = 0, a1 = 0;
   int gx = 0, gy = 0, gw = 0, gh = 0;
@@ -403,6 +420,7 @@ int *ng_gradient_brush(int idx, int alpha) {
   return b;
 }
 
+//@fn 1 926df4c3c8449b7ac0d4e7aa94d9aa7814bbcdfde0a850072dc3b65b096f7841 #00241
 int ng_gdi_width(int *hf, int *wstr, int n) {
   int *scr = 0;
   int *mem = 0;
@@ -423,6 +441,7 @@ int ng_gdi_width(int *hf, int *wstr, int n) {
   return w;
 }
 
+//@fn 1 9905e9b7c102b34438b0f00c83f4663d38b2e39d943dfe494b08dbeebd96ea11 #00242
 int ng_text_hash(int toff, int len) {
   int h = -2128831035;
   int i = 0;
@@ -433,6 +452,7 @@ int ng_text_hash(int toff, int len) {
   return h;
 }
 
+//@fn 1 dd5102af96746622e63558806150c2a3b66e7753d824fede341348d2807ba60f #00243
 void ng_clear_layout_cache() {
   int i = 0;
   while (i < g_ng_nlc) {
@@ -443,6 +463,7 @@ void ng_clear_layout_cache() {
   g_ng_nlc = 0;
 }
 
+//@fn 1 867b95e35d61ed939f9f09d855f3590ad17262106532520e392d6bd1209b3fc3 #00244
 int *ng_layout_get(int *hf, int toff, int len, int *fmt) {
   int h = 0;
   int i = 0;
@@ -497,6 +518,7 @@ int *ng_layout_get(int *hf, int toff, int len, int *fmt) {
   return lay;
 }
 
+//@fn 1 f42684a4537014897cd8682af2b6b5d96ba88fd5328f15e6e4eb95797440fdee #00245
 int *ng_font_format(int *hf) {
   int i = 0;
   int lf[24];
@@ -606,6 +628,7 @@ int *ng_font_format(int *hf) {
   return fmt2;
 }
 
+//@fn 1 6f0679df7ff8a0839ae491b2aeb577472501efe299eaa33eb3ac23002d195395 #00246
 void ng_draw_text(int x, int y, int rgb, int alpha, int *hf, int toff, int tlen) {
   int *fmt = 0;
   int *b = 0;
@@ -633,6 +656,7 @@ void ng_draw_text(int x, int y, int rgb, int alpha, int *hf, int toff, int tlen)
 
                                
 
+//@fn 1 18a03ea9d1c9635f6e925ba46fd1c6a1cae1f3290417cad0723395958d10c846 #00247
 void ng_fill_rr(int *b, int x, int y, int w, int h, int r) {
   struct NgRect rc;
   struct NgRR rr;
@@ -655,6 +679,7 @@ void ng_fill_rr(int *b, int x, int y, int w, int h, int r) {
   }
 }
 
+//@fn 1 43fec59e548d7e73e2f86229e2c5332de0c693f3fcfa2a1ef97a538021470c55 #00248
 void ng_stroke_rr(int *b, int x, int y, int w, int h, int r) {
   struct NgRect rc;
   struct NgRR rr;
@@ -683,6 +708,7 @@ void ng_stroke_rr(int *b, int x, int y, int w, int h, int r) {
   }
 }
 
+//@fn 1 b346789300f22e89f0c75a1882b4433472a68cc14dc75e0a0a1d7b448b01ec24 #00249
 void ng_disc(int x, int y, int w, int h, int rgb, int a, int ring) {
   int *b = 0;
   struct NgEllipse el;
@@ -713,6 +739,7 @@ void ng_disc(int x, int y, int w, int h, int rgb, int a, int ring) {
   }
 }
 
+//@fn 1 80f0ee46dd71bcd755d51634a62562236915b9e2b71d7112b4d0e4cb3ba671bd #00250
 void ng_line(int x0, int y0, int x1, int y1, int rgb, int width, int a) {
   int *b = 0;
   int_64 p0 = 0, p1 = 0;
@@ -729,6 +756,7 @@ void ng_line(int x0, int y0, int x1, int y1, int rgb, int width, int a) {
   DrawLine(g_ng_gpu.rt, (int *)p0, (int *)p1, b, ng_fd(ng_ib(width)), 0);
 }
 
+//@fn 1 d4e1a2005d0d684006217b2328cec7d02776f9f086431cf4b094a8967c52fff0 #00251
 void ng_shadow(int x, int y, int w, int h, int a) {
   int weights[4];
   int i = 3;
@@ -754,6 +782,7 @@ void ng_shadow(int x, int y, int w, int h, int a) {
   }
 }
 
+//@fn 1 2482d249f85f29a60276dc2020d81aa6813b0937239e0a062b1d945bb39c3e85 #00252
 int ng_box_radius(int k, int w, int h) {
   int r = g_ng_theme.radius;
   if (r <= 0) { return 0; }
@@ -767,6 +796,7 @@ int ng_box_radius(int k, int w, int h) {
   return 0;
 }
 
+//@fn 1 58eff265201820a066008537b3675d395effe5573996dd5b4ea3a314e960a888 #00253
 int ng_kind_color(int k) {
   if (k == 2) { return g_ng_theme.btn; }
   if (k == 3) { return g_ng_theme.btn_hot; }
@@ -782,11 +812,13 @@ int ng_kind_color(int k) {
   return g_ng_theme.panel;
 }
 
+//@fn 1 eb3172147cb14fdce4018cc8f7929d7be9cc5ba631452531471faed9d97d8e85 #00254
 int ng_kind_border(int k) {
   if (k == 2 || k == 3 || k == 4 || k == 14) { return 1; }
   return 0;
 }
 
+//@fn 1 779b5df00b84f3e00b82bae6957a2dcc08217bc46506d5f06b7142e4dc9597d4 #00255
 void ng_draw_box(int k, int x, int y, int w, int h, int col, int a, int circle) {
   int r = 0, rgb = 0;
   int *b = 0;
@@ -810,6 +842,7 @@ void ng_draw_box(int k, int x, int y, int w, int h, int col, int a, int circle) 
   }
 }
 
+//@fn 1 d1b1a0e47d70f81fa127055dc46e6c742be1010cbd45f6affa02fa6269779a41 #00256
 void ng_draw_gradient(int idx, int a) {
   int *b = 0;
   int r = 0;
@@ -822,6 +855,7 @@ void ng_draw_gradient(int idx, int a) {
 
                              
 
+//@fn 1 5df4bf902bcfcbefaa3467c6c3b3c75daf52a827a5d5725f48787805b4ba1676 #00257
 int ng_find_group_end(int start) {
   int depth = 0;
   int j = start;
@@ -836,6 +870,7 @@ int ng_find_group_end(int start) {
   return -1;
 }
 
+//@fn 1 9dc41b9ace1976d3eb4f0956c7a3d19cbfc1939662e1261188892a1662597b21 #00258
 int ng_xform_push(int start, int end) {
   int i = 0, j = 0, k = 0;
   int bx0 = 0, by0 = 0, bx1 = 0, by1 = 0, any = 0;
@@ -913,6 +948,7 @@ int ng_xform_push(int start, int end) {
   return 1;
 }
 
+//@fn 1 4e4a1f1c4c06b624c8c31c05e6bb2c53faf6e4ad8740926058a2158d3609d17a #00259
 void ng_xform_pop() {
   int sp = 0;
   int *rt = 0;
@@ -934,6 +970,7 @@ void ng_xform_pop() {
 
                                              
 
+//@fn 1 d1a809716f83e2eac6af9c181f9c6f945d5a7ab1b3175b04c98c80705f5aff2f #00260
 int ng_make_rt() {
   int *surf = 0;
   int hr = 0;
@@ -971,6 +1008,7 @@ int ng_make_rt() {
   return 1;
 }
 
+//@fn 1 839e3970230c44a03892bd8585b63fd15f6ecc9f59149dbb4b96e1c1e251f251 #00261
 void ng_drop_rt() {
   ng_clear_brush_cache();
   ng_clear_grad_cache();
@@ -980,6 +1018,7 @@ void ng_drop_rt() {
   }
 }
 
+//@fn 1 2385757d4d796f3d55d282cd6adc5df143eaebe3991cb834b31b50e9986abf7b #00262
 int ng_resize(int w, int h) {
   int hr = 0;
   int flags = 0;
@@ -1002,6 +1041,7 @@ int ng_resize(int w, int h) {
   return 0;
 }
 
+//@fn 1 ef45dd6c08dd805378555ebc44f27a88c12e6e4f42c5a739f9e452728f1f4e26 #00263
 int ng_init(int *hwnd, int w, int h) {
   int hr = 0;
   int feat = 0;
@@ -1061,6 +1101,7 @@ int ng_init(int *hwnd, int w, int h) {
   return 0;
 }
 
+//@fn 1 2dbeb0e7c24a0edfb4fbbcfd6c615ed279f8a6b6917f246ab611932330c6523b #00264
 int ng_present() {
   int hr = 0;
   int flags = 0;
@@ -1080,6 +1121,7 @@ int ng_present() {
   return 0;
 }
 
+//@fn 1 0dbae9aec36842c7aaf23e0fa4816e745e1241274b456f095ed9383d480217e8 #00265
 void ng_copy_cfg(struct GuiCtx *c) {
   g_ng_theme.bg = c->theme_bg;
   g_ng_theme.panel = c->theme_panel;
@@ -1101,6 +1143,7 @@ void ng_copy_cfg(struct GuiCtx *c) {
   g_ng_shadow.strength = c->fx_shadow_strength;
 }
 
+//@fn 1 6e0a4716a498efaf7155060513a49bb6cabaf36ac8ba486aaeaaec7346058431 #00266
 int ng_frame_render() {
   int i = 0, n = 0, k = 0, a = 0, fm = 0;
   int clip_depth = 0;
@@ -1243,6 +1286,7 @@ int ng_frame_render() {
   return ng_present();
 }
 
+//@fn 1 ca19a05ab579c8568d98dd2c82cc38ee3d3886b042cc7e63c873637c771a0ffc #00267
 int gui_gpu_start(struct GuiWin *g, struct Surf *s) {
   int rc = 0;
   if (s != 0) {
@@ -1254,6 +1298,7 @@ int gui_gpu_start(struct GuiWin *g, struct Surf *s) {
   return rc;
 }
 
+//@fn 1 0bc97531f8e8a426ed80f8885f1a4b00bcbf0ac441a6b3e3ea72cbb77624da39 #00268
 int gui_gpu_render(struct Surf *s, struct GuiCtx *c, int *hf) {
   g_ng_font_base = hf;
   g_ng_font_t0 = 0; g_ng_font_t2 = 0;

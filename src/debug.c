@@ -64,10 +64,14 @@
 #define OPCODE_BASE 13
 
                                   
+//@fn 1 61d1184be19f3d837dc268a605badc8a4854f2ccb84b41e86e2f970b17908b66 #01349
 static void u8_(Buf *b, unsigned v) { buf_byte(b, (uint8_t)(v & 0xFF)); }
+//@fn 1 8d9ffcffa862cca8a22d4a6167cdf8dab766a74600afd3b5069385869b23e6b6 #01350
 static void u16_(Buf *b, unsigned v) { u8_(b, v); u8_(b, v >> 8); }
+//@fn 1 69ad6806b1839a8808a686eec92f8021f268362ad4b6ef73619fca6248a37467 #01351
 static void u32_(Buf *b, unsigned long v) { u16_(b, (unsigned)v); u16_(b, (unsigned)(v >> 16)); }
 
+//@fn 1 2bce0f3bdb2e5334d627cb2ac005ccb84a034d6c4ef5838ac66b49d5a0d01508 #01352
 static void uleb(Buf *b, unsigned long v) {
   do {
     uint8_t byte = (uint8_t)(v & 0x7F);
@@ -77,6 +81,7 @@ static void uleb(Buf *b, unsigned long v) {
   } while (v);
 }
 
+//@fn 1 2539c3a0516f701799639dc09be45e196d4aec62fdd79d4d4a816d3a9c59d3fa #01353
 static void sleb(Buf *b, long v) {
   int more = 1;
   while (more) {
@@ -89,6 +94,7 @@ static void sleb(Buf *b, long v) {
   }
 }
 
+//@fn 1 536806a15b7c4189e4c8569ce70627b28d1b157eb76115c160e74924c73976b1 #01354
 static void cstr(Buf *b, const char *s) {
   const char *p = s ? s : "";
   buf_bytes(b, (const uint8_t *)p, strlen(p));
@@ -96,12 +102,14 @@ static void cstr(Buf *b, const char *s) {
 }
 
                                                                  
+//@fn 1 b9bf2fa077024d9825db514e7b6ef0d332b361e21d1c4ff1e802df5247e729b0 #01355
 static const char *main_file(void) {
   const char *f = src_file_count() > 0 ? src_file_name(0) : NULL;
   return f ? f : "<unknown>";
 }
 
                                          
+//@fn 1 1d36a368822a998b7dc5e67188b09b41dbeb150106db7301c9842a400d540ee9 #01356
 static void split_path(const char *path, char *dir, size_t dcap, char *base, size_t bcap) {
   const char *slash = NULL;
   for (const char *p = path; *p; p++)
@@ -121,6 +129,7 @@ static void split_path(const char *path, char *dir, size_t dcap, char *base, siz
                                                                      
                                                                             
                                               
+//@fn 1 61dc7bee95ca26c82e2dcc4367be44935f6da9e055e5e443e0724c38aa532c5c #01357
 static void abs_dir(const char *dir, char *out, size_t cap) {
                                                                         
                                            
@@ -149,12 +158,14 @@ static void abs_dir(const char *dir, char *out, size_t cap) {
                                                     
                                                                              
                                                                     
+//@fn 1 ef26a9ed37230ab5526e2ef81be10ff3bda9b9fbd1d9a5c205d5ad6a899b8b46 #01358
 static int file_table_index(int src_idx) {
   if (src_idx <= 0) return 1;
   return src_idx + 1;
 }
 
                                           
+//@fn 1 7d5d5f1bcdcac1eacdfadb30389c228729432649be86afcb2b83590345d03388 #01359
 void debug_build_abbrev(Buf *out) {
   buf_init(out);
   uleb(out, 1);                               
@@ -174,6 +185,7 @@ void debug_build_abbrev(Buf *out) {
                                                           
                                                                       
                                                                                  
+//@fn 1 dd3abfad1e7de5acdafadafcb7c392d3923c5d3eede749a5faf460b539a76960 #01360
 void debug_build_info(GenResult *gen, uint32_t text_rva, uint32_t line_sec_off, Buf *out) {
   (void)gen;
   (void)text_rva;
@@ -209,6 +221,7 @@ void debug_build_info(GenResult *gen, uint32_t text_rva, uint32_t line_sec_off, 
 }
 
                                                    
+//@fn 1 8dc2006c4fc028f53a566e2cf927769cf5c919379bc5daf058909680b97b1e74 #01361
 void debug_build_line(GenResult *gen, uint32_t text_rva, Buf *out) {
   buf_init(out);
   size_t unit_len_at = out->len;
@@ -318,6 +331,7 @@ void debug_build_line(GenResult *gen, uint32_t text_rva, Buf *out) {
 
                                                
                                                     
+//@fn 1 6c1221a1bce60b6ae83ff541a261b15e54fc94cac779692da7604917b220773f #01362
 void debug_build_tsv(GenResult *gen, uint32_t text_rva, uint32_t text_raw_ptr, const char *exe_name, Buf *out) {
   buf_init(out);
   char hdr[512];
@@ -368,6 +382,7 @@ void debug_build_tsv(GenResult *gen, uint32_t text_rva, uint32_t text_raw_ptr, c
                                                 
                                                                  
                                                        
+//@fn 1 27db905731b92d1064e0be3cac8aaf60a521e835c1d7fa4ae37c31bbcbbe8afa #01363
 static void jstr(Buf *b, const char *s) {
   buf_byte(b, '"');
   const unsigned char *p = (const unsigned char *)(s ? s : "");
@@ -396,13 +411,16 @@ static void jstr(Buf *b, const char *s) {
   }
   buf_byte(b, '"');
 }
+//@fn 1 ed31113c417ad9801d966d1f67aaa673bbd4d8cce0df96ac10a94ca8b41b76d5 #01364
 static void jraw(Buf *b, const char *s) { buf_bytes(b, (const uint8_t *)s, strlen(s)); }
+//@fn 1 56b01a711f2eedef8d2b5cb5203281bd3ff06e26f44f6ee6c07d6bfc41f2a499 #01365
 static void jint(Buf *b, long long v) {
   char t[32];
   int n = snprintf(t, sizeof(t), "%lld", v);
   if (n > 0) buf_bytes(b, (const uint8_t *)t, (size_t)n);
 }
 
+//@fn 1 c1fd0006b5cb5b611c2383a82a664dba14a25588339c2b2da3386e20e9affe5d #01366
 static const char *saved_reg_name(int r) {
   switch (r) {
     case 0: return "rbx";
@@ -413,16 +431,19 @@ static const char *saved_reg_name(int r) {
     default: return "?";
   }
 }
+//@fn 1 4720deb187d9acd2cc8318b178f267090ea09e099bae2f367210b22e646a0376 #01367
 static const char *var_kind_name(int k) {
   return k == 1 ? "param" : k == 2 ? "aggregate" : "local";
 }
 
+//@fn 1 57d325a51049a17442617bb1aa9981e4409c3437bcfdb096d172b3a2912ea33c #01368
 static int cmp_span_ptr(const void *a, const void *b) {
   const DebugFuncSpan *x = *(const DebugFuncSpan *const *)a;
   const DebugFuncSpan *y = *(const DebugFuncSpan *const *)b;
   if (x->off != y->off) return x->off < y->off ? -1 : 1;
   return 0;                         
 }
+//@fn 1 5031c2efc4783cb0d9516c081ed5a4d1022502535cf5d145e024c676442474f1 #01369
 static int cmp_var_ptr(const void *a, const void *b) {
   const DebugVar *x = *(const DebugVar *const *)a;
   const DebugVar *y = *(const DebugVar *const *)b;
@@ -431,6 +452,7 @@ static int cmp_var_ptr(const void *a, const void *b) {
   return c;
 }
 
+//@fn 1 54abc766c9e6f5d2b78a0f78e46f1cd4a53e2cff6f1c4c62497544ce04ff98ba #01370
 void debug_build_map(GenResult *gen, uint32_t text_rva, uint32_t text_raw_ptr,
                      const char *exe_name, Buf *out) {
   buf_init(out);

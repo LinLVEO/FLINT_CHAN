@@ -37,6 +37,7 @@ int VG_BEZ_STEPS = 12;
 
                                                                         
 
+//@fn 1 7a545fbfa3641baa73d54a20b0612ac72a62710a1536f42f96f1f1077bf7273a #01058
 int vg_begin(struct VPath *p, double x, double y) {
   p->n = 0;
   p->x[0] = x;
@@ -45,6 +46,7 @@ int vg_begin(struct VPath *p, double x, double y) {
   return 1;
 }
 
+//@fn 1 7c25efa9e42e0da3efc7b41997ee5b09a8608ecebedc1828976f9f32aeb89beb #01059
 int vg_line(struct VPath *p, double x, double y) {
   if (p->n >= 512) { return 0; }
   p->x[p->n] = x;
@@ -54,6 +56,7 @@ int vg_line(struct VPath *p, double x, double y) {
 }
 
                                                        
+//@fn 1 317df49d5c8736def36c749cd07829b5e75829a7bf7bd0842ff754e9f71765d6 #01060
 int vg_quad(struct VPath *p, double cx, double cy, double x, double y) {
   if (p->n < 1) { return 0; }
   double x0 = p->x[p->n - 1];
@@ -72,6 +75,7 @@ int vg_quad(struct VPath *p, double cx, double cy, double x, double y) {
 }
 
                       
+//@fn 1 c0cfaac5e3a795927dce864b7409d8b4bf0db8b36e61f62a59912e89b9bc9cbc #01061
 int vg_cubic(struct VPath *p, double c1x, double c1y,
              double c2x, double c2y, double x, double y) {
   if (p->n < 1) { return 0; }
@@ -96,12 +100,14 @@ int vg_cubic(struct VPath *p, double c1x, double c1y,
 
                                                                              
 
+//@fn 1 088873898a063e801b9564062a56f53a0b6918e9a9c2d9fd23b11d109a156f94 #01062
 int vg_mat_identity(struct VMat *m) {
   m->a = 1.0; m->b = 0.0; m->c = 0.0;
   m->d = 1.0; m->e = 0.0; m->f = 0.0;
   return 1;
 }
 
+//@fn 1 32762453e06ac86259d24c136f4cf62ee57d956af83180280f16107acb777da8 #01063
 int vg_mat_set(struct VMat *m, double a, double b, double c,
                double d, double e, double f) {
   m->a = a; m->b = b; m->c = c;
@@ -110,6 +116,7 @@ int vg_mat_set(struct VMat *m, double a, double b, double c,
 }
 
                      
+//@fn 1 1538097d4c9eb45c6c7dde975d088c103883eed1bce9451361b8d0db34149f3e #01064
 int vg_path_xform(struct VPath *p, struct VMat *m) {
   int i = 0;
   while (i < p->n) {
@@ -126,6 +133,7 @@ int vg_path_xform(struct VPath *p, struct VMat *m) {
 
                                            
             
+//@fn 1 72a335d7e482ec7612deebcc7bf5a7ab1972223798e80e1e0474d6af2dbaeec4 #01065
 int vg_fill(int *fb, int w, int h, struct VPath *p, int col) {
   if (p->n < 3) { return 0; }
 
@@ -216,6 +224,7 @@ int VG_COV[2048];
   
                                           
                                                  
+//@fn 1 a2fd150f6776cc5a5adb3c3a0b26971c72a5064278ade00a166297351e09d16e #01066
 int vg_fill_aa(int *fb, int w, int h, struct VPath *p, int rgb, int sub) {
   if (p->n < 3) { return 0; }
   if (sub < 1) { sub = 1; }
@@ -313,6 +322,7 @@ int vg_fill_aa(int *fb, int w, int h, struct VPath *p, int rgb, int sub) {
 }
 
                                         
+//@fn 1 ce0aa108b3f7502204c1920b81b383840a4f6e9147995b23ff0454e177c2b874 #01067
 double vg_area(struct VPath *p) {  if (p->n < 3) { return 0.0; }
   double s = 0.0;
   int i = 0;

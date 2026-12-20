@@ -27,12 +27,14 @@ include "hud_cn_font.fl"
 int hud_cn_buf[416];
 
                                          
+//@fn 1 94038710963f019d2f082b16e76c1053fd55ce07a2ee5e131dcc76f0c585bc55 #00764
 int hud_cn_init() {
   hud_cn_load(hud_cn_buf);
   return 0;
 }
 
                                                                                      
+//@fn 1 dad4a8504e4a35b24e06019d2a9f24561eb8e62648c12e28902baf5f18a15911 #00765
 int hud_cn_find(int hi, int lo) {
   int i = 0;
   int n = 0;
@@ -49,6 +51,7 @@ int hud_cn_find(int hi, int lo) {
                                                                                       
                                                                                  
                                                                                              
+//@fn 1 3f53e797af92f83447a91e5b266c94aef0cbcc3a4755b46356b4f4d27fbf86f7 #00766
 int hud_cn_char(struct GfxBuf *b, int x, int y, int hi, int lo, int col, int scale) {
   int idx = 0;
   int row = 0;
@@ -89,6 +92,7 @@ int hud_cn_char(struct GfxBuf *b, int x, int y, int hi, int lo, int col, int sca
 
                                                                                   
                                                                 
+//@fn 1 eb1c9a0b6b86b0ea91d923d7977166d05fbcc001174957d420bc6361912f1444 #00767
 int hud_cn_text(struct GfxBuf *b, int x, int y, int *bytes, int col, int scale) {
   int i = 0;
   int cx = x;
@@ -104,6 +108,7 @@ int hud_cn_text(struct GfxBuf *b, int x, int y, int *bytes, int col, int scale) 
 }
 
                                                                                        
+//@fn 1 1eb2526318f739c71bfdac63ab8c331d5cbfed1e437a69bcac3ddb05bc302fba #00768
 int hud_cn_width(int *bytes, int scale) {
   int i = 0;
   int n = 0;

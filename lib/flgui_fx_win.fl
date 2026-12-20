@@ -3,6 +3,7 @@
                                                     
 
                                          
+//@fn 1 bef9e439bb30de7c8a42c1765f59976d0f371cd2ac861b6df4d44e6967bc4991 #00203
 int gwb_fx_cov_rr(int x0, int y0, int x1, int y1, int r, int x, int y) {
   int cov = 0;
   int i = 0;
@@ -53,6 +54,7 @@ int gwb_fx_cov_rr(int x0, int y0, int x1, int y1, int r, int x, int y) {
 }
 
                                             
+//@fn 1 065cdabaeeb85b09780a3383cb9127f6f2d9421761ccd3d41d272dfd972b252a #00204
 int gwb_fx_cov_disc(int x0, int y0, int x1, int y1, int x, int y) {
   int cov = 0;
   int i = 0;
@@ -80,6 +82,7 @@ int gwb_fx_cov_disc(int x0, int y0, int x1, int y1, int x, int y) {
 }
 
                          
+//@fn 1 637d15ba240b440bd58b40cb5def213bd12204b55be8cce12cdedc99390b5a5d #00205
 int gwb_isqrt(int n) {
   int lo = 0;
   int hi = 46340;
@@ -94,6 +97,7 @@ int gwb_isqrt(int n) {
 }
 
                                                          
+//@fn 1 238781c3e349571bb8affd1b6e75cac4e92a08b2d0c4b11e5c412937a0b19ef8 #00206
 int gwb_aa_rrect(struct Surf *s, int x0, int y0, int x1, int y1, int r, int color, int a, int *brush) {
   int bx0 = 0; int by0 = 0; int bx1 = 0; int by1 = 0;
   int qx = 0; int qy = 0;
@@ -137,6 +141,7 @@ int gwb_aa_rrect(struct Surf *s, int x0, int y0, int x1, int y1, int r, int colo
 }
 
                                    
+//@fn 1 f3cc38114387082c33bc342221c4ddd642fecbe6147e1fe82854253b389c0473 #00207
 int gwb_aa_rrect_ring(struct Surf *s, int x0, int y0, int x1, int y1, int r, int th, int color, int a) {
   int x = 0; int y = 0;
   int qx = 0; int qy = 0;
@@ -206,6 +211,7 @@ int gwb_aa_rrect_ring(struct Surf *s, int x0, int y0, int x1, int y1, int r, int
   return 0;
 }
         
+//@fn 1 fdb9a9031c66dd8e4d3d10af22c7e7ddad3f99abd611fab2f1e917c3c650496c #00208
 int gwb_aa_disc(struct Surf *s, int x0, int y0, int x1, int y1, int color, int a) {
   int x = 0;
   int y = 0;
@@ -224,6 +230,7 @@ int gwb_aa_disc(struct Surf *s, int x0, int y0, int x1, int y1, int color, int a
 }
 
                    
+//@fn 1 27a8b7e1cb55c1f063d795e075efaeea1e0a2d9a155518ac5589f8b304be4fdd #00209
 int gwb_aa_ring(struct Surf *s, int x0, int y0, int x1, int y1, int color, int a) {
   int x = 0;
   int y = 0;
@@ -246,6 +253,7 @@ int gwb_aa_ring(struct Surf *s, int x0, int y0, int x1, int y1, int color, int a
 }
 
                                         
+//@fn 1 ce5f402511e17a4699e615b8d9088c7a1b4c990e4f53eb156873940be774438d #00210
 int gwb_aa_line(struct Surf *s, int x0, int y0, int x1, int y1, int w, int color, int a) {
   int minx = x0;
   int maxx = x1;
@@ -318,6 +326,7 @@ int gwb_aa_line(struct Surf *s, int x0, int y0, int x1, int y1, int w, int color
 }
 
                                                              
+//@fn 1 5bce9ae26d153311ecaa318e0bed83b5027eb3ffd57ea76b2cb6e3146d73ee10 #00211
 int gwb_aa_round_box(struct Surf *s, struct GuiCtx *c, int k, int i, int a, int *brush) {
   int x0 = gui_cmd_x[i];
   int y0 = gui_cmd_y[i];
@@ -334,6 +343,7 @@ int gwb_aa_round_box(struct Surf *s, struct GuiCtx *c, int k, int i, int a, int 
 }
 
                            
+//@fn 1 e65cd458f144abdd0b2790173e0a72566e519479b4e45628c368703e0cbbbc7b #00212
 int gwb_fx_lerpcol(int ca, int cb, int t) {
   int ar = ca % 256; int ag = (ca / 256) % 256; int ab = (ca / 65536) % 256;
   int br = cb % 256; int bgc = (cb / 256) % 256; int bb = (cb / 65536) % 256;
@@ -347,6 +357,7 @@ int gwb_fx_lerpcol(int ca, int cb, int t) {
 }
 
                                                                         
+//@fn 1 5d72de74115b40dc18f7898fef4bc117a53c92d00244c2783d16e8f4064386c3 #00213
 int gwb_grad_rect(struct Surf *s, struct GuiCtx *c, int i, int a) {
   int mode = gui_cmd_fx[i * 8];
   int dir = gui_cmd_fx[i * 8 + 1];
@@ -424,6 +435,7 @@ int gwb_grad_rect(struct Surf *s, struct GuiCtx *c, int i, int a) {
 }
 
                                     
+//@fn 1 4ed412b123f263db375108385f757c378d02d3cc425ebc2b0445c12ea846ecb5 #00214
 int gwb_rr_span(int x0, int y0, int x1, int y1, int r, int y, int *pl, int *pr) {
   int dy = 0;
   int sx = 0;
@@ -444,6 +456,7 @@ int gwb_rr_span(int x0, int y0, int x1, int y1, int r, int y, int *pl, int *pr) 
 }
 
                                           
+//@fn 1 e2087643baa95069d353ec614da63d672cb69e57ef4ad7468bc5962131adbb03 #00215
 int gwb_shadow_band(struct Surf *s, int ox0, int oy0, int ox1, int oy1, int orad,
                     int ix0, int iy0, int ix1, int iy1, int irad, int color, int al) {
   int gx0 = 0; int gy0 = 0; int gx1 = 0; int gy1 = 0;
@@ -484,6 +497,7 @@ int gwb_shadow_band(struct Surf *s, int ox0, int oy0, int ox1, int oy1, int orad
   return 0;
 }
                                                              
+//@fn 1 beb1aea6b663106ec10dd07ac984c16bbb4206835927d3b087dac51f0fa0258f #00216
 int gwb_soft_shadow(struct Surf *s, struct GuiCtx *c, int i, int a) {
   int x0 = gui_cmd_x[i];
   int y0 = gui_cmd_y[i];
@@ -530,6 +544,7 @@ int gwb_soft_shadow(struct Surf *s, struct GuiCtx *c, int i, int a) {
   return 0;
 }
                                            
+//@fn 1 391d309c2a0b91771bda31e148c55c4543887679ca149254da9c0aa4fe6eb9c2 #00217
 int gwb_blur_region(struct Surf *s, int x0, int y0, int x1, int y1, int r) {
   int row[2048];
   int col[2048];
@@ -638,11 +653,13 @@ int gwb_xf_rot = 0;
 int gwb_xf_in = 0;
 
                                          
+//@fn 1 2c2e2b649275b8acea2b89a69ab7818b832bdcd6c6fc380c79da1dc4b83aaa30 #00218
 int gwb_norm_deg(int d) {
   d = d % 360;
   if (d < 0) { d = d + 360; }
   return d;
 }
+//@fn 1 5f814863f239be47fe2383c6095e8d5d88e068452054f134813ef8bb17b8402d #00219
 int gwb_sin_q(int deg) {
   int sign = 1;
   int x = 0;
@@ -662,6 +679,7 @@ int gwb_sin_q(int deg) {
   s = x - t3 / 6 + t5 / 120 - t7 / 5040;
   return sign * s;
 }
+//@fn 1 48fd81c4640554c3e79776b3f9d4bc4d219280cb6273e1c4e767c8e782ae4102 #00220
 int gwb_cos_q(int deg) {
   int x = 0;
   int x2 = 0;
@@ -685,6 +703,7 @@ int gwb_cos_q(int deg) {
 }
 
                                                             
+//@fn 1 79b36f1a3121583dba51afda95fefb55b7a620ccbb9bf6fb95d8b6798e9c259f #00221
 int gwb_xform_run(struct Surf *s, struct GuiCtx *c, int *hf, int tier, int i, int j, struct Surf *lay) {
   int bx0 = 0; int by0 = 0; int bx1 = 0; int by1 = 0;
   int any = 0;

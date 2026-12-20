@@ -22,6 +22,7 @@ struct Shockwave {
 }
 
                         
+//@fn 1 3c0059426d55116aaa9c980d0730ff7f0f851fc72eea0ce161c0512f4340875d #00931
 int sw_isqrt(int n) {
   int x = 0;
   int y = 0;
@@ -36,6 +37,7 @@ int sw_isqrt(int n) {
 }
 
                                             
+//@fn 1 b2b68a15b8421889665b120ac0b5e509536b918e109c0e9413b14cc3b43bbcbd #00932
 int sw_hue(int h) {
   int seg = 0;
   int f = 0;
@@ -55,6 +57,7 @@ int sw_hue(int h) {
 }
 
                                           
+//@fn 1 af9eab480be9f86b09d2211d0e340523cac901c4485307bf342b148518c6ee10 #00933
 int sw_charge_power(int charge, int max_charge) {
   int p = 1;
   if (max_charge <= 0) { return 1; }
@@ -66,6 +69,7 @@ int sw_charge_power(int charge, int max_charge) {
 }
 
                                                
+//@fn 1 f27fd3b91dd651fab0d1e428fdd7ef3e4810f8d4c17723324723fd10ce6e6377 #00934
 int sw_start(struct Shockwave *s, int cx, int cy, int power) {
   if (s == 0) { return 0; }
   if (power < 1) { power = 1; }
@@ -82,6 +86,7 @@ int sw_start(struct Shockwave *s, int cx, int cy, int power) {
 }
 
                                                    
+//@fn 1 38cd5b813c82419796c6716b67d7fee739beb96b0334b9977c9fc89ee5a89917 #00935
 int sw_tick(struct Shockwave *s) {
   int L = 0;
   int num = 0;
@@ -97,6 +102,7 @@ int sw_tick(struct Shockwave *s) {
 }
 
                     
+//@fn 1 9fec8ab1cdf3da0078758acb9c9eb22268375c68d298ef50d964153f88007f4f #00936
 int sw_band(int r) {
   int w = r / 8 + 4;
   if (w > 18) { w = 18; }
@@ -104,6 +110,7 @@ int sw_band(int r) {
 }
 
                                               
+//@fn 1 e4b2b36df71272dbc8612a3a0c07dd98e7432f16611827e1c256636008652f9f #00937
 int sw_hit(struct Shockwave *s, int x, int y, int w, int h) {
   int band = 0;
   int cx = 0;
@@ -138,6 +145,7 @@ int sw_hit(struct Shockwave *s, int x, int y, int w, int h) {
 }
 
                                                
+//@fn 1 7375f4d7ac6f9961dbb97a114331535c8d79816115a038758a6b7932b726d7a0 #00938
 int sw_ring(struct GfxBuf *b, int cx, int cy, int r, int band, int hbase, int t) {
   char *px = 0;
   int row0 = 0;
@@ -219,6 +227,7 @@ int sw_ring(struct GfxBuf *b, int cx, int cy, int r, int band, int hbase, int t)
 }
 
                                                       
+//@fn 1 aa57dc2313e5ab8cdfba0cf21ec35e9b0fe2283d3c89385a1d99ab7c4477e084 #00939
 int sw_draw(struct GfxBuf *b, struct Shockwave *s, int cam_x, int cam_y) {
   int dir[16] = {1, 0, 1, 1, 0, 1, 0 - 1, 1, 0 - 1, 0, 0 - 1, 0 - 1, 0, 0 - 1, 1, 0 - 1};
   int r = 0;

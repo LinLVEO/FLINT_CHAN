@@ -27,6 +27,7 @@
 include "io_lib.fl"
 
                               
+//@fn 1 4b231995b5d02a81c2c53f88a8d841814a443fd15fdb2497419c7e1c708cc6a5 #00153
 int ai_num(char *b, int v) {
   char t[16];
   int n = 0;
@@ -41,18 +42,21 @@ int ai_num(char *b, int v) {
   return o + n;
 }
 
+//@fn 1 d987977413a5400204aff303a9e231cc07d387d594942af3be1c44f9dce28f71 #00154
 int ai_put(char *b, int o, char *s) {
   int i = 0;
   while (s[i] != 0) { b[o + i] = s[i]; i = i + 1; }
   return i;
 }
 
+//@fn 1 495edebd1d24ffdd3accb997a18ad670087cbbec3c2ef94a746dfe328328e0df #00155
 int ai_u16(char *b, int o, int v) {
   b[o] = v & 0xFF;
   b[o + 1] = (v >> 8) & 0xFF;
   return o + 2;
 }
 
+//@fn 1 8086df9266d0439ecf90be2a8e24fb085f1e3b2303998aed4e862afe65f03fca #00156
 int ai_u32(char *b, int o, int v) {
   b[o] = v & 0xFF;
   b[o + 1] = (v >> 8) & 0xFF;
@@ -62,6 +66,7 @@ int ai_u32(char *b, int o, int v) {
 }
 
           
+//@fn 1 42adb699b2e63407eb4aa48d43ad79502fbda54810317ba29df2a17954b2c8eb #00157
 int ai_ev(int kind, int a, int b) {
   char buf[96];
   int o = ai_put(buf, 0, "EV ");
@@ -79,6 +84,7 @@ int ai_ev(int kind, int a, int b) {
 }
 
                              
+//@fn 1 b62d749d97d366d9c624c78e146ea94e853765cf7d360ffc2b5e8a2681635768 #00158
 int ai_state(int v0, int v1, int v2, int v3, int v4, int v5, int v6) {
   char buf[128];
   int o = ai_put(buf, 0, "ST ");
@@ -104,6 +110,7 @@ int ai_state(int v0, int v1, int v2, int v3, int v4, int v5, int v6) {
 }
 
                                        
+//@fn 1 3c99dafc0402360e85ec4b016cf7bce8c03ae9cf9aa774a7357eb24391e9af2c #00159
 int ai_fb(int *fb, int w, int h) {
   char buf[256];
   struct FileSt f;
@@ -129,6 +136,7 @@ int ai_fb(int *fb, int w, int h) {
 }
 
                                                 
+//@fn 1 794c076122bcc6e5292897310c5eb6f7411aeab7cad656b3713c1c2bed1f1b1f #00160
 int ai_bmp(struct Surf *s, int w, int h) {
   int stride = s->bw * 4;                                                            
   int rowbytes = w * 4;

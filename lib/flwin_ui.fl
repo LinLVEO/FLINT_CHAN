@@ -29,66 +29,111 @@
                                                                                  
 
                              
+//@fn 1 2406ddcfc46ab8c56c5529c4a8652d549f9be811780433cd46a4b4a8eaa66623 #00513
 int fw_panel() { return 1; }                 
+//@fn 1 b5f100af417aa2ffa2ada718322ec300815fd11feea59855d046f6d074dcded7 #00514
 int fw_row() { return 2; }                    
+//@fn 1 735177af45d0eb18d85dbb55362e92236dc9a0967c6515cc69b55f9178b08e18 #00515
 int fw_label() { return 3; }            
+//@fn 1 0f0c023b923f30d8b7dbe06099f028e6a613fb694419bcf7bcce942a71bfcd6e #00516
 int fw_button() { return 4; }         
+//@fn 1 b0368dceb1d35a4edb7d1caa9d1b0e0135ca5f4928d056a90f4d9c543fdfe2c3 #00517
 int fw_check() { return 5; }           
+//@fn 1 826bf13d4ed574c72a7309e600b13991d5aac4ad791b178640dcf14c6ccd4f1f #00518
 int fw_edit() { return 6; }                       
+//@fn 1 cd210d47a3b8f1c7a121e1890bc2438b6fe16e420f8710856f58cf41ee0fb2b9 #00519
 int fw_gap() { return 7; }            
+//@fn 1 59255ad12924fb9937f1f51d9abd44d78f295a13c7618148d72e533f235f5206 #00520
 int fw_sep() { return 8; }             
 
                                             
                                                 
                                             
                                                     
+//@fn 1 0aab2d9d2d3a7f216aea08439cce2d2df23107d9531bc959dd67a02fe3753701 #00521
 int fw_scroll() { return 9; }                       
+//@fn 1 52a5b6992efc147753acba0e2a5dcf07f92753decc1a7fa2ac2fb8b8adf7b973 #00522
 int fw_list() { return 10; }                                
+//@fn 1 4c44cec15c040105ad9fb82729876a801c90bb645aa59c10c69ca1a58a7dd609 #00523
 int fw_rowitem() { return 11; }        
+//@fn 1 284be5c1eb4901e7e8673e68342e019a20a58e53fc8ece8ef3681ed7c070a9e5 #00524
 int fw_tree() { return 12; }                               
+//@fn 1 ccd1e4d7bf6538fee65ea2440056d333a314bb20a04f43f32d39e050a4771d6e #00525
 int fw_node() { return 13; }                        
+//@fn 1 f9a0c7fa7fa3f0fa73d62a8b483a45d40590ad19f3d8da89cfac2b0d211aec3d #00526
 int fw_tabs() { return 14; }                             
+//@fn 1 2417e33f5ee20f05cc0d8c615ddc40295a2639f4227930ec4dfbef22fbe70b02 #00527
 int fw_page() { return 15; }                                
+//@fn 1 a1271c316afe3db6a652e5a8b2994322a226635cf2143217eee9c14aef6cb1bf #00528
 int fw_splitter() { return 16; }                  
+//@fn 1 ccd87bf449389b1019d3b2546f6fe12691bd28cef542100e94e2763bdfb36a20 #00529
 int fw_splitter_after() { return 33; }                          
                                                            
                                                
+//@fn 1 dca7b3cd9a7a85008f9214e57f02e8ad7da0e9b858a2e400898a60ac1fd13074 #00530
 int fw_switch() { return 17; }                           
+//@fn 1 a1bc82d0a312d1ef0fe6e621bcea48529e963b9ee487d478561c72a6ea6193cd #00531
 int fw_segment() { return 18; }                                         
+//@fn 1 60e3bafe7f55cd75539142b977cda2610aa39b7ef9956ffccd35f7e23c6a7e92 #00532
 int fw_segitem() { return 19; }             
+//@fn 1 5c13abd7ad95d430949f3149e33432d4e2aa0bc87cef34e28ea90fa0787d2ed2 #00533
 int fw_progress() { return 20; }                       
+//@fn 1 7e52c8f5a9b6213690dcad8d732502888ff94ca32836c0bf5313f3e608c3a844 #00534
 int fw_badge() { return 21; }                       
+//@fn 1 7e4e8039a578723c131967deb8f2fce2693f681e1231bb12fb99e21bba243fa1 #00535
 int fw_table() { return 22; }                                              
+//@fn 1 c60891f8e96682899d93b842e55cb452d657f3832d750371a187c818b11b8d37 #00536
 int fw_td() { return 23; }               
+//@fn 1 18df5d8e38ae921ab894be6c4cb8fba41160490d2815ecfe1dac464768ad22cd #00537
 int fw_combo() { return 24; }                                    
+//@fn 1 0dec7be6bae54a200b2178c136327c0b1c918d1f48a5a88ff2f8100d299f1bc2 #00538
 int fw_avatar() { return 25; }                  
+//@fn 1 58922944f1a81ed21b5aea79c8ced74652ba371b53fc366f069ea718ada13f3e #00539
 int fw_toolbar() { return 26; }                                          
+//@fn 1 3514c6f064b1778e671280a0469e4b5f02563abbd1669124735521677b0a7cda #00540
 int fw_statusbar() { return 27; }                    
+//@fn 1 e7f65eb2b41b059944b6c6311e183e4ecc80e00ee2bf8161a258a307fdd73382 #00541
 int fw_menu() { return 28; }                               
+//@fn 1 283dbf188ce6e6241296575573c6d4479080bbed2be7edd2eeef9609edc39618 #00542
 int fw_menuitem() { return 29; }                                   
+//@fn 1 0541c1fed52c05bfec9a81ee7e6d98e3b683e497f87f09c7759307679cacc884 #00543
 int fw_dialog() { return 30; }                                      
+//@fn 1 66bdbb01210b3b54877ff9ab032ce38d19e10e4e66cb39b6fa79f3adb6119795 #00544
 int fw_toast() { return 31; }                    
                            
                                                       
                                                       
                                                           
+//@fn 1 3c807f7cd86e8db218519411207aae9bfda682054a6ea99c54e607e59cd7b41c #00545
 int fw_dockb() { return 34; }                                             
+//@fn 1 bbd5c94a8ee52780c9a5c99a1e5b0f392d64c2721fcc487f29e5d209c79ce1f3 #00546
 int fw_dockr() { return 35; }                                 
+//@fn 1 9527be53573ce1c06e4a6a936820ebb93eacfd7bdc6ef3a68afd0a3fef0088cb #00547
 int fw_stack() { return 36; }                                                 
+//@fn 1 d09d983c92ce569286c8f322e5ba5307b1e166357861b411960a2ff0c7c72bbe #00548
 int fw_view() { return 37; }                                    
 
                   
+//@fn 1 4752c0d77df01f1b20cb6e3ab7e6729414dc0b89cfcc274c93c82e0192185dc8 #00549
 int fw_vis() { return 1; }
+//@fn 1 7da79dcf394cc7fb307c502f8256964ef7452607589904161deaa5468a1280a0 #00550
 int fw_stretch() { return 2; }
+//@fn 1 d91992b3484d1a395686e1571ca02133aa7f4b358cbaddfe0fc0b2044c609502 #00551
 int fw_title() { return 4; }             
+//@fn 1 89ccf287f9c8279a8743aca7ddb52e990ca4ec5e6acde91a42d907ecfeba0961 #00552
 int fw_note() { return 8; }              
 
                    
                                                                      
+//@fn 1 5121531ff862cb496d4010b569834a7050612f7d3a6fcb54272d4cf9a496d8f8 #00553
 int fw_click() { return 1; }
+//@fn 1 1ddb10c0dfc75dca41bef12d23513fa5e278de577052d8c5707ffa71b49d0166 #00554
 int fw_toggle() { return 2; }
+//@fn 1 47de278858979f9bc7f66220b1f1ef2994a5a09f3f324ce85e21705f683540dd #00555
 int fw_pick() { return 3; }                     
+//@fn 1 63084e0b0e29824252cb5c0f858ee362f8126743707731549d731f41318da254 #00556
 int fw_expand() { return 4; }                                      
+//@fn 1 1668777ac7cc910b7a9ee29110f0482ca4b510a5f4043eed18ca6646bee2ec06 #00557
 int fw_tab() { return 5; }               
 
                             
@@ -159,6 +204,7 @@ int fw_evh[64];
 int fw_evn = 0;
 int fw_evover = 0;
 
+//@fn 1 82f593a27654ba64a96cb22ad1ffc0cda069941e4f1bd327fb061656bc2b69df #00558
 int fw_reset() {
   int i = 0;
   fw_n = 0;
@@ -185,6 +231,7 @@ int fw_reset() {
 }
 
                                                 
+//@fn 1 9671c5aa32f9e71445fbda18c23dc498e4174bc881c8220dafa5f7b5d3831a0d #00559
 int fw_add(int kind, int parent) {
   int h = 0;
   if (fw_n >= 511) { return 0; }
@@ -224,6 +271,7 @@ char fw_tmp[2048];
                                     
                                                             
                                                   
+//@fn 1 5a23de8412a5ff55d8362e80e04022fa10a4212d3b812dbff2ce9e70b228313c #00560
 int fw_text(int h, char *s) {
   int off = 0;
   int need = 0;
@@ -262,6 +310,7 @@ int fw_text(int h, char *s) {
                            
                                                               
                                                                             
+//@fn 1 f593492e59fb8cec7f1cfd2c711c791c4403b56f8f0caa8bc8496db42eb40902 #00561
 int fw_text_raw(int h, char *s) {
   int i = 0;
   if (h <= 0) { return 0; }
@@ -281,6 +330,7 @@ int fw_text_raw(int h, char *s) {
 }
 
                                
+//@fn 1 f78bf1ffce411d29de41fa5581cdc0e9473ca96cf6cc34fee2e4e5857347d7e6 #00562
 char *fw_s(int h) {
   if (h <= 0) { return &fw_arena[0]; }
   if (fw_txt[h] <= 0) { return &fw_arena[0]; }
@@ -288,16 +338,23 @@ char *fw_s(int h) {
 }
 
                             
+//@fn 1 d0f340e52e8c0e101253fd78bcef9f9f90dbcc33e6a9a20d09fe5b5185ac5aed #00563
 int fw_text_reset() {
   fw_arena_n = 1;
   fw_arena[0] = 0;
   return 0;
 }
+//@fn 1 ef26697f812dabe32cdd9a12b123d6c7c9f04710620331c06bf0fd964aeeb970 #00564
 int fw_setid(int h, int v) { if (h <= 0) { return 0; } fw_biz[h] = v; return 0; }
+//@fn 1 19b0f1fe3d5598dab2c0767b0c6ea93d8d15c98ff264bc06887a41bf3479550a #00565
 int fw_setflag(int h, int f) { if (h <= 0) { return 0; } fw_flag[h] = f; return 0; }
+//@fn 1 a95a85c52a7e6233e278a7b6f495bbd18423cfb408988488959911912e39f668 #00566
 int fw_orflag(int h, int f) { if (h <= 0) { return 0; } fw_flag[h] = fw_flag[h] | f; return 0; }
+//@fn 1 d268b3fa46fa2dee00a63f48cef00f12533d34846dc1a404fc1d57f37e3ef33d #00567
 int fw_size(int h, int w, int hh) { if (h <= 0) { return 0; } fw_w[h] = w; fw_h[h] = hh; return 0; }
+//@fn 1 5d119f5166a56f52873a6f983bfa9d39b5460e457358218187d2926aaf421a99 #00568
 int fw_state(int h) { if (h <= 0) { return 0; } return fw_st[h]; }
+//@fn 1 a66aed2cb0ea4430d239b79438df78b6f855573ff8510d7207027b8adb2005b1 #00569
 int fw_state_set(int h, int v) { if (h <= 0) { return 0; } fw_st[h] = v; return 0; }
 
                                                
@@ -305,6 +362,7 @@ int fw_state_set(int h, int v) { if (h <= 0) { return 0; } fw_st[h] = v; return 
                              
                                                         
                                                   
+//@fn 1 b743cf5f5cf62bf680b60a6a5b7b7590da4abb79c1ef4e3ce181b3a72efca337 #00570
 int fw_edit_slot(int h, int slot) {
   if (h <= 0) { return 0; }
   if (slot < 0) { return 0; }
@@ -314,11 +372,13 @@ int fw_edit_slot(int h, int slot) {
   return 0;
 }
 
+//@fn 1 2087ca45b42677cdc4edb09fa85c63e6b1de09332b1c41da719329bd76582a1a #00571
 int fw_edit_focus(int h) {
   if (h <= 0) { return 0; }
   fw_focus_h = h;
   return 0;
 }
+//@fn 1 e33b9ac4b22bd8ed50e797e7eb4b40962ed1b97df97cbac1678b669b87d77ed7 #00572
 int fw_edit_blur() {
   fw_focus_h = 0;
   return 0;
@@ -326,6 +386,7 @@ int fw_edit_blur() {
 
                                                            
                                                    
+//@fn 1 13416dd7d4ac8b160e9842c0e791f5d4f6ad4aba58cc9d3d6310572d8d1fd686 #00573
 int fw_nav(int l, int r, int h, int e) {
   fw_arr_l = l;
   fw_arr_r = r;
@@ -338,6 +399,7 @@ int fw_nav(int l, int r, int h, int e) {
                                                  
                                                        
                                     
+//@fn 1 6687235e4c38f87590f33d3e15b2f884794e25f279926141c1e9dca98e46498d #00574
 int fw_ins(int slot, int pos, int b) {
   int n = 0;
   int off = 0;
@@ -362,6 +424,7 @@ int fw_ins(int slot, int pos, int b) {
   return 1;
 }
 
+//@fn 1 9665924e21df55d029f65da9c360a7f788bed91b5df9522c1fd309f3596f1f35 #00575
 int fw_del(int slot, int pos, int cnt) {
   int n = 0;
   int off = 0;
@@ -385,6 +448,7 @@ int fw_del(int slot, int pos, int cnt) {
 }
 
                                          
+//@fn 1 e43e86ea9abd6cbf7d08eaefd2f9888b7a81247ae31468817fec4156c49fac61 #00576
 int fw_prev_ch(int slot, int pos) {
   int off = 0;
   int a = 0;
@@ -404,6 +468,7 @@ int fw_prev_ch(int slot, int pos) {
   }
   return pos - 1;
 }
+//@fn 1 e931276d55a7950504bbe882275763734905e37dc1d469043dcbf3ad90483bb5 #00577
 char *fw_edit_get(int h) {
   int slot = 0;
   if (h <= 0) { return &fw_arena[0]; }
@@ -419,6 +484,7 @@ char *fw_edit_get(int h) {
                                   
                                                          
                                                 
+//@fn 1 870525cb1bc8767de0c5ec114df3c307345e7dec99e00f9a222059f47aa61c00 #00578
 int fw_edit_key(int h, int key) {
   int slot = 0;
   int got = 0;
@@ -461,11 +527,14 @@ int fw_edit_key(int h, int key) {
   }
   return 1;
 }
+//@fn 1 c1adaa16901b1af791cb42ee65ac22b409790cd55404cca1af16ab321cb5b0c4 #00579
 int fw_count() { return fw_n; }
                                            
 int fw_dbg = 0;
+//@fn 1 0621918d73dfbbada8062e74dfadaa3de829df472d3112fdf14201c750cc60c7 #00580
 int fw_dbg_on(int v) { fw_dbg = v; return 0; }
 
+//@fn 1 74ee3c253777bba7a7a83611a44d87ee121672546c62bcd8c87b8d81e099ed4f #00581
 int fw_push_ev(int kind, int h) {
   if (fw_evn >= 64) { fw_evover = fw_evover + 1; return 0; }
   fw_evkind[fw_evn] = kind;
@@ -475,13 +544,19 @@ int fw_push_ev(int kind, int h) {
   return 0;
 }
 
+//@fn 1 e83aa16b8cd46d3237ceb91149fe50704c054cbeee4c27c9b133168870f944bf #00582
 int fw_ev_n() { return fw_evn; }
+//@fn 1 a967dd558c38b3f634c9c7bdfe1af2386c62d4cfbe954a2c6d9448d5e27d7326 #00583
 int fw_ev_kind(int i) { if (i < 0) { return 0; } if (i >= fw_evn) { return 0; } return fw_evkind[i]; }
+//@fn 1 d01f51023cfe7c677d7189663d47f6ce3f2201d6cc75d82757ba566006c57841 #00584
 int fw_ev_id(int i) { if (i < 0) { return 0; } if (i >= fw_evn) { return 0; } return fw_evid[i]; }
+//@fn 1 7a1b7c8aadd98ed78dd97c9f816f081a03f8975c6274622a7fcd34979b361eab #00585
 int fw_ev_h(int i) { if (i < 0) { return 0; } if (i >= fw_evn) { return 0; } return fw_evh[i]; }
+//@fn 1 4b21e706df1b23d2b6390a17f8fb947a0d2fe165faea452c88038e2d11d94a94 #00586
 int fw_ev_over() { return fw_evover; }
 
                            
+//@fn 1 010b69108c6cc65eb73e126d91ddfb1d40cb7081437a9895cba764e19272107b #00587
 int fw_def_h(struct GuiCtx *c, int k) {
   if (k == fw_button()) { return 26; }
   if (k == fw_edit()) { return 24; }
@@ -531,6 +606,7 @@ int fw_ly[512];
 int fw_res_h[512];
 int fw_res_w[512];
 
+//@fn 1 811d87d5d4e5e31b8d39ad936d55b618d71d532cfe9d7aa1dda78935eb4cb5e6 #00588
 int fw_scan_dock(struct GuiCtx *c, int h) {
   int i = 0;
   int sh = 0;
@@ -551,6 +627,7 @@ int fw_scan_dock(struct GuiCtx *c, int h) {
   return 0;
 }
 
+//@fn 1 3d970e0f7412e5091d606338e73e2f66c8b3c8adddf564d31836b96092072c37 #00589
 int fw_item(struct GuiCtx *c, int h, int w, int ht) {
   struct LayRect r;
   int hh = 0;
@@ -588,6 +665,7 @@ int fw_item(struct GuiCtx *c, int h, int w, int ht) {
                                               
                                               
                                            
+//@fn 1 e32407af489433b22ec9ffd16f635a779c060a6bdbf0a0bc046e6eaa645c6c24 #00590
 int fw_item_end(struct GuiCtx *c, int h, int w, int ht) {
   struct LayRect r;
   lay_next_end(w, ht);
@@ -608,6 +686,7 @@ int fw_item_end(struct GuiCtx *c, int h, int w, int ht) {
                             
                                                               
                                                   
+//@fn 1 dcb84ce9d515e84f3a85014e7da8714777a2d63c4f470bf03804b6385e74f4db #00591
 int fw_sum_h(struct GuiCtx *c, int h) {
   int s = 0;
   int n = 0;
@@ -625,6 +704,7 @@ int fw_sum_h(struct GuiCtx *c, int h) {
   return s;
 }
 
+//@fn 1 69eaf7153fba6de16068d7b0f0ff50775c4b767b85bbfed56ef4523fe4219035 #00592
 int fw_sum_w(struct GuiCtx *c, int h) {
   int s = 0;
   int n = 0;
@@ -643,6 +723,7 @@ int fw_sum_w(struct GuiCtx *c, int h) {
 }
 
                                                    
+//@fn 1 408a76e1756547fe06ce8639b7e3886b920d598beca22f88141e9263a9294037 #00593
 int fw_stack_index(int st, int idx) {
   int i = 0;
   int n = 0;
@@ -661,6 +742,7 @@ int fw_stack_index(int st, int idx) {
 }
 
                     
+//@fn 1 5f5106190a836d533e408b4932fc4f4e9a9092d5c6824ac29fbeca99574a1278 #00594
 int fw_stack_curidx(int st) {
   int i = 0;
   int n = 0;
@@ -687,6 +769,7 @@ int fw_fx_dlg_prev = 0;
 int fw_fx_toast_prev = 0;
 int fw_fx_open_prev = 0;
 
+//@fn 1 173949eb0a30f265418614a5759a6414db0a61dda2cd064df75879ac38991cfc #00595
 int fw_draw_button(struct GuiCtx *c, int h, int hh) {
   int kind = 2;
   int ix = 0;
@@ -740,6 +823,7 @@ int fw_draw_button(struct GuiCtx *c, int h, int hh) {
   return clicked;
 }
 
+//@fn 1 b79e58a2304f950b75e651fc68baa69f402895513e7dace210acb0c473d0a2fc #00596
 int fw_draw_label(struct GuiCtx *c, int h, int hh) {
   int tier = 1;
   if ((fw_flag[h] & fw_title()) != 0) { tier = 0; }
@@ -753,6 +837,7 @@ int fw_draw_label(struct GuiCtx *c, int h, int hh) {
 }
 
                                                            
+//@fn 1 d44d4c6fd995f60b442a9cd90e41b0ed5f733ddfdb89f211b1d80731c87acf4b #00597
 int fw_draw_check(struct GuiCtx *c, int h, int hh) {
   int on = 0;
   int ix = 0;
@@ -795,6 +880,7 @@ int fw_draw_check(struct GuiCtx *c, int h, int hh) {
 
                                            
                                                            
+//@fn 1 c1a09c85e8cc7c5b46e18fa68a8cf7ca72028bbdaf564d2515e644bb7443ced1 #00598
 int fw_draw_edit(struct GuiCtx *c, int h, int hh) {
   int ix = 0;
   int iy = 0;
@@ -887,6 +973,7 @@ int fw_draw_edit(struct GuiCtx *c, int h, int hh) {
                                                                
 
                     
+//@fn 1 e704096a985bcf796fccba6893117e889abd80aea625001e61478a89f9e0062c #00599
 int fw_prev_sib(int h) {
   int p = 0;
   int c = 0;
@@ -920,6 +1007,7 @@ int fw_sh[12];
 int fw_sof[12];                                                
 int fw_sn = 0;
 
+//@fn 1 86e083c7066056d2d0b2e8cd0f71ce45cf11bea729b6d1b4202f4eabc6842b0d #00600
 int fw_scroll_begin(struct GuiCtx *c, int h) {
   struct GuiRect cr;
   struct LayRect lr;
@@ -970,6 +1058,7 @@ int fw_scroll_begin(struct GuiCtx *c, int h) {
                                  
                                                          
                                           
+//@fn 1 92ba5d1f802b5a888603784fef47922d8537f06f55357e47a4591f96e53653f0 #00601
 int fw_scroll_end(struct GuiCtx *c, int h) {
   int t = 0;
   int used = 0;
@@ -995,6 +1084,7 @@ int fw_scroll_end(struct GuiCtx *c, int h) {
                   
                                                      
                                    
+//@fn 1 98531d2d0a7f81d1a84303e239c097686ccd6c7bb24ed50883177ac3bb8d701c #00602
 int fw_draw_rowitem(struct GuiCtx *c, int h, int hh) {
   int par = 0;
   int sel = 0;
@@ -1032,6 +1122,7 @@ int fw_draw_rowitem(struct GuiCtx *c, int h, int hh) {
                   
                                                         
                                            
+//@fn 1 1ff6a5539875c632bd8791aee5cac60725ab9ca6a5e0f1cb13eb09a4000a95ba #00603
 int fw_draw_node(struct GuiCtx *c, int h, int hh) {
   int haskid = 0;
   int ex = 0;
@@ -1103,6 +1194,7 @@ int fw_sp_h = 0;
 int fw_sp_a = 0;
 int fw_sp_v = 0;
 
+//@fn 1 c998fd369f430b943b885b77eeec86c1f11b3baaa2657733eb18638ec9860173 #00604
 int fw_draw_splitter(struct GuiCtx *c, int h, int d) {
   int over = 0;
   int prev = 0;
@@ -1137,6 +1229,7 @@ int fw_draw_splitter(struct GuiCtx *c, int h, int d) {
 
                                                 
                                           
+//@fn 1 66d815851f92e124e32a02df9b908aaabdfa95c75e7781f39ad28acd7aa23d16 #00605
 int fw_draw_splitter2(struct GuiCtx *c, int h, int d) {
   int over = 0;
   int nxt = 0;
@@ -1172,6 +1265,7 @@ int fw_draw_splitter2(struct GuiCtx *c, int h, int d) {
                  
                                                          
                                                 
+//@fn 1 8a6c23601af44760c8bf5c237c12ef45baa9d7503b1d8c5477d62501a247ff2a #00606
 int fw_draw_switch(struct GuiCtx *c, int h) {
   int on = 0;
   int clicked = 0;
@@ -1208,6 +1302,7 @@ int fw_draw_switch(struct GuiCtx *c, int h) {
 }
 
                        
+//@fn 1 e6669aa039e563bd22ec603fe96a7ac86ba8c55c580f7ef73cca01b546d66388 #00607
 int fw_draw_segitem(struct GuiCtx *c, int h, int hh) {
   int par = 0;
   int sel = 0;
@@ -1244,6 +1339,7 @@ int fw_draw_segitem(struct GuiCtx *c, int h, int hh) {
 
                   
                                                    
+//@fn 1 5dff08477b6afc857779dfa260c2c92abf615cfa265f279570eb51dc5188392c #00608
 int fw_draw_progress(struct GuiCtx *c, int h, int hh) {
   int v = 0;
   int ix = 0;
@@ -1269,6 +1365,7 @@ int fw_draw_progress(struct GuiCtx *c, int h, int hh) {
                  
                                                               
                           
+//@fn 1 eae7fbe7d6859f1f9bed1f0c7dacaf28873d268da2a4d86a943d5fda3c89b6c5 #00609
 int fw_draw_badge(struct GuiCtx *c, int h, int hh) {
   int w = 0;
   int ix = 0;
@@ -1300,6 +1397,7 @@ int fw_draw_badge(struct GuiCtx *c, int h, int hh) {
                                                              
                                                              
 int fw_colp[64];
+//@fn 1 34c739a7ca430b15739784f607e8189a817f838e8910ddfae2b5aca00f91e53b #00610
 int fw_col_pct(int h, int i, int pct) {
   int b = (h - (h / 8) * 8) * 8 + i;
   if (b < 0) { return 0; }
@@ -1308,6 +1406,7 @@ int fw_col_pct(int h, int i, int pct) {
   return 0;
 }
 
+//@fn 1 2367aeb24e4c47f985f86448a70ff425552704536e5f9be3c529e9a6ad9934a0 #00611
 int fw_apply_cols(int t, int iw, int cols, int gap) {
   int r = 0;
   int d = 0;
@@ -1339,6 +1438,7 @@ int fw_apply_cols(int t, int iw, int cols, int gap) {
 }
 
                                                               
+//@fn 1 45b9ca01226b4de056c2da7577de526800d1a1d2367d23e9944d9fc340604f63 #00612
 int fw_draw_td(struct GuiCtx *c, int h, int hh) {
   int tier = 1;
   int ix = 0;
@@ -1369,6 +1469,7 @@ int fw_draw_td(struct GuiCtx *c, int h, int hh) {
                   
                                                    
                                   
+//@fn 1 b54789da129808ca7fce043d599bc5c3180bd0087b4a497657366f2c26b1b72c #00613
 int fw_draw_avatar(struct GuiCtx *c, int h, int hh) {
   int sz = 28;
   int ix = 0;
@@ -1394,6 +1495,7 @@ int fw_draw_avatar(struct GuiCtx *c, int h, int hh) {
                    
                                                    
                                              
+//@fn 1 a055424e15e4ce7531a05b2c302ac42e564ab64895062b825765958e20c1e7ce #00614
 int fw_draw_combo(struct GuiCtx *c, int h, int hh) {
   int sel = 0;
   int clicked = 0;
@@ -1438,6 +1540,7 @@ int fw_draw_combo(struct GuiCtx *c, int h, int hh) {
                                                              
                                                  
                                               
+//@fn 1 4b805d10966195b943c979f7527acb5a42258cb934404eb5ff42fd92f19038ec #00615
 int fw_menu_open(int h, int x, int y) {
   if (h <= 0) { return 0; }
   fw_open_h = h;
@@ -1446,6 +1549,7 @@ int fw_menu_open(int h, int x, int y) {
   fw_open_w = 0;
   return 0;
 }
+//@fn 1 0ce469037ba5ea7e233b8d17d822a7bae328ba84f571f49657def48401436989 #00616
 int fw_menu_close() {
   fw_open_h = 0;
   return 0;
@@ -1453,12 +1557,14 @@ int fw_menu_close() {
 
                                                     
                                                 
+//@fn 1 ae48dd9910fbdcff9ce0325ab97f06653111f700e07bb9cfe8baec937ba15063 #00617
 int fw_toast_show(int h, int ms) {
   fw_toast_h = h;
   fw_toast_t = ms;
   if (fw_toast_t < 1) { fw_toast_t = 1; }
   return 0;
 }
+//@fn 1 a151a02d3ca2db94375bf0907d846c17467621b993c46fea9d6cde51fcb04430 #00618
 int fw_toast_hide() {
   fw_toast_h = 0;
   fw_toast_t = 0;
@@ -1466,6 +1572,7 @@ int fw_toast_hide() {
 }
 
                    
+//@fn 1 ed0f0f545d96f88f40ce4dc58754a4351caa3aa2010e0c7cd4cc7a38f3bec884 #00619
 int fw_draw_popup(struct GuiCtx *c) {
   struct GuiRect r;
   int h = 0;
@@ -1567,6 +1674,7 @@ int fw_draw_popup(struct GuiCtx *c) {
 
                                          
                                                        
+//@fn 1 7987a7ff42a91fbff560e8a328947d080d406914eace13e9b279fb3363382884 #00620
 int fw_draw_dialog(struct GuiCtx *c) {
   struct GuiRect r;
   struct LayRect lr;
@@ -1634,6 +1742,7 @@ int fw_draw_dialog(struct GuiCtx *c) {
 }
 
                                         
+//@fn 1 50a9e5f4cf137cf4d05478acde42e6c763dc0b78eee90dcd9584a3c86b3b8dd2 #00621
 int fw_draw_toast(struct GuiCtx *c) {
   struct GuiRect r;
   int h = 0;
@@ -1697,6 +1806,7 @@ int fw_draw_toast(struct GuiCtx *c) {
                                                          
                                       
                                            
+//@fn 1 3c305810605ffbd26a51fdcd4222338a4290b1df2ad7300dc1e7cfa2c7df937d #00622
 int fw_textarea() { return 32; }
 
 char fw_ta_buf[65536];
@@ -1712,6 +1822,7 @@ int fw_ta_dirty = 0;
 char fw_nbuf[16];
 
                                        
+//@fn 1 c4be1545ddec04fe112dfe1864d0cab1847bb1d554accfaebc52ad9c336a3c81 #00623
 int fw_ta_reindex() {
   int i = 0;
   int n = 1;
@@ -1728,12 +1839,14 @@ int fw_ta_reindex() {
   return n;
 }
 
+//@fn 1 d7acabac365f728ccd2c3b39cb64c598398990019ac78add7b815ba76a325911 #00624
 int fw_ta_row_end(int r) {
   if (r + 1 < fw_ta_nl) { return fw_ta_ls[r + 1] - 1; }
   return fw_ta_len;
 }
 
                        
+//@fn 1 93690bd62e33434515757667446925bb024fbb43c468dbffe3e01fd9891a20dc #00625
 int fw_ta_chlen(int i) {
   int hi = 0;
   if (i >= fw_ta_len) { return 0; }
@@ -1747,6 +1860,7 @@ int fw_ta_chlen(int i) {
   return 1;
 }
 
+//@fn 1 56048e48bb00f7ae9a27870f7a95e994fa8ba5dc6e279f233dc764c1a6537f6f #00626
 int fw_ta_prev(int pos) {
   int a = 0;
   int b = 0;
@@ -1766,6 +1880,7 @@ int fw_ta_prev(int pos) {
 }
 
                                  
+//@fn 1 132e31194ab3adebaff22e7e998cadcd4cb44121408940eaeae6502804743ebf #00627
 int fw_ta_row(int pos) {
   int i = 0;
   int r = 0;
@@ -1777,6 +1892,7 @@ int fw_ta_row(int pos) {
 }
 
                               
+//@fn 1 0c6f79c5d76cf90d29c6d91da3087061bfdf298ba23c22ec45ba6dd4d3dfbeb6 #00628
 int fw_ta_colpos(int r, int want) {
   int p = 0;
   int e = 0;
@@ -1795,6 +1911,7 @@ int fw_ta_colpos(int r, int want) {
   return p;
 }
 
+//@fn 1 f1b467fb0e7bd1a2b938d5cc6df4066123188d6303434f4cd125977151556bd0 #00629
 int fw_ta_ins(int pos, int b) {
   int i = 0;
   if (fw_ta_len + 1 >= 65500) { return 0; }
@@ -1808,6 +1925,7 @@ int fw_ta_ins(int pos, int b) {
   return 1;
 }
 
+//@fn 1 07badd86e1c1cd9ad1a4bd68831b2fd26ed54516d5a5300060d9b976401140a2 #00630
 int fw_ta_del(int pos, int cnt) {
   int i = 0;
   if (pos < 0) { pos = 0; }
@@ -1822,6 +1940,7 @@ int fw_ta_del(int pos, int cnt) {
 }
 
                                             
+//@fn 1 83f7f53d404377327d2bb2d438df20bd2f190c210b06a6dbc64e1474f5a286c2 #00631
 int fw_ta_set_raw(char *s) {
   int i = 0;
   fw_ta_len = 0;
@@ -1845,6 +1964,7 @@ int fw_ta_set_raw(char *s) {
                                                     
                                                                    
                                                                          
+//@fn 1 ae2e3693443bdcdc9af68b5f9defef6931f44bb13c838c2385fa45f388fd361b #00632
 int fw_ta_set(char *s) {
   int need = 0;
   int n = 0;
@@ -1873,12 +1993,16 @@ int fw_ta_set(char *s) {
   return fw_ta_len;
 }
 
+//@fn 1 0f0a2d8925cd6d6d26e6332523b2ca7f5c6fc64d08eb14956a4c9ec8d647f18b #00633
 char *fw_ta_text() { return &fw_ta_buf[0]; }
+//@fn 1 a0fa7d8eac37e6bde5a3fa495afaf2ba38936958cdcbd19ed6622a393bc2328f #00634
 int fw_ta_size() { return fw_ta_len; }
+//@fn 1 bb65ea9931dbdf2c1156a521e55e86afea2495c4378ba22523204904bc7b1ae9 #00635
 int fw_ta_curpos() { return fw_ta_cur; }
 
                                      
                                                      
+//@fn 1 11124a03456bb1fd51975ee1e1c3a978aa2adb274015391afcc64b2e03917369 #00636
 int fw_ta_key(int key) {
   int p0 = 0;
   int got = 0;
@@ -1928,12 +2052,14 @@ int fw_ta_key(int key) {
 }
 
                                                        
+//@fn 1 ea1173546bcc0459701824e4ae19cbcfb1d1cf52813eab677214d40881f337c0 #00637
 int fw_ta_left() {
   if (fw_ta_focus == 0) { return 0; }
   fw_ta_cur = fw_ta_prev(fw_ta_cur);
   fw_ta_want = 0 - 1;
   return 0;
 }
+//@fn 1 a97dcea58216ebb96a4c9519553cf88cd37d0ef6d210317f4aacd459a81562b5 #00638
 int fw_ta_right() {
   int e = 0;
   if (fw_ta_focus == 0) { return 0; }
@@ -1942,12 +2068,14 @@ int fw_ta_right() {
   fw_ta_want = 0 - 1;
   return 0;
 }
+//@fn 1 f6c033d44598d6ea767df6fa8dd680f702a5f9169d369faa0c21dc2009498b5d #00639
 int fw_ta_home() {
   if (fw_ta_focus == 0) { return 0; }
   fw_ta_cur = fw_ta_ls[fw_ta_row(fw_ta_cur)];
   fw_ta_want = 0 - 1;
   return 0;
 }
+//@fn 1 2506e3fd9718e46650c84db4a72bc28e4eee031488ba121ddf3dbf09e4d0247c #00640
 int fw_ta_endline() {
   int r = 0;
   if (fw_ta_focus == 0) { return 0; }
@@ -1956,6 +2084,7 @@ int fw_ta_endline() {
   fw_ta_want = 0 - 1;
   return 0;
 }
+//@fn 1 92a007d1cfc644ab1d98f06f763c3af5c3173042c9f868f95e1b346456585ddd #00641
 int fw_ta_up() {
   int r = 0;
   if (fw_ta_focus == 0) { return 0; }
@@ -1965,6 +2094,7 @@ int fw_ta_up() {
   fw_ta_cur = fw_ta_colpos(r - 1, fw_ta_want);
   return 0;
 }
+//@fn 1 556af1aec07209e8e049311cf58dd177328feb7b9356d629997d817cbb691aff #00642
 int fw_ta_down() {
   int r = 0;
   if (fw_ta_focus == 0) { return 0; }
@@ -1976,6 +2106,7 @@ int fw_ta_down() {
 }
 
                             
+//@fn 1 72245b57e1c03b2ea316f1aea28f9888ed66de2310c6bfe68c5a569f936ce36d #00643
 char *fw_ta_num(int v) {
   int n = 0;
   int d = 0;
@@ -2003,6 +2134,7 @@ char *fw_ta_num(int v) {
 }
 
                                                 
+//@fn 1 e00002c5895e3e959134755058369e285746897c4e488a7d337365555d274d26 #00644
 int fw_draw_textarea(struct GuiCtx *c, int h) {
   struct GuiRect cr;
   int ix = 0;
@@ -2109,6 +2241,7 @@ int fw_draw_textarea(struct GuiCtx *c, int h) {
                                                                  
                                                                           
                                       
+//@fn 1 1a43825bef97286f47df965c89ef381afab13f51efe645b2bd2c195bcceb0f9f #00645
 int fw_draw(struct GuiCtx *c, int root) {
   int h = 0;
   int k = 0;
@@ -2335,6 +2468,7 @@ int fw_draw(struct GuiCtx *c, int root) {
                                                        
                                                    
                                       
+//@fn 1 a9619833c34d1b109d3539d9f74445cb5d498f0452e5b94f503e20d38e334c7c #00646
 int fw_frame(struct GuiCtx *c, int root) {
   fw_evn = 0;
   fw_evover = 0;

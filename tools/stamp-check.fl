@@ -1,0 +1,221 @@
+include "fls_core.fl"
+include "json_lib.fl"
+
+char sc_side[200000];
+char sc_hash[80];
+char sc_hex[80];
+char sc_emb[80];
+char sc_comp[80];
+char sc_art[2048];
+char sc_path[2200];
+char sc_compiler[2048];
+char sc_val[256];
+char sc_dirbuf[2048];
+char sc_spath[2048];
+char sc_stry[4096];
+char sc_shex[80];
+char sc_scalc[80];
+char sc_sraw[80];
+int sc_sources = 0;
+struct JNode sc_nodes[4096];
+
+int sc_rd16(char *b, int o) {
+  return (b[o] & 255) | ((b[o + 1] & 255) << 8);
+}
+
+int sc_rd32(char *b, int o) {
+  int v = 0;
+  v = (b[o] & 255) | ((b[o + 1] & 255) << 8) | ((b[o + 2] & 255) << 16) | ((b[o + 3] & 255) << 24);
+  return v;
+}
+
+int sc_child(char *src, int root, char *key) {
+  int c = 0;
+  char k[128];
+  c = std::json_child(&sc_nodes[0], root);
+  while (c >= 0) {
+    std::json_key(src, &sc_nodes[0], c, &k[0], 128);
+    if (std::streq(&k[0], key) == 1) { return c; }
+    c = std::json_next(&sc_nodes[0], c);
+  }
+  return -1;
+}
+
+int sc_artifact_dir() {
+  int i = 0;
+  int last = -1;
+  while (sc_art[i] != 0) {
+    if (sc_art[i] == 92 || sc_art[i] == 47) { last = i; }
+    i = i + 1;
+  }
+  if (last < 0) { sc_dirbuf[0] = 0; return 0; }
+  i = 0;
+  while (i <= last) { sc_dirbuf[i] = sc_art[i]; i = i + 1; }
+  sc_dirbuf[i] = 0;
+  return 1;
+}
+
+int sc_embedded(char *b, int n, char *out) {
+  int pe = 0;
+  int nsec = 0;
+  int opt = 0;
+  int sec = 0;
+  int i = 0;
+  int o = 0;
+  int raw = 0;
+  int rs = 0;
+  char *d = 0;
+  if (n < 64) { return 0; }
+  if (b[0] != 77 || b[1] != 90) { return 0; }
+  pe = sc_rd32(b, 60);
+  if (pe < 0 || pe + 24 > n) { return 0; }
+  if (b[pe] != 80 || b[pe + 1] != 69 || b[pe + 2] != 0 || b[pe + 3] != 0) { return 0; }
+  nsec = sc_rd16(b, pe + 6);
+  opt = sc_rd16(b, pe + 20);
+  sec = pe + 24 + opt;
+  if (sec + nsec * 40 > n) { return 0; }
+  i = 0;
+  while (i < nsec) {
+    o = sec + i * 40;
+    if (b[o] == 46 && b[o + 1] == 102 && b[o + 2] == 108 && b[o + 3] == 99 &&
+        b[o + 4] == 115 && b[o + 5] == 116 && b[o + 6] == 109 && b[o + 7] == 112) {
+      rs = sc_rd32(b, o + 16);
+      raw = sc_rd32(b, o + 20);
+      if (rs < 48 || raw < 0 || raw + 48 > n) { return 0; }
+      d = &b[raw];
+      if (d[0] != 70 || d[1] != 76 || d[2] != 67 || d[3] != 83 ||
+          d[4] != 84 || d[5] != 77 || d[6] != 80 || d[7] != 49) { return 0; }
+      if (sc_rd32(b, raw + 8) != 1) { return 0; }
+      fs_hex(out, &d[16], 32);
+      return 1;
+    }
+    i = i + 1;
+  }
+  return 0;
+}
+
+int main() {
+  int argc = std::env_argc();
+  int ai = 1;
+  int n = 0;
+  int an = 0;
+  int cn = 0;
+  int art_len = 0;
+  int sn = 0;
+  int root = 0;
+  int node = 0;
+  int has_side = 0;
+  int check_sources = 0;
+  int snode = 0;
+  int sitem = 0;
+  int sn2 = 0;
+  int sbytes = 0;
+  int arglen = 0;
+  char a[4096];
+  char *abuf = 0;
+  char *cbuf = 0;
+  char *sbuf = 0;
+  fs_copy(&sc_compiler[0], "hlc.exe", 2048);
+  while (ai < argc) {
+    arglen = std::env_arg(ai, &a[0], 4096);
+    if (arglen < 0) { print(["argument too long\n"]); return 2; }
+    if (std::streq(&a[0], "--compiler") == 1) {
+      ai = ai + 1;
+      if (ai >= argc) { print(["missing --compiler path\n"]); return 2; }
+      if (std::env_arg(ai, &a[0], 4096) < 0) { print(["argument too long\n"]); return 2; }
+      if (fs_acp_to_utf8(&a[0], std::strlen(&a[0]), &sc_compiler[0], 2048) < 0) { print(["invalid --compiler path\n"]); return 2; }
+    } else if (std::streq(&a[0], "--sources") == 1) {
+      check_sources = 1;
+    } else if (std::streq(&a[0], "--help") == 1 || std::streq(&a[0], "-h") == 1) {
+      print(["usage: stamp-check.exe <artifact.exe> [--compiler hlc.exe] [--sources]\n"]);
+      return 0;
+    } else if (a[0] == 45) {
+      print(["unknown option: ", a, "\n"]);
+      return 2;
+    } else if (sc_art[0] == 0) {
+      if (fs_acp_to_utf8(&a[0], std::strlen(&a[0]), &sc_art[0], 2048) < 0) { print(["invalid artifact path\n"]); return 2; }
+    } else {
+      print(["unexpected argument: ", a, "\n"]);
+      return 2;
+    }
+    ai = ai + 1;
+  }
+  if (sc_art[0] == 0) { print(["usage: stamp-check.exe <artifact.exe> [--compiler hlc.exe]\n"]); return 2; }
+  abuf = fs_read_wide_alloc(&sc_art[0], &an);
+  if (abuf == 0) { print(["FAIL artifact not found or unreadable: ", sc_art, "\n"]); return 1; }
+  art_len = an;
+  std::sha256(abuf, an, &sc_hash[0]);
+  fs_hex(&sc_hex[0], &sc_hash[0], 32);
+  if (sc_embedded(abuf, an, &sc_emb[0]) == 0) {
+    print(["FAIL missing or invalid .flcstmp\n"]);
+    return 1;
+  }
+  cbuf = fs_read_wide_alloc(&sc_compiler[0], &cn);
+  if (cbuf == 0) { print(["FAIL compiler not found or unreadable: ", sc_compiler, "\n"]); return 1; }
+  std::sha256(cbuf, cn, &sc_hash[0]);
+  fs_hex(&sc_comp[0], &sc_hash[0], 32);
+  fs_copy(&sc_path[0], &sc_art[0], 2200);
+  fs_append(&sc_path[0], ".stamp.json", 2200);
+  sn = fs_read_wide(&sc_path[0], &sc_side[0], 200000);
+  if (sn == -2) { print(["FAIL sidecar too large\n"]); return 1; }
+  if (sn > 0) {
+    has_side = 1;
+    root = std::json_parse(&sc_side[0], sn, &sc_nodes[0], 4096);
+    if (root < 0) { print(["FAIL sidecar JSON parse error\n"]); return 1; }
+    node = sc_child(&sc_side[0], root, "schema");
+    if (node < 0) { print(["FAIL sidecar missing schema\n"]); return 1; }
+    std::json_str(&sc_side[0], &sc_nodes[0], node, &sc_val[0], 256);
+    if (std::streq(&sc_val[0], "flc-stamp/1") == 0) { print(["FAIL sidecar schema mismatch\n"]); return 1; }
+    node = sc_child(&sc_side[0], root, "artifact_bytes");
+    if (node < 0) { print(["FAIL sidecar missing artifact bytes\n"]); return 1; }
+    if (std::json_num(&sc_side[0], &sc_nodes[0], node) != art_len) { print(["FAIL sidecar artifact bytes mismatch\n"]); return 1; }
+    node = sc_child(&sc_side[0], root, "artifact_sha256");
+    if (node < 0) { print(["FAIL sidecar missing artifact sha256\n"]); return 1; }
+    std::json_str(&sc_side[0], &sc_nodes[0], node, &sc_val[0], 256);
+    if (std::streq(&sc_val[0], &sc_hex[0]) == 0) { print(["FAIL sidecar artifact sha256 mismatch\n"]); return 1; }
+    node = sc_child(&sc_side[0], root, "compiler_sha256");
+    if (node < 0) { print(["FAIL sidecar missing compiler sha256\n"]); return 1; }
+    std::json_str(&sc_side[0], &sc_nodes[0], node, &sc_val[0], 256);
+    if (std::streq(&sc_val[0], &sc_comp[0]) == 0) { print(["FAIL sidecar compiler sha256 mismatch\n"]); return 1; }
+    if (std::streq(&sc_val[0], &sc_emb[0]) == 0) { print(["FAIL sidecar and embedded compiler sha256 differ\n"]); return 1; }
+  }
+  if (std::streq(&sc_emb[0], &sc_comp[0]) == 0) {
+    print(["FAIL embedded compiler sha256 mismatch\n"]);
+    return 1;
+  }
+  if (check_sources == 1) {
+    if (has_side == 0) { print(["FAIL --sources needs sidecar\n"]); return 1; }
+    snode = sc_child(&sc_side[0], root, "sources");
+    if (snode < 0) { print(["FAIL sidecar missing sources\n"]); return 1; }
+    sc_artifact_dir();
+    sitem = std::json_child(&sc_nodes[0], snode);
+    while (sitem >= 0) {
+      sn2 = sc_child(&sc_side[0], sitem, "path");
+      if (sn2 < 0) { print(["FAIL source missing path\n"]); return 1; }
+      if (std::json_str(&sc_side[0], &sc_nodes[0], sn2, &sc_spath[0], 2048) < 0) { print(["FAIL source path decode\n"]); return 1; }
+      sn2 = sc_child(&sc_side[0], sitem, "bytes");
+      if (sn2 < 0) { print(["FAIL source missing bytes\n"]); return 1; }
+      sbytes = std::json_num(&sc_side[0], &sc_nodes[0], sn2);
+      sn2 = sc_child(&sc_side[0], sitem, "sha256");
+      if (sn2 < 0) { print(["FAIL source missing sha256\n"]); return 1; }
+      if (std::json_str(&sc_side[0], &sc_nodes[0], sn2, &sc_shex[0], 80) < 0) { print(["FAIL source sha256 decode\n"]); return 1; }
+      sbuf = fs_read_wide_alloc(&sc_spath[0], &n);
+      if (sbuf == 0) {
+        fs_copy(&sc_stry[0], &sc_dirbuf[0], 4096);
+        fs_append(&sc_stry[0], &sc_spath[0], 4096);
+        sbuf = fs_read_wide_alloc(&sc_stry[0], &n);
+      }
+      if (sbuf == 0) { print(["FAIL source not found or unreadable: ", sc_spath, "\n"]); return 1; }
+      if (n != sbytes) { print(["FAIL source bytes mismatch: ", sc_spath, "\n"]); return 1; }
+      std::sha256(sbuf, n, &sc_sraw[0]);
+      fs_hex(&sc_scalc[0], &sc_sraw[0], 32);
+      if (std::streq(&sc_scalc[0], &sc_shex[0]) == 0) { print(["FAIL source sha256 mismatch: ", sc_spath, "\n"]); return 1; }
+      sc_sources = sc_sources + 1;
+      VirtualFree(sbuf, 0, 0x8000);
+      sbuf = 0;
+      sitem = std::json_next(&sc_nodes[0], sitem);
+    }
+  }
+  print(["OK artifact=", sc_art, " compiler=", sc_comp, " embedded=yes", " sidecar=", has_side, " sources=", sc_sources, "\n"]);
+  return 0;
+}

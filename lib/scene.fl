@@ -32,11 +32,13 @@ include "camera.fl"
 struct Scene { int map[1024]; int mw; int mh; int floor; int spawn_x; int spawn_y; int ok; }
 
                                       
+//@fn 1 1de79a98bd56fd42a136928da6bd37c22502cc27b288934cbbd6d274e8218e55 #00917
 int scene_tile_px() {
   return 16;
 }
 
                                
+//@fn 1 127b47a08f10ca449a3a39d62b9ce0e80a724f25846bd7b749e71fdaf7590380 #00918
 char *scene_path(int floor) {
   if (floor == 1) { return "apps/tower/map.txt"; }
   if (floor == 2) { return "games/huiye/floor2.txt"; }
@@ -44,6 +46,7 @@ char *scene_path(int floor) {
 }
 
                                        
+//@fn 1 7c3384d50aa9beacc8a139d8fda9d0f454a310ee87f358e3f526a8c1136f2751 #00919
 int scene_size(int floor, int *pw, int *ph) {
   if (pw == 0) { return 0; }
   if (ph == 0) { return 0; }
@@ -53,11 +56,13 @@ int scene_size(int floor, int *pw, int *ph) {
 }
 
                                         
+//@fn 1 c179558a4c10ce6c03d0ea4688c2e73c51a0fabdb89acf80bb330ef3a77fe67e #00920
 int scene_count() {
   return 2;
 }
 
                                              
+//@fn 1 89adc9de2b0dc2e1d908018a500becd92c116d7cf8e63e55a46b803d37271fd9 #00921
 int scene_init(struct Scene *s) {
   int i = 0;
   if (s == 0) { return 0; }
@@ -78,6 +83,7 @@ int scene_init(struct Scene *s) {
                                                 
                                                            
                                                     
+//@fn 1 5e84ddd50ab241908de82840da8ee1b8aca27b267d5df3816798da924906ecb9 #00922
 int scene_load(struct Scene *s, char *path, int mw, int mh, int floor) {
   int tmp[1024];
   int i = 0;
@@ -123,6 +129,7 @@ int scene_load(struct Scene *s, char *path, int mw, int mh, int floor) {
 }
 
                                                   
+//@fn 1 0020650e87009c46ac3851c8f98add2341a8f315ddeca96968170ae55129f19d #00923
 int scene_load_floor(struct Scene *s, int floor) {
   char *p = 0;
   int w = 0;
@@ -134,6 +141,7 @@ int scene_load_floor(struct Scene *s, int floor) {
 }
 
                                                           
+//@fn 1 e4f4bbd3c5054a9053f749990d1b7e7bf89f04370b0bd2fafc8a4a2809db8856 #00924
 int scene_next(struct Scene *s) {
   if (s == 0) { return 0; }
   if (s->ok != 1) { return 0; }
@@ -141,6 +149,7 @@ int scene_next(struct Scene *s) {
 }
 
                              
+//@fn 1 6f3938d6d15a79f48c35734eb5634d7e5b716558c1dfbcf93a9d09e2bdbc11df #00925
 int scene_at(struct Scene *s, int tx, int ty) {
   if (s == 0) { return -1; }
   if (tx < 0) { return -1; }
@@ -152,6 +161,7 @@ int scene_at(struct Scene *s, int tx, int ty) {
 
                                                          
                                               
+//@fn 1 4a92d2b3bbd78876aef89a8e0604ee93493422c99b6ce93a9f8383776ed0b754 #00926
 int scene_teleport_at(struct Scene *s, int x, int y) {
   int tx = 0;
   int ty = 0;
@@ -168,11 +178,13 @@ int scene_teleport_at(struct Scene *s, int x, int y) {
 }
 
                        
+//@fn 1 d85eab782ba246e32e3e7dc388668cf69d03d65be6d23291d36b02e0b6dd1f46 #00927
 int scene_spawn_x(struct Scene *s) {
   if (s == 0) { return 0; }
   return s->spawn_x;
 }
 
+//@fn 1 a23a78091485e9e93ca0406be78666c59b761b01a7fc4dd6b2091eeaf9c99376 #00928
 int scene_spawn_y(struct Scene *s) {
   if (s == 0) { return 0; }
   return s->spawn_y;
@@ -180,6 +192,7 @@ int scene_spawn_y(struct Scene *s) {
 
                                                
                                                      
+//@fn 1 4a42ff9ce921e26973478ad12b38047ae41e73026b235e5e4b6a1ba33ecfffc9 #00929
 int scene_reset_camera(struct Scene *s, struct Camera *c) {
   if (s == 0) { return 0; }
   if (c == 0) { return 0; }
@@ -194,6 +207,7 @@ int scene_reset_camera(struct Scene *s, struct Camera *c) {
 
                                             
                                             
+//@fn 1 7dc585f5396811affee4ff7c84c8587a9f469fc47675dec2bda6b53f9d842948 #00930
 int scene_to_grid(struct Scene *s, int *buf, int cap) {
   int i = 0;
   int n = 0;

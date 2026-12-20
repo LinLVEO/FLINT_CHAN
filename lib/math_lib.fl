@@ -3,24 +3,28 @@
                                                                              
 
                             
+//@fn 1 f928daba2f620cf1551a9c706787905132fb9aeb14328854e06cc2edbc0a0030 #00841
 int std::abs(int n) {
   if (n < 0) { return -n; }
   return n;
 }
 
      
+//@fn 1 b7b05c618f2efe12847ade8bcce19e22b88b5991a911908943c626f2b70b7a94 #00842
 int std::min(int a, int b) {
   if (a < b) { return a; }
   return b;
 }
 
      
+//@fn 1 df6522d7d6539bb12a3cb0774162cc269676ec80b3c0cfb40b189aa5372b703a #00843
 int std::max(int a, int b) {
   if (a > b) { return a; }
   return b;
 }
 
                                                   
+//@fn 1 5d825fd9b53ea8e3c247d064f701fe60af6bf0c26bdc52800c846ad7af05f9fc #00844
 int std::clamp(int v, int lo, int hi) {
   if (v < lo) { return lo; }
   if (v > hi) { return hi; }
@@ -28,6 +32,7 @@ int std::clamp(int v, int lo, int hi) {
 }
 
                              
+//@fn 1 087c629cf2aea724cbcf15241bc58bc425c7aa3741ae027223286d6a35d710ee #00845
 int std::percent(int part, int total) {
   if (total <= 0) { return 0; }
   return part * 100 / total;

@@ -20,6 +20,7 @@
 include "persp.fl"
 
                                
+//@fn 1 4a0140462f8d3a28f089bdb8cd29b98cd4a29115872366812287ed92d61271c8 #01054
 int vfx_fill(int *fb, int n, int col) {
   int i = 0;
   while (i < n) {
@@ -30,6 +31,7 @@ int vfx_fill(int *fb, int n, int col) {
 }
 
                      
+//@fn 1 729c6126b1bc93fc972b7f9022b6484e0b5cad0b9c4763e52f6d2dad30ee5645 #01055
 int vfx_line(int *fb, int fw, int fh, double x0, double y0,
              double x1, double y1, int col) {
   double dx = x1 - x0;
@@ -57,6 +59,7 @@ int vfx_line(int *fb, int fw, int fh, double x0, double y0,
   
                                               
                                            
+//@fn 1 aeff7241a20d9f638133013e01548957f1e0da17b7f79cb2912e4408d5d75a61 #01056
 int vfx_crescent(int *fb, int fw, int fh, int ss, struct P3Cam *cam,
                  double cx, double cy, double cz,
                  double radius, double a0, double a1, int steps,
@@ -110,6 +113,7 @@ int vfx_crescent(int *fb, int fw, int fh, int ss, struct P3Cam *cam,
 }
 
                                                      
+//@fn 1 1bb061c9a1376b395cc298278720d89ce59130f013d7b0e303feec08ddcdcc56 #01057
 int vfx_down(int *src, int sw, int ss, char *dst, int dw, int dh) {
   int y = 0;
   int n = ss * ss;

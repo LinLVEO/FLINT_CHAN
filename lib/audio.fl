@@ -11,18 +11,21 @@ api winmm int PlaySoundA(int, int, int);
                                           
                                                                       
                                                        
+//@fn 1 bbdd3bdb40ab898b953a82a446fee99d2bc10328b78a3fa0de8d0ce067c13b29 #00009
 int audio_play(char *path) {
   if (path == 0) { return 0; }
   return PlaySoundA(path, 0, 0x20000 + 0x1 + 0x2);
 }
 
                                               
+//@fn 1 5f5978cf8a77e3bd0f06c290fb47664855e3e54e99b269f1022a91911078a6eb #00010
 int audio_stop() {
   return PlaySoundA(0, 0, 0);
 }
 
                                               
                                                                    
+//@fn 1 784f23af11f9c9856fe0565faebed8cfeb5ea3a46dd21f06bc9c27d6c6700575 #00011
 int audio_play_loop(char *path) {
   if (path == 0) { return 0; }
   return PlaySoundA(path, 0, 0x20000 + 0x1 + 0x2 + 0x8);

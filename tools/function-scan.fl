@@ -1,0 +1,18 @@
+include "fls_core.fl"
+
+int main() {
+  int argc = std::env_argc();
+  int i = 1;
+  int fix = 0;
+  char a[128];
+  while (i < argc) {
+    std::env_arg(i, &a[0], 128);
+    if (std::streq(&a[0], "--fix") == 1) { fix = 1; }
+    i = i + 1;
+  }
+  fs_collect_files();
+  fs_scan_pass1();
+  fs_process_fix(0, fix, 1);
+  print(["functions=", fs_total, " files=", fs_file_n, "\n"]);
+  return 0;
+}

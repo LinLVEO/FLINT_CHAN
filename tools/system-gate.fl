@@ -1,0 +1,74 @@
+include "io_lib.fl"
+include "sys_lib.fl"
+include "str_lib.fl"
+
+int gate_copy(char *dst, char *src, int cap) {
+  int i = 0;
+  int n = 0;
+  n = std::strlen(src);
+  if (n + 1 > cap) { return -1; }
+  while (i < n) { dst[i] = src[i]; i = i + 1; }
+  dst[i] = 0;
+  return i;
+}
+
+int gate_append(char *dst, char *src, int cap) {
+  int p = 0;
+  int n = 0;
+  int i = 0;
+  while (dst[p] != 0) { p = p + 1; }
+  n = std::strlen(src);
+  if (p + n + 1 > cap) { return -1; }
+  while (i < n) {
+    dst[p] = src[i];
+    p = p + 1;
+    i = i + 1;
+  }
+  dst[p] = 0;
+  return p;
+}
+
+int main() {
+  int argc = std::env_argc();
+  int ai = 2;
+  int rc = 0;
+  char cmd[128];
+  char a[4096];
+  char line[32768];
+  char *tool = 0;
+  if (argc < 2) {
+    print(["system gate: scan | validate | probe | bitmap | log | stamp | help\n"]);
+    return 2;
+  }
+  if (std::env_arg(1, &cmd[0], 128) < 0) { print(["command name too long\n"]); return 2; }
+  if (std::streq(&cmd[0], "help") == 1 || std::streq(&cmd[0], "--help") == 1 || std::streq(&cmd[0], "-h") == 1) {
+    print(["system gate\n"]);
+    print(["  scan      tools\\function-scan.exe\n"]);
+    print(["  validate  tools\\validate.exe\n"]);
+    print(["  probe     tools\\probe.exe\n"]);
+    print(["  bitmap    tools\\bitmap-edit.exe\n"]);
+    print(["  log       tools\\log-query.exe\n"]);
+    print(["  stamp     tools\\stamp-check.exe\n"]);
+    return 0;
+  }
+  if (std::streq(&cmd[0], "scan") == 1) { tool = "tools\\function-scan.exe"; }
+  else if (std::streq(&cmd[0], "validate") == 1) { tool = "tools\\validate.exe"; }
+  else if (std::streq(&cmd[0], "probe") == 1) { tool = "tools\\probe.exe"; }
+  else if (std::streq(&cmd[0], "bitmap") == 1) { tool = "tools\\bitmap-edit.exe"; }
+  else if (std::streq(&cmd[0], "log") == 1) { tool = "tools\\log-query.exe"; }
+  else if (std::streq(&cmd[0], "stamp") == 1) { tool = "tools\\stamp-check.exe"; }
+  else {
+    print(["unknown command: ", cmd, "\n"]);
+    return 2;
+  }
+  if (gate_copy(&line[0], tool, 32768) < 0) { print(["command line too long\n"]); return 2; }
+  while (ai < argc) {
+    if (std::env_arg(ai, &a[0], 4096) < 0) { print(["argument too long\n"]); return 2; }
+    if (gate_append(&line[0], " \"", 32768) < 0) { print(["command line too long\n"]); return 2; }
+    if (gate_append(&line[0], &a[0], 32768) < 0) { print(["command line too long\n"]); return 2; }
+    if (gate_append(&line[0], "\"", 32768) < 0) { print(["command line too long\n"]); return 2; }
+    ai = ai + 1;
+  }
+  rc = std::proc_run_wait(&line[0]);
+  return rc;
+}

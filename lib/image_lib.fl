@@ -15,16 +15,19 @@ api kernel32 int SetFilePointer(int, int, int, int);
                                                   
 
            
+//@fn 1 a60fe65e6c8fc4073fb48c10f5be5d66dbbc418029ea6ffd6cc00f5542089783 #00777
 int std::bmp_get_u16(char *p, int off) {
   return p[off] | (p[off + 1] << 8);
 }
 
                                            
+//@fn 1 067057c910df91e4e206190366e6623b344d7ca2f6ebf035cd24952a8167555a #00778
 int std::bmp_get_u32(char *p, int off) {
   return p[off] | (p[off + 1] << 8) | (p[off + 2] << 16) | (p[off + 3] << 24);
 }
 
            
+//@fn 1 d1b92bae2161457a644894277437eea0d16587dab3bec6365f1b53ddb8637478 #00779
 int std::bmp_put_u16(char *p, int off, int v) {
   p[off] = v & 255;
   p[off + 1] = (v >> 8) & 255;
@@ -32,6 +35,7 @@ int std::bmp_put_u16(char *p, int off, int v) {
 }
 
            
+//@fn 1 83d3d877a48e7f8c17b748cad189683b7891c9a596823130b7c72cd1be906f19 #00780
 int std::bmp_put_u32(char *p, int off, int v) {
   p[off] = v & 255;
   p[off + 1] = (v >> 8) & 255;
@@ -42,6 +46,7 @@ int std::bmp_put_u32(char *p, int off, int v) {
 
                                                                     
                                         
+//@fn 1 a0ac16c2e093123bd63b45915d583100d6c50c5b3b660e9da51900b6cd894729 #00781
 int std::bmp_hdr(char *path, char *hdr) {
   int got = 0;
   int *h = CreateFileA(path, 0x80000000, 0, 0, 3, 0x80, 0);                                  
@@ -54,6 +59,7 @@ int std::bmp_hdr(char *path, char *hdr) {
 }
 
                                                           
+//@fn 1 056458255e0886ece09da883d3ba3d1465d6ec1dc4463d9b7c69cbe5b0a97cd0 #00782
 int std::bmp_parse(char *hdr, int *w, int *h, int *bpp, int *off) {
   int isz = 0;
   int ww = 0;
@@ -87,6 +93,7 @@ int std::bmp_parse(char *hdr, int *w, int *h, int *bpp, int *off) {
 }
 
                                              
+//@fn 1 8ae6c81221e60b09e0db09787d283bba7fe2ee2d50c0249cfffd60e14b7724fa #00783
 int std::bmp_info(char *path, int *w, int *h, int *bpp) {
   char hdr[54];
   int off = 0;
@@ -99,6 +106,7 @@ int std::bmp_info(char *path, int *w, int *h, int *bpp) {
 
                                                     
                                                
+//@fn 1 56ad0a51a2ed838e752910895870b2c5096c23365b89eee3a7825735d1da0894 #00784
 int std::bmp_load(char *path, char *rgba, int cap) {
   char hdr[54];
   char buf[960];                                            
@@ -185,6 +193,7 @@ int std::bmp_load(char *path, char *rgba, int cap) {
 }
 
                                                             
+//@fn 1 6740d8c64cbcf4a764f22313f14343b1fdd4c20ad7dd92b6ca15465e1141be2f #00785
 int std::bmp_save(char *path, char *rgba, int w, int h) {
   char hdr[54];
   char buf[960];                                   
@@ -293,6 +302,7 @@ api kernel32 int MultiByteToWideChar(int, int, int, int, int, int);
 struct BData { int w; int h; int stride; int fmt; int *scan0; int *reserved; }
 
                                      
+//@fn 1 afc1c45f21fd3f23cd9600ee74502397e9e6f53f7bddba8ff47338f6b84967ec #00786
 int std::png_info(char *path, int *w, int *h) {
   char wname[1024];
   char sin[24];
@@ -320,6 +330,7 @@ int std::png_info(char *path, int *w, int *h) {
 
                                                
                                           
+//@fn 1 1c93d71edf7f6eb3be5e164dccbd797e51d6308376c37c960cf5abfb558f9324 #00787
 int std::png_load(char *path, char *rgba, int cap) {
   char wname[1024];
   char sin[24];

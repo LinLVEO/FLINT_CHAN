@@ -13,6 +13,7 @@ FLINT_CHAN 是一门面向 Windows x64 的实验性编程语言与编译器工�
 | `boot/` | 用 FLINT_CHAN 自己写的第二套编译器。 |
 | `lib/` | 源码级标准库与 FLGUI。 |
 | `test/` | 完整的迷雾海实装：塔、位图、门审、回归测试。 |
+| `tools/` | 来源戳与编译器版本查询工具，包括内嵌 `.flcstmp` 版本戳工具。 |
 | `apps/`、`games/` | 能跑的 FLINT_CHAN 程序，包括《雾海 MIST SEA》演示。 |
 | `examples/` | 最小 FLINT_CHAN 程序。 |
 | `site/` | 本站，中英双语文档源文件。 |

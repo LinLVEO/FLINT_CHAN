@@ -9,8 +9,10 @@
                                                                                     
                                                                            
 
+//@fn 1 cd5e70d6dfe16504254c94d6976b4cb821026c5bf5343881cff9fdcafd16ee09 #00769
 int hud_cn_count() { return 26; }
 
+//@fn 1 6bc14b6e2df87bae7b2cdfd636628e07b1a080761904af28f3bd96d59d825c9d #00770
 int hud_cn_gbk_hi(int idx) {
   if (idx == 0) { return 208; }
   if (idx == 1) { return 205; }
@@ -41,6 +43,7 @@ int hud_cn_gbk_hi(int idx) {
   return 0;
 }
 
+//@fn 1 b62b08ca97322e002893f77a5285e47046c1800d443b2feb3158b5a943800d2d #00771
 int hud_cn_gbk_lo(int idx) {
   if (idx == 0) { return 233; }
   if (idx == 1) { return 253; }
@@ -73,6 +76,7 @@ int hud_cn_gbk_lo(int idx) {
 
                                          
                                                                                           
+//@fn 1 52dc3a7bb25e232295d142e66f99c35514258e1265dceb360d18e8dbdb97fe8f #00772
 int hud_cn_load(int *buf) {
   if (buf == 0) { return 0; }
   if (1) {

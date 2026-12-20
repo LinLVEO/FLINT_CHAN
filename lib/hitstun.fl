@@ -12,6 +12,7 @@
 struct HitStun { int stun; int vx; int vy; }
 
                                     
+//@fn 1 d875bc933ccc43f33f40b6dcc64da43345abf74c87d9ab4381bcc6dbbd80f6b0 #00737
 int hitstun_start(struct HitStun *h, int face, int power) {
   if (h == 0) { return 0; }
   h->stun = 10;
@@ -22,6 +23,7 @@ int hitstun_start(struct HitStun *h, int face, int power) {
 }
 
                                           
+//@fn 1 b64c8da6a5caf88ef80762f61940cb83ba91b9daea8a10436cd0bcb83f56395d #00738
 int hitstun_tick(struct HitStun *h) {
   if (h == 0) { return 0; }
   if (h->stun > 0) { h->stun = h->stun - 1; }

@@ -4,7 +4,7 @@
 
                                                       
                                             
-#define FLINT_VERSION "0.1.0"
+#define FLINT_VERSION "0.1_20261219224044"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -366,7 +366,7 @@ int ty_arr_stride(int ty);
                                                                      
                                                                             
                                                                                 
-int pe_nsec_all(int two_sec, int has_admin, int has_debug);
+int pe_nsec_all(int two_sec, int has_admin, int has_debug, int has_stamp);
 uint32_t pe_headers_size(int nsec_all);
                                             
                                                                        
@@ -810,6 +810,7 @@ typedef struct {
                                                                         
                                                                     
   int want_debug;
+  int want_stamp;
                                                                     
                                                 
   DebugRow *dbg_rows;

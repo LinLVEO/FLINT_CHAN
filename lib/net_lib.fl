@@ -51,6 +51,7 @@ int g_tcp_ready;
                        
                                             
                                                   
+//@fn 1 1159150eaf2f377e9e50f87e454fb56b1bbcd79fef587a28775baece00a0ce52 #00849
 int std::tcp_ready() {
   char wsa[512];
   int i = 0;
@@ -68,6 +69,7 @@ int std::tcp_ready() {
                                                          
                                                                  
                                    
+//@fn 1 4baf89e948f8fd4b929186325225387cb09ad0b3bb1d95eb73e68c8aabdc5ae7 #00850
 int std::tcp_open(struct Tcp *t, char *ip, int port) {
   char sa[16];
   int *sk = 0;
@@ -105,6 +107,7 @@ int std::tcp_open(struct Tcp *t, char *ip, int port) {
 }
 
                                            
+//@fn 1 f1739482e002f03a7f651891e2daaa9d7cdc8e83f253aad37e3b68baef86f349 #00851
 int std::tcp_send(struct Tcp *t, char *buf, int n) {
   int r = 0;
   if (t == 0) return 0 - 1;
@@ -117,6 +120,7 @@ int std::tcp_send(struct Tcp *t, char *buf, int n) {
 }
 
                                                   
+//@fn 1 000a7a52e0407f0f5b3e7baa834857044a838e7b6db1c8b97c39b2624bc6430d #00852
 int std::tcp_recv(struct Tcp *t, char *buf, int cap) {
   int r = 0;
   if (t == 0) return 0 - 1;
@@ -129,6 +133,7 @@ int std::tcp_recv(struct Tcp *t, char *buf, int cap) {
 }
 
                                        
+//@fn 1 b61afcfcecf0bfd8cc5335d0daa7a3ad46fa4e791d3d718019a2d75087161ffc #00853
 int std::tcp_close(struct Tcp *t) {
   if (t == 0) return 0;
   if (t->s == 0) return 0;
@@ -164,6 +169,7 @@ struct Udp { int *s; }
 
                                                                                  
                                                                           
+//@fn 1 033716fc0ea7ad016ea4bd0914ea17b67d6eff3468305c0c5c50d6e574059c7b #00854
 int std::udp_open(struct Udp *u, char *ip, int port) {
   char sa[16];
   char tv[8];
@@ -198,6 +204,7 @@ int std::udp_open(struct Udp *u, char *ip, int port) {
 
                                            
                                                                           
+//@fn 1 21901ed581bf99f992cdc0a286cd2344d7cdaf8c233ae85c38d351a5c7dc001a #00855
 int std::udp_send(struct Udp *u, char *ip, int port, char *buf, int n) {
   char sa[16];
   int *pw = 0;
@@ -231,6 +238,7 @@ int std::udp_send(struct Udp *u, char *ip, int port, char *buf, int n) {
 }
 
                                                      
+//@fn 1 79492519081f1b0c9f4aa8124de1328e4f76aa6bea2cd07edcd10218252c15ea #00856
 int std::udp_recv(struct Udp *u, char *buf, int cap) {
   int r = 0;
 
@@ -244,6 +252,7 @@ int std::udp_recv(struct Udp *u, char *buf, int cap) {
 }
 
                                        
+//@fn 1 888586cb8df982053db91770bb5d4026a121b31b9a3a4b3a4d4f20cee8313498 #00857
 int std::udp_close(struct Udp *u) {
   if (u == 0) return 0;
   if (u->s == 0) return 0;
@@ -278,6 +287,7 @@ struct NetAddrSlot { int *p; }
 struct NetHostEnt { int *h_name; int *h_aliases; char h_addrtype; char h_length; struct NetAddrSlot *h_addr_list; }
 
                          
+//@fn 1 24d766e76cd01ae9b270803793967fef004969c8f36027e5b601efe393b27727 #00858
 int net_dns_digits(int v) {
   if (v >= 100) return 3;
   if (v >= 10) return 2;
@@ -285,6 +295,7 @@ int net_dns_digits(int v) {
 }
 
                                                    
+//@fn 1 2a3c6bd25b97a54648e56bf595de94fe7decd2079cb803039b0b4a7f0ae26f3e #00859
 int std::dns_resolve(char *host, char *out, int cap) {
   struct NetHostEnt *he;
   struct NetAddrSlot *slot;

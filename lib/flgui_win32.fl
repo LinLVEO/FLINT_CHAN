@@ -81,6 +81,7 @@ include "flgui_widgets.fl"
                                                                     
                                                                 
                                                                 
+//@fn 1 72ebf1809c3a5f7523c29d25245dbdd1c6eb9bb439460dede6e71bc00b5a1528 #00338
 int *gui_win_font_init(int px) {
   int *hf = 0;
   int a = 0;
@@ -107,6 +108,7 @@ int *gui_win_font_init(int px) {
                                                        
                                                                         
                                                       
+//@fn 1 ced8f3a15ed56455ad81196355d79673528be7e49dbd14a2e2322de4aecb8548 #00339
 int *gui_win_font_tier(struct GuiCtx *c, int px, int tier) {
   int *hf = 0;
   int a = 0;
@@ -165,6 +167,7 @@ int gui_key_vk_used = 0;
                                                                 
                                                                      
                                                                
+//@fn 1 bb8902c512f1334f2408087ab5514efd1c6bb96044b878b2a5dce4ab66046797 #00340
 int gui_kbd_vk_ascii(int vk) {
   if (vk >= 65) { if (vk <= 90) { return vk + 32; } }                       
   if (vk >= 48) { if (vk <= 57) { return vk; } }                  
@@ -190,6 +193,7 @@ int gui_kbd_vk_ascii(int vk) {
 }
 
                                             
+//@fn 1 7adcc5d0600bf5c672d7f51394b4de0b2cdb2337c9a6756de5c83e07940d2d58 #00341
 int gui_kbd_shift_char(int c) {
   if (c == 49) { return 33; }          
   if (c == 50) { return 64; }         
@@ -230,6 +234,7 @@ int gui_ctrl_down = 0;
                                                                                         
                                                                       
                          
+//@fn 1 200c828369bae31f7eaca839cc1b379d8438f88954ad9d668fb9ef407d8a8555 #00342
 int gui_win_dpi() {
   int *screen = GetDC(0);
   int dpi = 0;
@@ -241,6 +246,7 @@ int gui_win_dpi() {
 }
 
                                                          
+//@fn 1 d52d480ca6422bfba55665a0182af1fd7cd66c78e9104d8f56b6fe3aab427eba #00343
 int gui_win_dpi_apply(struct GuiCtx *c) {
   int d = gui_win_dpi();
   if (d > 0) { c->dpi = d; }
@@ -256,6 +262,7 @@ int gui_win_dpi_apply(struct GuiCtx *c) {
                                                             
                                                               
                                                           
+//@fn 1 db5f9c52f4508f802cbfee538dd9f89ada098c26803a399226b59e2ae4caadb6 #00344
 int gui_win_timer_hi(int on) {
   if (on == 1) {
     timeBeginPeriod(1);
@@ -315,6 +322,7 @@ int gui_win_click = 0;
 
                              
                                                                                  
+//@fn 1 4881830a81cbdbcd5eb71eef8a6c7e9dc497006effdf512d94de50643683e365 #00345
 int gui_win_proc(int *hwnd, int msg, int *wp, int *lp) {
   if (msg == 0x0F) { ValidateRect(hwnd, 0); return 0; }
   if (msg == 0x14) { return 1; }                                                                      
@@ -340,6 +348,7 @@ int gui_win_proc(int *hwnd, int msg, int *wp, int *lp) {
                                                                                                           
                                                                                  
                                                                        
+//@fn 1 133c050f998e35a3c62d28702ea4b8e5b83f5c18c49d359aa75de21908e67166 #00346
 int gui_win_make_tier(struct GuiWin *g, int kbd) {
   struct WNDCLASS wc;
   int exs = 0;
@@ -400,27 +409,32 @@ int gui_win_make_tier(struct GuiWin *g, int kbd) {
                                                         
                                                                    
                                                                
+//@fn 1 e02279341ea928cf780fd44a6f7787bb142e99bddc976655e4a1ad2944e5bd84 #00347
 int gui_win_make_app(struct GuiWin *g) {
   g->wcls = 1;
   return gui_win_make_tier(g, 1);
 }
 
+//@fn 1 ccf0d4175ac3976465d2fe3a58835b49cdb78ad16c12e6e730a170fbd4044b3c #00348
 int gui_win_make_normal(struct GuiWin *g) {
   g->wcls = 2;
   return gui_win_make_tier(g, 1);
 }
 
+//@fn 1 533f930d101eafe5a45eb7f3d3c4988f967289ed6a3668955fa4dbc2b54dc597 #00349
 int gui_win_make_gpu(struct GuiWin *g) {
   g->wcls = 3;
   return gui_win_make_tier(g, 1);
 }
 
+//@fn 1 1855a615384e54a0614fcc950db31867eb2b3bbda47cba78348d1f80b5d146d5 #00350
 int gui_win_make(struct GuiWin *g) {
   return gui_win_make_tier(g, 0);
 }
 
                                          
                                                                 
+//@fn 1 bbb87616fedbbca5f1d85c32e411218f9915937f84ee0cc7f25c13258d1b546d #00351
 int gui_win_make_kbd(struct GuiWin *g) {
   return gui_win_make_tier(g, 1);
 }
@@ -456,6 +470,7 @@ struct CANDFORM { int dwIndex; int dwStyle; int px; int py; int l; int t; int r;
 api imm32 int ImmGetConversionStatus(int, ptr, ptr);                          
 
                                         
+//@fn 1 e4ce3485e010c96d4cb3e9e23e237445eabcbb56977ee2d4a9ee5a2071c7f5ba #00352
 int gui_ime_ctxprobe(int *hwnd, int *out_mode, int *out_sent) {
   int h = 0;
   int m = 0;
@@ -493,6 +508,7 @@ api user32 int GetCapture();
 api kernel32 int GetCurrentProcessId();                                      
 int gui_win_mine = 1;                                      
 int gui_win_cap = 0;                              
+//@fn 1 dd2ce6c24e5cbde6d79305cc9b540fb9f7cfb099f067f9d78a9b944d6eb00543 #00353
 int gui_win_hit_self(struct GuiWin *g) {
   struct RECT wr;
   struct RECT cr;
@@ -580,6 +596,7 @@ int gui_ime_auto_base = 0;
 int gui_ime_auto_rn = 0;                                 
 
                                                      
+//@fn 1 b0081777d739f3b566b84cf0b218b11b3506fbaf162b95f28a4d44fda5d13717 #00354
 int u16_to_u8(char *w, int wlen, char *o, int cap) {
   if (wlen <= 0) { return 0; }
   return WideCharToMultiByte(65001, 0, w, wlen, o, cap, 0, 0);
@@ -590,6 +607,7 @@ int u16_to_u8(char *w, int wlen, char *o, int cap) {
                                                  
                                                   
                                       
+//@fn 1 7516cbdb2c26139438f45ad7ab5a1a1c0ab199c7218905feeeefcc9bf9879713 #00355
 int gui_ime_pull(int himc, int what, char *o, int cap) {
   int need = 0;
   int nb = 0;
@@ -608,6 +626,7 @@ int gui_ime_pull(int himc, int what, char *o, int cap) {
                                                                        
                                                       
                                                
+//@fn 1 27d571af5dd6b95510de2583b3df227277b4945ca111df96cbafc422228107de #00356
 int gui_ime_at(int *hwnd, int cx, int cy) {
   struct CFORM cf;
   struct CANDFORM cd;
@@ -638,6 +657,7 @@ int gui_ime_at(int *hwnd, int cx, int cy) {
                                                                           
                                                         
                                                                                
+//@fn 1 e8d1801a06f3be784f02fcf68d9f54dbaf7ebbbd1583e91ef11eabf72ea8d00a #00357
 int gui_win_pump(struct GuiWin *g, struct GuiInput *in) {
   struct MSG m;
   int d = 0;
@@ -1113,6 +1133,7 @@ int gui_win_pump(struct GuiWin *g, struct GuiInput *in) {
 }
 
                                              
+//@fn 1 d59ae5f24a4dff0fbb0f4ed7f1df6f46efd4cd3bc4d317cfd29326d513cef869 #00358
 int gui_win_input(struct GuiWin *g, struct GuiInput *in) {
   struct PT pt;
   int down = 0;
@@ -1211,6 +1232,7 @@ int gui_wd_rh = 0;
                                                                   
                                                                    
                                                                
+//@fn 1 3f8c7126a1d33d6fbc96552bd1df2b24459223119e68604d879122d327f84464 #00359
 int gui_win_drag_begin(struct DragSt *d, struct GuiWin *g, int my) {
   struct P pt;
   struct RECT wr;
@@ -1272,6 +1294,7 @@ int gui_win_drag_begin(struct DragSt *d, struct GuiWin *g, int my) {
                                                                
                                                          
                                                     
+//@fn 1 ddfad427abc740c6b657922c89b4cd533c7d8f436a5d89b3961d76b569a2be95 #00360
 int gui_win_drag_frame(struct DragSt *d) {
   struct P pt;
   int dx = 0;
@@ -1300,6 +1323,7 @@ int gui_win_drag_frame(struct DragSt *d) {
 }
 
                                                                                      
+//@fn 1 a9bb6f27a392778bd5b6cae9823dfcc745f58adeddb844bb0b7272b9d8725fe0 #00361
 int gui_win_drag_end(struct DragSt *d) {
   ui_drag_end(d);
   return 0;
@@ -1313,6 +1337,7 @@ int gui_win_drag_end(struct DragSt *d) {
                                                                              
                                                                          
                                                       
+//@fn 1 ee0861bd4d36168b477039679943eb7ecde2375169a488ba58c68c19b5f283a3 #00362
 int gui_win_wait(int ms) {
   MsgWaitForMultipleObjects(0, 0, 0, ms, 0x1CFF);                                       
   return 0;
@@ -1326,6 +1351,7 @@ int gui_win_wait(int ms) {
                                             
                                 
                                                                           
+//@fn 1 c66b698647f11ba8a1c44fb7d088420400556f389ca45924237f2dbe42b296e3 #00363
 int gui_win_wait_full(int ms) {
   int t0 = 0;
   int now = 0;
@@ -1362,6 +1388,7 @@ int gui_win_wait_full(int ms) {
                                                                        
                                                              
                                                        
+//@fn 1 31543b7d5fc49674651deadba4d2a36e6ea000075bca9e8128a59877af7f4380 #00364
 int gui_win_frame_wait(struct GuiCtx *c) {
   int tgt = gui_frame_ms(c);
   int now = 0;
@@ -1407,6 +1434,7 @@ int gui_win_frame_wait(struct GuiCtx *c) {
 }
 
                                                                        
+//@fn 1 a65a20100943fad6376c1bdf300f254853f34270072174977340b7ef069e4fba #00365
 int gui_win_surf(struct Surf *s, struct GuiWin *g, int radius) {
   int *scr = 0;
   int sw = 0;
@@ -1449,6 +1477,7 @@ int gui_win_surf(struct Surf *s, struct GuiWin *g, int radius) {
 }
 
                                       
+//@fn 1 b3b7f77e49f5a842d7be7dd169a839c3d28e8f4715a5ff83385a9f75d9128c06 #00366
 int gui_win_color(struct GuiCtx *c, int kind) {
   if (kind == 2) { return c->theme_btn; }
   if (kind == 3) { return c->theme_btn_hot; }
@@ -1478,6 +1507,7 @@ int gwb_clx1[8];
 int gwb_cly1[8];
 
                                                                    
+//@fn 1 55848332301b7574b4287d77956dd5781ba8fc5becb29c7b162dc7da799dd985 #00367
 int gui_win_blend(struct Surf *s, int x0, int y0, int x1, int y1, int color, int a) {
   char *px = s->bits;
   int x = 0;
@@ -1518,6 +1548,7 @@ int gui_win_blend(struct Surf *s, int x0, int y0, int x1, int y1, int color, int
 
                                                             
                                                          
+//@fn 1 ff76add3e50e3ee7591c0dfe3d8bb94f564396018d189676204063271b7b9488 #00368
 int gwb_fill(struct Surf *s, struct GuiCtx *c, int k, int i, int *brush, int a) {
   int x0 = 0;
   int y0 = 0;
@@ -1557,6 +1588,7 @@ int gwb_in_layer = 0;
 int gwb_layer_a = 255;
 
                                                         
+//@fn 1 2774fe5d1f08d65f29445728992c15bbfdda8ccb61ad34313e72cb0ef49a03d8 #00369
 int gui_win_layer(struct Surf *lay, struct Surf *s) {
   lay->bw = s->bw; lay->bh = s->bh; lay->cw = s->cw; lay->ch = s->ch;
   lay->r = 0; lay->fill_a = 0; lay->ring_a = 0; lay->const_a = 255;
@@ -1565,6 +1597,7 @@ int gui_win_layer(struct Surf *lay, struct Surf *s) {
 }
 
                                           
+//@fn 1 aabda5b73b8fe7c55bd144fd8bccf07d38eeae135853b840cb6101b2f527d4f0 #00370
 int gwb_layer_fit(struct Surf *s, struct Surf *lay) {
   if (lay->bits == 0) { return 0; }
   if (lay->bw != s->bw || lay->bh != s->bh) {
@@ -1575,6 +1608,7 @@ int gwb_layer_fit(struct Surf *s, struct Surf *lay) {
 }
 
                                        
+//@fn 1 e6a70f4ae6544cecd3f8e2f859290cc1f8c99508e480537c265b3a0ef50673c0 #00371
 int gwb_layer_end(int i) {
   int d = 0;
   int j = i;
@@ -1591,6 +1625,7 @@ int gwb_layer_end(int i) {
 
                                                           
                                                  
+//@fn 1 9a7e1630b0b7b83ccc633533111e49058c16ba8c9f454f66773816600ccf99d3 #00372
 int gwb_layer_bbox(struct Surf *s, int i0, int i1, int *bx0, int *by0, int *bx1, int *by1) {
   int i = i0;
   int x0 = 0; int y0 = 0; int x1 = 0; int y1 = 0; int any = 0;
@@ -1629,6 +1664,7 @@ int gwb_layer_bbox(struct Surf *s, int i0, int i1, int *bx0, int *by0, int *bx1,
 }
 
                                                      
+//@fn 1 d0f0f97ca5c4e062183b2cff8dd45ba644890bb3b4e9b1985e64f93b59b370be #00373
 int gwb_copy_to_layer(struct Surf *s, struct Surf *lay, int x0, int y0, int x1, int y1) {
   char *dp = lay->bits;
   char *sp = s->bits;
@@ -1648,6 +1684,7 @@ int gwb_copy_to_layer(struct Surf *s, struct Surf *lay, int x0, int y0, int x1, 
 }
 
                                                   
+//@fn 1 a6260889984e4198c87cc4b23e16580542631a6052380e02f25311da2adc351e #00374
 int gwb_blend_layer(struct Surf *s, struct Surf *lay, int x0, int y0, int x1, int y1, int a) {
   char *dp = s->bits;
   char *lp = lay->bits;
@@ -1680,6 +1717,7 @@ int gwb_blend_layer(struct Surf *s, struct Surf *lay, int x0, int y0, int x1, in
                                                                             
                                                                       
                                                           
+//@fn 1 27774c8991b7d4abe75f6828438307629e9e36a9850e144ef35e9bf47b0df2da #00375
 int gwb_box_kind(int k) {
   if (k == 1) { return 1; }                
   if (k == 2) { return 1; }             
@@ -1696,6 +1734,7 @@ int gwb_box_kind(int k) {
 
                                                                    
                                                      
+//@fn 1 b82dff193d4fa9153f86f385d22f309c53b11b46e37a899b6af39d9c8624fc91 #00376
 int gwb_box_edge(int k) {
   if (k == 2 || k == 3 || k == 4 || k == 14) { return 1; }
   return 0;
@@ -1703,6 +1742,7 @@ int gwb_box_edge(int k) {
 
                                                                            
                           
+//@fn 1 93f8fe187c0313c8395b8cf3176da9a3a54e0dc3d333895555910cfcf575a414 #00377
 int gwb_rr_inside(int x0, int y0, int x1, int y1, int r, int x, int y) {
   int dx = 0;
   int dy = 0;
@@ -1721,6 +1761,7 @@ int gwb_rr_inside(int x0, int y0, int x1, int y1, int r, int x, int y) {
 }
 
                                         
+//@fn 1 a17848212c9a24c5a2e460ffaada1884547df30455baef7b21d0ae48731ff2e6 #00378
 int gwb_clip_span(int *x0, int *y0, int *x1, int *y1) {
   int j = 0;
   if (gwb_cln > 0) {
@@ -1734,6 +1775,7 @@ int gwb_clip_span(int *x0, int *y0, int *x1, int *y1) {
 }
 
                                                               
+//@fn 1 dd0e2f1473e95c2f3bd273e44c5a89cecaa70c5de8389b05c6e45b9aa414d681 #00379
 int gwb_put(struct Surf *s, int x, int y, int color, int a) {
   char *px = s->bits;
   int i = 0;
@@ -1760,6 +1802,7 @@ int gwb_put(struct Surf *s, int x, int y, int color, int a) {
 }
 
                                                         
+//@fn 1 c4220a3a006aa08b565b19023ea238df785e9e8405145429dfe92c58ebb42728 #00380
 int gwb_rect_fill(struct Surf *s, int x0, int y0, int x1, int y1, int color, int a, int *brush) {
   struct RECT rc;
   if (x0 >= x1 || y0 >= y1) { return 0; }
@@ -1781,12 +1824,14 @@ int gwb_rect_fill(struct Surf *s, int x0, int y0, int x1, int y1, int color, int
                                                                         
                                                                         
                                             
+//@fn 1 f12f4362d0ade8eb49c52c4ca2a7a459d1be432088ed232edb45cf1387e7ab04 #00381
 int gwb_shadow_ring(int x0, int y0, int x1, int y1, int r, int d, int dy, int x, int y) {
   if (gwb_rr_inside(x0 - d, y0 - d + dy, x1 + d, y1 + d + dy, r + d, x, y) == 0) { return 0; }
   if (gwb_rr_inside(x0 - d + 1, y0 - d + 1 + dy, x1 + d - 1, y1 + d - 1 + dy, r + d - 1, x, y) == 1) { return 0; }
   return 1;
 }
 
+//@fn 1 6958361826ce11db032b6e28d48216e47e6936509b0a9ad3acc725c047dc9ae4 #00382
 int gwb_shadow_box(struct Surf *s, struct GuiCtx *c, int i, int a) {
   int x0 = gui_cmd_x[i];
   int y0 = gui_cmd_y[i];
@@ -1889,6 +1934,7 @@ int gwb_shadow_box(struct Surf *s, struct GuiCtx *c, int i, int a) {
                                                                                   
                                                           
                                                                   
+//@fn 1 b0227d0c4e5a3d9778d82f77746474d5e92ee4ab3a926027e2b2bf855282ec3e #00383
 int gwb_disc_inside(int x0, int y0, int x1, int y1, int x, int y) {
   int d = 0;
   int cx2 = 0;
@@ -1910,6 +1956,7 @@ int gwb_disc_inside(int x0, int y0, int x1, int y1, int x, int y) {
 }
 
        
+//@fn 1 3ef987efb8b1526db67e39906362be305ce65c64eae971392144376ba4002c4f #00384
 int gwb_disc(struct Surf *s, int x0, int y0, int x1, int y1, int col, int a) {
   int x = 0;
   int y = 0;
@@ -1928,6 +1975,7 @@ int gwb_disc(struct Surf *s, int x0, int y0, int x1, int y1, int col, int a) {
 }
 
                                                         
+//@fn 1 1d53ae1b393f01d7d6756dc2208671270ded3e8295b075c7cf8c331c0b8651c4 #00385
 int gwb_ring(struct Surf *s, int x0, int y0, int x1, int y1, int col, int a) {
   int x = 0;
   int y = 0;
@@ -1948,12 +1996,14 @@ int gwb_ring(struct Surf *s, int x0, int y0, int x1, int y1, int col, int a) {
 }
 
                                                    
+//@fn 1 cb17151f55ed99e604bd9731f9e536207314c023d9feba513e1598c49fc3de23 #00386
 int gwb_dot_in(struct Surf *s, int x, int y, int col, int a, int lx0, int ly0, int lx1, int ly1) {
   if (x < lx0 || y < ly0 || x >= lx1 || y >= ly1) { return 0; }
   return gwb_put(s, x, y, col, a);
 }
 
                                                          
+//@fn 1 df7842ed48465dfe3698f38d237eadb8c2d7a2d7c1a8a65fa15879c4fc92e861 #00387
 int gwb_line2(struct Surf *s, int ax, int ay, int bx, int by, int col, int a, int lx0, int ly0, int lx1, int ly1) {
   int dx = 0;
   int dy = 0;
@@ -1988,6 +2038,7 @@ int gwb_line2(struct Surf *s, int ax, int ay, int bx, int by, int col, int a, in
 
                                                                     
                                            
+//@fn 1 12d1b8ba7e514d7bb976ed868da6199c107deb60227f02103440c8460c167c4b #00388
 int gwb_tick(struct Surf *s, struct GuiCtx *c, int i, int a) {
   int x0 = 0; int y0 = 0; int x1 = 0; int y1 = 0;
   int col = 0;
@@ -2012,6 +2063,7 @@ int gwb_tick(struct Surf *s, struct GuiCtx *c, int i, int a) {
                                                                          
                                                                  
                                                                             
+//@fn 1 0ec5e92cddbb358556b8d0da3800a6ebbc73b9486531ce62ccea28535e6ded1f #00389
 int gwb_focus_ring_rect(struct Surf *s, struct GuiCtx *c, int x0, int y0, int x1, int y1, int a) {
   int col = 0;
   int x = 0;
@@ -2044,6 +2096,7 @@ int gwb_thumb_x0 = 0;
 int gwb_thumb_y0 = 0;
 int gwb_thumb_d = 0;
 
+//@fn 1 ed31bf2049c943501b44c77cc969a87f8dcaf6e231076acb2410a7012a7acd21 #00390
 int gwb_thumb_plan(struct GuiCtx *c, int i, int to) {
   int cx = 0;
   int d = 0;
@@ -2076,6 +2129,7 @@ int gwb_thumb_plan(struct GuiCtx *c, int i, int to) {
   return 1;
 }
 
+//@fn 1 d051760563845101b3ba3c0df40803a87385adb384dcb9e9192db4ed190d78a6 #00391
 int gwb_thumb_draw(struct Surf *s, struct GuiCtx *c, int a) {
   if (gwb_thumb_on == 0) { return 0; }
   gwb_thumb_on = 0;
@@ -2084,6 +2138,7 @@ int gwb_thumb_draw(struct Surf *s, struct GuiCtx *c, int a) {
 
                                                            
                                                                
+//@fn 1 fcbdc1c876dd43620e448dd2a27e91c74ffd50c2160ce343570ae0ff118c0eb7 #00392
 int gwb_round_box(struct Surf *s, struct GuiCtx *c, int k, int i, int a, int *brush) {
   int x0 = gui_cmd_x[i];
   int y0 = gui_cmd_y[i];
@@ -2178,6 +2233,7 @@ int gwb_round_box(struct Surf *s, struct GuiCtx *c, int k, int i, int a, int *br
 }
 
                           
+//@fn 1 3ea735d63ce342ecd5b85936d1208f3496cdc76c490f00150db826ba2199b40d #00393
 int gwb_rect_fill_box(struct Surf *s, int x0, int y0, int x1, int y1, int col, int a, int *brush) {
   gwb_clip_span(&x0, &y0, &x1, &y1);
   return gwb_rect_fill(s, x0, y0, x1, y1, col, a, brush);
@@ -2190,6 +2246,7 @@ include "flgui_fx_win.fl"
                                                       
                                                         
                                                         
+//@fn 1 df5acd8c7af4d6d4bffea918d90a0248e410e1e57852508df28f4626db422e27 #00394
 int gwb_render_range(struct Surf *s, struct GuiCtx *c, int *hf, int tier_in, int from, int to, struct Surf *lay) {
   int i = 0;
   int k = 0;
@@ -2480,6 +2537,7 @@ int gwb_render_range(struct Surf *s, struct GuiCtx *c, int *hf, int tier_in, int
 
                                                                 
                                                  
+//@fn 1 81c708b911d6e79410eb6b829200d2a209026468ff45569691eab0f2d682d460 #00395
 int gui_win_render_layered(struct Surf *s, struct GuiCtx *c, int *hf, struct Surf *lay) {
                                                     
                                                       
@@ -2514,6 +2572,7 @@ int gui_win_render_layered(struct Surf *s, struct GuiCtx *c, int *hf, struct Sur
 
                                                                 
                                                                     
+//@fn 1 eb84748132cc7a559328e99e7ccb64be47e211c1a411bb03c80e9496ad41aed6 #00396
 int gui_win_render(struct Surf *s, struct GuiCtx *c, int *hf) {
   struct Surf dummy;
   dummy.bits = 0;
@@ -2525,6 +2584,7 @@ int gui_win_render(struct Surf *s, struct GuiCtx *c, int *hf) {
                                                                    
                                                                          
                                                                            
+//@fn 1 75d2f3d46818955ea62568aa4a23b133dc20225834c24b8d2302857a4c93335f #00397
 int gui_win_show(struct Surf *s) {
   struct RECT wr;
   int gw = 0;

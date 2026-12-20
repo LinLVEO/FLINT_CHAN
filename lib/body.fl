@@ -8,6 +8,7 @@ include "grid.fl"
 
 struct Body { int x; int y; int vx; int vy; int w; int h; int onground; }
 
+//@fn 1 60cc37b7b032f57e231598374c0786329175f72e435d46639a341d90a81c1324 #00015
 int body_init(struct Body *b, int x, int y, int w, int h) {
   if (b == 0) { return 0; }
   b->x = fx_from_int(x);
@@ -21,6 +22,7 @@ int body_init(struct Body *b, int x, int y, int w, int h) {
 }
 
                                                     
+//@fn 1 843e3037ea2e9fb0a7f7b01160c75a63011861f77c961dd9ddc0d10a6f4c9cfb #00016
 int body_hit_tile(struct Grid *g, int xpx, int ypx, int w, int h, int ignore_oneway) {
   int tx0 = 0;
   int ty0 = 0;
@@ -55,16 +57,19 @@ int body_hit_tile(struct Grid *g, int xpx, int ypx, int w, int h, int ignore_one
 }
 
                                
+//@fn 1 822bec5fbee0bc451c792f41d20631608108b96479e28078df52e04c8df5cda7 #00017
 int body_hit(struct Grid *g, int xpx, int ypx, int w, int h) {
   return body_hit_tile(g, xpx, ypx, w, h, 0);
 }
 
                      
+//@fn 1 6071bbcdd1613c3d8b2e83d4a4061f8ed82313125c83e583bd491914b4ea13db #00018
 int body_hit_solid(struct Grid *g, int xpx, int ypx, int w, int h) {
   return body_hit_tile(g, xpx, ypx, w, h, 1);
 }
 
                                     
+//@fn 1 caabd1c787d853a110ca42d8a03b03fdb0111287f50ea60a0e497712030736f0 #00019
 int body_oneway_at(struct Grid *g, int xpx, int w, int row) {
   int tx0 = 0;
   int tx1 = 0;
@@ -87,6 +92,7 @@ int body_oneway_at(struct Grid *g, int xpx, int w, int row) {
                                            
                                      
                                 
+//@fn 1 8e5ff0a0a7153ac4abc47a76a522cc1112ec9fc05546f75d68ebeffaab9451b8 #00020
 int body_move_axis(struct Grid *g, struct Body *b, int delta, int axis) {
   int n = delta;
   int s = 1;
@@ -121,6 +127,7 @@ int body_move_axis(struct Grid *g, struct Body *b, int delta, int axis) {
 
                                       
                                                
+//@fn 1 9352d793e714d95a553ac4d24d69986f024099c04f4473d9e222ed4eb3ae8368 #00021
 int body_step(struct Grid *g, struct Body *b, int gravity) {
   int r = 0;
   int row = 0;

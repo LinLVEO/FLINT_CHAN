@@ -102,10 +102,12 @@ typedef struct {
 } Parser;
 
                  
+//@fn 1 8411c701a1ae3be5049ef9224d75248f7987f02f109a9fb824feecbff9991ac2 #01401
 static bool is_punct(Token *tok, char op) {
   return tok->kind == TK_PUNCT && tok->len == 1 && *tok->loc == op;
 }
 
+//@fn 1 b95d977ad290aaca082fa820469cb5482018fa53552027a1d95d561489e87efd #01402
 static bool is_ident(Token *tok, char *s) {
   if (tok->kind != TK_IDENT) return false;
   if (tok->len == (int)strlen(s) && strncmp(tok->loc, s, tok->len) == 0) return true;
@@ -120,6 +122,7 @@ static bool is_ident(Token *tok, char *s) {
                                                            
                                                
                                                                         
+//@fn 1 cd421d6dfb9f9888b8bb7a4f4ca169a4d65159f12b90831ba5bb986c80d535df #01403
 static int type_kw_of(Token *t) {
   if (!t || t->kind != TK_IDENT) return -1;
   if (is_ident(t, "int"))     return TY_INT;                    
@@ -132,37 +135,44 @@ static int type_kw_of(Token *t) {
   return -1;
 }
                                              
+//@fn 1 c23081ff2196252ea5778526f24894f8944f28e3c571b45fa46fd85ff2bccc6c #01404
 static int type_kw_int(Token *t) {
   int ty = type_kw_of(t);
   return (ty == TY_DOUBLE) ? -1 : ty;
 }
 
+//@fn 1 38328f91330652f3f4a0a6cabf8384007918053c10b1881a7f686ec84cac0dbf #01405
 static Token *skip(Parser *p, char op) {
   if (!is_punct(p->tok, op)) error_at(p->tok->loc, "期望 '%c'", op);
   p->tok = p->tok->next;
   return p->tok;
 }
 
+//@fn 1 c9ba9e15384cfeaede7bb96be00c8102a0fae87a06f0c57f179213322651ab00 #01406
 static bool consume(Parser *p, char op) {
   if (is_punct(p->tok, op)) { p->tok = p->tok->next; return true; }
   return false;
 }
 
+//@fn 1 b63a07d297109d41ed64941de9dbc1887d972983e60bcfccae2c1d5e029f766e #01407
 static bool is_punct_str(Token *tok, char *s) {
   return tok->kind == TK_PUNCT && tok->len == (int)strlen(s)
       && strncmp(tok->loc, s, tok->len) == 0;
 }
 
+//@fn 1 5f7729938f213271589cc46770248a1ae443f8e1594544963ff2c69e822be2ad #01408
 static bool consume_str(Parser *p, char *s) {
   if (is_punct_str(p->tok, s)) { p->tok = p->tok->next; return true; }
   return false;
 }
 
+//@fn 1 205c968d676d7df539180a20fea45fab979b85d6cbcdf18b092c667e458260ac #01409
 static bool consume_ident(Parser *p, char *s) {
   if (is_ident(p->tok, s)) { p->tok = p->tok->next; return true; }
   return false;
 }
 
+//@fn 1 e61eab05d795b6713df5210d347813440a4f911c045184e646015d15f75d1e55 #01410
 static bool is_keyword(Token *tok) {
   return is_ident(tok, "int") || is_ident(tok, "char") || is_ident(tok, "void") || is_ident(tok, "return")
       || is_ident(tok, "if") || is_ident(tok, "else") || is_ident(tok, "while")
@@ -179,22 +189,26 @@ static bool is_keyword(Token *tok) {
 }
 
                              
+//@fn 1 8ee07cb7b47ec6434a625576fef92723156b124068fa8b0065f861abb169651a #01411
 static int align_up(int v, int a) {
   return (v + a - 1) / a * a;
 }
 
               
+//@fn 1 d6122c6b594402264977264ba96fe6af03d3c532467afd3f16f30200ed301b52 #01412
 static void scope_push(Parser *p) {
   Scope *s = calloc(1, sizeof(Scope));
   s->prev = p->scope;
   p->scope = s;
 }
 
+//@fn 1 c15d29015923c3087215941288831394bde065f95a2e4af21c6f8e773c6e2d8c #01413
 static void scope_pop(Parser *p) {
   p->scope = p->scope->prev;
 }
 
                 
+//@fn 1 5461aaa5ca32a34040da2fbb9f7f28abe07bc311da5e07ecbf803983dbc05f3b #01414
 static LVar *find_in_scope(Scope *s, Token *tok) {
   for (LVar *v = s->vars; v; v = v->next)
     if (v->len == tok->len && strncmp(v->name, tok->loc, tok->len) == 0)
@@ -203,6 +217,7 @@ static LVar *find_in_scope(Scope *s, Token *tok) {
 }
 
                       
+//@fn 1 a3d72dbfafe7284a75206b741e2a020d7e2a1b013c8efdaf07340756adf6b6e3 #01415
 static LVar *find_lvar(Parser *p, Token *tok) {
   for (Scope *s = p->scope; s; s = s->prev) {
     LVar *v = find_in_scope(s, tok);
@@ -212,6 +227,7 @@ static LVar *find_lvar(Parser *p, Token *tok) {
 }
 
                                                  
+//@fn 1 6efa8cfb525428f832ca00fa13ecf4074c85130354e576c1993a086f820f2cba #01416
 static int find_global(Program *prog, Token *tok) {
   const char *m = mod_of_loc(tok->loc);
   if (m) {
@@ -235,6 +251,7 @@ static int find_global(Program *prog, Token *tok) {
 }
 
                                                       
+//@fn 1 732e0d3f25d8f528318659a0d83f78a733e09f59dc50814b36369e921318b426 #01417
 static int find_enum(Program *prog, Token *tok) {
   const char *m = mod_of_loc(tok->loc);
   if (m) {
@@ -259,6 +276,7 @@ static int find_enum(Program *prog, Token *tok) {
   return -1;
 }
 
+//@fn 1 9d1c9a1023e02ffff8ddafa45eee5247c38850998a4c5726bd3eb26bb99cf2dd #01418
 static void add_enum_const(Program *prog, Token *tok, int value) {
   if (prog->nenums >= prog->enums_cap) {
     prog->enums_cap = prog->enums_cap ? prog->enums_cap * 2 : 8;
@@ -279,6 +297,7 @@ static void add_enum_const(Program *prog, Token *tok, int value) {
                                                                 
 static bool parse_const_int(Parser *p, long long *out);
 
+//@fn 1 0a884ccace51475a1f146f52f4e0aebc43806d5599b06e5dfb208ca93e1a12ac #01419
 static bool const_int_primary(Parser *p, long long *out) {
   Token *t = p->tok;
   if (t->kind == TK_NUM)   { *out = t->val;  p->tok = t->next; return true; }
@@ -305,6 +324,7 @@ static bool const_int_primary(Parser *p, long long *out) {
   return false;
 }
 
+//@fn 1 38922c20a230aebf9ab70071033fc3c38506ec0fe27e08a806946cd4e40248aa #01420
 static bool const_int_mul(Parser *p, long long *out) {
   if (!const_int_primary(p, out)) return false;
   for (;;) {
@@ -329,6 +349,7 @@ static bool const_int_mul(Parser *p, long long *out) {
   return true;
 }
 
+//@fn 1 577fe8db947f224276afa0538fbc4969480e572120e19df2762329613cee0bbf #01421
 static bool const_int_add(Parser *p, long long *out) {
   if (!const_int_mul(p, out)) return false;
   for (;;) {
@@ -345,6 +366,7 @@ static bool const_int_add(Parser *p, long long *out) {
   return true;
 }
 
+//@fn 1 2b5fa16960ca243623dcc068bc0e224d1f8fc4dd3321ed219a88b5d97b1b2fe3 #01422
 static bool const_int_shift(Parser *p, long long *out) {
   if (!const_int_add(p, out)) return false;
   for (;;) {
@@ -364,6 +386,7 @@ static bool const_int_shift(Parser *p, long long *out) {
   return true;
 }
 
+//@fn 1 9ea8b7225381c746e8de7dfb768e20777dc6c050303cf077af2d6e05693687b3 #01423
 static bool const_int_and(Parser *p, long long *out) {
   if (!const_int_shift(p, out)) return false;
   while (is_punct(p->tok, '&')) {
@@ -375,6 +398,7 @@ static bool const_int_and(Parser *p, long long *out) {
   return true;
 }
 
+//@fn 1 f334c22b21c5fa7c86e9e3a8a0e22a6ba73604e221e53a24622566bf2ad9312e #01424
 static bool const_int_xor(Parser *p, long long *out) {
   if (!const_int_and(p, out)) return false;
   while (is_punct(p->tok, '^')) {
@@ -386,6 +410,7 @@ static bool const_int_xor(Parser *p, long long *out) {
   return true;
 }
 
+//@fn 1 e06526ac1a256c3906a511101278facfd48a6a0d2a3805a13f2b9b9f9b9ed364 #01425
 static bool const_int_or(Parser *p, long long *out) {
   if (!const_int_xor(p, out)) return false;
   while (is_punct(p->tok, '|')) {
@@ -397,6 +422,7 @@ static bool const_int_or(Parser *p, long long *out) {
   return true;
 }
 
+//@fn 1 a1d9961d9c739ff25e8d411f60fab8add95fae51e04560489c3e5faaa49993ee #01426
 static bool parse_const_int(Parser *p, long long *out) {
   return const_int_or(p, out);
 }
@@ -404,6 +430,7 @@ static bool parse_const_int(Parser *p, long long *out) {
                                                                      
                                                                          
                                   
+//@fn 1 5c122f04696831b60d533adbe333fec4aa76284154268886cbeb9a769f602d4b #01427
 static LVar *new_lvar(Parser *p, Token *tok, bool ref, int ty, int arr_len, int cols,
                       int struct_idx, int elem_ty) {
   if (find_in_scope(p->scope, tok))
@@ -487,6 +514,7 @@ static LVar *new_lvar(Parser *p, Token *tok, bool ref, int ty, int arr_len, int 
 
                                                              
                                
+//@fn 1 77947a442b4d6d1bcff9db6523f76aa7dd1dc0d49441f8a413949ce06362662d #01428
 static LVar *lv_by_offset(LVar *all, int off) {
   for (LVar *v = all; v; v = v->all_next)
     if (v->offset == off) return v;
@@ -500,6 +528,7 @@ static LVar *lv_by_offset(LVar *all, int off) {
                                                                  
 static char *g_stmt_loc = NULL;
 
+//@fn 1 52c3f5121e60c808b0b48ea7e669c85b1156fb0a13caf4ed690b1cdf9a2ccfa2 #01429
 static Node *new_node(NodeKind kind, Node *lhs, Node *rhs) {
   Node *n = calloc(1, sizeof(Node));
   n->kind = kind;
@@ -520,6 +549,7 @@ static Node *new_var_node(int offset, bool is_ref, int ty, int struct_idx, int e
                                      
                                                       
                                                      
+//@fn 1 8420f6aa53fdad86a6f9e8efcf75cc9a24baa1670085c31de5a9d7123cd0c04d #01430
 static void sret_attach_arg(Node *call, Node *hidden) {
   hidden->next = call->rhs;                                  
   call->rhs = hidden;
@@ -530,6 +560,7 @@ static void sret_attach_arg(Node *call, Node *hidden) {
                                       
                                                   
                                                              
+//@fn 1 2316c40b18a1e869f4427a6d06116250032690aa39b2fb966da48d234a8909c4 #01431
 static Node *sret_dst_addr(Node *lv) {
   Node *cpy = new_node(ND_VAR, NULL, NULL);
   cpy->offset = lv->offset;
@@ -549,6 +580,7 @@ static Node *sret_dst_addr(Node *lv) {
 
                                                             
                                     
+//@fn 1 540941413a789f694b0962822441b0e24b5a14a5b1971a7c2d33da0e02d072b7 #01432
 static Node *sret_retbuf_addr(Parser *p, Node *call) {
   if (p->fn_retbuf_off <= 0)
     error("内部错误：struct 按值返回函数缺少隐藏返回缓冲槽（parse_funcdef 未分配）");
@@ -561,6 +593,7 @@ static Node *sret_retbuf_addr(Parser *p, Node *call) {
                                  
                                                                          
                                                          
+//@fn 1 4dbd9cb117fff9558aa79535f3e5a63ec918e0f038d64fc265f57808e482bc12 #01433
 bool expr_is_dbl(Node *n) {
   if (!n) return false;
   switch (n->kind) {
@@ -587,12 +620,14 @@ bool expr_is_dbl(Node *n) {
   }
 }
                 
+//@fn 1 b6c4007e104542ca932c14a52eac232fa2bd4dc05be19a14aa5789fc0b7f1686 #01434
 static bool is_dbl_node(Node *n) { return expr_is_dbl(n); }             
 
                                                                                    
                                                    
                                                    
                                                           
+//@fn 1 6b53f53584b50939258d16806d88b4582ce25ff24f52672cf0cc84b5cb0c3f5d #01435
 bool expr_is_i64(Node *n) {
   if (!n) return false;
   switch (n->kind) {
@@ -636,6 +671,7 @@ bool expr_is_i64(Node *n) {
                                                     
                                                                                                 
                                                           
+//@fn 1 d55b847ee2ad2ff0ae2acc4a2e753e193f1b4cf21b7230b49b74326f7aa6be36 #01436
 int expr_ty_of(Node *n) {
   if (!n) return TY_INT;
   switch (n->kind) {
@@ -660,25 +696,31 @@ int expr_ty_of(Node *n) {
     default: return TY_INT;
   }
 }
+//@fn 1 533264031d27deb1c8095dae319c52adb12f88a3f0d7425c7cb702aeb8414326 #01437
 bool expr_is_u64(Node *n) { return expr_ty_of(n) == TY_UINT64; }
+//@fn 1 c61f055b280c9773ba176708174efc73ad1fbea0011ec6b9d9530ecb61e70c74 #01438
 bool expr_is_u32(Node *n) { return expr_ty_of(n) == TY_UINT32; }
+//@fn 1 f479d2cb9d07c4578ef8068f3a507199b0aac816aec91b0eac562867a28af881 #01439
 bool expr_is_uns(Node *n) { return ty_uns(expr_ty_of(n)); }
 
                                              
                                                    
                                                              
+//@fn 1 9ed867d0d84af1d81b75f6a746218eef2778d74e6baff2d969bbe3994c281b86 #01440
 Node *expr_widen_i64(Node *n) {
   if (expr_is_i64(n)) return n;
   Node *c = new_node(ND_I2L, n, NULL);
   c->ty = TY_INT64;
   return c;
 }
+//@fn 1 80262924b254c4365c73e669f8a2d6811c76895716f7151776374588c736623d #01441
 static Node *widen_i64(Node *n) { return expr_widen_i64(n); }
 
                                                            
                                                                   
                                                                            
                                                               
+//@fn 1 38f896b744ddf8f7c7621629ec0b040c3f5e52664b6310cfafe385ddc06a410e #01442
 Node *expr_widen_to64(Node *n, bool dst_uns) {
   (void)dst_uns;                                                 
   if (expr_is_i64(n)) return n;
@@ -698,6 +740,7 @@ static bool parse_is_addr_value(Node *n);
 
                                     
                                              
+//@fn 1 91c9866ad71ea615f89d3b28ee0368e83c30bc4857ada4ce602bf0613d63b031 #01443
 int ty_value_bytes(int ty) {
   switch (ty) {
     case TY_CHAR:  case TY_UINT8:  return 1;                              
@@ -710,10 +753,12 @@ int ty_value_bytes(int ty) {
 }
                                                         
                                                  
+//@fn 1 39baf44165ce0b2a8b41ee45876887d25aed818382e5c213d93036ca49b046fe #01444
 int ty_arr_stride(int ty) { return ty_value_bytes(ty); }
                                                               
                                                                
                                                        
+//@fn 1 6d54d990778838c8ee7acfde49ddc3e8a762aa59b19b77b72f990f4803ce5cd4 #01445
 Node *expr_widen_dbl(Node *n) {
   if (expr_is_dbl(n)) return n;
   if (expr_is_i64(n))
@@ -730,9 +775,11 @@ Node *expr_widen_dbl(Node *n) {
   c->ty = TY_DOUBLE;
   return c;
 }
+//@fn 1 6534c59497289d10a1cd48f6d1a43f4a400a1747c934b54e7067e51d2032de5b #01446
 static Node *widen_dbl(Node *n) { return expr_widen_dbl(n); }
                                                                  
                                                 
+//@fn 1 b3f74bb87ab311f3ecfc87111edc17b7b2574bbc8de6f723d0d3ae61580d5b79 #01447
 static Node *asgn_rhs(Node *lhs, Node *rhs, char *loc) {
   if (lhs->ty == TY_FUNCPTR) {
     Node *bad = NULL;
@@ -784,6 +831,7 @@ static Node *asgn_rhs(Node *lhs, Node *rhs, char *loc) {
   return rhs;
 }
 
+//@fn 1 0e8f3e3dcff21aa17a2d0d755c673d86918e0ffa21367db2740728359c8d8667 #01448
 static Node *new_num(int val) {
   Node *n = calloc(1, sizeof(Node));
   n->kind = ND_NUM;
@@ -792,6 +840,7 @@ static Node *new_num(int val) {
   return n;
 }
 
+//@fn 1 cf4bcda38b7686d97286d00c8ad43ae68c53477ad4db1bb6b4c25471609579bb #01449
 static Node *new_var_node(int offset, bool is_ref, int ty, int struct_idx, int elem_ty) {
   Node *n = calloc(1, sizeof(Node));
   n->kind = ND_VAR;
@@ -806,6 +855,7 @@ static Node *new_var_node(int offset, bool is_ref, int ty, int struct_idx, int e
 
                                                                  
                                                                     
+//@fn 1 82b5f8fee12c8b20ae21f1ca82e900634bfb9a99564b4b86594d61d6bbbc44de #01450
 static Node *new_global_node(int gi, GlobalVar *g) {
                                                                                       
                                                  
@@ -858,6 +908,7 @@ static Node *str_assign_stmt(Parser *p);
 static Node *str_return_stmt(Parser *p);                                                       
 
                                
+//@fn 1 00d537ec6800e778c7b023593a8d180e6db94da51aa8dc1e208364f341209233 #01451
 static Node *block_of(Node *first) {
   return new_node(ND_BLOCK, NULL, first);
 }
@@ -869,12 +920,14 @@ static Node *block_of(Node *first) {
   
                                                                                 
                                                          
+//@fn 1 00aebb6e17a8dc04bfca41a498ff8722547dda0bb02b8f03dd874a8d7b330cc3 #01452
 static Token *tok_next_if_punct(Token *t, char c) {                                   
   return is_punct(t, c) ? t->next : NULL;
 }
 
                                                       
                                                              
+//@fn 1 b75d5c7f256ec621014108e07e5055c2a3d001ed419a0c990316d125b73af312 #01453
 static Token *parse_funcptr_decl(FuncSig *out, Token *t, int ret_ty, int ret_elem, int ret_struct,
                                  bool ret_void, Token **out_name, int *out_arr_len) {
   memset(out, 0, sizeof(*out));
@@ -980,6 +1033,7 @@ static Token *parse_funcptr_decl(FuncSig *out, Token *t, int ret_ty, int ret_ele
 
                                                   
                                                                   
+//@fn 1 16b943ba1d59a752681dc786ee59020bb676f5154d4f0530a573048aed26db23 #01454
 static int add_sig_prog(Program *prog, FuncSig s) {
   if (prog->nsigs == prog->sigs_cap) {
     prog->sigs_cap = prog->sigs_cap ? prog->sigs_cap * 2 : 8;
@@ -989,9 +1043,11 @@ static int add_sig_prog(Program *prog, FuncSig s) {
   prog->sigs[prog->nsigs] = s;
   return prog->nsigs++;
 }
+//@fn 1 de0b4f5b1306b7bd1a3c890df1f970a089a203c06971607674ef5110994b6003 #01455
 static int add_sig(Parser *p, FuncSig s) { return add_sig_prog(p->prog, s); }
 
                                                                   
+//@fn 1 3213f2454ee697c1123ce169c4a06076f4111954524324c3747ab0d3c53a6f05 #01456
 static FuncSig sig_of_func(FuncDef *fn) {
   FuncSig s;
   memset(&s, 0, sizeof(s));
@@ -1011,6 +1067,7 @@ static FuncSig sig_of_func(FuncDef *fn) {
                                 
                                                            
                                                           
+//@fn 1 e0a35ebedc4c4cd874f4622b2f9aa0168f1e2ff1b5596c3b47a6a0fb9df2f7af #01457
 static bool sig_equal(Program *prog, FuncSig *a, FuncSig *b) {
   if (a->ret_void != b->ret_void || a->ret_ty != b->ret_ty) return false;
                                                      
@@ -1027,12 +1084,14 @@ static bool sig_equal(Program *prog, FuncSig *a, FuncSig *b) {
   }
   return true;
 }
+//@fn 1 36e62a5a8095a48dea3407b3387f820ce0f8de243813400dc2fd7533bc9e85a6 #01458
 static bool sig_equal_func(Program *prog, FuncSig *a, FuncDef *fn) {
   FuncSig b = sig_of_func(fn);
   return sig_equal(prog, a, &b);
 }
 
                                                       
+//@fn 1 19d5fd14fa50eb8c29c27094d3bf0756d20532218611794d05058db401761167 #01459
 static const char *ty_name(int ty) {
   switch (ty) {
     case TY_INT: return "int";
@@ -1052,6 +1111,7 @@ static const char *ty_name(int ty) {
                                                    
                                                            
                                                 
+//@fn 1 c900c50e9b5045f6febf2110413db6c068e05446ac338ae52b0ec5968391cd85 #01460
 static const char *ty_decl_str(char *buf, size_t cap, int ty, int elem_ty, int elem_ptr_ty,
                                int arr_len, int cols, int struct_idx, Program *prog) {
   char base[48];
@@ -1101,6 +1161,7 @@ static const char *ty_decl_str(char *buf, size_t cap, int ty, int elem_ty, int e
   return buf;
 }
 
+//@fn 1 c1049b26fa03d02bd5f07eecd6a9de50dcaf158553a271989a594b886fdb979d #01461
 static const char *sig_desc(Program *prog, int idx) {
   static char buf[160];
   if (idx == FN_SIG_NONE) return "(未知签名)";
@@ -1115,6 +1176,7 @@ static const char *sig_desc(Program *prog, int idx) {
 
                                                             
                                               
+//@fn 1 2f0b6bdf099989d2834186e3aa8f96dbac2f83bfcfcdd522f7803326a40203a5 #01462
 static void funcptr_check_asgn(Program *prog, Node *lhs, Node *rhs, char *loc) {
   if (lhs->ty != TY_FUNCPTR || lhs->fn_sig == FN_SIG_NONE) return;
   if (rhs->kind == ND_FUNC_ADDR) {
@@ -1134,6 +1196,7 @@ static void funcptr_check_asgn(Program *prog, Node *lhs, Node *rhs, char *loc) {
                                                   
                                                                
                                                                
+//@fn 1 1957da3ab5845fd0e83e84cdd226cb02142f973c1dae2176773e58159c37cdee #01463
 static Node *fp_arr_elem_lhs(LVar *v, int idx, int sig, char *loc) {
   Node *base = new_var_node(v->offset, false, TY_ARR, -1, TY_FUNCPTR);
   Node *scaled = new_node(ND_MUL, new_num(idx), new_num(ty_arr_stride(TY_FUNCPTR)));
@@ -1150,6 +1213,7 @@ static Node *fp_arr_elem_lhs(LVar *v, int idx, int sig, char *loc) {
                                                   
                                                    
                                                     
+//@fn 1 a83ae69722cb277565ef411061096151495d7f070944eacd484329229c8815c6 #01464
 static Node *fp_arr_init_one(Parser *p, int sig, Token *arr_tok) {
   Token *t0 = p->tok;
   Node *init = NULL;
@@ -1184,6 +1248,7 @@ static Node *fp_arr_init_one(Parser *p, int sig, Token *arr_tok) {
   return init;
 }
 
+//@fn 1 87fe6eeb76c404b09949161eac4cfdade89b3ace442282e2fa34c9be50f5ccdd #01465
 static Node *decl_funcptr_stmt(Parser *p, int ret_ty, int ret_elem, int ret_struct, bool ret_void) {
   FuncSig s;
   Token *name = NULL;
@@ -1262,6 +1327,7 @@ static Node *decl_funcptr_stmt(Parser *p, int ret_ty, int ret_elem, int ret_stru
                                                                           
                                                          
                                                          
+//@fn 1 c56ccbfdfa5b67f199e0e1705da0dc8085ceb60368924398f69bfa832a5e4369 #01466
 static Node *parse_indirect_call_core(Parser *p, Node *target, int sig, Token *nm) {
   FuncSig *s = &p->prog->sigs[sig];
   skip(p, '(');
@@ -1336,6 +1402,7 @@ static Node *parse_indirect_call_core(Parser *p, Node *target, int sig, Token *n
   return call;
 }
 
+//@fn 1 f7b6d3ee3f7529d0eb91241e3538134a2c89dff208d1334ad3c417b9eba62849 #01467
 static Node *parse_indirect_call(Parser *p, LVar *fp) {
   Token *nm = p->tok;
   Node *target = new_var_node(fp->offset, false, TY_FUNCPTR, -1, TY_INT);                         
@@ -1350,6 +1417,7 @@ static Node *parse_indirect_call(Parser *p, LVar *fp) {
                                                           
                                                   
                                                         
+//@fn 1 504978411c178e1ed56e4e04b9b5a8c2a9733f5cd189211504a4bbe085282ac1 #01468
 static bool subtree_has_new(Node *n) {
   if (!n) return false;
   if (n->kind == ND_NEW) return true;
@@ -1370,6 +1438,7 @@ static bool subtree_has_new(Node *n) {
                                                               
                                                     
                                                                         
+//@fn 1 f88ea9c43d7931ecd7554bb2d9fe624176e590998eeb57c1aec1d29b50e57ff8 #01469
 static Node *arr_init_elem_stmt(LVar *v, int idx, Node *val, char *loc) {
   Node *base = new_var_node(v->offset, false, TY_ARR, -1, v->elem_ty);
   Node *scaled = new_node(ND_MUL, new_num(idx), new_num(ty_arr_stride(v->elem_ty)));
@@ -1381,6 +1450,7 @@ static Node *arr_init_elem_stmt(LVar *v, int idx, Node *val, char *loc) {
   asgn->loc = loc;
   return new_node(ND_EXPR_STMT, asgn, NULL);
 }
+//@fn 1 fea99d6d3769b38373e7cdb912b2d8e2816221cca803633d19fb06cfb9902da7 #01470
 static Node *decl_list(Parser *p, int base_ty) {                                       
   Node head = {0};
   Node *cur = &head;
@@ -1606,6 +1676,7 @@ static Node *decl_list(Parser *p, int base_ty) {
                                               
 static Node *stmt_inner(Parser *p);
 
+//@fn 1 980f8afb0f6d8b04f853c424d1da0940cec84848dd8e279d77c4d87a3cce445f #01471
 static Node *stmt(Parser *p) {
   char *saved = g_stmt_loc;
   g_stmt_loc = p->tok ? p->tok->loc : NULL;
@@ -1622,6 +1693,7 @@ static Node *stmt(Parser *p) {
   return n;
 }
 
+//@fn 1 a29cb0f46be406efc15d72a45b00f793b08de60e30eb654d19dc132b5010baf3 #01472
 static Node *stmt_inner(Parser *p) {
   Node *node;
 
@@ -2126,9 +2198,11 @@ static Node *stmt_inner(Parser *p) {
 }
 
               
+//@fn 1 a4a253b30d701e92bbfd2dc1cf171e933bdf88374ae7369bfa831106efbfed73 #01473
 static Node *expr(Parser *p) { return assign(p); }
 
                                               
+//@fn 1 bf1226f05fee87ea3e1e334a4f74a35f20128d59637458a73c9f65fd2e829b1e #01474
 static bool is_lvalue(Node *n) {
   if (n->kind == ND_DEREF) return true;
   if (n->kind == ND_VAR) return n->ty != TY_ARR && n->ty != TY_STRUCT;                 
@@ -2137,6 +2211,7 @@ static bool is_lvalue(Node *n) {
 
                                                                  
                                                 
+//@fn 1 b232bbce8beb07564c5beaaedc7d1c0963a6d8559112da41ff76ef092e719e84 #01475
 static void check_field_incr(Parser *p, Node *lv) {
                                                                  
   if (lv->ty == TY_FUNCPTR)
@@ -2146,6 +2221,7 @@ static void check_field_incr(Parser *p, Node *lv) {
 }
                                                                                
                                                   
+//@fn 1 1a880417b055c159a2ecbd6ccbc70bc0e6cf746c8a8c9414183507ae98ceb3f1 #01476
 static void check_dbl_incr(Parser *p, Node *lv) {
   if (lv->ty == TY_DOUBLE)
     error_at(p->tok->loc, "double 的 ++/-- 暂不支持（请写 d += 1.0 或 d = d + 1.0）");
@@ -2162,6 +2238,7 @@ static void check_dbl_incr(Parser *p, Node *lv) {
                                                                          
                                                          
 typedef struct { bool is_addr; int elem; int sidx; } TernAddr;
+//@fn 1 17bbeee5144021571a18ad1771a693306ee15dc0ce37657f0d3308f331c13f0c #01477
 static void tern_addr_info(Node *n, TernAddr *out) {
   out->is_addr = false; out->elem = TY_INT; out->sidx = -1;
   if (!n) return;
@@ -2223,6 +2300,7 @@ static void tern_addr_info(Node *n, TernAddr *out) {
 }
 
                                                            
+//@fn 1 4a9a9b8e356837dc7aaffba248172880e34f1d9af923b292e527131d35177940 #01478
 static bool parse_is_addr_value(Node *n) {
   TernAddr t = {0};
   tern_addr_info(n, &t);
@@ -2230,6 +2308,7 @@ static bool parse_is_addr_value(Node *n) {
 }
 
                                                                   
+//@fn 1 d06ed25d8967603a280b8f29205b1d8e32fb434b0f21d609a6b0e00f8638a691 #01479
 static Node *ternary(Parser *p) {
   Node *cond = logor(p);
   if (!is_punct(p->tok, '?')) return cond;
@@ -2292,6 +2371,7 @@ static Node *ternary(Parser *p) {
                                                      
                                                                         
                                               
+//@fn 1 64af372e8e3bf731d9561d998b6611025bb57c00303fb0d5f7886d2c337a0a5d #01480
 static void check_div_zero(Node *rhs, char *loc) {
   if (rhs == NULL) return;
   if (!((rhs->kind == ND_NUM && rhs->val == 0) || (rhs->kind == ND_NUM64 && rhs->lval == 0))) return;
@@ -2300,6 +2380,7 @@ static void check_div_zero(Node *rhs, char *loc) {
            "改成非零常量；确实要在运行期判断，就先 if (d != 0) 再除");
 }
 
+//@fn 1 5be12a44e74e7938f16d938dd45d4be15977de12b9a27d4abe5813e520477b4b #01481
 static Node *assign(Parser *p) {
   Node *node = ternary(p);
                                                            
@@ -2403,11 +2484,13 @@ static Node *assign(Parser *p) {
 
                                                    
                                                           
+//@fn 1 6ce253ebeb6e1fb739452d0377558dd58b5194bd7b1df2f4ef63179a8303febb #01482
 static int int_promote(int t) { return ty_is8(t) ? TY_INT : t; }
                                                      
                                                                              
                                                                                  
                                                        
+//@fn 1 71a5179563186e449df23fd733c3a12fe282a0fecebc08f822e878a40dc8ef2e #01483
 static int usual_arith_ty(int a, int b) {
   if (a == TY_DOUBLE || b == TY_DOUBLE) return TY_DOUBLE;
   a = int_promote(a);
@@ -2420,9 +2503,11 @@ static int usual_arith_ty(int a, int b) {
   }
   return ra > rb ? a : b;
 }
+//@fn 1 4f4b41d845e7f218a0da3f93a42adeda55df95fdd3ca07c6ab5f7f479566cf6a #01484
 static bool kind_is_cmp(NodeKind k) {
   return k == ND_EQ || k == ND_NE || k == ND_LT || k == ND_LE || k == ND_GT || k == ND_GE;
 }
+//@fn 1 2864bf6e3f694f9284fb267129a322c66ebf3f6df6fb308a71e1c4ec4e867731 #01485
 static bool kind_is_arith(NodeKind k) {
   return k == ND_ADD || k == ND_SUB || k == ND_MUL || k == ND_DIV;
 }
@@ -2444,9 +2529,11 @@ static bool kind_is_arith(NodeKind k) {
                                                         
 #define FOLD_INT_MIN (-2147483647 - 1)
 
+//@fn 1 9db82230d6b5a88cb475333e308504fcb457ed1776b77cf46d72d73e4fb52cab #01486
 static int fold_shl32(int a, int b) {
   return (int)((uint32_t)a << (unsigned)(b & 31));                              
 }
+//@fn 1 4adeac10bdb7440f279ea4fdcc187ef21fe3b306fc53d2c01fba178ef2561e2a #01487
 static int fold_sar32(int a, int b) {
   int c = b & 31;
   if (c == 0) return a;
@@ -2456,6 +2543,7 @@ static int fold_sar32(int a, int b) {
 }
 
                                                            
+//@fn 1 898548c8e8ddb2ebe080fe4422fe6ad2b69f419d29d649c16f217bd140c2c546 #01488
 static bool fold_bin_const(NodeKind kind, Node *lhs, Node *rhs, int *out) {
   if (!lhs || !rhs || lhs->kind != ND_NUM || rhs->kind != ND_NUM) return false;
   int a = lhs->val, b = rhs->val;
@@ -2488,6 +2576,7 @@ static bool fold_bin_const(NodeKind kind, Node *lhs, Node *rhs, int *out) {
     default: return false;
   }
 }
+//@fn 1 dab719208a32b5fd71d0d03cbe516e78b10a2dba9179244ab07f72d2f60a12ae #01489
 static bool fold_un_const(NodeKind kind, Node *operand, int *out) {
   if (!operand || operand->kind != ND_NUM) return false;
   switch (kind) {
@@ -2502,6 +2591,7 @@ static bool fold_un_const(NodeKind kind, Node *operand, int *out) {
                                                        
                                                       
                                      
+//@fn 1 590367be9ae96adc16db90a0f05a7da04e22bcdadc9a7c78b02b3e4950bee8e3 #01490
 static Node *mkbin(NodeKind kind, Node *lhs, Node *rhs) {
                                                        
   int fv;
@@ -2534,6 +2624,7 @@ static Node *mkbin(NodeKind kind, Node *lhs, Node *rhs) {
 }
 
                                 
+//@fn 1 5f98deaa6d74a3cf0fd7377c5bbe166edbcc04fb5a2b91c42f6de3de09ea621f #01491
 static Node *logor(Parser *p) {
   Node *node = logand(p);
   while (consume_str(p, "||")) node = mkbin(ND_LOGOR, node, logand(p));
@@ -2541,6 +2632,7 @@ static Node *logor(Parser *p) {
 }
 
                                
+//@fn 1 caec0f0cb1cac95a7aba7b0249daca905e13af2ba7515b70dd3022df23ce945d #01492
 static Node *logand(Parser *p) {
   Node *node = bitor(p);
   while (consume_str(p, "&&")) node = mkbin(ND_LOGAND, node, bitor(p));
@@ -2549,6 +2641,7 @@ static Node *logand(Parser *p) {
 
                                                 
                                                       
+//@fn 1 3ce0bd1c44583519073251ea35170ea77a5eeaaabeeff9e53b9af1fcd8f2e1d5 #01493
 static Node *mkintbin(Parser *p, NodeKind kind, Node *lhs, Node *rhs) {
                                                      
   int fv;
@@ -2579,6 +2672,7 @@ static Node *mkintbin(Parser *p, NodeKind kind, Node *lhs, Node *rhs) {
                                                          
                                                                   
                                                         
+//@fn 1 aa4813929531d2d4ea53461c5aa1f845a85360daee9dbfe68b4616e4fe27802a #01494
 static Node *i64_compound(Parser *p, Node *lv, NodeKind bin_kind, Node *rhs, char *loc) {
   if (!p->scope)
     error_at(loc, "int_64 的复合赋值只能出现在函数体内（v1.7.0 P2 边界）");
@@ -2611,6 +2705,7 @@ static Node *i64_compound(Parser *p, Node *lv, NodeKind bin_kind, Node *rhs, cha
 }
 
                                
+//@fn 1 bc9d78adece3fa18bf8d2d962eebe6feb2850776ca541691a5ab931b13c50a5e #01495
 static Node *bitor(Parser *p) {
   Node *node = bitxor(p);
   while (consume(p, '|')) node = mkintbin(p, ND_BITOR, node, bitxor(p));
@@ -2618,6 +2713,7 @@ static Node *bitor(Parser *p) {
 }
 
                                 
+//@fn 1 826a8e4b4a94835e2f37b36e9f19ebaca8096055d36dfdffd02e761de94e8cc1 #01496
 static Node *bitxor(Parser *p) {
   Node *node = bitand(p);
   while (consume(p, '^')) node = mkintbin(p, ND_BITXOR, node, bitand(p));
@@ -2625,6 +2721,7 @@ static Node *bitxor(Parser *p) {
 }
 
                                     
+//@fn 1 76ee5409b7a38a38b634bd15e011dd5934f3ab0952f0a76469f3ec70892fcd7e #01497
 static Node *bitand(Parser *p) {
   Node *node = equality(p);
   while (consume(p, '&')) node = mkintbin(p, ND_BITAND, node, equality(p));
@@ -2632,6 +2729,7 @@ static Node *bitand(Parser *p) {
 }
 
                                                              
+//@fn 1 74d5d4d2e70216b2891902c43ac3bff4ff783c3dc63865d31116deba3238a298 #01498
 static Node *equality(Parser *p) {
   Node *node = relational(p);
   for (;;) {
@@ -2642,6 +2740,7 @@ static Node *equality(Parser *p) {
 }
 
                                                                         
+//@fn 1 9c9d088c15bf9f16a2c2171524b5f3bd822f161fc4ba595480d791543d5af5d3 #01499
 static Node *relational(Parser *p) {
   Node *node = shift(p);
   for (;;) {
@@ -2654,6 +2753,7 @@ static Node *relational(Parser *p) {
 }
 
                                                              
+//@fn 1 c0e95d0cad1ce46b0b2595fd12e714175aff39f9c7f272ab4065e4e817b5a8b4 #01500
 static Node *shift(Parser *p) {
   Node *node = add(p);
   for (;;) {
@@ -2679,6 +2779,7 @@ static Node *shift(Parser *p) {
                                                              
                                                                     
                                                                                
+//@fn 1 1bc1a46b52b9750b8914f6648a71d00cd851a7b3eaa6325272c6d956a5941fe6 #01501
 static int ptr_step_elem_width(int elem) {
                                                                    
                                             
@@ -2702,6 +2803,7 @@ static int ptr_step_elem_width(int elem) {
                                                                         
                                                               
                                                                 
+//@fn 1 d45dece539eca5a038bc1bcc4bec58479e88dcaa211cb038405a6fd3d40b01d7 #01502
 static void strict_ptr_step_check(NodeKind kind, Node *lhs, Node *rhs, Token *op_tok) {
   TernAddr l = {0}, r = {0};
   tern_addr_info(lhs, &l);
@@ -2738,6 +2840,7 @@ static void strict_ptr_step_check(NodeKind kind, Node *lhs, Node *rhs, Token *op
                                                         
                                                            
                                                                        
+//@fn 1 f6e2648f8c0a97632625110fa5b9402a0796620c44f462e13089334c8cc600d9 #01503
 static Node *add(Parser *p) {
   Node *node = mul(p);
   for (;;) {
@@ -2755,6 +2858,7 @@ static Node *add(Parser *p) {
 }
 
                                                    
+//@fn 1 08994feb94ae8ebac5e1e0cf46e21129e282a07ef7d2341aaaffba6b056334e8 #01504
 static Node *mul(Parser *p) {
   Node *node = unary(p);
   for (;;) {
@@ -2780,6 +2884,7 @@ static Node *mul(Parser *p) {
                                                       
                                                          
                                                   
+//@fn 1 80a1be1e364a53a6cbcad0271adf5f98e12939e06ec51cac9b7f3b968ee7a3fd #01505
 static int ptr_elem_ty(Node *n) {
   if (!n) return TY_INT;
   switch (n->kind) {
@@ -2816,6 +2921,7 @@ static int ptr_elem_ty(Node *n) {
                                                                                  
                                                                                                              
                                                                      
+//@fn 1 0fc50783e011c9335909740e57bb826a3211fe2668d0c1b9f98330b21d93842a #01506
 static bool tok_is_cast_type(Token *t) {
   if (!t || t->kind != TK_IDENT) return false;
   return type_kw_of(t) >= 0
@@ -2824,12 +2930,15 @@ static bool tok_is_cast_type(Token *t) {
 }
                                                       
                                                                  
+//@fn 1 f7cce4c8c955799b111bdd2727c47003b2b5b8fc24e90fe52d2f7ee969859c92 #01507
 static bool is_cast_start(Parser *p) {
   return is_punct(p->tok, '(') && tok_is_cast_type(p->tok->next);
 }
+//@fn 1 67d97ca77e9e750ba0f492c3b47b2a5234f9a71013a23fd5f410416a33928e27 #01508
 static char *cast_type_name(int ty) {
   return ty == TY_PTR ? "指针" : (char *)ty_name(ty);
 }
+//@fn 1 711f52905c816ef151392f83eca1f5508236ffea2760c3edff941e54d53509ec #01509
 static Node *cast_expr(Parser *p) {
   Token *lp = p->tok;                       
   p->tok = p->tok->next;
@@ -2902,6 +3011,7 @@ static Node *cast_expr(Parser *p) {
 
                                                     
                             
+//@fn 1 01a4b883176b339c185012db50e3525ab2e31996c2c958b0e6aef92f11e1cc04 #01510
 static Node *unary(Parser *p) {
                                                                             
   if (is_cast_start(p)) return cast_expr(p);
@@ -3036,6 +3146,7 @@ static Node *unary(Parser *p) {
                                                                       
                                                   
                                  
+//@fn 1 8d93b8af52638aba0ea3838312ef0dd13a3b6a3c0ee7524f9bb1c2f0af199107 #01511
 static Node *pow_expr(Parser *p) {
   Node *node = postfix(p);
   if (consume_str(p, "^^")) {
@@ -3075,6 +3186,7 @@ static Node *pow_expr(Parser *p) {
                                               
 
                                     
+//@fn 1 078b9a8e78e5c89fb0b451081ed9befca12fc7b09c5d9187b665c50203ac07bd #01512
 static bool name_eq_ci(const char *a, const char *b) {
   for (; *a && *b; a++, b++) {
     char ca = *a, cb = *b;
@@ -3086,6 +3198,7 @@ static bool name_eq_ci(const char *a, const char *b) {
 }
 
                                                         
+//@fn 1 44b05d4b8e2f0ce85f5fd450ca3e6f16b9cd03fd16784ddb6ed01a4d09d3c15a #01513
 static int find_method_func(Program *prog, const char *sname, const char *mname) {
   int sn = (int)strlen(sname), mn = (int)strlen(mname);
   if (sn + mn + 2 > 200) return -1;
@@ -3115,6 +3228,7 @@ static int find_method_func(Program *prog, const char *sname, const char *mname)
 
                                                           
                                                      
+//@fn 1 afa1c3beb38260eeeff6cf15909d76d07a12a004b39ed8d66d2528dc15dbf29f #01514
 static int struct_field_lookup(StructDef *s, Token *fn, int *fty, int *felem, int *fsid) {
   *fty = TY_INT;
   *felem = TY_INT;
@@ -3133,6 +3247,7 @@ static int struct_field_lookup(StructDef *s, Token *fn, int *fty, int *felem, in
 
                                                   
                                                    
+//@fn 1 53048785ad0cd7310f493856dfecfc0d495420cce8c320f996a3444466a9954e #01515
 static Node *call_arg_norm(Parser *p, FuncDef *fn, int nargs, Node *arg) {
   if (arg->kind == ND_VAR && (arg->is_own || arg->is_share))
     error_at(p->tok->loc, "own/share 指针不能作实参（所有权语义，拷贝初始化专属 v0.9）");
@@ -3191,6 +3306,7 @@ static Node *call_arg_norm(Parser *p, FuncDef *fn, int nargs, Node *arg) {
 
                                                                
                                                             
+//@fn 1 80b2fbaea32bf0905c3bcea614c6fff1317336a1a1e4c889d00c90d1fdd6be03 #01516
 static Node *call_finish(Parser *p, FuncDef *fn, int fi, Node *head, int nargs, char *fn_loc) {
   Node **cur = &head;
   while (*cur) cur = &(*cur)->next;
@@ -3232,6 +3348,7 @@ static Node *call_finish(Parser *p, FuncDef *fn, int fi, Node *head, int nargs, 
                                                     
                                                                   
                              
+//@fn 1 e6eb6fd3601ae5cef7613606bd58170ac4063b8e71c8cb7e064d43936342b486 #01517
 static void method_vs_field_guard(Parser *p, int sidx, Token *name) {
   StructDef *s = &p->prog->structs[sidx];
   int fty = TY_INT, felem = TY_INT;
@@ -3245,6 +3362,7 @@ static void method_vs_field_guard(Parser *p, int sidx, Token *name) {
 
                                             
                                           
+//@fn 1 6b4ab9d1aaf1c37e19a095566ddd9f4ce7f12a07763dca3a68d85a4c00fcfc52 #01518
 static void no_such_field_error(Parser *p, StructDef *s, Token *fn) {
   if (fn->kind == TK_IDENT && fn->len < 200) {
     char mname[200];
@@ -3265,6 +3383,7 @@ static void no_such_field_error(Parser *p, StructDef *s, Token *fn) {
                                                              
                                                     
                                                               
+//@fn 1 9b37c23663b0e81af4dd64a4a3235d744e995e714d0e1bbf5ecb5a22eef7ef66 #01519
 static Node *method_call(Parser *p, Node *recv, bool value_recv, int sidx, const char *recv_desc) {
   StructDef *s = &p->prog->structs[sidx];
   Token *mtok = p->tok;
@@ -3316,6 +3435,7 @@ static Node *method_call(Parser *p, Node *recv, bool value_recv, int sidx, const
                                                                     
                                                         
                                                  
+//@fn 1 7bfffb6ce1cd84a5909d38b4a29687718f821bc56ada766ccec84cec7bbd6a42 #01520
 static bool fp_const_index(Node *n, int *out) {
   long long a;
   int tmp;
@@ -3345,6 +3465,7 @@ static bool fp_const_index(Node *n, int *out) {
   return true;
 }
 
+//@fn 1 3257cf7c8103ed2ca3892ffcfbac2dc669a2d54adcf5b576574e808532d63ba5 #01521
 static Node *postfix(Parser *p) {
   Node *node = primary(p);
   for (;;) {
@@ -3766,6 +3887,7 @@ static Node *postfix(Parser *p) {
                                                                   
                                                                         
                                                      
+//@fn 1 6ab78927e21cc085cfb801ac8810df78d809e4a492d1a955ac18dcad7cd0008a #01522
 static long long sizeof_struct_size(Program *prog, int sidx) {
   if (sidx < 0 || sidx >= prog->nstructs)
     error("内部错误：sizeof 拿到的结构体下标越界（%d）", sidx);
@@ -3776,6 +3898,7 @@ static long long sizeof_struct_size(Program *prog, int sidx) {
                                                                           
                                                                
                                                                            
+//@fn 1 38d1e7e6cb910c7f64a3b85a62dd92277d72c5ce8e2111ed27c3e500021c6ba2 #01523
 static long long sizeof_elem_bytes(Program *prog, int ty, int elem_ty, int struct_idx) {
   if (ty == TY_STRUCT || elem_ty == TY_STRUCT) return sizeof_struct_size(prog, struct_idx);
   if (ty == TY_PTR || ty == TY_FUNCPTR) return 8;
@@ -3783,6 +3906,7 @@ static long long sizeof_elem_bytes(Program *prog, int ty, int elem_ty, int struc
   return ty_value_bytes(ty);
 }
 
+//@fn 1 8f4e1f3c1aa260488fe0f220bc6d55b1a64a418f728efaffd10160857c8fb7de #01524
 static long long sizeof_obj_bytes(Program *prog, int ty, int elem_ty,
                                   int arr_len, int cols, int struct_idx) {
   bool is_arr = (ty == TY_ARR) || (ty == TY_STRUCT && arr_len > 0);
@@ -3794,6 +3918,7 @@ static long long sizeof_obj_bytes(Program *prog, int ty, int elem_ty,
 }
 
                                            
+//@fn 1 03d360b158ab77567d3376a43157b6ea0a4a2d1f392ab8922c09e337de48825c #01525
 static long long sizeof_var_bytes(Parser *p, Token *tok) {
   LVar *v = find_lvar(p, tok);
   if (v)
@@ -3818,6 +3943,7 @@ static long long sizeof_var_bytes(Parser *p, Token *tok) {
 
                                                                   
                          
+//@fn 1 36e60882e3504811e8e7a75ecae4611cbf3b4b5bc3991cbf884d85aff80dd6b1 #01526
 static long long sizeof_type_bytes(Parser *p, Token *tt) {
   long long bytes;
   int sidx = -1;
@@ -3876,6 +4002,7 @@ static long long sizeof_type_bytes(Parser *p, Token *tt) {
 }
 
                                                
+//@fn 1 2028375ff2709cf1e9201464c23b4278833d7794b6bf7512185b1115909846e4 #01527
 static Node *sizeof_expr(Parser *p) {
   Token *kw = p->tok;                       
   p->tok = p->tok->next;               
@@ -3905,6 +4032,7 @@ static Node *sizeof_expr(Parser *p) {
 }
 
                                      
+//@fn 1 d5b4649b60edde46d1cc78d863c3aa8eed8db632fb9a35fa59b08f82296a4e34 #01528
 static Node *primary(Parser *p) {
                                                        
                                                                       
@@ -4172,6 +4300,7 @@ typedef struct { char *file; char *name; } ModDecl;
 static ModDecl g_mods[32];
 static int g_nmods = 0;
 
+//@fn 1 7c16cc56fa9f196547dee0dcc7e3dde181bff1d6324c1475eb58d1878234fe70 #01529
 static const char *mod_of_loc(char *loc) {
   int fi = src_file_index_of(loc);
   char *fn = src_file_name(fi);
@@ -4181,6 +4310,7 @@ static const char *mod_of_loc(char *loc) {
   return NULL;
 }
 
+//@fn 1 36157f4810428a975f17ab7c1c909181ba6c2a6dcdc67d338bdf4232ead67d83 #01530
 static char *qual_name(Token *name) {
   const char *m = mod_of_loc(name->loc);
   if (!m || is_ident(name, "main")) {
@@ -4198,6 +4328,7 @@ static char *qual_name(Token *name) {
   return s;
 }
 
+//@fn 1 175670f99eeac0f3d0915fb4ccf5a445266425258d326b291c96f8668f5a3ed0 #01531
 static int find_func_exact(Program *prog, const char *s, int len) {
   for (int i = 0; i < prog->nfuncs; i++) {
     FuncDef *f = &prog->funcs[i];
@@ -4207,6 +4338,7 @@ static int find_func_exact(Program *prog, const char *s, int len) {
   return -1;
 }
 
+//@fn 1 ab8de28d433d41ac8ce1bd9bf018d2e266045879fb0fdaba262d3a082a35af73 #01532
 static int find_func(Program *prog, Token *tok) {
   const char *m = mod_of_loc(tok->loc);
   if (m) {
@@ -4223,6 +4355,7 @@ static int find_func(Program *prog, Token *tok) {
   return find_func_exact(prog, tok->loc, tok->len);
 }
 
+//@fn 1 8c348080cc9194ee41d101a850f5a5e2efddf35892af6b8e1ee51f25b757e88f #01533
 static void collect_modules(Token *tok) {
   g_nmods = 0;
   int depth = 0;
@@ -4263,6 +4396,7 @@ static void collect_modules(Token *tok) {
                                            
                                                     
                                                          
+//@fn 1 b4d3b665bacdf3e9ef6e9ff9253a1259545802eb775a29bf984f7646cc4e32d1 #01534
 static int find_func_by_name(Program *prog, const char *name) {
   Token tmp;
   tmp.loc = (char *)name;
@@ -4271,6 +4405,7 @@ static int find_func_by_name(Program *prog, const char *name) {
 }
 
                                                                                     
+//@fn 1 31729f3f4cd8743e9c60585ad4e6050234edb2a7c3cee4c31377d5b95acccde8 #01535
 static int seg_print_kind(Parser *p, Token *s0, Node *n) {
                                                                                  
                                                        
@@ -4334,6 +4469,7 @@ static int seg_print_kind(Parser *p, Token *s0, Node *n) {
 }
 
                                          
+//@fn 1 f29b57d8619795192f42126f6e812e847f503e634b76e49686c0619d852a37da #01536
 static Node *print_seg_call(Parser *p, Token *s0, Node *seg) {
   int k = seg_print_kind(p, s0, seg);
   const char *fn = (k == 0) ? "_flint_out_str"
@@ -4368,6 +4504,7 @@ static Node *print_seg_call(Parser *p, Token *s0, Node *seg) {
                                                                            
                                                    
                                                           
+//@fn 1 238225141a62f862d04b669f506b5bc4771b2b0ace8afdba35d372bee5c6b2d7 #01537
 static bool is_str_call(Token *t) {
   if (is_ident(t, "str") && t->next && is_punct(t->next, '(')
       && t->next->next && is_punct(t->next->next, '['))
@@ -4380,6 +4517,7 @@ static bool is_str_call(Token *t) {
 }
 
                                              
+//@fn 1 da94da7a8bbadea50013d621ebd6be7c4f111c7648702e40a44458a7d5948a2f #01538
 static void str_ctx_error(char *loc) {
   error_at(loc, "str([...]) 只在 ① 指针变量声明初始化（char *s = str([...]);）"
                 "② 赋值语句右值（s = str([...]);，左值是 char*/int* 变量）"
@@ -4389,6 +4527,7 @@ static void str_ctx_error(char *loc) {
 
                                                                
                                                                  
+//@fn 1 dbc37e43a781397b3f7acbffb78df82a15662cb8dc7b7b8d0ce206f9b4b52583 #01539
 static int int_dec_len(int v) {
   long long x = v;
   int n = 1;
@@ -4398,6 +4537,7 @@ static int int_dec_len(int v) {
 }
 
                                                                          
+//@fn 1 dc8352afb0a75380aedf8fee4e2e7db2ffcf84d5282037e765dfa3f2a5783fe0 #01540
 static Node *str_put_call(Parser *p, Token *s0, Node *seg) {
   int k = seg_print_kind(p, s0, seg);
   const char *fn = (k == 0) ? "_flint_str_put_str"
@@ -4425,12 +4565,14 @@ static Node *str_put_call(Parser *p, Token *s0, Node *seg) {
                                                  
                                                         
                                                             
+//@fn 1 b82438b9f5fdb817bbe8abb1334ee5c4b288dad9d02f4386bfb5081c3ddcf380 #01541
 static bool at_endl_seg(Parser *p) {
   if (p->tok->kind != TK_IDENT || p->tok->len != 4) return false;
   if (strncmp(p->tok->loc, "endl", 4) != 0) return false;
   Token *nx = p->tok->next;
   return nx && (is_punct(nx, ',') || is_punct(nx, ']'));
 }
+//@fn 1 6285458a1d264dbef91c070c502681fe55f07c65fe5a9d2d26d17fe640282224 #01542
 static Node *endl_seg_node(Parser *p) {
   Token *t = p->tok;
   p->tok = p->tok->next;                          
@@ -4444,6 +4586,7 @@ static Node *endl_seg_node(Parser *p) {
                                                                    
                                                               
                          
+//@fn 1 24277396d3d6aa9ce140c966be0585e3f9fe6fd7bdf39a0dedb2fb28f763b828 #01543
 static Node *str_parse_body(Parser *p, Node **cur) {
   Token *kw = p->tok;
   bool into = is_ident(kw, "str_into");                                      
@@ -4532,6 +4675,7 @@ static Node *str_parse_body(Parser *p, Node **cur) {
 }
 
                                                                    
+//@fn 1 fefb90e422babedb545978fc4de9532f6953147426f18354cab65a83c7e7eb6c #01544
 static void str_decl_init(Parser *p, Node **cur, Node *var, Token *name) {
   Node *end = str_parse_body(p, cur);
   Node *asgn = new_node(ND_ASSIGN, var, end);
@@ -4540,6 +4684,7 @@ static void str_decl_init(Parser *p, Node **cur, Node *var, Token *name) {
 }
 
                                                                      
+//@fn 1 4e02f49529e3d9d92c4f045f025e8edc42f2551c4833e3e37ebf8712b1cbf12b #01545
 static Node *str_assign_stmt(Parser *p) {
   Token *nm = p->tok;
   LVar *v = find_lvar(p, nm);
@@ -4568,6 +4713,7 @@ static Node *str_assign_stmt(Parser *p) {
 }
 
                                       
+//@fn 1 391fee2209a31f1ae63fa44d7b45db5965563163974ca88a02ecc861bf45fdac #01546
 static Node *str_return_stmt(Parser *p) {
   Node head = {0};
   Node *cur = &head;
@@ -4587,6 +4733,7 @@ static Node *str_return_stmt(Parser *p) {
                                                        
                                                             
                                                      
+//@fn 1 b0dc6c11114ba2d8de6f54a15e4690954e8f7baa9dcc92465949db52031d32d6 #01547
 static Node *try_stmt(Parser *p) {
   Token *kw = p->tok;
   p->tok = p->tok->next;           
@@ -4644,6 +4791,7 @@ static Node *try_stmt(Parser *p) {
   return block_of(head.next);
 }
 
+//@fn 1 ddddb648bf09252352520941488cab18ac5c378b85376707fc8f7b5d8669c88b #01548
 static Node *print_stmt(Parser *p) {
   p->tok = p->tok->next;           
   skip(p, '(');
@@ -4692,6 +4840,7 @@ static Node *print_stmt(Parser *p) {
 }
 
                                          
+//@fn 1 e4613abed7f54f516ec5d869dd96fb28a95dbe816902ddd4b2480fdc1491a8cd #01549
 static int find_struct(Program *prog, Token *tok) {
   const char *m = mod_of_loc(tok->loc);
   if (m) {
@@ -4719,6 +4868,7 @@ static int find_struct(Program *prog, Token *tok) {
                                                               
                                                            
                                                       
+//@fn 1 ceb2830b44b6125372ba0365ec4fd3a5328163790fea0102edf7a25ee70dbf53 #01550
 static void parse_structdef(Parser *p, Program *prog) {
   p->tok = p->tok->next;              
   Token *name = p->tok;
@@ -4946,6 +5096,7 @@ static void parse_structdef(Parser *p, Program *prog) {
                                                         
                                                         
                                                
+//@fn 1 00039548a578a9296066c967d4393d8f8cab2e8dab54402968fac57d95cc4d91 #01551
 static void preparse_enums(Token *tok, Program *prog) {
   Parser p = {0};
   p.tok = tok;
@@ -4974,6 +5125,7 @@ static void preparse_enums(Token *tok, Program *prog) {
                                                     
                                                           
                                                                      
+//@fn 1 dd769dfd642a458ab95d49b9faea9d7609c8d8a7ac0f1f460d8123a9a9f445aa #01552
 static void preparse_structs(Token *tok, Program *prog) {
   Parser p = {0};
   p.tok = tok;
@@ -4996,6 +5148,7 @@ static void preparse_structs(Token *tok, Program *prog) {
 
                                        
                                        
+//@fn 1 586e6722e16c3508733a373cd98224c0e829dab48f245f97ff0c3e2dc2613039 #01553
 static void check_expr_void(Node *n) {
   if (!n) return;
   if (n->kind == ND_CALL || n->kind == ND_APICALL) {                       
@@ -5012,6 +5165,7 @@ static void check_expr_void(Node *n) {
   check_expr_void(n->els);                                      
 }
 
+//@fn 1 239f42b3e698b41f7f95552ef76be66fb43769fc2645c5f4688509de4eae574c #01554
 static void check_stmt_void(Node *n) {
   if (!n) return;
   switch (n->kind) {
@@ -5060,6 +5214,7 @@ static void check_stmt_void(Node *n) {
                                                    
                                                         
                                                        
+//@fn 1 45aee81da9169c3373210afed79b36f5d94cc16f7870355fda49f02a1c7ac2f8 #01555
 static void check_sret_calls(Parser *p, Node *n) {
   if (!n) return;
   if (n->kind == ND_CALL) {
@@ -5098,6 +5253,7 @@ static void check_sret_calls(Parser *p, Node *n) {
   
                                                              
                                                             
+//@fn 1 33baa49e2deef45a0e95dc3c755bffb6a75eec1a85411f67d9c8447ca5b41746 #01556
 static const uint8_t *parse_global_init(Token *t, int ty, int count, int esize,
                                         int *out_len) {
   uint8_t *bytes = calloc((size_t)(count > 0 ? count : 1) * 8, 1);
@@ -5179,6 +5335,7 @@ static const uint8_t *parse_global_init(Token *t, int ty, int count, int esize,
                                                       
                                                 
                          
+//@fn 1 e6ddd0132a4ab85e02f2b239630bac72b225972a64f1011b8898ad72ad3bc9ee #01557
 static Token *scan_declarator(Token *t) {
   while (is_punct(t, '*')) t = t->next;                    
   if (t->kind == TK_IDENT && !is_keyword(t)) t = t->next;        
@@ -5189,6 +5346,7 @@ static Token *scan_declarator(Token *t) {
   return t;
 }
 
+//@fn 1 66bf4fe5b7b6ef7f3d4a7eafea5dcb2a7a1ed8ced17271360589ef0b645fbffd #01558
 static void collect_globals(Token *tok, Program *prog) {
   prog->globals = NULL;
   prog->nglobals = 0;
@@ -5517,6 +5675,7 @@ static void collect_globals(Token *tok, Program *prog) {
 
                                         
                          
+//@fn 1 c6624da8bc763580e69ac8c5a6ecb4cc99456f89e818708c5c345e497c5310e2 #01559
 static void collect_funcs(Token *tok, Program *prog) {  int n = 0, cap = 8;
   prog->funcs = calloc((size_t)cap, sizeof(FuncDef));
   prog->main_index = -1;
@@ -5696,10 +5855,12 @@ static void collect_funcs(Token *tok, Program *prog) {  int n = 0, cap = 8;
                                      
                                                                 
                                    
+//@fn 1 b29c9a109f51080abc34afcd611cefc6b2b17f6b5f31f0ba8d07fbc666947786 #01560
 static bool api_param_same_class(int a, int b) {
   if (a == b) return true;
   return a != TY_DOUBLE && b != TY_DOUBLE && !ty_is64(a) && !ty_is64(b);
 }
+//@fn 1 96724a4b36e57ee06f791a03f173bf089e6f27af652c33a95e7ea58435ed00b9 #01561
 static void collect_apis(Token *tok, Program *prog) {
   prog->apis = NULL; prog->napis = 0; prog->apis_cap = 0;
   while (tok->kind != TK_EOF && is_ident(tok, "api")) {
@@ -5843,6 +6004,7 @@ static void collect_apis(Token *tok, Program *prog) {
 }
 
                                      
+//@fn 1 15576b8b60b56ba8a045fb6f5f5f205009e042e521c31e43b49bf86543a96bf7 #01562
 static int find_api(Program *prog, Token *tok) {
   for (int i = 0; i < prog->napis; i++) {
     ApiDef *a = &prog->apis[i];
@@ -5853,6 +6015,7 @@ static int find_api(Program *prog, Token *tok) {
 }
 
                                      
+//@fn 1 b00e39129a86a9d357bfc1bb2ac52c082f266b18a3dd2dac2358a9da8818d8d2 #01563
 static int ensure_api(Program *prog, const char *dll, const char *name, int nargs, bool ret_void) {
   for (int i = 0; i < prog->napis; i++)
     if (strcmp(prog->apis[i].name, name) == 0)
@@ -5882,6 +6045,7 @@ static int ensure_api(Program *prog, const char *dll, const char *name, int narg
                                            
                                                      
                                    
+//@fn 1 0eed0b262f00f833408a4b2aff04a2475c32a16caba98918eedf73b2dd6107d4 #01564
 static void strict_read(Parser *p, Node *n) {
   if (!flint_strict || !n || n->kind != ND_VAR) return;
   if (n->is_global || n->is_ref) return;
@@ -5896,12 +6060,14 @@ static void strict_read(Parser *p, Node *n) {
         "——请声明时给初值（int %s = 0;）或先赋值", v->name, v->name);
 }
 
+//@fn 1 67e171b574ba31a73e66725e7b5ebef2ed52e9f0ad228223cbd1e17a5c00586c #01565
 static void strict_mark(Parser *p, Node *n) {
   if (!n || n->kind != ND_VAR) return;
   LVar *v = lv_by_offset(p->all_lvars, n->offset);
   if (v) v->may_inited = true;
 }
 
+//@fn 1 7959e1eac66cc90f5bf998b847af23d8ee67fc1662fb539324bea33740e62dd2 #01566
 static void strict_walk(Parser *p, Node *n) {
   if (!n) return;
   switch (n->kind) {
@@ -5968,6 +6134,7 @@ static void strict_walk(Parser *p, Node *n) {
 }
 
                                                    
+//@fn 1 696ec6cfd8e90cf6708762fb6fd4df661e0288188470f9f67ed8a3c738ba09ac #01567
 static void strict_uninit_func(Parser *p, Node *body) {
   for (Node *s = body; s; s = s->next) strict_walk(p, s);
 }
@@ -5989,6 +6156,7 @@ static void strict_uninit_func(Parser *p, Node *body) {
 static Node *opt_chain(Node *chain, bool in_switch);
 
                                                      
+//@fn 1 5f61faeb78fa833992592e7204184d9639bb5a8e40cb2b720fcfb99aff5c10ed #01568
 static Node *opt_stmt(Node *s) {
   if (!s) return NULL;
   switch (s->kind) {
@@ -6023,10 +6191,12 @@ static Node *opt_stmt(Node *s) {
   }
 }
 
+//@fn 1 f33b25bcd74d077c17e43b644369d04cb49ad20b26619ec35db48592d432c64c #01569
 static bool opt_is_terminator(Node *s) {
   return s && (s->kind == ND_RETURN || s->kind == ND_BREAK || s->kind == ND_CONTINUE);
 }
                                                
+//@fn 1 bc49e745442805fb87f239fe553277e589e7e04731f262db6f7ebbf585467ab1 #01570
 static bool opt_chain_terminates(Node *chain) {
   if (!chain) return false;
   Node *last = chain;
@@ -6036,6 +6206,7 @@ static bool opt_chain_terminates(Node *chain) {
   return false;
 }
 
+//@fn 1 9c53ecaed16cef611942f48d1e1f374c2de918e9565e532b8d455d65bd75bf6f #01571
 static Node *opt_chain(Node *chain, bool in_switch) {
   Node head = {0};
   Node *tail = &head;
@@ -6063,6 +6234,7 @@ static Node *opt_chain(Node *chain, bool in_switch) {
                                                    
 static Token *g_recover_body_open = NULL;
 
+//@fn 1 f96373f91f3524a32b296016724a51e2685f64a47d3bfea67b075c1227e08f65 #01572
 static void parse_funcdef(Parser *p, Program *prog, int fi) {
   FuncDef *fn = &prog->funcs[fi];
 
@@ -6380,6 +6552,7 @@ static void parse_funcdef(Parser *p, Program *prog, int fi) {
                                       
                                                                  
                                                               
+//@fn 1 f027d933f15be997c5e9921f892906083f6f99d2b863ce590168250dbcf78c8e #01573
 static bool tok_starts_toplevel(Token *t) {
   if (!t || t->kind != TK_IDENT) return false;
   return is_ident(t, "int") || is_ident(t, "int_64") || is_ident(t, "char")
@@ -6390,6 +6563,7 @@ static bool tok_starts_toplevel(Token *t) {
 
                                           
                                                         
+//@fn 1 6a3b7e6bd19588e9bab4bc151392886bb6c17840e3f33e4833d6fc328a6d63c8 #01574
 static Token *skip_past_brace_group(Token *open) {
   int depth = 0;
   Token *t = open;
@@ -6406,6 +6580,7 @@ static Token *skip_past_brace_group(Token *open) {
                                                
                                                                   
                                                      
+//@fn 1 454a7ed4885816aaccf92e2baa2cfc730af7de14ec148f221dd056f3ba9498e7 #01575
 static Token *skip_to_next_toplevel(Token *start, Token *from) {
   if (!from) return NULL;
   int paren = 0, brace = 0, brack = 0;
@@ -6447,6 +6622,7 @@ static struct {
 } g_recover_saved;
 
                                      
+//@fn 1 f87e23a480105ad3238571394719d5328eb9d76dacc8e102e618522735c6262c #01576
 static void recover_after_error(void) {
   Parser *p = g_recover_saved.p;
   Program *prog = g_recover_saved.prog;
@@ -6488,6 +6664,7 @@ static void recover_after_error(void) {
 
                                  
                                              
+//@fn 1 62214cd6f5248287da3b6d32e9eb4c0d51db44d78970f841b33b482d9c88440d #01577
 static void parse_funcdef_recover(Parser *p, Program *prog, int fi) {
                                                  
                                                               
@@ -6525,6 +6702,7 @@ static void parse_funcdef_recover(Parser *p, Program *prog, int fi) {
                                                           
                                               
                                             
+//@fn 1 c2f2317abc9bdc470d2ec8f3b03a3118da03dac57f9382a0c59f8bb4804e6efa #01578
 static void parse_enumdef(Parser *p, Program *prog) {
   p->tok = p->tok->next;              
   Token *nm = p->tok;
@@ -6574,6 +6752,7 @@ static void parse_enumdef(Parser *p, Program *prog) {
                                                                  
                                                                 
                                   
+//@fn 1 9c34f4585da056d28753c92df4e459b951b0ba5b5a6cf444f347186e2355652d #01579
 static void check_enum_conflicts(Program *prog) {
   for (int i = 0; i < prog->nenums; i++) {
     EnumConst *e = &prog->enums[i];
@@ -6585,6 +6764,7 @@ static void check_enum_conflicts(Program *prog) {
   }
 }
 
+//@fn 1 5decbd2a76dcb2b886945787b0b1c497553b428ff6275d50be7ccf6d104285fc #01580
 Program parse(Token *tok) {
   Program prog = {0};
 

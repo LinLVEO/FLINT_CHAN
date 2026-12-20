@@ -1,0 +1,340 @@
+include "fls_core.fl"
+
+char bm_old[2000000];
+int bm_old_len = 0;
+int bm_off[100000];
+int bm_len[100000];
+
+int bm_zone_of(char *file) {
+  if (std::strpre(file, "src/") == 1 || std::strpre(file, "src\\") == 1) { return 1; }
+  if (std::strpre(file, "lib/") == 1 || std::strpre(file, "lib\\") == 1) { return 2; }
+  return 3;
+}
+
+int bm_zone_name(int z, char *out) {
+  if (z == 1) { fs_copy(out, "core", 32); }
+  else if (z == 2) { fs_copy(out, "sub", 32); }
+  else { fs_copy(out, "project", 32); }
+  return 0;
+}
+
+int bm_norm(char *dst, int cap, char *src) {
+  int i = 0;
+  int n = 0;
+  while (src[i] != 0 && i < cap - 1) {
+    if (src[i] == 92) { dst[i] = 47; }
+    else { dst[i] = src[i]; }
+    i = i + 1;
+  }
+  dst[i] = 0;
+  return i;
+}
+
+int bm_field(char *line, int len, char *key, char *out, int cap) {
+  char pat[128];
+  int p = 0;
+  int i = 0;
+  int o = 0;
+  char *ln = 0;
+  if (cap < 1) { return 0; }
+  out[0] = 0;
+  fs_copy(&pat[0], "\"", 128);
+  fs_append(&pat[0], key, 128);
+  fs_append(&pat[0], "\":\"", 128);
+  ln = line;
+  p = std::strstr(ln, &pat[0]);
+  if (p < 0) { return 0; }
+  p = p + std::strlen(&pat[0]);
+  while (p + i < len && line[p + i] != 0 && line[p + i] != 34 && o < cap - 1) {
+    out[o] = line[p + i];
+    o = o + 1;
+    i = i + 1;
+  }
+  out[o] = 0;
+  return 1;
+}
+
+int bm_find_line(int coord, int *off, int *len) {
+  int i = 0;
+  int s = 0;
+  int e = 0;
+  int p = 0;
+  int c = 0;
+  int v = 0;
+  int k = 0;
+  if (coord <= 0 || coord >= 100000) { return 0; }
+  if (bm_off[coord] <= 0) { return 0; }
+  *off = bm_off[coord];
+  *len = bm_len[coord];
+  return 1;
+}
+
+int bm_index_old() {
+  int i = 0;
+  int s = 0;
+  int e = 0;
+  int p = 0;
+  int rel = 0;
+  int k = 0;
+  int v = 0;
+  k = 0;
+  while (k < 100000) { bm_off[k] = 0; bm_len[k] = 0; k = k + 1; }
+  if (bm_old_len <= 0) { return 0; }
+  while (i < bm_old_len) {
+    s = i;
+    while (i < bm_old_len && bm_old[i] != 10) { i = i + 1; }
+    e = i;
+    p = 0;
+    rel = std::strstr(&bm_old[s], "\"coord\":\"#");
+    if (rel >= 0 && rel < e - s) {
+      p = s + rel + 10;
+      v = 0;
+      while (p < e && bm_old[p] >= 48 && bm_old[p] <= 57) {
+        v = v * 10 + (bm_old[p] - 48);
+        p = p + 1;
+      }
+      if (v > 0 && v < 100000) {
+        bm_off[v] = s;
+        bm_len[v] = e - s;
+      }
+    }
+    i = e + 1;
+  }
+  return 0;
+}
+
+int bm_make_line(char *coord, char *file, char *name, char *ver, char *hash, char *zone, char *note) {
+  char *line = 0;
+  int len = 0;
+  fs_out_str("        {\"coord\":\"#");
+  fs_out_str(coord);
+  fs_out_str("\",\"file\":\"");
+  fs_out_str(file);
+  fs_out_str("\",\"name\":\"");
+  fs_out_str(name);
+  fs_out_str("\",\"version\":\"");
+  fs_out_str(ver);
+  fs_out_str("\",\"text_hash\":\"");
+  fs_out_str(hash);
+  fs_out_str("\",\"zone\":\"");
+  fs_out_str(zone);
+  if (note[0] != 0) {
+    fs_out_str("\",\"note\":\"");
+    fs_out_str(note);
+  }
+  fs_out_str("\"}");
+}
+
+int bm_sync() {
+  int fi = 0;
+  int k = 0;
+  int coord = 0;
+  int off = 0;
+  int len = 0;
+  int first = 1;
+  int entries = 0;
+  int bad = 0;
+  int z = 0;
+  int issue = 0;
+  char file[700];
+  char zone[32];
+  char note[700];
+  char cnum[16];
+  char *name = 0;
+  char *ver = 0;
+  char *hash = 0;
+  fs_collect_files();
+  fs_scan_pass1();
+  bm_old_len = 0;
+  if (std::file_exists("bitmap\\bitmap.json") == 1) {
+    bm_old_len = fs_read_wide("bitmap\\bitmap.json", &bm_old[0], 2000000);
+    if (bm_old_len < 0) { bm_old_len = 0; }
+  }
+  bm_index_old();
+  fs_out_reset();
+  fs_out_str("{\n  \"schema\": \"bitmap/1\",\n  \"entries\": [\n");
+  while (fi < fs_file_n) {
+    if (fs_parse_current_file(fs_file_at(fi)) == 0) {
+      k = 0;
+      while (k < fs_fn_n) {
+        issue = fs_fn_issue[k];
+        coord = fs_fn_dcoord[k];
+        if (coord > 0 && coord < 100000 && fs_used[coord] == 2) { issue = issue | 32; }
+        if (issue != 0) {
+          bad = bad + 1;
+          name = &fs_name_pool[fs_fn_name_off[k]];
+          print(["bitmap red: ", fs_file_at(fi), "#", name, " issues=", issue, "\n"]);
+        } else {
+          bm_norm(&file[0], 700, fs_file_at(fi));
+          z = bm_zone_of(&file[0]);
+          bm_zone_name(z, &zone[0]);
+          note[0] = 0;
+          if (bm_find_line(coord, &off, &len) == 1) {
+            if (bm_field(&bm_old[off], len, "zone", &zone[0], 32) == 0) { bm_zone_name(z, &zone[0]); }
+            bm_field(&bm_old[off], len, "note", &note[0], 700);
+          }
+          fs_pad5(coord, &cnum[0]);
+          if (first == 0) { fs_out_str(",\n"); }
+          first = 0;
+          bm_make_line(&cnum[0], &file[0], &fs_name_pool[fs_fn_name_off[k]], &fs_dver_pool[fs_fn_dver_off[k]], &fs_hash_pool[fs_fn_hash_off[k]], &zone[0], &note[0]);
+          entries = entries + 1;
+        }
+        k = k + 1;
+      }
+    }
+    fi = fi + 1;
+  }
+  fs_out_str("\n  ]\n}\n");
+  if (bad > 0) {
+    print(["bitmap sync refused: ", bad, " red functions\n"]);
+    return 1;
+  }
+  CreateDirectoryA("bitmap", 0);
+  std::file_write("bitmap\\bitmap.json", &fs_out[0], fs_out_len);
+  print(["bitmap sync ok entries=", entries, " bytes=", fs_out_len, "\n"]);
+  return 0;
+}
+
+int bm_set(char *coord, char *field, char *value) {
+  int i = 0;
+  int s = 0;
+  int e = 0;
+  int v = 0;
+  int p = 0;
+  int found = 0;
+  int len = 0;
+  int lout = 0;
+  int n = 0;
+  char file[700];
+  char name[256];
+  char ver[64];
+  char hash[80];
+  char zone[32];
+  char note[700];
+  char cnum[16];
+  char line[2048];
+  char out[2048];
+  if (std::streq(field, "zone") == 0 && std::streq(field, "note") == 0) {
+    print(["bitmap set: field must be zone or note\n"]);
+    return 2;
+  }
+  if (std::file_exists("bitmap\\bitmap.json") == 0) {
+    print(["bitmap file missing\n"]);
+    return 1;
+  }
+  bm_old_len = fs_read_wide("bitmap\\bitmap.json", &bm_old[0], 2000000);
+  if (bm_old_len < 0) { return 1; }
+  bm_index_old();
+  if (coord[0] == 35) { v = fs_atoi_digits(&coord[1], std::strlen(coord) - 1); }
+  else { v = fs_atoi_digits(coord, std::strlen(coord)); }
+  fs_out_reset();
+  while (i < bm_old_len) {
+    s = i;
+    while (i < bm_old_len && bm_old[i] != 10) { i = i + 1; }
+    e = i;
+    len = e - s;
+    if (len > 0 && len < 2047) {
+      while (lout < len) { line[lout] = bm_old[s + lout]; lout = lout + 1; }
+      line[len] = 0;
+      if (bm_off[v] == s && found == 0) {
+        found = 1;
+        if (bm_field(&line[0], len, "file", &file[0], 700) == 0) { return 1; }
+        if (bm_field(&line[0], len, "name", &name[0], 256) == 0) { return 1; }
+        if (bm_field(&line[0], len, "version", &ver[0], 64) == 0) { return 1; }
+        if (bm_field(&line[0], len, "text_hash", &hash[0], 80) == 0) { return 1; }
+        if (bm_field(&line[0], len, "zone", &zone[0], 32) == 0) { fs_copy(&zone[0], "core", 32); }
+        if (bm_field(&line[0], len, "note", &note[0], 700) == 0) { note[0] = 0; }
+        if (std::streq(field, "zone") == 1) { fs_copy(&zone[0], value, 32); }
+        else { fs_copy(&note[0], value, 700); }
+        fs_pad5(v, &cnum[0]);
+        fs_copy(&line[0], "        {\"coord\":\"#", 2048);
+        fs_append(&line[0], &cnum[0], 2048);
+        fs_append(&line[0], "\",\"file\":\"", 2048);
+        fs_append(&line[0], &file[0], 2048);
+        fs_append(&line[0], "\",\"name\":\"", 2048);
+        fs_append(&line[0], &name[0], 2048);
+        fs_append(&line[0], "\",\"version\":\"", 2048);
+        fs_append(&line[0], &ver[0], 2048);
+        fs_append(&line[0], "\",\"text_hash\":\"", 2048);
+        fs_append(&line[0], &hash[0], 2048);
+        fs_append(&line[0], "\",\"zone\":\"", 2048);
+        fs_append(&line[0], &zone[0], 2048);
+        if (note[0] != 0) {
+          fs_append(&line[0], "\",\"note\":\"", 2048);
+          fs_append(&line[0], &note[0], 2048);
+        }
+        fs_append(&line[0], "\"}", 2048);
+        fs_out_str(&line[0]);
+      } else {
+        fs_out_mem(&line[0], len);
+      }
+    } else {
+      fs_out_mem(&line[0], len);
+    }
+    if (e < bm_old_len) { fs_out_str("\n"); }
+    i = e + 1;
+    lout = 0;
+  }
+  if (found == 0) { print(["bitmap coord not found\n"]); return 1; }
+  std::file_write("bitmap\\bitmap.json", &fs_out[0], fs_out_len);
+  print(["bitmap set ok coord=#", v, "\n"]);
+  return 0;
+}
+
+int main() {
+  int argc = std::env_argc();
+  int ai = 1;
+  char cmd[64];
+  char a[1024];
+  char b[1024];
+  char c[4096];
+  char cvt[4096];
+  if (argc < 2) { print(["bitmap-edit: sync | list | show <coord> | set <coord> <zone|note> <value>\n"]); return 2; }
+  if (std::env_arg(1, &cmd[0], 64) < 0) { print(["command name too long\n"]); return 2; }
+  if (std::streq(&cmd[0], "sync") == 1) { return bm_sync(); }
+  if (std::streq(&cmd[0], "list") == 1) {
+    char *p = 0;
+    if (std::file_exists("bitmap\\bitmap.json") == 0) { print(["bitmap file missing\n"]); return 1; }
+    bm_old_len = fs_read_wide("bitmap\\bitmap.json", &bm_old[0], 2000000);
+    if (bm_old_len < 0) { return 1; }
+    bm_old[bm_old_len] = 0;
+    p = &bm_old[0];
+    print([p]);
+    return 0;
+  }
+  if (std::streq(&cmd[0], "show") == 1) {
+    int off = 0;
+    int len = 0;
+    int cv = 0;
+    char *p = 0;
+    if (argc < 3) { print(["bitmap show needs coord\n"]); return 2; }
+    if (std::env_arg(2, &a[0], 1024) < 0) { print(["argument too long\n"]); return 2; }
+    if (std::file_exists("bitmap\\bitmap.json") == 0) { print(["bitmap file missing\n"]); return 1; }
+    bm_old_len = fs_read_wide("bitmap\\bitmap.json", &bm_old[0], 2000000);
+    if (bm_old_len < 0) { return 1; }
+    bm_index_old();
+    if (a[0] == 35) { cv = fs_atoi_digits(&a[1], std::strlen(&a[0]) - 1); }
+    else { cv = fs_atoi_digits(&a[0], std::strlen(&a[0])); }
+    if (bm_find_line(cv, &off, &len) == 1) {
+      char line[2048];
+      int li = 0;
+      while (li < len && li < 2047) { line[li] = bm_old[off + li]; li = li + 1; }
+      line[li] = 0;
+      p = &line[0];
+      print([p, "\n"]);
+      return 0;
+    }
+    print(["bitmap coord not found\n"]);
+    return 1;
+  }
+  if (std::streq(&cmd[0], "set") == 1) {
+    if (argc < 5) { print(["bitmap set needs coord, field and value\n"]); return 2; }
+    if (std::env_arg(2, &a[0], 1024) < 0) { print(["argument too long\n"]); return 2; }
+    if (std::env_arg(3, &b[0], 1024) < 0) { print(["argument too long\n"]); return 2; }
+    if (std::env_arg(4, &c[0], 4096) < 0) { print(["argument too long\n"]); return 2; }
+    if (fs_acp_to_utf8(&c[0], std::strlen(&c[0]), &cvt[0], 4096) < 0) { print(["invalid value\n"]); return 2; }
+    return bm_set(&a[0], &b[0], &cvt[0]);
+  }
+  print(["unknown bitmap command\n"]);
+  return 2;
+}

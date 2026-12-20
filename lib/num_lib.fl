@@ -3,6 +3,7 @@
                                                    
 
                                                       
+//@fn 1 7b3bec871ca535e301ef6a167e2070d12918dca861257c55917762d3f6a755bc #00860
 int std::itoa(int n, char *buf) {
   char tmp[12];
   int i = 0;
@@ -26,6 +27,7 @@ int std::itoa(int n, char *buf) {
 }
 
                                     
+//@fn 1 f9408e26d1f7e65803129af6139d7964b762520c1a21e0efece68fd4f3c1534c #00861
 int std::atoi(char *s) {
   int i = 0;
   while (s[i] == ' ' || s[i] == 9) { i = i + 1; }
@@ -42,6 +44,7 @@ int std::atoi(char *s) {
 }
 
                                                          
+//@fn 1 188840e196a367613a4c140bd3336cdd4ade2babebed0617e2d953131f3635e9 #00862
 int std::itohex(int n, char *buf) {
   char digits[16];
   digits[0] = '0'; digits[1] = '1'; digits[2] = '2'; digits[3] = '3';
@@ -68,6 +71,7 @@ int std::itohex(int n, char *buf) {
 }
 
                     
+//@fn 1 9388d9da428761a0a5ac1865ce41c432735836522a32e0ac4a3a3aa88f00b52e #00863
 int std::numlen(int n) {
   char tmp[12];
   return std::itoa(n, tmp);

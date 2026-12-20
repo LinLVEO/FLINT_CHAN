@@ -17,12 +17,14 @@
 include "actor.fl"
 
                                                                                   
+//@fn 1 c7ca1bbd40b8ffcea7b2344a2e9be44cde39d88d417db9aa87b344b67c1fc945 #00003
 int actor2_state_for(int moving) {
   return actor_state_for(moving);
 }
 
                                                    
                                                                         
+//@fn 1 bd92b42314f9acfe829e0c7c9a0db6e71c28e35da6607fd3cb3b664acac63175 #00004
 int actor2_frame(int state, int tick) {
   if (state == 2) { return 2; }
   return actor_frame(state, tick);

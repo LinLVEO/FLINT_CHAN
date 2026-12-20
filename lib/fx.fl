@@ -20,6 +20,7 @@ int fx_mask_ready = 0;
 int fx_seed = 12345;
 
                          
+//@fn 1 f9346116a8fecc1341ca75954b4cf56b748443b188d6baee4f5f6a4f685dc55a #00692
 int fx_emit(struct Particle *ps, int n, int x, int y, int vx, int vy, int life) {
   int i = 0;
   if (ps == 0) { return -1; }
@@ -38,6 +39,7 @@ int fx_emit(struct Particle *ps, int n, int x, int y, int vx, int vy, int life) 
 }
 
                                  
+//@fn 1 a1e73f1fe5817ec43077498d7049fd92c0a06defbb9b8ce35ccb6f5da9c24045 #00693
 int fx_update(struct Particle *ps, int n) {
   int i = 0;
   if (ps == 0) { return 0; }
@@ -56,6 +58,7 @@ int fx_update(struct Particle *ps, int n) {
                                           
                                                               
                                
+//@fn 1 ba97f604b638aeeae85b75f5deee23a45acdc7a2b35b9880389282d0f2c35e8f #00694
 int fx_update_rise(struct Particle *ps, int n) {
   int i = 0;
   if (ps == 0) { return 0; }
@@ -73,6 +76,7 @@ int fx_update_rise(struct Particle *ps, int n) {
 }
 
                            
+//@fn 1 b46e997c56ec18ec6a6c43a463be073f64110d635f1aad640d3b20b4a08bddf7 #00695
 int fx_draw(struct GfxBuf *b, struct Particle *ps, int n, int cam_x, int color) {
   int i = 0;
   int cnt = 0;
@@ -87,6 +91,7 @@ int fx_draw(struct GfxBuf *b, struct Particle *ps, int n, int cam_x, int color) 
 }
 
                                                  
+//@fn 1 a289b8b4a6d1e045cc75de8e3e7d5cb3e77a7293f4085a238ffcd4532357197e #00696
 int fx_draw_fade(struct GfxBuf *b, struct Particle *ps, int n, int cam_x) {
   int i = 0;
   int cnt = 0;
@@ -106,6 +111,7 @@ int fx_draw_fade(struct GfxBuf *b, struct Particle *ps, int n, int cam_x) {
 
                                      
                                         
+//@fn 1 fc6ddfc8a583f031b5ac8356c983ecf3d600eb04d711b4adfe7f4259643e2c7a #00697
 int slash_draw(struct GfxBuf *b, int cx, int cy, int r, int t, int color) {
   int ax[9];
   int ay[9];
@@ -131,6 +137,7 @@ int slash_draw(struct GfxBuf *b, int cx, int cy, int r, int t, int color) {
                                                       
                                                        
                                 
+//@fn 1 38a4bc386f0e69f9362ac9b0969d74c24bd091325a1a4bd87c6d24338c4c607a #00698
 int slash_arc(struct GfxBuf *b, int x0, int y0, int x1, int y1, int x2, int y2, int n, int t, int w, int color) {
   int i = 0;
   int u = 0;
@@ -152,6 +159,7 @@ int slash_arc(struct GfxBuf *b, int x0, int y0, int x1, int y1, int x2, int y2, 
 }
 
                                                    
+//@fn 1 ca3297c73a696039e9cad04db6ec51742200ceebe99d8ff2ed67bab2812b8843 #00699
 int fx_emit_arc(struct Particle *ps, int n, int x0, int y0, int x1, int y1, int x2, int y2, int cnt) {
   int i = 0;
   int u = 0;
@@ -169,6 +177,7 @@ int fx_emit_arc(struct Particle *ps, int n, int x0, int y0, int x1, int y1, int 
 }
 
                                                     
+//@fn 1 cdd91acd08cfcecaa251c3f4ea9206d355d9e8c817c4a01bc3271dc2444b2ede #00700
 int fx_isqrt(int n) {
   int x = 0;
   int y = 0;
@@ -185,6 +194,7 @@ int fx_isqrt(int n) {
                                                            
                                          
             
+//@fn 1 f65580b7449def8ab68dd91da233064d6b82354be89e744fd59fd11d76cfd1a9 #00701
 int slash_sdf(struct GfxBuf *b, int cx, int cy, int r, int w, int y0, int y1, int color) {
   int x = 0;
   int y = 0;
@@ -223,6 +233,7 @@ int slash_sdf(struct GfxBuf *b, int cx, int cy, int r, int w, int y0, int y1, in
                                              
                                             
             
+//@fn 1 65efb9eda5f3a6a783b1fbc891c68b4a42234e9b01eff4bbd1adfbf095405f0f #00702
 int slash_ellipse(struct GfxBuf *b, int x0, int y0, int x1, int y1, int x2, int y2, int bmax, int color) {
   int i = 0;
   int u = 0;
@@ -271,6 +282,7 @@ int slash_ellipse(struct GfxBuf *b, int x0, int y0, int x1, int y1, int x2, int 
                                                               
                                                 
                           
+//@fn 1 d5d7bc00b447577e730b0b22254bab1a4257c9a19fdcb148ac5725cbf408b30f #00703
 int slash_taper(struct GfxBuf *b, int x0, int y0, int x1, int y1, int x2, int y2, int rmax, int color) {
   int i = 0;
   int u = 0;
@@ -309,6 +321,7 @@ int slash_taper(struct GfxBuf *b, int x0, int y0, int x1, int y1, int x2, int y2
 }
 
                                             
+//@fn 1 6b2da7255b25871750a2dfe15927052d4e8c2fe92900348f4a54d4eaac755ab5 #00704
 int slash_sdf_l(struct GfxBuf *b, int cx, int cy, int r, int w, int y0, int y1, int color) {  int x = 0;
   int y = 0;
   int dy = 0;
@@ -352,6 +365,7 @@ int slash_sdf_l(struct GfxBuf *b, int cx, int cy, int r, int w, int y0, int y1, 
                  
                                
                                             
+//@fn 1 64223e1b1418a3c801394e8a97178fec0b3962b87a7d374ae9713a9432c0117f #00705
 int fx_mixc(int bg, int fg, int a) {
   int r = 0; int g = 0; int bb = 0;
   int br = 0; int bgc = 0; int bb2 = 0;
@@ -364,6 +378,7 @@ int fx_mixc(int bg, int fg, int a) {
   return (r << 16) | (g << 8) | bb;
 }
 
+//@fn 1 dc170e5561f5089fa57f23bb0a1202b749f1b0fc54aa2c0f08d3add114ed0fed #00706
 int fx_dslash_draw(struct GfxBuf *b, int cx, int cy, int face, int t, struct Particle *ps, int pn) {
   int f = 1;
   int p = 0;
@@ -434,11 +449,13 @@ int fx_dslash_draw(struct GfxBuf *b, int cx, int cy, int face, int t, struct Par
                                      
                                                 
                                      
+//@fn 1 63a875495a23d701bb7352ab87e382100f8f16562c5d0735d9d64e5b5ab1c552 #00707
 int fx_rand() {
   fx_seed = fx_seed * 1103515245 + 12345;
   return (fx_seed >> 16) & 0x7fff;
 }
 
+//@fn 1 bbd687996518afd3b0b47dd4ab091cab60ba1eab4a496e3c61252cba01fd8951 #00708
 int fx_dslash_init() {
   int gx = 0;
   int gy = 0;
@@ -485,6 +502,7 @@ int fx_dslash_init() {
   return 1;
 }
 
+//@fn 1 ac1a71f33b6c37ef79bc2e3c27aa99ef705d0556cd50b2fb22165e31d86006aa #00709
 int fx_dslash2_draw(struct GfxBuf *b, int cx, int cy, int face, int t, int cell, struct Particle *ps, int pn) {
   int f = 1;
   int p = 0;
@@ -582,6 +600,7 @@ int fx_dslash2_draw(struct GfxBuf *b, int cx, int cy, int face, int t, int cell,
 
                                            
                                                         
+//@fn 1 91fc78b7ecad9ac94d11cd9eec8402587a566e47a57db5b5eee0c678b3268db2 #00710
 int fx_crescent(struct GfxBuf *b, int cx, int cy, int R, int r, int ox, int oy, int base, int alpha) {
   int x = 0;
   int y = 0;
@@ -625,6 +644,7 @@ int fx_crescent(struct GfxBuf *b, int cx, int cy, int R, int r, int ox, int oy, 
   return n;
 }
 
+//@fn 1 86eba3f048944d27268a881fc975108592732bac9b50bd35c2a53f37a8ca40e9 #00711
 int fx_dslash3_draw(struct GfxBuf *b, int cx, int cy, int face, int t, struct Particle *ps, int pn) {
   int f = 1;
   int p = 0;
@@ -683,6 +703,7 @@ int fx_dslash3_draw(struct GfxBuf *b, int cx, int cy, int face, int t, struct Pa
                                                    
                                                    
                            
+//@fn 1 92220cfda5eb31edb8bbdf0f6b0bb42122e87a4905b9ade3d28d21be5551711b #00712
 int fx_arc1(struct GfxBuf *b, int cx, int cy, int R, int qx, int qy, int base, int alpha) {
   int x = 0;
   int y = 0;
@@ -714,6 +735,7 @@ int fx_arc1(struct GfxBuf *b, int cx, int cy, int R, int qx, int qy, int base, i
   return 0;
 }
 
+//@fn 1 6fb7d1e3a52b00a6116061229cb05b9a8e697f4ecd64a3ca2850b83931008481 #00713
 int fx_dslash4_draw(struct GfxBuf *b, int cx, int cy, int face, int t, struct Particle *ps, int pn) {
   int f = 1;
   int p = 0;
@@ -758,6 +780,7 @@ int fx_dslash4_draw(struct GfxBuf *b, int cx, int cy, int face, int t, struct Pa
 
                                               
                                          
+//@fn 1 44805ae39cbdccfe8e320d58531ed78b31bde17b279bee8fcf29920501c1c49b #00714
 int fx_dslash5_draw(struct GfxBuf *b, int cx, int cy, int face, int t, struct Particle *ps, int pn) {
   int f = 1;
   int p = 0;
@@ -799,6 +822,7 @@ int fx_dslash5_draw(struct GfxBuf *b, int cx, int cy, int face, int t, struct Pa
 }
 
                                                               
+//@fn 1 aee904cb485e53b6da04dd948bf11ffe02dfa8a45e9eb948127c1806c2b86ec7 #00715
 int fx_arc_half(struct GfxBuf *b, int cx, int cy, int R, int tx, int ty, int base, int alpha) {
   int x = 0;
   int y = 0;
@@ -838,6 +862,7 @@ int fx_arc_half(struct GfxBuf *b, int cx, int cy, int R, int tx, int ty, int bas
 
                                                       
                                                
+//@fn 1 3d764379a507ecb600e9a8e355fd43a870a9ab9d6eb69ae2743801f3f67077d3 #00716
 int fx_dslash6_draw(struct GfxBuf *b, int cx, int cy, int ux, int uy, int face, int t, struct Particle *ps, int pn) {
   int f = 1;
   int p = 0;
@@ -890,6 +915,7 @@ int fx_dslash6_draw(struct GfxBuf *b, int cx, int cy, int ux, int uy, int face, 
 
                                                     
                                                      
+//@fn 1 bbdcdd95806c5a4e9e4ba62f6be3737bbadff1e27a9724829499c66d0035ed95 #00717
 int fx_dslash7_draw(struct GfxBuf *b, int cx, int cy, int ux, int uy, int face, int t, struct Particle *ps, int pn) {
   int f = 1;
   int p = 0;

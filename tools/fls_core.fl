@@ -1,0 +1,862 @@
+include "io_lib.fl"
+include "codec_lib.fl"
+include "sys_lib.fl"
+include "str_lib.fl"
+include "runtime_lib.fl"
+
+api kernel32 int GetFileAttributesA(int);
+api kernel32 int CreateDirectoryA(int, int);
+api kernel32 ptr CreateFileW(int, int, int, int, int, int, int);
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+api kernel32 int VirtualFree(int, int, int);
+
+char fs_buf[1200000];
+char fs_out[1400000];
+int fs_out_len = 0;
+int fs_flen = 0;
+
+int fs_file_n = 0;
+int fs_file_off[2048];
+char fs_file_pool[200000];
+int fs_file_poff = 1;
+
+int fs_used[100000];
+int fs_total = 0;
+
+int fs_fn_n = 0;
+int fs_fn_start[1024];
+int fs_fn_end[1024];
+int fs_fn_sig[1024];
+int fs_fn_line[1024];
+int fs_fn_marker[1024];
+int fs_fn_name_off[1024];
+int fs_fn_hash_off[1024];
+int fs_fn_dver_off[1024];
+int fs_fn_dhash_off[1024];
+int fs_fn_coord[1024];
+int fs_fn_dcoord[1024];
+int fs_fn_issue[1024];
+
+char fs_name_pool[131072];
+int fs_name_poff = 1;
+char fs_hash_pool[70000];
+int fs_hash_poff = 1;
+char fs_dver_pool[16384];
+int fs_dver_poff = 1;
+char fs_dhash_pool[70000];
+int fs_dhash_poff = 1;
+
+int fs_acp_to_utf8(char *src, int n, char *out, int cap) {
+  char wbuf[8192];
+  int wlen = 0;
+  int olen = 0;
+  if (src == 0 || out == 0 || n < 0 || cap < 1) { return -1; }
+  if (n == 0) { out[0] = 0; return 0; }
+  wlen = MultiByteToWideChar(0, 0, src, n, 0, 0);
+  if (wlen < 0 || wlen > 4096) { return -1; }
+  if (MultiByteToWideChar(0, 0, src, n, &wbuf[0], wlen) != wlen) { return -1; }
+  olen = std::utf16_to_utf8(&wbuf[0], wlen * 2, out, cap);
+  if (olen < 0) { return -1; }
+  return olen;
+}
+
+int fs_read_wide(char *path, char *buf, int cap) {
+  char u16[8192];
+  int *h = 0;
+  int pl = 0;
+  int sz = 0;
+  int got = 0;
+  pl = std::strlen(path);
+  if (std::utf8_to_utf16(path, pl, &u16[0], 8192) < 0) { return -1; }
+  h = CreateFileW(&u16[0], 0x80000000, 0, 0, 3, 0x80, 0);
+  if (h == 0 || h == 0 - 1) { return -1; }
+  sz = GetFileSize(h, 0);
+  if (sz < 0 || sz > cap) { CloseHandle(h); return -2; }
+  got = 0;
+  if (ReadFile(h, buf, sz, &got, 0) == 0 || got != sz) {
+    CloseHandle(h);
+    return -1;
+  }
+  CloseHandle(h);
+  return got;
+}
+
+char *fs_read_wide_alloc(char *path, int *plen) {
+  char u16[8192];
+  int *h = 0;
+  int pl = 0;
+  int sz = 0;
+  int got = 0;
+  int alloc = 0;
+  char *p = 0;
+  if (path == 0 || plen == 0) { return 0; }
+  pl = std::strlen(path);
+  if (std::utf8_to_utf16(path, pl, &u16[0], 8192) < 0) { return 0; }
+  h = CreateFileW(&u16[0], 0x80000000, 0, 0, 3, 0x80, 0);
+  if (h == 0 || h == 0 - 1) { return 0; }
+  sz = GetFileSize(h, 0);
+  if (sz < 0) { CloseHandle(h); return 0; }
+  alloc = sz;
+  if (alloc < 1) { alloc = 1; }
+  p = VirtualAlloc(0, alloc, 0x3000, 4);
+  if (p == 0) { CloseHandle(h); return 0; }
+  if (sz > 0) {
+    got = 0;
+    if (ReadFile(h, p, sz, &got, 0) == 0 || got != sz) {
+      CloseHandle(h);
+      VirtualFree(p, 0, 0x8000);
+      return 0;
+    }
+  }
+  CloseHandle(h);
+  *plen = sz;
+  return p;
+}
+
+int fs_copy(char *dst, char *src, int cap) {
+  int i = 0;
+  if (cap < 1) { return 0; }
+  while (src[i] != 0 && i < cap - 1) {
+    dst[i] = src[i];
+    i = i + 1;
+  }
+  dst[i] = 0;
+  return i;
+}
+
+int fs_append(char *dst, char *src, int cap) {
+  int p = 0;
+  int i = 0;
+  while (dst[p] != 0) { p = p + 1; }
+  while (src[i] != 0 && p < cap - 1) {
+    dst[p] = src[i];
+    p = p + 1;
+    i = i + 1;
+  }
+  dst[p] = 0;
+  return p;
+}
+
+int fs_join(char *dst, int cap, char *a, char *b) {
+  int n = 0;
+  int last = 0;
+  if (cap < 1) { return 0; }
+  n = fs_copy(dst, a, cap);
+  if (n > 0) {
+    last = dst[n - 1];
+    if (last != 92 && last != 47 && n < cap - 1) {
+      dst[n] = 92;
+      n = n + 1;
+      dst[n] = 0;
+    }
+  }
+  return fs_append(dst, b, cap);
+}
+
+int fs_ends(char *s, char *suf) {
+  int a = std::strlen(s);
+  int b = std::strlen(suf);
+  int i = 0;
+  if (a < b) { return 0; }
+  while (i < b) {
+    if (s[a - b + i] != suf[i]) { return 0; }
+    i = i + 1;
+  }
+  return 1;
+}
+
+int fs_is_ident(int c) {
+  if (c >= 65 && c <= 90) { return 1; }
+  if (c >= 97 && c <= 122) { return 1; }
+  if (c >= 48 && c <= 57) { return 1; }
+  if (c == 95) { return 1; }
+  return 0;
+}
+
+int fs_hexval(int c) {
+  if (c >= 48 && c <= 57) { return c - 48; }
+  if (c >= 65 && c <= 70) { return c - 65 + 10; }
+  if (c >= 97 && c <= 102) { return c - 97 + 10; }
+  return -1;
+}
+
+int fs_is_hex64(char *s, int n) {
+  int i = 0;
+  if (n != 64) { return 0; }
+  while (i < n) {
+    if (fs_hexval(s[i]) < 0) { return 0; }
+    i = i + 1;
+  }
+  return 1;
+}
+
+int fs_hex(char *out, char *raw, int n) {
+  int i = 0;
+  int v = 0;
+  while (i < n) {
+    v = raw[i] & 255;
+    out[i * 2] = 48 + (v >> 4);
+    if (out[i * 2] > 57) { out[i * 2] = out[i * 2] + 39; }
+    out[i * 2 + 1] = 48 + (v & 15);
+    if (out[i * 2 + 1] > 57) { out[i * 2 + 1] = out[i * 2 + 1] + 39; }
+    i = i + 1;
+  }
+  out[n * 2] = 0;
+  return n * 2;
+}
+
+int fs_hexeq(char *a, char *b) {
+  int i = 0;
+  int x = 0;
+  int y = 0;
+  while (i < 64) {
+    x = fs_hexval(a[i]);
+    y = fs_hexval(b[i]);
+    if (x < 0 || y < 0 || x != y) { return 0; }
+    i = i + 1;
+  }
+  return 1;
+}
+
+int fs_atoi_digits(char *s, int n) {
+  int i = 0;
+  int v = 0;
+  while (i < n) {
+    if (s[i] < 48 || s[i] > 57) { return -1; }
+    v = v * 10 + (s[i] - 48);
+    i = i + 1;
+  }
+  return v;
+}
+
+int fs_pad5(int v, char *out) {
+  out[0] = 48 + (v / 10000) % 10;
+  out[1] = 48 + (v / 1000) % 10;
+  out[2] = 48 + (v / 100) % 10;
+  out[3] = 48 + (v / 10) % 10;
+  out[4] = 48 + v % 10;
+  out[5] = 0;
+  return 5;
+}
+
+int fs_put(char *pool, int *poff, int cap, char *s) {
+  int n = 0;
+  int i = 0;
+  int o = 0;
+  n = std::strlen(s);
+  if (*poff + n + 1 > cap) { return -1; }
+  o = *poff;
+  while (i < n) {
+    pool[o + i] = s[i];
+    i = i + 1;
+  }
+  pool[o + n] = 0;
+  *poff = *poff + n + 1;
+  return o;
+}
+
+int fs_reset_file_state() {
+  fs_fn_n = 0;
+  fs_name_poff = 1;
+  fs_hash_poff = 1;
+  fs_dver_poff = 1;
+  fs_dhash_poff = 1;
+  fs_name_pool[0] = 0;
+  fs_hash_pool[0] = 0;
+  fs_dver_pool[0] = 0;
+  fs_dhash_pool[0] = 0;
+  return 0;
+}
+
+int fs_fadd(char *path) {
+  int n = 0;
+  int i = 0;
+  if (fs_file_n >= 2048) { return 0; }
+  n = std::strlen(path);
+  if (fs_file_poff + n + 1 > 200000) { return 0; }
+  fs_file_off[fs_file_n] = fs_file_poff;
+  while (i < n) {
+    fs_file_pool[fs_file_poff] = path[i];
+    fs_file_poff = fs_file_poff + 1;
+    i = i + 1;
+  }
+  fs_file_pool[fs_file_poff] = 0;
+  fs_file_poff = fs_file_poff + 1;
+  fs_file_n = fs_file_n + 1;
+  return 1;
+}
+
+int fs_scan_dir(char *dir, char *ext, int depth) {
+  struct Dir d;
+  char pat[700];
+  char name[260];
+  char path[700];
+  int attr = 0;
+  int r = 0;
+  fs_join(&pat[0], 700, dir, "*");
+  if (std::dir_open(&d, &pat[0]) != 1) { return 0; }
+  while (1) {
+    r = std::dir_next(&d, &name[0], 260);
+    if (r != 1) { break; }
+    if (name[0] == 46) { continue; }
+    fs_join(&path[0], 700, dir, &name[0]);
+    attr = GetFileAttributesA(&path[0]);
+    if (attr >= 0 && (attr & 16) != 0) {
+      if (depth > 0) { fs_scan_dir(&path[0], ext, depth - 1); }
+      continue;
+    }
+    if (fs_ends(&name[0], ext) == 1) { fs_fadd(&path[0]); }
+  }
+  std::dir_close(&d);
+  return 1;
+}
+
+int fs_sort_files() {
+  int i = 0;
+  int j = 0;
+  int t = 0;
+  int c = 0;
+  while (i < fs_file_n) {
+    j = i + 1;
+    while (j < fs_file_n) {
+      c = std::strcmp(&fs_file_pool[fs_file_off[i]], &fs_file_pool[fs_file_off[j]]);
+      if (c > 0) {
+        t = fs_file_off[i];
+        fs_file_off[i] = fs_file_off[j];
+        fs_file_off[j] = t;
+      }
+      j = j + 1;
+    }
+    i = i + 1;
+  }
+  return 0;
+}
+
+int fs_collect_files() {
+  fs_file_n = 0;
+  fs_file_poff = 1;
+  fs_file_pool[0] = 0;
+  fs_scan_dir("src", ".c", 2);
+  fs_scan_dir("lib", ".fl", 4);
+  fs_sort_files();
+  return fs_file_n;
+}
+
+char *fs_file_at(int i) {
+  return &fs_file_pool[fs_file_off[i]];
+}
+
+int fs_line_start(int off) {
+  int i = off;
+  while (i > 0 && fs_buf[i - 1] != 10) { i = i - 1; }
+  return i;
+}
+
+int fs_prev_line_start(int ls) {
+  int i = 0;
+  if (ls <= 0) { return -1; }
+  i = ls - 1;
+  if (i >= 0 && fs_buf[i] == 10) { i = i - 1; }
+  if (i >= 0 && fs_buf[i] == 13) { i = i - 1; }
+  while (i >= 0 && fs_buf[i] != 10) { i = i - 1; }
+  return i + 1;
+}
+
+int fs_line_no(int off) {
+  int i = 0;
+  int n = 1;
+  while (i < off && i < fs_flen) {
+    if (fs_buf[i] == 10) { n = n + 1; }
+    i = i + 1;
+  }
+  return n;
+}
+
+int fs_only_space(int ls, int pos) {
+  int i = ls;
+  while (i < pos) {
+    if (fs_buf[i] != 32 && fs_buf[i] != 9 && fs_buf[i] != 13) { return 0; }
+    i = i + 1;
+  }
+  return 1;
+}
+
+int fs_find_close(int brace) {
+  int i = brace + 1;
+  int d = 1;
+  int st = 0;
+  int c = 0;
+  int n = 0;
+  while (i < fs_flen) {
+    c = fs_buf[i] & 255;
+    n = fs_buf[i + 1] & 255;
+    if (st == 0) {
+      if (c == 47 && n == 47) { st = 1; i = i + 2; continue; }
+      if (c == 47 && n == 42) { st = 2; i = i + 2; continue; }
+      if (c == 34) { st = 3; i = i + 1; continue; }
+      if (c == 39) { st = 4; i = i + 1; continue; }
+      if (c == 123) { d = d + 1; }
+      else if (c == 125) {
+        d = d - 1;
+        if (d == 0) { return i; }
+      }
+      i = i + 1;
+      continue;
+    }
+    if (st == 1) {
+      if (c == 10) { st = 0; }
+      i = i + 1;
+      continue;
+    }
+    if (st ==2) {
+      if (c == 42 && n == 47) { st = 0; i = i + 2; }
+      else { i = i + 1; }
+      continue;
+    }
+    if (st == 3) {
+      if (c == 92) { i = i + 2; }
+      else if (c == 34) { st = 0; i = i + 1; }
+      else { i = i + 1; }
+      continue;
+    }
+    if (st == 4) {
+      if (c == 92) { i = i + 2; }
+      else if (c == 39) { st = 0; i = i + 1; }
+      else { i = i + 1; }
+      continue;
+    }
+    i = i + 1;
+  }
+  return -1;
+}
+
+int fs_marker_line(int ms, int me) {
+  int i = ms;
+  if (ms < 0) { return 0; }
+  while (i < me && (fs_buf[i] == 32 || fs_buf[i] == 9 || fs_buf[i] == 13)) { i = i + 1; }
+  if (i + 5 > me) { return 0; }
+  if (fs_buf[i] != 47 || fs_buf[i + 1] != 47) { return 0; }
+  if (fs_buf[i + 2] != 64 || fs_buf[i + 3] != 102 || fs_buf[i + 4] != 110) { return 0; }
+  i = i + 5;
+  if (i < me && fs_buf[i] != 32 && fs_buf[i] != 9 && fs_buf[i] != 13 && fs_buf[i] != 10) { return 0; }
+  return 1;
+}
+
+int fs_parse_marker(int idx, int ms, int me) {
+  int i = ms;
+  int tokstart = 0;
+  int toklen = 0;
+  int k = 0;
+  int coord = 0;
+  char tok[256];
+  char num[32];
+  int vlen = 0;
+  fs_fn_marker[idx] = -1;
+  fs_fn_dver_off[idx] = 0;
+  fs_fn_dhash_off[idx] = 0;
+  fs_fn_dcoord[idx] = 0;
+  if (fs_marker_line(ms, me) == 0) { return 0; }
+  fs_fn_marker[idx] = ms;
+  while (i < me && (fs_buf[i] == 32 || fs_buf[i] == 9 || fs_buf[i] == 13)) { i = i + 1; }
+  i = i + 5;
+  while (i < me) {
+    while (i < me && (fs_buf[i] == 32 || fs_buf[i] == 9 || fs_buf[i] == 13)) { i = i + 1; }
+    if (i >= me || fs_buf[i] == 10) { break; }
+    tokstart = i;
+    while (i < me && fs_buf[i] != 32 && fs_buf[i] != 9 && fs_buf[i] != 13 && fs_buf[i] != 10) { i = i + 1; }
+    toklen = i - tokstart;
+    if (toklen > 0 && toklen < 255) {
+      k = 0;
+      while (k < toklen) { tok[k] = fs_buf[tokstart + k]; k = k + 1; }
+      tok[toklen] = 0;
+      if (tok[0] == 35) {
+        if (fs_fn_dcoord[idx] == 0 && toklen > 1) {
+          k = 1;
+          while (k < toklen && k < 30) { num[k - 1] = tok[k]; k = k + 1; }
+          num[k - 1] = 0;
+          coord = fs_atoi_digits(&num[0], k - 1);
+          if (coord > 0) { fs_fn_dcoord[idx] = coord; }
+        }
+      } else if (fs_is_hex64(&tok[0], toklen) == 1) {
+        if (fs_fn_dhash_off[idx] == 0) { fs_fn_dhash_off[idx] = fs_put(&fs_dhash_pool[0], &fs_dhash_poff, 70000, &tok[0]); }
+      } else {
+        if (fs_fn_dver_off[idx] == 0) { fs_fn_dver_off[idx] = fs_put(&fs_dver_pool[0], &fs_dver_poff, 16384, &tok[0]); }
+      }
+    }
+  }
+  return 1;
+}
+
+int fs_try_function(int brace) {
+  int j = 0;
+  int d = 0;
+  int k = 0;
+  int ne = 0;
+  int ns = 0;
+  int sig = 0;
+  int end = 0;
+  int nlen = 0;
+  int idx = 0;
+  int prev = -1;
+  int issue = 0;
+  char name[256];
+  char hx[80];
+  char raw[40];
+  int n = 0;
+  j = brace - 1;
+  while (j >= 0 && (fs_buf[j] == 32 || fs_buf[j] == 9 || fs_buf[j] == 10 || fs_buf[j] == 13)) { j = j - 1; }
+  if (j < 0 || fs_buf[j] != 41) { return -1; }
+  d = 0;
+  while (j >= 0) {
+    if (fs_buf[j] == 41) { d = d + 1; }
+    else if (fs_buf[j] == 40) {
+      d = d - 1;
+      if (d == 0) { break; }
+    }
+    j = j - 1;
+  }
+  if (j < 0) { return -1; }
+  k = j - 1;
+  while (k >= 0 && (fs_buf[k] == 32 || fs_buf[k] == 9 || fs_buf[k] == 10 || fs_buf[k] == 13)) { k = k - 1; }
+  ne = k + 1;
+  while (k >= 0 && fs_is_ident(fs_buf[k] & 255) == 1) { k = k - 1; }
+  ns = k + 1;
+  if (ns >= ne || ne - ns > 250) { return -1; }
+  n = ne - ns;
+  nlen = 0;
+  while (nlen < n) { name[nlen] = fs_buf[ns + nlen]; nlen = nlen + 1; }
+  name[nlen] = 0;
+  if (std::streq(&name[0], "if") == 1 || std::streq(&name[0], "for") == 1 || std::streq(&name[0], "while") == 1 || std::streq(&name[0], "switch") == 1 || std::streq(&name[0], "return") == 1) { return -1; }
+  sig = fs_line_start(ns);
+  end = fs_find_close(brace);
+  if (end < 0) { return -1; }
+  if (fs_fn_n >= 1024) { return -1; }
+  idx = fs_fn_n;
+  fs_fn_start[idx] = sig;
+  fs_fn_end[idx] = end;
+  fs_fn_sig[idx] = brace;
+  fs_fn_line[idx] = fs_line_no(sig);
+  fs_fn_name_off[idx] = fs_put(&fs_name_pool[0], &fs_name_poff, 131072, &name[0]);
+  std::sha256(&fs_buf[sig], end - sig + 1, &raw[0]);
+  fs_hex(&hx[0], &raw[0], 32);
+  fs_fn_hash_off[idx] = fs_put(&fs_hash_pool[0], &fs_hash_poff, 70000, &hx[0]);
+  prev = fs_prev_line_start(sig);
+  fs_parse_marker(idx, prev, sig);
+  issue = 0;
+  if (fs_fn_marker[idx] < 0) { issue = issue | 1; }
+  else {
+    if (fs_fn_dver_off[idx] == 0) { issue = issue | 2; }
+    if (fs_fn_dhash_off[idx] == 0) { issue = issue | 4; }
+    else if (fs_hexeq(&fs_dhash_pool[fs_fn_dhash_off[idx]], &hx[0]) == 0) { issue = issue | 8; }
+    if (fs_fn_dcoord[idx] <= 0) { issue = issue | 16; }
+  }
+  fs_fn_issue[idx] = issue;
+  fs_fn_n = fs_fn_n + 1;
+  return end;
+}
+
+int fs_parse_current_file(char *path) {
+  int sz = 0;
+  int i = 0;
+  int depth = 0;
+  int line_start = 0;
+  int c = 0;
+  int n = 0;
+  int end = 0;
+  int found = 0;
+  sz = std::file_size(path);
+  if (sz < 0 || sz > 1200000) { return -1; }
+  fs_flen = std::file_read(path, &fs_buf[0], 1200000);
+  if (fs_flen < 0) { return -1; }
+  fs_reset_file_state();
+  while (i < fs_flen) {
+    c = fs_buf[i] & 255;
+    n = fs_buf[i + 1] & 255;
+    if (c == 47 && n == 47) {
+      i = i + 2;
+      while (i < fs_flen && fs_buf[i] != 10) { i = i + 1; }
+      continue;
+    }
+    if (c == 47 && n == 42) {
+      i = i + 2;
+      while (i < fs_flen && !(fs_buf[i] == 42 && fs_buf[i + 1] == 47)) { i = i + 1; }
+      i = i + 2;
+      continue;
+    }
+    if (c == 34) {
+      i = i + 1;
+      while (i < fs_flen) {
+        if (fs_buf[i] == 92) { i = i + 2; }
+        else if (fs_buf[i] == 34) { i = i + 1; break; }
+        else { i = i + 1; }
+      }
+      continue;
+    }
+    if (c == 39) {
+      i = i + 1;
+      while (i < fs_flen) {
+        if (fs_buf[i] == 92) { i = i + 2; }
+        else if (fs_buf[i] == 39) { i = i + 1; break; }
+        else { i = i + 1; }
+      }
+      continue;
+    }
+    if (c == 10) { line_start = i + 1; i = i + 1; continue; }
+    if (c == 35 && fs_only_space(line_start, i) == 1) {
+      i = i + 1;
+      while (i < fs_flen && fs_buf[i] != 10) { i = i + 1; }
+      continue;
+    }
+    if (c == 123) {
+      found = 0;
+      if (depth == 0) {
+        end = fs_try_function(i);
+        if (end >= 0) {
+          i = end + 1;
+          line_start = fs_line_start(i);
+          found = 1;
+        }
+      }
+      if (found == 0) {
+        depth = depth + 1;
+        i = i + 1;
+      }
+      continue;
+    }
+    if (c == 125) {
+      if (depth > 0) { depth = depth - 1; }
+      i = i + 1;
+      continue;
+    }
+    i = i + 1;
+  }
+  return 0;
+}
+
+int fs_scan_pass1() {
+  int fi = 0;
+  int k = 0;
+  int c = 0;
+  fs_total = 0;
+  while (k < 100000) { fs_used[k] = 0; k = k + 1; }
+  while (fi < fs_file_n) {
+    if (fs_parse_current_file(fs_file_at(fi)) != 0) {
+      fs_total = fs_total - 1;
+    } else {
+      k = 0;
+      while (k < fs_fn_n) {
+        fs_total = fs_total + 1;
+        c = fs_fn_dcoord[k];
+        if (c > 0 && c < 100000) {
+          if (fs_used[c] == 0) { fs_used[c] = 1; }
+          else { fs_used[c] = 2; }
+        }
+        k = k + 1;
+      }
+    }
+    fi = fi + 1;
+  }
+  return 0;
+}
+
+int fs_alloc_coord() {
+  int i = 1;
+  while (i < 100000) {
+    if (fs_used[i] == 0) {
+      fs_used[i] = 1;
+      return i;
+    }
+    i = i + 1;
+  }
+  return 0;
+}
+
+int fs_marker_newline(int sig, char *nl, int *nllen) {
+  if (sig >= 1 && fs_buf[sig - 1] == 10) {
+    if (sig >= 2 && fs_buf[sig - 2] == 13) { nl[0] = 13; nl[1] = 10; nl[2] = 0; *nllen = 2; return 1; }
+    nl[0] = 10; nl[1] = 0; *nllen = 1; return 1;
+  }
+  nl[0] = 10; nl[1] = 0; *nllen = 1; return 1;
+}
+
+int fs_out_reset() {
+  fs_out[0] = 0;
+  fs_out_len = 0;
+  return 0;
+}
+
+int fs_out_mem(char *p, int n) {
+  int i = 0;
+  if (fs_out_len + n >= 1400000) { return 0; }
+  while (i < n) {
+    fs_out[fs_out_len + i] = p[i];
+    i = i + 1;
+  }
+  fs_out_len = fs_out_len + n;
+  fs_out[fs_out_len] = 0;
+  return 1;
+}
+
+int fs_out_str(char *p) {
+  return fs_out_mem(p, std::strlen(p));
+}
+
+int fs_log_append(char *line) {
+  char u16[1024];
+  char *path = "logs\\修改日志.jsonl";
+  int *h = 0;
+  int n = 0;
+  int w = 0;
+  int pl = 0;
+  if (std::file_exists("logs") == 0) {
+    CreateDirectoryA("logs", 0);
+  }
+  pl = std::strlen(path);
+  if (std::utf8_to_utf16(path, pl, &u16[0], 1024) < 0) { return 0; }
+  h = CreateFileW(&u16[0], 0x40000000, 0, 0, 4, 0x80, 0);
+  if (h == 0) { return 0; }
+  SetFilePointer(h, 0, 0, 2);
+  n = std::strlen(line);
+  if (WriteFile(h, line, n, &w, 0) == 0) { CloseHandle(h); return 0; }
+  CloseHandle(h);
+  if (w != n) { return 0; }
+  return 1;
+}
+
+int fs_log_field(char *target, char *field, char *oldv, char *newv) {
+  char t[64];
+  char line[1200];
+  int n = 0;
+  std::time_format(&t[0], 64);
+  t[10] = 84;
+  fs_append(&t[0], "+08:00", 64);
+  fs_copy(&line[0], "{\"time\":\"", 1200);
+  fs_append(&line[0], &t[0], 1200);
+  fs_append(&line[0], "\",\"kind\":\"function_decl\",\"target\":\"", 1200);
+  fs_append(&line[0], target, 1200);
+  fs_append(&line[0], "\",\"field\":\"", 1200);
+  fs_append(&line[0], field, 1200);
+  fs_append(&line[0], "\",\"old\":\"", 1200);
+  fs_append(&line[0], oldv, 1200);
+  fs_append(&line[0], "\",\"new\":\"", 1200);
+  fs_append(&line[0], newv, 1200);
+  fs_append(&line[0], "\"}\n", 1200);
+  return fs_log_append(&line[0]);
+}
+
+int fs_build_marker(char *dst, char *ver, char *hash, int coord, char *nl) {
+  char num[16];
+  int n = 0;
+  fs_pad5(coord, &num[0]);
+  fs_copy(dst, "//@fn ", 300);
+  fs_append(dst, ver, 300);
+  fs_append(dst, " ", 300);
+  fs_append(dst, hash, 300);
+  fs_append(dst, " #", 300);
+  fs_append(dst, &num[0], 300);
+  fs_append(dst, nl, 300);
+  return 0;
+}
+
+int fs_process_fix(int fi, int fix, int emit) {
+  int k = 0;
+  int pos = 0;
+  int coord = 0;
+  int issue = 0;
+  int changed = 0;
+  int total_issue = 0;
+  int total_changed = 0;
+  int ver_off = 0;
+  int need_write = 0;
+  int ms = 0;
+  char ver[64];
+  char oldh[80];
+  char oldc[32];
+  char nl[4];
+  int nllen = 0;
+  char marker[320];
+  char target[400];
+  char cnew[16];
+  char cstr[16];
+  char *nm;
+  while (fi < fs_file_n) {
+    if (fs_parse_current_file(fs_file_at(fi)) != 0) {
+      fi = fi + 1;
+      continue;
+    }
+    need_write = 0;
+    fs_out_reset();
+    pos = 0;
+    k = 0;
+    while (k < fs_fn_n) {
+      issue = fs_fn_issue[k];
+      coord = fs_fn_dcoord[k];
+      if (coord <= 0) { coord = fs_alloc_coord(); }
+      fs_fn_coord[k] = coord;
+      if (fs_used[coord] == 2) { issue = issue | 32; }
+      if (issue != 0) {
+        total_issue = total_issue + 1;
+        if (emit != 0) {
+          nm = &fs_name_pool[fs_fn_name_off[k]];
+          print([fs_file_at(fi), ":", fs_fn_line[k], " ", nm, " coord=#", coord, " issues=", issue, "\n"]);
+        }
+      }
+      ver_off = fs_fn_dver_off[k];
+      if (ver_off == 0) { fs_copy(&ver[0], "1", 64); }
+      else { fs_copy(&ver[0], &fs_dver_pool[ver_off], 64); }
+      fs_pad5(coord, &cnew[0]);
+      cstr[0] = 35;
+      fs_pad5(coord, &cstr[1]);
+      fs_build_marker(&marker[0], &ver[0], &fs_hash_pool[fs_fn_hash_off[k]], coord, "\n");
+      ms = fs_fn_marker[k];
+      if (ms < 0) {
+        fs_marker_newline(fs_fn_start[k], &nl[0], &nllen);
+        fs_build_marker(&marker[0], &ver[0], &fs_hash_pool[fs_fn_hash_off[k]], coord, &nl[0]);
+        if (fix != 0) {
+          fs_out_mem(&fs_buf[pos], fs_fn_start[k] - pos);
+          fs_out_str(&marker[0]);
+          pos = fs_fn_start[k];
+          need_write = 1;
+        }
+        total_changed = total_changed + 1;
+        if (fix != 0) {
+          fs_copy(&target[0], fs_file_at(fi), 400);
+          fs_append(&target[0], "#", 400);
+          fs_append(&target[0], &fs_name_pool[fs_fn_name_off[k]], 400);
+          fs_log_field(&target[0], "version", "", &ver[0]);
+          fs_log_field(&target[0], "text_hash", "", &fs_hash_pool[fs_fn_hash_off[k]]);
+          fs_log_field(&target[0], "coord", "", &cstr[0]);
+        }
+      } else {
+        fs_marker_newline(fs_fn_start[k], &nl[0], &nllen);
+        fs_build_marker(&marker[0], &ver[0], &fs_hash_pool[fs_fn_hash_off[k]], coord, &nl[0]);
+        if ((fs_fn_issue[k] & 31) != 0) {
+          total_changed = total_changed + 1;
+          if (fix != 0) {
+            fs_out_mem(&fs_buf[pos], ms - pos);
+            fs_out_str(&marker[0]);
+            pos = fs_fn_start[k];
+            need_write = 1;
+            fs_copy(&target[0], fs_file_at(fi), 400);
+            fs_append(&target[0], "#", 400);
+            fs_append(&target[0], &fs_name_pool[fs_fn_name_off[k]], 400);
+            if (fs_fn_dver_off[k] == 0) { fs_log_field(&target[0], "version", "", &ver[0]); }
+            if ((fs_fn_issue[k] & 4) != 0) { fs_log_field(&target[0], "text_hash", "", &fs_hash_pool[fs_fn_hash_off[k]]); }
+            else if ((fs_fn_issue[k] & 8) != 0) {
+              fs_copy(&oldh[0], &fs_dhash_pool[fs_fn_dhash_off[k]], 80);
+              fs_log_field(&target[0], "text_hash", &oldh[0], &fs_hash_pool[fs_fn_hash_off[k]]);
+            }
+            if ((fs_fn_issue[k] & 16) != 0) { fs_log_field(&target[0], "coord", "", &cstr[0]); }
+          }
+        }
+      }
+      k = k + 1;
+    }
+    if (fix != 0 && need_write != 0) {
+      fs_out_mem(&fs_buf[pos], fs_flen - pos);
+      std::file_write(fs_file_at(fi), &fs_out[0], fs_out_len);
+    }
+    fi = fi + 1;
+  }
+  return total_issue;
+}

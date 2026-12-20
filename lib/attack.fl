@@ -8,6 +8,7 @@
 include "phys.fl"
 
                                      
+//@fn 1 a61d1a1e9247f6ca3b3ddf1bb05fc6392f41894714676a2da72ed35e93dcad26 #00005
 int attack_hit(int x, int y, int w, int h, int face_right, int ex, int ey, int ew, int eh) {
   if (face_right != 0) {
     return phys_aabb(x + w, y, 16, h, ex, ey, ew, eh);
@@ -17,6 +18,7 @@ int attack_hit(int x, int y, int w, int h, int face_right, int ex, int ey, int e
 
 struct Combo { int step; int timer; int buffered; }
 
+//@fn 1 7821bc1f8c675557a3c98414ddde835ff7240fe1265ddd4257b1b16276594b73 #00006
 int combo_start(struct Combo *c) {
   if (c == 0) { return 0; }
   c->step = 0;
@@ -26,6 +28,7 @@ int combo_start(struct Combo *c) {
 }
 
                                             
+//@fn 1 36cf4aaaae63294a53295d3a5df5588c5244f9806b2adaac851a896ff0a5d647 #00007
 int combo_press(struct Combo *c) {
   if (c == 0) { return 0; }
   c->buffered = 1;
@@ -33,6 +36,7 @@ int combo_press(struct Combo *c) {
 }
 
                                                     
+//@fn 1 ee58123621cdc56b49ba51f34755b43e58f0f7a7ccd2e2eb5913d0bf3408dbf2 #00008
 int combo_tick(struct Combo *c) {
   if (c == 0) { return 0; }
   if (c->timer > 0) { c->timer = c->timer - 1; }

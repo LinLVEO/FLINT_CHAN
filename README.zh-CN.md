@@ -35,6 +35,28 @@ FLINT_CHAN 是一门面向 Windows x64 的实验性编程语言，探索 AI 时�
 cmd /c "gcc -O2 src\*.c -o hlc.exe"
 ```
 
+版本戳默认开启：编译器会在可执行文件内嵌只读的 `.flcstmp` 节，写入 `hlc.exe` 的 SHA-256。默认不写旁文件；需要 `<输出>.stamp.json` 时显式加 `-stamp-json`，里面记录完整来源（编译器哈希、产物哈希、所有读入源码和参数）。`-stamp` 保留为兼容开关：
+
+```powershell
+.\hlc.exe examples\hello\hello.fl
+.\tools\stamp-check.exe examples\hello\hello.exe
+
+# 可选：同时写旁文件并复核源码
+.\hlc.exe -stamp-json examples\hello\hello.fl
+.\tools\stamp-check.exe examples\hello\hello.exe --sources
+```
+
+`stamp-check.exe` 是原生 FLC 校验器：没有旁文件时核对内嵌编译器哈希和当前 `hlc.exe`；旁文件存在时额外核对产物哈希和源码清单，`--sources` 要求旁文件存在。版本戳只记录来源，正确性仍由塔和门审保证。
+
+编译器版本查询是一个 FLC 程序，源码在 `tools\compiler-version.fl`，已知的 `<sha256> : <大版本号>_<YYYYMMDDHHMMSS>` 映射直接内嵌在源码里。用当前编译器编译后运行：
+
+```powershell
+.\hlc.exe -o tools\compiler-version.exe tools\compiler-version.fl
+.\tools\compiler-version.exe
+```
+
+它先算当前目录下 `hlc.exe`（或第一个参数指定路径）的 SHA-256，再与自身 `.flcstmp` 节里记录的编译器哈希对比。不一致会打印 `self-old` 并退出 1，说明检查器自己是用旧编译器编译的。小改只更新时间戳后缀；当前版本是 `0.1_20261220213840`。
+
 ## 迷雾海：可执行断言
 
 迷雾海是一套让行为不在文字里腐烂的断言系统，完整实装就在 `test/`：

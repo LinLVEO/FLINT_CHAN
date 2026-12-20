@@ -2,11 +2,15 @@
                                                             
                                                            
 
+//@fn 1 da38e2a497526b598e0a4c59274cbdc879ff10d0fdf116c37fc466f860a6999c #00773
 int hud_font_rows() { return 7; }
+//@fn 1 6c2380e8d0f5cda30b9da38625f973a67e6e6ddae1e6382772f05ef1705232cd #00774
 int hud_font_cols() { return 5; }
+//@fn 1 b02d713ae87e58e191cc68460fdb65a4e3963bd87b68fad9812e8098b0e1a0f6 #00775
 int hud_font_chars() { return 95; }
 
                                    
+//@fn 1 c4b1cba351a422da6dc146e4cd11cde5082bdf46c2fd999b87023c036d652c40 #00776
 int hud_font_load(int *buf) {
   buf[0] = 0; buf[1] = 0; buf[2] = 0; buf[3] = 0; buf[4] = 0; buf[5] = 0; buf[6] = 0;         
   buf[7] = 4; buf[8] = 4; buf[9] = 4; buf[10] = 4; buf[11] = 4; buf[12] = 0; buf[13] = 4;         

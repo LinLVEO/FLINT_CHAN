@@ -36,6 +36,7 @@
 #include <string.h>
 
 #include "flint.h"
+#include "stamp.h"
 
 #define IMAGE_BASE  FLINT_IMAGE_BASE                                             
 #define SEC_ALIGN   0x1000                           
@@ -103,6 +104,7 @@
                                                                                     
                                                     
 #define DBG_CHAR        0x42000040
+#define STAMP_CHAR      0x40000040
 #define MANIFEST_XML \
   "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" \
   "<assembly xmlns=\"urn:schemas-microsoft-com:asm.v1\" manifestVersion=\"1.0\">\n" \
@@ -115,34 +117,44 @@
   "  </trustInfo>\n" \
   "</assembly>\n"
 
+//@fn 1 8314ddefbed4a38feb97b78efda52bbd345fc9529460ee6e1a80a51eda734099 #01581
 static uint32_t align_up(uint32_t v, uint32_t a) {
   return (v + a - 1) / a * a;
 }
 
                                                                        
                                                              
-int pe_nsec_all(int two_sec, int has_admin, int has_debug) {
-  return (two_sec ? 2 : 1) + (has_admin ? 1 : 0) + 1 + (has_debug ? 3 : 0);
+//@fn 1 95c397e998d1df18887d39fd734e42ae38e90636a4d6e6a152fd8b237f43170b #01582
+int pe_nsec_all(int two_sec, int has_admin, int has_debug, int has_stamp) {
+  return (two_sec ? 2 : 1) + (has_admin ? 1 : 0) + 1 + (has_stamp ? 1 : 0) + (has_debug ? 3 : 0);
 }
                                                                                    
                                                    
+//@fn 1 b53c773d47064bbd848d520fb5d01334b226dd490313f31f1b5dafe97ce3f8f8 #01583
 uint32_t pe_headers_size(int nsec_all) {
   uint32_t v = align_up(0x148 + (uint32_t)nsec_all * 40, FILE_ALIGN);
   return v < HEADER_SIZE ? HEADER_SIZE : v;
 }
 
+//@fn 1 df9db03a14d92284e758596fdeb18e324364d9b98c03724ee7ec3c1dbfa43334 #01584
 static void w8(Buf *b, uint8_t x) { buf_byte(b, x); }
+//@fn 1 1daeaa50b3c2350c311fb7eeb61e63d9ba9a53c60ead741ca216abca22fa9f96 #01585
 static void w16(Buf *b, uint16_t x) { buf_byte(b, x & 0xFF); buf_byte(b, (x >> 8) & 0xFF); }
+//@fn 1 05ffcd7f863514ab1a56fedb382b108169635bc6d2e0e6bc9cf39a64731ebbda #01586
 static void w32(Buf *b, uint32_t x) { buf_u32(b, x); }
+//@fn 1 b38baf74699d6ef2a4a818ecc5403578c5cadcc65ef74e7a8a4c57e8450ff73b #01587
 static void w64(Buf *b, uint64_t x) { buf_u64(b, x); }
+//@fn 1 046391d2ae46a00641c9c2280fc74134a7f52df8576b367b2ad98d2967bce74a #01588
 static void wz(Buf *b, size_t n) { for (size_t i = 0; i < n; i++) buf_byte(b, 0); }
 
+//@fn 1 a55daeb619a16843043a650bc0789851453fd3d5710995833436547cd1161d2e #01589
 static void dos_header(Buf *b) {
   w16(b, 0x5A4D);          
   wz(b, 0x3A);
   w32(b, 0x40);              
 }
 
+//@fn 1 e1790f5f08ea4e7b1fb51b035f3eb413ca7a4486a1b1cb7786f13258b7c5550b #01590
 static void coff_header(Buf *b, int nsections, uint32_t ptr_symtab, uint32_t nsyms) {
   w16(b, 0x8664);                           
   w16(b, (uint16_t)nsections);                   
@@ -158,6 +170,7 @@ static void coff_header(Buf *b, int nsections, uint32_t ptr_symtab, uint32_t nsy
   w16(b, 0x0022);                              
 }
 
+//@fn 1 fd20bb231e745060d51dfa324e6c2d23adee6d416388213561a8a8ca0a8bd422 #01591
 static void opt_header(Buf *b, uint32_t size_of_image, uint32_t size_of_code,
                        uint32_t size_of_init_data, uint32_t size_of_headers,
                        uint32_t import_rva, uint32_t import_size,
@@ -218,6 +231,7 @@ static void opt_header(Buf *b, uint32_t size_of_image, uint32_t size_of_code,
 }
 
                                                 
+//@fn 1 9291bc4a5b5cec0136ab51392d3626e3210869da0f722770d3c3ed2acfc83302 #01592
 static void section_header(Buf *b, const char *name, uint32_t virtual_size,
                            uint32_t rva, uint32_t size_of_raw, uint32_t raw_ptr,
                            uint32_t characteristics) {
@@ -257,6 +271,7 @@ typedef struct {
                                                     
                                                                 
                                               
+//@fn 1 6844e1f5f73e21199273a299a06be134fc9be3946c188f56f274090392117d75 #01593
 int pe_import_module_name_len(const char *declared) {
   int n = (int)strlen(declared);
   if (strchr(declared, '.') || strchr(declared, '\\') || strchr(declared, '/'))
@@ -265,6 +280,7 @@ int pe_import_module_name_len(const char *declared) {
 }
 
                                                                         
+//@fn 1 7ab392b87fd69c63ae5f3e29302139b9527d4a0af660c57e78394ec8c6aeb73c #01594
 void pe_import_module_name(const char *declared, char *out, size_t cap) {
   if (strchr(declared, '.') || strchr(declared, '\\') || strchr(declared, '/'))
     snprintf(out, cap, "%s", declared);
@@ -274,6 +290,7 @@ void pe_import_module_name(const char *declared, char *out, size_t cap) {
 
                                                   
                                                 
+//@fn 1 abc2a8d9b2ff3c42d6c7c9c459492a29e34f098f8ee8b84f09272b21c8c170d5 #01595
 static int group_add(ImpGroup *g, const char *name) {
   if (g->nfuncs == g->cap_names) {
     int nc = g->cap_names ? g->cap_names * 2 : 8;
@@ -291,6 +308,7 @@ static int group_add(ImpGroup *g, const char *name) {
                                         
                                                                    
                                                               
+//@fn 1 3ff6d9342a08e9a94dd2254c2ce09f8f03ccd8455804a57cb443a50051beabaf #01596
 static void rsrc_write(Buf *b, uint32_t rsrc_rva) {
   const uint32_t mlen = (uint32_t)strlen(MANIFEST_XML);
 
@@ -325,6 +343,7 @@ typedef struct {
   int *api_pos;                       
 } ImportTable;
 
+//@fn 1 fe9dc555088a26edad4e73f56bd16f4de43f1089fe54b68ba0da14cf6ef14fab #01597
 static int pe_collect_imports(GenResult *gen, ImportTable *it, char **err) {
                                                             
                                                                        
@@ -410,6 +429,7 @@ static int pe_collect_imports(GenResult *gen, ImportTable *it, char **err) {
                                                                               
                                                                  
                                                       
+//@fn 1 737cdd002722b2ffb3aa226554c20e4ad6aae5f2603ad08e9de4aadc31f5589e #01598
 static void pe_patch_sites(GenResult *gen, const int *api_slot, const uint32_t *iat_slot_rva, uint32_t data_rva) {
   {
     uint32_t d = iat_slot_rva[0] - (TEXT_RVA + (uint32_t)gen->disp_off + 4);
@@ -431,9 +451,10 @@ static void pe_patch_sites(GenResult *gen, const int *api_slot, const uint32_t *
                                               
                                                   
 typedef struct {
-  int nsec_all, has_debug, has_admin, two_sec, want_gui;
+  int nsec_all, has_debug, has_admin, two_sec, want_gui, has_stamp;
   uint32_t strtab_off, size_of_image;
   uint32_t text_raw_size, data_raw_size, rsrc_raw_size;
+  uint32_t stamp_rva, stamp_vs, stamp_rs, stamp_raw;
   uint32_t hdr_size, desc_rva, desc_bytes;
   uint32_t rsrc_rva, rsrc_vsize, rsrc_raw_ptr;
   uint32_t idata_rva, idata_vsize, idata_raw_size, idata_raw_ptr;
@@ -447,12 +468,13 @@ typedef struct {
   uint32_t text_char, data_char, idata_char;
 } PeHdrPack;
 
+//@fn 1 6ae56f4f97a3f761940f28fba7a910cb308078afaeeee95debd6afef9a63d007 #01599
 static void pe_write_headers(Buf *out, const PeHdrPack *h) {
   dos_header(out);
   buf_bytes(out, (const uint8_t *)"PE\0\0", 4);
   coff_header(out, h->nsec_all, h->has_debug ? h->strtab_off : 0, 0);
   opt_header(out, h->size_of_image, h->text_raw_size,
-             h->data_raw_size + h->rsrc_raw_size +
+             h->data_raw_size + h->rsrc_raw_size + (h->has_stamp ? h->stamp_rs : 0) +
                  (h->has_debug ? (h->dbg_line_rs + h->dbg_info_rs + h->dbg_abbrev_rs) : 0),
              h->hdr_size,
              h->desc_rva, h->desc_bytes, h->rsrc_rva, h->rsrc_vsize, h->idata_rva, h->idata_vsize, h->entry_rva,
@@ -468,6 +490,9 @@ static void pe_write_headers(Buf *out, const PeHdrPack *h) {
                                                               
   section_header(out, ".idata", h->idata_vsize, h->idata_rva, h->idata_raw_size, h->idata_raw_ptr,
                  h->idata_char);                               
+  if (h->has_stamp)
+    section_header(out, ".flcstmp", h->stamp_vs, h->stamp_rva, h->stamp_rs, h->stamp_raw,
+                   STAMP_CHAR);
   if (h->has_debug) {
                                                         
     char n1[16], n2[16], n3[16];
@@ -484,12 +509,15 @@ static void pe_write_headers(Buf *out, const PeHdrPack *h) {
                                                                   
                                        
 typedef struct {
-  int two_sec, has_admin, has_debug, ngroups;
+  int two_sec, has_admin, has_debug, has_stamp, ngroups;
   ImpGroup *groups;
   uint32_t code_len, desc_rva, hdr_size, text_raw_size;
   uint32_t data_raw_ptr, data_vsize, data_raw_size;
   uint32_t rsrc_raw_ptr, rsrc_raw_size, rsrc_rva;
   uint32_t idata_raw_ptr, idata_raw_size;
+  uint32_t stamp_raw, stamp_rs;
+  const unsigned char *stamp_data;
+  size_t stamp_len;
   uint32_t *mod_int_rva, *mod_dll_rva, *mod_iat_rva;
   uint32_t **hint_item_rva;
   uint32_t dbg_line_raw, dbg_info_raw, dbg_abbrev_raw;
@@ -498,6 +526,7 @@ typedef struct {
   Buf dbg_line, dbg_info, dbg_abbrev;
 } PeBodyPack;
 
+//@fn 1 0a53ef2200be99a1409bd8af72dc9b24a518591476cd2d10785e7c6da47da055 #01600
 static void pe_write_sections(Buf *out, const PeBodyPack *b, GenResult *gen) {
                                  
   buf_bytes(out, gen->code.data, b->code_len);
@@ -566,6 +595,12 @@ static void pe_write_sections(Buf *out, const PeBodyPack *b, GenResult *gen) {
     while (out->len < b->idata_raw_ptr + b->idata_raw_size) buf_byte(out, 0);
   }
 
+  if (b->has_stamp) {
+    while (out->len < b->stamp_raw) buf_byte(out, 0);
+    if (b->stamp_len) buf_bytes(out, b->stamp_data, b->stamp_len);
+    while (out->len < b->stamp_raw + b->stamp_rs) buf_byte(out, 0);
+  }
+
                                 
   if (b->has_debug) {
     while (out->len < b->dbg_line_raw) buf_byte(out, 0);
@@ -589,8 +624,9 @@ static void pe_write_sections(Buf *out, const PeBodyPack *b, GenResult *gen) {
                                             
                                             
 typedef struct {
-  int has_admin, has_debug, napis, total, ngroups;
+  int has_admin, has_debug, has_stamp, napis, total, ngroups;
   ImpGroup *groups;
+  uint32_t stamp_rva, stamp_vs;
   uint32_t data_rva, text_vsize, rsrc_rva, data_vsize, rsrc_vsize;
   uint32_t data_raw_ptr, text_file_end, code_len, desc_rva, desc_bytes;
   uint32_t *mod_dll_rva, *mod_iat_rva;
@@ -603,6 +639,7 @@ typedef struct {
   uint32_t dbg_line_raw, name_off_line, name_off_info, name_off_abbrev, strtab_size;
 } PeCheck;
 
+//@fn 1 76d6160f010356aafa349a46a7b83f9cb5e2227b4c269b5bdc01c47db121aa18 #01601
 static int pe_check_layout(const PeCheck *c, char **err) {
                                                             
                                                                      
@@ -708,7 +745,8 @@ static int pe_check_layout(const PeCheck *c, char **err) {
                                                   
     if (c->has_debug) {
                                                
-      uint32_t prev_end_rva = c->idata_rva + c->idata_vsize;
+      uint32_t prev_end_rva = c->has_stamp ? (c->stamp_rva + c->stamp_vs)
+                                           : (c->idata_rva + c->idata_vsize);
       if (c->dbg_line_rva != align_up(prev_end_rva, SEC_ALIGN) ||
           c->dbg_info_rva != align_up(c->dbg_line_rva + c->dbg_line_vs, SEC_ALIGN) ||
           c->dbg_abbrev_rva != align_up(c->dbg_info_rva + c->dbg_info_vs, SEC_ALIGN)) {
@@ -748,6 +786,10 @@ static int pe_check_layout(const PeCheck *c, char **err) {
       if (err) *err = "内部布局违规(I16)：.idata 与前一节之间出现额外虚拟地址空隙（Windows 会拒载）——请检查 idata_rva 算式";
       return -1;
     }
+    if (c->has_stamp && c->stamp_rva != align_up(c->idata_rva + c->idata_vsize, SEC_ALIGN)) {
+      if (err) *err = "内部布局违规(I22)：.flcstmp 与 .idata 之间出现额外虚拟地址空隙（Windows 会拒载）——请检查 stamp_rva 算式";
+      return -1;
+    }
                                                                  
     for (int k = 0; k < c->total; k++) {
       uint32_t sl = c->iat_slot_rva[k];
@@ -767,6 +809,7 @@ static int pe_check_layout(const PeCheck *c, char **err) {
   return 0;
 }
 
+//@fn 1 334265f8a8526b76ffea7724b52b8912bf9e7f05892d861c5a01ecfdc1b6f086 #01602
 int pe_build(GenResult *gen, Buf *out, char **err) {
   buf_init(out);
   if (err) *err = NULL;
@@ -837,7 +880,9 @@ int pe_build(GenResult *gen, Buf *out, char **err) {
                                                                           
                                                                     
                                                    
-  const int nsec_pre = pe_nsec_all(gen->data_size > 0 ? 1 : 0, gen->want_admin != 0, gen->want_debug != 0);
+  const int HAS_STAMP = gen->want_stamp != 0;
+  const int nsec_pre = pe_nsec_all(gen->data_size > 0 ? 1 : 0, gen->want_admin != 0,
+                                   gen->want_debug != 0, HAS_STAMP);
   const uint32_t hdr_size = pe_headers_size(nsec_pre);
   const uint32_t text_file_end = hdr_size + text_raw_size;                      
   const uint32_t data_raw_ptr = align_up(text_file_end, FILE_ALIGN);                              
@@ -907,6 +952,22 @@ int pe_build(GenResult *gen, Buf *out, char **err) {
                                                              
   if (idata_raw_ptr + idata_raw_size > loaded_file_end) loaded_file_end = idata_raw_ptr + idata_raw_size;
 
+  const unsigned char *stamp_data = NULL;
+  size_t stamp_len = 0;
+  uint32_t stamp_rva = 0, stamp_vs = 0, stamp_rs = 0, stamp_raw = 0;
+  if (HAS_STAMP) {
+    stamp_data = stamp_blob(&stamp_len);
+    if (!stamp_data || stamp_len == 0) {
+      if (err) *err = "版本戳数据生成失败";
+      return -1;
+    }
+    stamp_vs = align_up((uint32_t)stamp_len, 8);
+    stamp_rs = align_up(stamp_vs, FILE_ALIGN);
+    stamp_rva = align_up(idata_rva + idata_vsize, SEC_ALIGN);
+    stamp_raw = align_up(loaded_file_end, FILE_ALIGN);
+    if (stamp_raw + stamp_rs > loaded_file_end) loaded_file_end = stamp_raw + stamp_rs;
+  }
+
                                                      
                                                               
                                   
@@ -934,7 +995,7 @@ int pe_build(GenResult *gen, Buf *out, char **err) {
     dbg_abbrev_rs = align_up(dbg_abbrev_vs, FILE_ALIGN);
                                       
                                                                        
-    uint32_t prev_rva = idata_rva + idata_vsize;
+    uint32_t prev_rva = HAS_STAMP ? (stamp_rva + stamp_vs) : (idata_rva + idata_vsize);
     dbg_line_rva   = align_up(prev_rva, SEC_ALIGN);
     dbg_info_rva   = align_up(dbg_line_rva + dbg_line_vs, SEC_ALIGN);
     dbg_abbrev_rva = align_up(dbg_info_rva + dbg_info_vs, SEC_ALIGN);
@@ -962,6 +1023,7 @@ int pe_build(GenResult *gen, Buf *out, char **err) {
   if (HAS_ADMIN && rsrc_rva + rsrc_vsize > size_of_image) size_of_image = rsrc_rva + rsrc_vsize;
                                               
   if (idata_rva + idata_vsize > size_of_image) size_of_image = idata_rva + idata_vsize;
+  if (HAS_STAMP && stamp_rva + stamp_vs > size_of_image) size_of_image = stamp_rva + stamp_vs;
                                                                          
   if (HAS_DEBUG && dbg_abbrev_rva + dbg_abbrev_vs > size_of_image)
     size_of_image = dbg_abbrev_rva + dbg_abbrev_vs;
@@ -969,7 +1031,7 @@ int pe_build(GenResult *gen, Buf *out, char **err) {
 
                                                              
                                                            
-  const int NSEC_ALL = NSEC + 1 + (HAS_DEBUG ? 3 : 0);
+  const int NSEC_ALL = NSEC + 1 + (HAS_STAMP ? 1 : 0) + (HAS_DEBUG ? 3 : 0);
 
                                                
   const uint32_t entry_rva     = TEXT_RVA;                                                      
@@ -998,7 +1060,9 @@ int pe_build(GenResult *gen, Buf *out, char **err) {
 
                                                
   PeCheck ck = {
-      .has_admin = HAS_ADMIN, .has_debug = HAS_DEBUG, .napis = gen->napis, .total = total, .ngroups = ngroups,
+      .has_admin = HAS_ADMIN, .has_debug = HAS_DEBUG, .has_stamp = HAS_STAMP,
+      .stamp_rva = stamp_rva, .stamp_vs = stamp_vs,
+      .napis = gen->napis, .total = total, .ngroups = ngroups,
       .groups = groups, .mod_dll_rva = mod_dll_rva, .mod_iat_rva = mod_iat_rva, .hint_item_rva = hint_item_rva,
       .iat_slot_rva = iat_slot_rva, .api_slot = api_slot, .api_group = api_group,
       .data_rva = data_rva, .text_vsize = text_vsize, .rsrc_rva = rsrc_rva,
@@ -1035,18 +1099,22 @@ int pe_build(GenResult *gen, Buf *out, char **err) {
       .dbg_line_raw = dbg_line_raw, .dbg_info_raw = dbg_info_raw, .dbg_abbrev_raw = dbg_abbrev_raw,
       .name_off_line = name_off_line, .name_off_info = name_off_info, .name_off_abbrev = name_off_abbrev,
       .text_char = TEXT_SEC_CHAR, .data_char = DATA_SEC_CHAR, .idata_char = IDATA_SEC_CHAR,
+      .has_stamp = HAS_STAMP, .stamp_rva = stamp_rva, .stamp_vs = stamp_vs,
+      .stamp_rs = stamp_rs, .stamp_raw = stamp_raw,
   };
   pe_write_headers(out, &hp);
   while (out->len < hdr_size) buf_byte(out, 0);
 
                                                    
   PeBodyPack bp = {
-      .two_sec = TWO_SEC, .has_admin = HAS_ADMIN, .has_debug = HAS_DEBUG, .ngroups = ngroups,
+      .two_sec = TWO_SEC, .has_admin = HAS_ADMIN, .has_debug = HAS_DEBUG,
+      .has_stamp = HAS_STAMP, .ngroups = ngroups,
       .groups = groups,
       .code_len = code_len, .desc_rva = desc_rva, .hdr_size = hdr_size, .text_raw_size = text_raw_size,
       .data_raw_ptr = data_raw_ptr, .data_vsize = data_vsize, .data_raw_size = data_raw_size,
       .rsrc_raw_ptr = rsrc_raw_ptr, .rsrc_raw_size = rsrc_raw_size, .rsrc_rva = rsrc_rva,
       .idata_raw_ptr = idata_raw_ptr, .idata_raw_size = idata_raw_size,
+      .stamp_raw = stamp_raw, .stamp_rs = stamp_rs, .stamp_data = stamp_data, .stamp_len = stamp_len,
       .mod_int_rva = mod_int_rva, .mod_dll_rva = mod_dll_rva, .mod_iat_rva = mod_iat_rva,
       .hint_item_rva = hint_item_rva,
       .dbg_line_raw = dbg_line_raw, .dbg_info_raw = dbg_info_raw, .dbg_abbrev_raw = dbg_abbrev_raw,

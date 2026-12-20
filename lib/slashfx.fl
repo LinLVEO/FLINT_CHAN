@@ -12,8 +12,10 @@ include "slash3d.fl"
 
 struct SlashFx { int t; int x; int y; int face; }
 
+//@fn 1 18d525e75a9d6eb28a415853dc52cb7059835ed770742b3e65c65a5a47f8be0d #00948
 int slashfx_life() { return 12; }
 
+//@fn 1 6b9731e48e3337dbb3de2b3c91d31a809813d7c4af9e0e331b85fb4f4882709d #00949
 int slashfx_start(struct SlashFx *f, int x, int y, int face) {
   if (f == 0) { return 0; }
   f->t = slashfx_life();
@@ -24,6 +26,7 @@ int slashfx_start(struct SlashFx *f, int x, int y, int face) {
 }
 
                            
+//@fn 1 c72194b1ae67cbfddd9b4fc0d9041f05a79d1157fd44b7b57918b7ca22fcbba0 #00950
 int slashfx_pool_start(struct SlashFx *f, int n, int x, int y, int face) {
   int i = 0;
   if (f == 0) { return 0; }
@@ -34,12 +37,14 @@ int slashfx_pool_start(struct SlashFx *f, int n, int x, int y, int face) {
   return slashfx_start(&f[0], x, y, face);
 }
 
+//@fn 1 865d28342439e8fc38bb1fa63b87e1dea6b8a02d6811b99596da30a1af349b31 #00951
 int slashfx_tick(struct SlashFx *f) {
   if (f == 0) { return 0; }
   if (f->t > 0) { f->t = f->t - 1; }
   return f->t;
 }
 
+//@fn 1 92328846652b8ee0a2a0de684fc866711bc987ad1f7af88c1b88762cf012acf0 #00952
 int slashfx_pool_tick(struct SlashFx *f, int n) {
   int i = 0;
   if (f == 0) { return 0; }
@@ -48,6 +53,7 @@ int slashfx_pool_tick(struct SlashFx *f, int n) {
 }
 
                                   
+//@fn 1 3343f44aa9870c7d4925558fbd5728852a4e1794689347c9fd7650bbe955b014 #00953
 int slashfx_draw_at(struct GfxBuf *b, struct SlashFx *f, int i, struct Particle *ps, int pn, int cam_x, int cam_y) {
   int st = 0;
   int sa = 0;
@@ -77,6 +83,7 @@ int slashfx_draw_at(struct GfxBuf *b, struct SlashFx *f, int i, struct Particle 
   return n;
 }
 
+//@fn 1 00bcd8d7c79b3f01ec2e5fdeb40e9c0c41b1e1ffdc653618730f4a47d8c7a967 #00954
 int slashfx_pool_draw(struct GfxBuf *b, struct SlashFx *f, int n, struct Particle *ps, int pn, int cam_x, int cam_y) {
   int i = 0;
   int c = 0;

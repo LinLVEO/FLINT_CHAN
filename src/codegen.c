@@ -35,12 +35,16 @@ bool flint_debug_info = false;
                                                           
 bool flint_stats = false;
 static unsigned long g_st_ins = 0, g_st_slot = 0, g_st_wvar = 0, g_st_call = 0, g_st_bytes = 0;
+//@fn 1 a4c54cadf23a7899f82290ea2b4f56a96776ca7241d9e5a5fa36682bb6953323 #01096
 static void st_ins(void)  { if (flint_stats) g_st_ins++; }
+//@fn 1 5cb42bcdf3d448157eec96e4b44af0b9205add1ebf8905c7ed0b151626708cee #01097
 static void st_slot(int off, int wide) { if (!flint_stats) return; g_st_slot++; if (wide) g_st_wvar++; (void)off; }
+//@fn 1 12dece914c4ef8d52dddf068040f319b4bbb11a43a7bafeb80cab61a30963541 #01098
 static void st_call(void) { if (flint_stats) g_st_call++; }
 
                                                                
                                                       
+//@fn 1 3938bb94eb4c67d85c57358ddf8b0e0e539e0ab30bb80c5970e4e88739935b7b #01099
 void slotmap_stats_access(int off, int wide, int insns) {
   if (insns <= 0) return;
   st_slot(off, wide);
@@ -55,6 +59,7 @@ typedef struct {
 static FuncStat *g_fn_stats = NULL;
 static int g_fn_stats_n = 0, g_fn_stats_cap = 0;
 
+//@fn 1 26f454ee3c2c0e30bad1abfcdcf474846ae52372981053904a0d7a7cab704c05 #01100
 void flint_stats_func_begin(const char *name) {
   if (!flint_stats) return;
   if (g_fn_stats_n == g_fn_stats_cap) {
@@ -67,6 +72,7 @@ void flint_stats_func_begin(const char *name) {
   f->name = name; f->ins = 0; f->slot = 0; f->wvar = 0; f->call = 0; f->bjmp = 0; f->bytes = 0;
   g_st_ins = 0; g_st_slot = 0; g_st_wvar = 0; g_st_call = 0; g_st_bytes = 0;
 }
+//@fn 1 817cd6f172c28eb4c6ec39d0eb4fdcd26636a674ed9361b5e4b43e9121fdf402 #01101
 void flint_stats_func_end(size_t npc_bytes) {
   if (!flint_stats || g_fn_stats_n == 0) return;
   FuncStat *f = &g_fn_stats[g_fn_stats_n - 1];
@@ -74,6 +80,7 @@ void flint_stats_func_end(size_t npc_bytes) {
   f->call = g_st_call; f->bjmp = 0; f->bytes = (unsigned long)npc_bytes;
   slotmap_summary(&f->sl);                             
 }
+//@fn 1 59b9828be4d0ac1949090a0bc43af9805daa6fab7f44530ab526441bd13ae830 #01102
 void flint_stats_dump(void) {
   if (!flint_stats) return;
   printf("\n===== FLINT 发射统计（-stats；按函数）=====\n");
@@ -126,14 +133,17 @@ static void st_ins(void);
 static void st_slot(int off, int wide);
 static void st_call(void);
 
+//@fn 1 6f80e2fcb95bbf929fb74a8cd7bf391aed5b9204450d0acd11712916b5f14a64 #01103
 static void rsp_assert_ok(const char *where) {
   if (g_rspm != 0)
     error("内部 rsp 对齐违规（%s 前 rsp≡%d，应 ≡0）——压栈未配对或帧未 16 对齐，改 codegen", where, g_rspm);
 }
 
                              
+//@fn 1 81f0a41de9db07cb534deb20aace563b62e05d01c8d13ab9e83a87aee5abc99b #01104
 void buf_init(Buf *b) { b->data = NULL; b->len = 0; b->cap = 0; }
 
+//@fn 1 dee3a152d153e18a1ea99c56337d3ef5f49e47eeccae6d8843e78a007b0c1f77 #01105
 static void buf_grow(Buf *b, size_t need) {
   if (b->len + need <= b->cap) return;
   size_t cap = b->cap ? b->cap * 2 : 64;
@@ -143,14 +153,17 @@ static void buf_grow(Buf *b, size_t need) {
   b->cap = cap;
 }
 
+//@fn 1 2b646376d411277ad8348acd18221200037a4ea377e1101e4fc9c4f98816a82a #01106
 void buf_byte(Buf *b, uint8_t x) { buf_grow(b, 1); b->data[b->len++] = x; }
 
+//@fn 1 9042febb2cb42b29abc552917eef52bd64f166429d7973bdf65d3b42bd63867b #01107
 void buf_bytes(Buf *b, const uint8_t *p, size_t n) {
   buf_grow(b, n);
   memcpy(b->data + b->len, p, n);
   b->len += n;
 }
 
+//@fn 1 9bad059d91bd81de85001d6faf11dc1c0979062372b657600a6872f8ef736ee5 #01108
 void buf_u32(Buf *b, uint32_t x) {
   buf_byte(b, x & 0xFF);
   buf_byte(b, (x >> 8) & 0xFF);
@@ -158,10 +171,12 @@ void buf_u32(Buf *b, uint32_t x) {
   buf_byte(b, (x >> 24) & 0xFF);
 }
 
+//@fn 1 1f6aed77c3e56c492a685b05f8c5e49861dc542991c1d4c20a143736f01e3ddc #01109
 void buf_u64(Buf *b, uint64_t x) {
   for (int i = 0; i < 8; i++) buf_byte(b, (x >> (8 * i)) & 0xFF);
 }
 
+//@fn 1 f9aa4d5f62a793499268239a33acf238350904539de00422994ac1d1a515d3c9 #01110
 void buf_patch_u32(Buf *b, size_t off, uint32_t x) {
   if (off + 4 > b->len) { fprintf(stderr, "hlc: 内部错误：补丁越界\n"); exit(1); }
   b->data[off] = x & 0xFF;
@@ -170,12 +185,14 @@ void buf_patch_u32(Buf *b, size_t off, uint32_t x) {
   b->data[off + 3] = (x >> 24) & 0xFF;
 }
 
+//@fn 1 6f1285b850fc208a84eb362a57f043963ab0f2417858f022ecd71ddc035f9c65 #01111
 static void *xmalloc(size_t n) {
   void *p = malloc(n);
   if (!p) { fprintf(stderr, "hlc: 内存不足\n"); exit(1); }
   return p;
 }
 
+//@fn 1 30dc6c1895c7917dd745716c8a0d4b37dad66e7c8e566f42271a6fb1a4e56594 #01112
 static void *xcalloc(size_t n, size_t sz) {
   void *p = calloc(n, sz);
   if (!p) { fprintf(stderr, "hlc: 内存不足\n"); exit(1); }
@@ -183,6 +200,7 @@ static void *xcalloc(size_t n, size_t sz) {
 }
 
                                                             
+//@fn 1 9ab3a36713c1702ff4c84e3f10c305926ddaab60b63ceeb0d8bc2ce077561bd2 #01113
 static unsigned long long dbl_bits(double v) {
   unsigned long long b;
   memcpy(&b, &v, sizeof(b));
@@ -190,6 +208,7 @@ static unsigned long long dbl_bits(double v) {
 }
 
                                                              
+//@fn 1 0b68a4570e77fd129f590ecb98559d0648e092018cbbfbd55648e047b2cfd127 #01114
 static void ctx_init(FuncCtx *c) {
   buf_init(&c->code);
   c->patches = NULL; c->npatches = 0; c->patches_cap = 0;
@@ -211,6 +230,7 @@ static void ctx_init(FuncCtx *c) {
 }
 
                                 
+//@fn 1 97fc96725376bedcb4ede36de12e015b8e6895410ed945e0afcaffa1db816194 #01115
 static void loop_push(FuncCtx *c, int brk, int cont) {
   if (c->nloops == c->loops_cap) {
     int cap = c->loops_cap ? c->loops_cap * 2 : 16;
@@ -226,16 +246,19 @@ static void loop_push(FuncCtx *c, int brk, int cont) {
 
                                                           
                                                      
+//@fn 1 81f5a5d9bda896047b0113bfabc8c498003af18b243ba586c316164512c2ac4a #01116
 static void loop_push_switch(FuncCtx *c, int end) {
   loop_push(c, end, -1);
   c->loops[c->nloops - 1].is_switch = true;
 }
 
+//@fn 1 142cac0a36b541e62c26b6fd6aa8fd8303683cc92855e21271d6efb51923897c #01117
 static void loop_pop(FuncCtx *c) {
   if (c->nloops > 0) c->nloops--;
 }
 
                             
+//@fn 1 3bf280f285a5cde1824275bc1e7d570d812e420e1ae9624172a8b05976ae9fef #01118
 static int new_label(FuncCtx *c) {
   if (c->nlabels == c->labels_cap) {
     size_t cap = c->labels_cap ? c->labels_cap * 2 : 64;
@@ -252,6 +275,7 @@ static int new_label(FuncCtx *c) {
 }
 
                                             
+//@fn 1 d3b5da552d519d09c275db570b40e88b2da3aa74573caa568a43d175bde7df5b #01119
 static void emit_label(FuncCtx *c, int id) {
                                                              
                                                     
@@ -261,6 +285,7 @@ static void emit_label(FuncCtx *c, int id) {
 }
 
                        
+//@fn 1 00b81a6f109d5a13e617dc2e1e49762522e8603d25ff65cf335349a966e7888b #01120
 static void note_patch(FuncCtx *c, int label) {
   if (c->npatches == c->patches_cap) {
     size_t cap = c->patches_cap ? c->patches_cap * 2 : 64;
@@ -275,6 +300,7 @@ static void note_patch(FuncCtx *c, int label) {
 }
 
                        
+//@fn 1 af71b3717f9d7e3f544f46e13e260f330c0e0b4f65d42a5bac44e4d55626d6d0 #01121
 static void resolve_patches(FuncCtx *c) {
   for (size_t i = 0; i < c->npatches; i++) {
     int label = c->patches[i].label;
@@ -287,6 +313,7 @@ static void resolve_patches(FuncCtx *c) {
 }
 
                                    
+//@fn 1 7d31142fc98c352d273e441b991f19af4708561d689e11751d9845dab41cf63d #01122
 static void note_ext(FuncCtx *c, int target) {
   if (c->nexts == c->exts_cap) {
     size_t cap = c->exts_cap ? c->exts_cap * 2 : 16;
@@ -312,6 +339,7 @@ static void note_ext(FuncCtx *c, int target) {
                                                    
                                                      
                                              
+//@fn 1 0d12cd7efc1531609151af922c8850165cb0c43eeb65609d4d1f1bc3f8d28675 #01123
 static size_t note_dblref(FuncCtx *c, double v) {
   for (size_t i = 0; i < c->ndblrefs; i++)                            
     if (c->dblrefs[i].bits == dbl_bits(v)) return i;
@@ -332,6 +360,7 @@ static size_t note_dblref(FuncCtx *c, double v) {
 }
 
                                            
+//@fn 1 82b30edb4cc94cbe21fa4258a2000d48b202b9031e0752b353e9daebc12991b1 #01124
 static void note_dbluse(FuncCtx *c, size_t idx, size_t off) {
   DblRef *r = &c->dblrefs[idx];
   if (r->noffs == r->offs_cap) {
@@ -349,6 +378,7 @@ static void note_dbluse(FuncCtx *c, size_t idx, size_t off) {
                                                                   
                                                     
                                                                           
+//@fn 1 d10ccf87a36b4bd9238acb1da9c844055a6ad7d3c33c906c3e3daf97b66fad43 #01125
 static void note_guse(FuncCtx *c, int gi) {
   if (c->nguses == c->guses_cap) {
     size_t cap = c->guses_cap ? c->guses_cap * 2 : 8;
@@ -363,6 +393,7 @@ static void note_guse(FuncCtx *c, int gi) {
 }
 
                                                  
+//@fn 1 110908ffa0624312bae0df0b547505763948e74b86a8884341d5d6943442a394 #01126
 static void g_use(FuncCtx *c, int gi) {
   note_guse(c, gi);
   buf_u32(&c->code, 0);
@@ -371,6 +402,7 @@ static void g_use(FuncCtx *c, int gi) {
                                                        
                                                                          
                                 
+//@fn 1 c75481a0f820ea7546c7425acc9cf0ce91a06afa834fe1719e3fad65fa7231e8 #01127
 static void emit_lea_g(FuncCtx *c, int gi) {                                 
   const uint8_t x[] = {0x48, 0x8D, 0x05};
   buf_bytes(&c->code, x, 3);
@@ -380,17 +412,20 @@ static void emit_lea_g(FuncCtx *c, int gi) {
                                                                           
                                                                  
                                                                    
+//@fn 1 f76332396025c85d400c2170b577b41122f3f93b214c91fdf79e161b78cd7181 #01128
 static void emit_load_g64(FuncCtx *c, int gi) {                                               
   const uint8_t x[] = {0x48, 0x8B, 0x05};
   buf_bytes(&c->code, x, 3);
   g_use(c, gi);
 }
+//@fn 1 92d95adb78b1ff6d224c2df7887898376551097302325162521e6f5bc57eb527 #01129
 static void emit_load_gbyte(FuncCtx *c, int gi) {                                           
   const uint8_t x[] = {0x0F, 0xB6, 0x05};
   buf_bytes(&c->code, x, 3);
   g_use(c, gi);
 }
                                                                  
+//@fn 1 20b13b1ee386d1d2619681857907b25dce0bdf3047e8433fb107d6e82153af67 #01130
 static void emit_load_gdbl(FuncCtx *c, int gi) {                                
   const uint8_t x[] = {0xF2, 0x0F, 0x10, 0x05};
   buf_bytes(&c->code, x, 4);
@@ -399,11 +434,15 @@ static void emit_load_gdbl(FuncCtx *c, int gi) {
 
                                                         
                                                         
+//@fn 1 0d9ceff0963ff9b9bbcab69e406f4b332829bdd581e9aa7fca7b0efe8dadd5cc #01131
 static void emit_inc_rax_at_rdx(Buf *b) { const uint8_t x[] = {0x48, 0xFF, 0x02}; buf_bytes(b, x, 3); }                   
+//@fn 1 f53d3c2a5b6dc280a73abf4b83d2e49a28295c23a32d989b1ac769394c9e1866 #01132
 static void emit_dec_rax_at_rdx(Buf *b) { const uint8_t x[] = {0x48, 0xFF, 0x0A}; buf_bytes(b, x, 3); }                   
+//@fn 1 914457d1d4b1e5dee0eb6d57b82c11212acb8f260e039646a96a084bfcce76bb #01133
 static void emit_load_rax_at_rdx(Buf *b) { const uint8_t x[] = {0x48, 0x8B, 0x02}; buf_bytes(b, x, 3); }                        
 
                                                            
+//@fn 1 dc942b865c3017890bf6c87d5913c4959161df0036b07a0c9aaaca77fc098c9a #01134
 static void note_funcaddr(FuncCtx *c, int target) {
   if (c->nfuncaddrs == c->funcaddrs_cap) {
     size_t cap = c->funcaddrs_cap ? c->funcaddrs_cap * 2 : 8;
@@ -418,6 +457,7 @@ static void note_funcaddr(FuncCtx *c, int target) {
 }
 
                                                    
+//@fn 1 96ff52f6de74dd3b07c8b2860291f1febf6c2bcd0465e4acca49d5c3f0d35e43 #01135
 static StrRef *note_strref(FuncCtx *c) {
   if (c->nstrrefs == c->strrefs_cap) {
     size_t cap = c->strrefs_cap ? c->strrefs_cap * 2 : 8;
@@ -430,20 +470,30 @@ static StrRef *note_strref(FuncCtx *c) {
 }
 
                                
+//@fn 1 d8ba5b13f6eaa154cfeef8223de82c1fc2601cc349173713938a82e27972c09e #01136
 static void emit_mov_eax_imm(Buf *b, int imm) { buf_byte(b, 0xB8); buf_u32(b, (uint32_t)imm); }
                                                                  
+//@fn 1 bc3921b19b0cb75af93404d0cae42a76c1017debdc29ae8004777d4be8f19f9f #01137
 static void emit_cmp_eax_imm(Buf *b, int imm) { buf_byte(b, 0x3D); buf_u32(b, (uint32_t)imm); }
+//@fn 1 79cf104a522488bc267a1d2095365f6fe150e2f991d8263187f4a4ae2d96246a #01138
 static void emit_mov_ecx_eax(Buf *b)          { const uint8_t x[] = {0x89, 0xC1}; buf_bytes(b, x, 2); }
+//@fn 1 12a962e22919f350f7c36b18a8af7db39b5029e8da940cbb2b160c70939bc515 #01139
 static void emit_push_rax(Buf *b)             { buf_byte(b, 0x50); g_rspm = (g_rspm - 8) & 15; }
+//@fn 1 174dc5c0f30256362793da35ad68d1905d5c01f8be61e9e946533bde9e0326df #01140
 static void emit_pop_rax(Buf *b)              { buf_byte(b, 0x58); g_rspm = (g_rspm + 8) & 15; }
+//@fn 1 dac3f90ef2c87a2fe4f66c73c96bd692bdeb2e1d63359f4c9601022521aeed6b #01141
 static void emit_pop_rcx(Buf *b)              { buf_byte(b, 0x59); g_rspm = (g_rspm + 8) & 15; }
+//@fn 1 4b0e60265bfb98f26b6d74c810aaf115d877502beb6951c4049ff54f96407f27 #01142
 static void emit_pop_rdx(Buf *b)              { buf_byte(b, 0x5A); g_rspm = (g_rspm + 8) & 15; }
+//@fn 1 c706fd30d80d0614175093a2e19ca1d1a4488195292e5003399fee21e18afccc #01143
 static void emit_pop_r8(Buf *b)               { const uint8_t x[] = {0x41, 0x58}; buf_bytes(b, x, 2); g_rspm = (g_rspm + 8) & 15; }
+//@fn 1 6143baa7d467d7813e89fbeeba87ff429bdec0c3e0f912817a9461f0a6bfbc5f #01144
 static void emit_pop_r9(Buf *b)               { const uint8_t x[] = {0x41, 0x59}; buf_bytes(b, x, 2); g_rspm = (g_rspm + 8) & 15; }
                                                                      
                                                         
                                                      
                                                      
+//@fn 1 174536dd2c51c248ef7047e046a7a06d408aee799559eb846247cdf347836492 #01145
 static void emit_push_saved_reg(Buf *b, int r) {
   switch (r) {
     case 0: buf_byte(b, 0x53); break;                                  
@@ -457,6 +507,7 @@ static void emit_push_saved_reg(Buf *b, int r) {
   }
   g_rspm = (g_rspm - 8) & 15;
 }
+//@fn 1 c693fe13e5575a8ca9d3a1b11fa025da005b57f29e949374218fc666872c7e5a #01146
 static void emit_pop_saved_reg(Buf *b, int r) {
   switch (r) {
     case 0: buf_byte(b, 0x5B); break;                                 
@@ -470,62 +521,101 @@ static void emit_pop_saved_reg(Buf *b, int r) {
   }
   g_rspm = (g_rspm + 8) & 15;
 }
+//@fn 1 117433ca3b078438681614bdf397909e02865c29b32fadd18ae1c9aa002a274f #01147
 static void emit_leave(Buf *b)                { buf_byte(b, 0xC9); g_rspm = 8; }                         
+//@fn 1 376427323ff6e31d4dc7956e178328eb88e60a19a27c97aae7537c0aebdd62de #01148
 static void emit_ret(Buf *b)                  { buf_byte(b, 0xC3); }
 
                                    
                                                                                
                                     
+//@fn 1 dff09ccb54215e0734a90aeb2566b69553cb92a488944c037823dc8a55e9a748 #01149
 static void emit_deref_eax(Buf *b)            { const uint8_t x[] = {0x8B, 0x00}; buf_bytes(b, x, 2); }                        
+//@fn 1 977d6c6b15761af8bc086ae12ba989b895b296fa65a4eef87f197a49d104a2e7 #01150
 static void emit_deref_rax64(Buf *b)          { const uint8_t x[] = {0x48, 0x8B, 0x00}; buf_bytes(b, x, 3); }                               
+//@fn 1 070d1aeea963b8aed356442e3989e13e8bac2bbd50ae413e4a232c013dc40d19 #01151
 static void emit_store_rax_at_rdx(Buf *b)     { const uint8_t x[] = {0x48, 0x89, 0x02}; buf_bytes(b, x, 3); }                                  
                                              
+//@fn 1 14cbd6cbe22ae82a379a10249c9559612cb9eec0d68f7d1fd74f4adb2acc4bd1 #01152
 static void emit_store_eax_at_edx(Buf *b)     { const uint8_t x[] = {0x89, 0x02}; buf_bytes(b, x, 2); }
+//@fn 1 fb3fd69d1dd07714d7ef0c3e9476f7d586e3f8e21c533f3619ac469c0f291674 #01153
 static void emit_load_eax_at_edx(Buf *b)      { const uint8_t x[] = {0x8B, 0x02}; buf_bytes(b, x, 2); }
                                                          
+//@fn 1 1a7aca0a33fa080080b58374c942e11a940315788f870d11df174d2826e7144f #01154
 static void emit_mov_rdx_rax(Buf *b)          { const uint8_t x[] = {0x48, 0x89, 0xC2}; buf_bytes(b, x, 3); }
                           
+//@fn 1 b44b6af9f2f548e1e1632913a262b352e864852ba756461b59294b24c8f40afb #01155
 static void emit_push_rdx(Buf *b)             { buf_byte(b, 0x52); g_rspm = (g_rspm - 8) & 15; }
                                        
+//@fn 1 1a874ecbe02b58667288daa788f74a995f7ce84cebaa508e02e163125d6e50e6 #01156
 static void emit_inc_mem_edx(Buf *b)          { const uint8_t x[] = {0xFF, 0x02}; buf_bytes(b, x, 2); }
+//@fn 1 d5d7208b5be5e28ed4cc6d3e876f294ea648e392294be9d3330da2f65974200c #01157
 static void emit_dec_mem_edx(Buf *b)          { const uint8_t x[] = {0xFF, 0x0A}; buf_bytes(b, x, 2); }
+//@fn 1 83037f2e63b9acd2e23e6bcc5d97447e78a7993713f068a1050b685c7c585b3d #01158
 static void emit_add(Buf *b)                  { const uint8_t x[] = {0x01, 0xC8}; buf_bytes(b, x, 2); }
+//@fn 1 db1f04473d06e197b149531f318412f112c78c171509e44b4a12db52b11fddf1 #01159
 static void emit_sub(Buf *b)                  { const uint8_t x[] = {0x29, 0xC8}; buf_bytes(b, x, 2); }
                                                                           
                                                        
                                                                 
+//@fn 1 c6db4e498f6eea7efac82148177250815b119f72422a3e198e209a27e07619a7 #01160
 static void emit_add_ecx_eax(Buf *b)          { const uint8_t x[] = {0x01, 0xC1}; buf_bytes(b, x, 2); }               
+//@fn 1 63622898c96db7cae607de328ae645c26f34c9f06b84aa4a99d3146da381bcfd #01161
 static void emit_sub_ecx_eax(Buf *b)          { const uint8_t x[] = {0x29, 0xC1}; buf_bytes(b, x, 2); }               
+//@fn 1 f1606684dd7869f7ec0f86d758d3e58b01ca4cb8dfa150b3b5cfacb8a6f808bb #01162
 static void emit_and_ecx_eax(Buf *b)          { const uint8_t x[] = {0x21, 0xC1}; buf_bytes(b, x, 2); }               
+//@fn 1 1d142fd5e0af30bc8ef9c8e00033836515357cd68168a15716f71dcb02e5ddfc #01163
 static void emit_or_ecx_eax(Buf *b)           { const uint8_t x[] = {0x09, 0xC1}; buf_bytes(b, x, 2); }               
+//@fn 1 2c59155355d0b0503e962d53becc17be26d743ae13cf9f69f104b79250b46e8a #01164
 static void emit_xor_ecx_eax(Buf *b)          { const uint8_t x[] = {0x31, 0xC1}; buf_bytes(b, x, 2); }               
+//@fn 1 e2856095852405093ce9e73ea7c2bf589871e8cefb698b82d0242bf120f44ec7 #01165
 static void emit_imul(Buf *b)                 { const uint8_t x[] = {0x0F, 0xAF, 0xC1}; buf_bytes(b, x, 3); }
+//@fn 1 80dbefb554ee7be233df5a62671a8efe3f987bfd84a4de4ea06bf63f8c07146e #01166
 static void emit_cdq(Buf *b)                  { buf_byte(b, 0x99); }
+//@fn 1 26541427339d93a42b2af65b6c08507bfd5c2b87280b834253b85813e7096404 #01167
 static void emit_idiv(Buf *b)                 { const uint8_t x[] = {0xF7, 0xF9}; buf_bytes(b, x, 2); }
+//@fn 1 5043cc8b534c2061e27401f32d2b2f7409170f0566e6252bba8262de9f515904 #01168
 static void emit_mov_eax_edx(Buf *b)          { const uint8_t x[] = {0x89, 0xD0}; buf_bytes(b, x, 2); }
+//@fn 1 3f8b7a7d0268316e6adeea09e939b59867ad88e1ff858111f1a15157e20d7a8c #01169
 static void emit_neg(Buf *b)                  { const uint8_t x[] = {0xF7, 0xD8}; buf_bytes(b, x, 2); }
                                         
+//@fn 1 3c31e15a9274a201320408ff5a34e320f5b55e602c3e8c5fa79f1b4380fb73fc #01170
 static void emit_and(Buf *b)                  { const uint8_t x[] = {0x21, 0xC8}; buf_bytes(b, x, 2); }               
+//@fn 1 37f27eea7fcf36c16716c25c42f408ee6fc7dfcbb778d69748cd92b126c81579 #01171
 static void emit_or(Buf *b)                   { const uint8_t x[] = {0x09, 0xC8}; buf_bytes(b, x, 2); }               
+//@fn 1 32bef8590dc2788495ff1ed47c06f36da7f32f2551aeec25c95d376a3581a218 #01172
 static void emit_xor(Buf *b)                  { const uint8_t x[] = {0x31, 0xC8}; buf_bytes(b, x, 2); }               
+//@fn 1 0f3febfcf630a249fee489b477224babd5d56c897616a5f6bbbc10ca57b41c10 #01173
 static void emit_shl(Buf *b)                  { const uint8_t x[] = {0xD3, 0xE0}; buf_bytes(b, x, 2); }                      
+//@fn 1 f7001ab504255d40924232fcdb1bba16888b4f3d4c3537c66d3f32e36658d402 #01174
 static void emit_sar(Buf *b)                  { const uint8_t x[] = {0xD3, 0xF8}; buf_bytes(b, x, 2); }                       
                                    
+//@fn 1 34a41ba53434fe7079da92f7ff452f493bb0243efb5084a034726df4d40245d3 #01175
 static void emit_mov_edx_imm(Buf *b, int imm) { buf_byte(b, 0xBA); buf_u32(b, (uint32_t)imm); }                               
+//@fn 1 32b3e998b25a1de48d04978c5d6fd2db6f59924f77929de95845f6ac653b0d47 #01176
 static void emit_imul_eax_eax(Buf *b)         { const uint8_t x[] = {0x0F, 0xAF, 0xC0}; buf_bytes(b, x, 3); }                            
+//@fn 1 f0128e63152e03918a37b53ab0e04cff1876966f650c9e93267b10e4d2887a71 #01177
 static void emit_imul_edx_eax(Buf *b)         { const uint8_t x[] = {0x0F, 0xAF, 0xD0}; buf_bytes(b, x, 3); }                           
+//@fn 1 8980a320de6508a5aca87e6dbf3a1ee7faf0715f8bad90e6064fcbb949d64994 #01178
 static void emit_test_ecx(Buf *b)             { const uint8_t x[] = {0x85, 0xC9}; buf_bytes(b, x, 2); }                      
+//@fn 1 03894a87ef4e700323994c245ed8742f7f97be4b9304ebfa028d395bd1cb4ef9 #01179
 static void emit_test_cl_1(Buf *b)            { const uint8_t x[] = {0xF6, 0xC1, 0x01}; buf_bytes(b, x, 3); }                      
+//@fn 1 71b2b116a3608644bf28c1447a3fad5059d81e2ebe357c211283b7280860c906 #01180
 static void emit_sar_ecx_1(Buf *b)            { const uint8_t x[] = {0xD1, 0xF9}; buf_bytes(b, x, 2); }                            
                                                                     
+//@fn 1 124f6b6df9efe8b33544c0121dbbb524a194d0722c629f75848d557954741f38 #01181
 static void emit_not(Buf *b)                  { const uint8_t x[] = {0xF7, 0xD0}; buf_bytes(b, x, 2); }           
 
                               
+//@fn 1 7bb1d68c857c6d878f73cceb259f06f8d08b0e5e64dd7fc37a146a0a3094c2e9 #01182
 static void emit_cmp(Buf *b)                  { const uint8_t x[] = {0x39, 0xC8}; buf_bytes(b, x, 2); }
                 
+//@fn 1 810315937094298ab8bc28d03dc11cc21b76a78abdbcf58faa7d8d62883e11ce #01183
 static void emit_test(Buf *b)                 { const uint8_t x[] = {0x85, 0xC0}; buf_bytes(b, x, 2); }
                            
+//@fn 1 82c86493813afc6534686392e172c5ce9ac43c5bd13ba3f2347786af9ab168aa #01184
 static void emit_setcc(Buf *b, uint8_t cc)    { buf_byte(b, 0x0F); buf_byte(b, cc); buf_byte(b, 0xC0); }
+//@fn 1 1d3fb5f76be835528725553cfe4919cef48ec4fe79c55e1af143ea0a15bfe651 #01185
 static void emit_movzx_eax_al(Buf *b)         { const uint8_t x[] = {0x0F, 0xB6, 0xC0}; buf_bytes(b, x, 3); }
 
                                                                  
@@ -539,6 +629,7 @@ static void emit_movzx_eax_al(Buf *b)         { const uint8_t x[] = {0x0F, 0xB6,
                                          
                                                                   
                                                                                 
+//@fn 1 a38a6e975867b540d67ad0c65139c38dbfc0e0dad44b280095b1b5837c62f547 #01186
 static void emit_alu_imm(Buf *b, int d, bool wide, int imm) {
   bool imm8ok = (imm >= -128 && imm <= 127);
   if (d == 1 || d == 4 || d == 6) imm8ok = imm8ok && (imm >= 0);                              
@@ -556,6 +647,7 @@ static void emit_alu_imm(Buf *b, int d, bool wide, int imm) {
 }
 
                                                                           
+//@fn 1 978d331e64cca8a87a445b9d0a1bd226e4b3bee35593ee4eb612d2554c2421cc #01187
 static void emit_imul_imm(Buf *b, bool wide, int imm) {
   if (wide) buf_byte(b, 0x48);
   buf_byte(b, 0x69);
@@ -570,21 +662,33 @@ static void emit_imul_imm(Buf *b, bool wide, int imm) {
                                                
                                               
                                                     
+//@fn 1 f8107886637f73ac829fae17b7442a7de857e0c85a74fa51ecb5089538bafe4a #01188
 static void emit_mov_rcx_rax(Buf *b)          { const uint8_t x[] = {0x48, 0x89, 0xC1}; buf_bytes(b, x, 3); }               
+//@fn 1 0e7d4cc0e40e70f775b51245eb9a1f7275bc4c41b7b864023be6d40c0cd98c88 #01189
 static void emit_mov_r8_rax(Buf *b)           { const uint8_t x[] = {0x49, 0x89, 0xC0}; buf_bytes(b, x, 3); }              
+//@fn 1 22f17b359e05e7c43f68282de8ab2106c1cec47e6db64e7b47a1622012428762 #01190
 static void emit_mov_r9_rax(Buf *b)           { const uint8_t x[] = {0x49, 0x89, 0xC1}; buf_bytes(b, x, 3); }              
+//@fn 1 2a25926738cf7e49146a4d757c1c20d6a2516981aca4df4506c1239cc8735fb5 #01191
 static void emit_movsxd_rcx_eax(Buf *b)       { const uint8_t x[] = {0x48, 0x63, 0xC8}; buf_bytes(b, x, 3); }                                              
+//@fn 1 97cf90d4090e43b3738844afac3df28474fbdb0441b684a83c1a634b4dfa77e4 #01192
 static void emit_movsxd_rax_eax(Buf *b)       { const uint8_t x[] = {0x48, 0x63, 0xC0}; buf_bytes(b, x, 3); }                                            
                                                                
                                                                        
                                                                  
                                                                              
+//@fn 1 d8457bb4cdc12b93202c7c32ac03ada28e20eb99e5e465ca0507299e73212ff3 #01193
 static void emit_movsxd_rdx_eax(Buf *b)       { const uint8_t x[] = {0x48, 0x63, 0xD0}; buf_bytes(b, x, 3); }                  
+//@fn 1 473b7470d5f8b44da0dcfe73d7a6f996ca2b0c728f95bf1cb5341c2bb23ae48b #01194
 static void emit_movsxd_r8_eax(Buf *b)        { const uint8_t x[] = {0x4C, 0x63, 0xC0}; buf_bytes(b, x, 3); }                 
+//@fn 1 b8c699ff2c73aa92b53937da0fa5c68e3471a619c2e2601e38d9c0823ce188b1 #01195
 static void emit_movsxd_r9_eax(Buf *b)        { const uint8_t x[] = {0x4C, 0x63, 0xC8}; buf_bytes(b, x, 3); }                 
+//@fn 1 4911518aaa06cfdf497fd32b1ccd9c96281d873817f7d31c4ca1b8c26415d353 #01196
 static void emit_add64(Buf *b)                { const uint8_t x[] = {0x48, 0x01, 0xC8}; buf_bytes(b, x, 3); }               
+//@fn 1 680749f00ba087a42bb38b050e691d08db67ee5786233c96587fb7422908308a #01197
 static void emit_sub64(Buf *b)                { const uint8_t x[] = {0x48, 0x29, 0xC8}; buf_bytes(b, x, 3); }               
+//@fn 1 d6c269a711b7b79f600a7637599ff224d6f8ed5ec350068914e66905e737e705 #01198
 static void emit_cmp64(Buf *b)                { const uint8_t x[] = {0x48, 0x39, 0xC8}; buf_bytes(b, x, 3); }               
+//@fn 1 ce381541661aaf6c5ccf702e303213c507bb90c6bfeb4589cde49298892237a2 #01199
 static void emit_test64(Buf *b)               { const uint8_t x[] = {0x48, 0x85, 0xC0}; buf_bytes(b, x, 3); }                
 
                                             
@@ -594,30 +698,49 @@ static void emit_test64(Buf *b)               { const uint8_t x[] = {0x48, 0x85,
                                                                             
                                                                        
                                                         
+//@fn 1 0eed624d8fd481ac568cdaa37802f938ec87396d3b9093d478db200d81e70331 #01200
 static void emit_imul64(Buf *b)               { const uint8_t x[] = {0x48, 0x0F, 0xAF, 0xC1}; buf_bytes(b, x, 4); }                
+//@fn 1 b531743189c51ff5209975c934570d40a4e9781f73f9a7ddeac480410f46dc8c #01201
 static void emit_and64(Buf *b)                { const uint8_t x[] = {0x48, 0x21, 0xC8}; buf_bytes(b, x, 3); }               
+//@fn 1 96cb35ade3db3b502c08cf7a9fde625716724fb3ee0cca0e2bc7ace9f9a23eba #01202
 static void emit_or64(Buf *b)                 { const uint8_t x[] = {0x48, 0x09, 0xC8}; buf_bytes(b, x, 3); }               
+//@fn 1 5266315ae5a5434fef343f645c45c4eb6506b2a2daffe7cbc47e145ae7d7e403 #01203
 static void emit_xor64(Buf *b)                { const uint8_t x[] = {0x48, 0x31, 0xC8}; buf_bytes(b, x, 3); }               
+//@fn 1 f98bedcd08b06720304d34022f3bcc560649df7c2c83a83ef277a9e75078c70f #01204
 static void emit_shl64(Buf *b)                { const uint8_t x[] = {0x48, 0xD3, 0xE0}; buf_bytes(b, x, 3); }              
+//@fn 1 6d77c5350c8a81b6da920a4922e942e46315c857f31161623e55c0b2265f384a #01205
 static void emit_sar64(Buf *b)                { const uint8_t x[] = {0x48, 0xD3, 0xF8}; buf_bytes(b, x, 3); }                       
+//@fn 1 938f1d71d21cb3031e01bc9fab1a2855a0eec1ead33319559bcdb1b599eb4acf #01206
 static void emit_not64(Buf *b)                { const uint8_t x[] = {0x48, 0xF7, 0xD0}; buf_bytes(b, x, 3); }           
+//@fn 1 25975eed6c976628b85ebd2722bb0d23b1403e1d98f0832c9f77273204248238 #01207
 static void emit_neg64(Buf *b)                { const uint8_t x[] = {0x48, 0xF7, 0xD8}; buf_bytes(b, x, 3); }           
+//@fn 1 12c9edc1b752f03613c084b9daaf8c5037a8ade6ff704a87c5b516aaddc186b2 #01208
 static void emit_cqo(Buf *b)                  { const uint8_t x[] = {0x48, 0x99}; buf_bytes(b, x, 2); }                             
+//@fn 1 d454db2f007f43fb1d1ce5dce7cebe25c2fe138d801544b31545171c3cdb95bc #01209
 static void emit_idiv64(Buf *b)               { const uint8_t x[] = {0x48, 0xF7, 0xF9}; buf_bytes(b, x, 3); }                           
+//@fn 1 a32fd999d20bdf7405c68e8a215542b30ecf748ada61e743208bcd28217b280c #01210
 static void emit_mov_rax_rdx64(Buf *b)        { const uint8_t x[] = {0x48, 0x89, 0xD0}; buf_bytes(b, x, 3); }                    
                                                                          
+//@fn 1 6ac9029a585943fae14f7c3f72774778f8384d14cb0a42aa794148828b9b5fe7 #01211
 static void emit_l2i(Buf *b)                  { const uint8_t x[] = {0x89, 0xC0}; buf_bytes(b, x, 2); }
                                                      
                                                             
                                                                        
                                                          
+//@fn 1 edc9b8edb69d49ec2cb46157ae46676b64d8d3020f68f39e420b5e94361911e9 #01212
 static void emit_shr(Buf *b)                  { const uint8_t x[] = {0xD3, 0xE8}; buf_bytes(b, x, 2); }                    
+//@fn 1 c6d0f225ee50c26f315edf7b7f20defcfc2b9ee2f915cf3fe00a09deaa85cbdb #01213
 static void emit_shr64(Buf *b)                { const uint8_t x[] = {0x48, 0xD3, 0xE8}; buf_bytes(b, x, 3); }              
+//@fn 1 71f44fb98bf4793d670a3505805843b463973b50bbbc839ade0d5a6d501b05a5 #01214
 static void emit_xor_edx_edx(Buf *b)          { const uint8_t x[] = {0x31, 0xD2}; buf_bytes(b, x, 2); }                     
+//@fn 1 34327f6206d0967294be9d9a00cf42476977425cb6476a9f2be5ef68d9363952 #01215
 static void emit_xor_rdx_rdx(Buf *b)          { const uint8_t x[] = {0x48, 0x31, 0xD2}; buf_bytes(b, x, 3); }               
+//@fn 1 a7ed2d4cdbf120cbad253dc102a0988fec9e5c8e660f5f6c569c50be2cb24792 #01216
 static void emit_div(Buf *b)                  { const uint8_t x[] = {0xF7, 0xF1}; buf_bytes(b, x, 2); }                         
+//@fn 1 610113bf0aacc0095e15d69b13c1397510c65d18cd53ba7d6426901b589a062e #01217
 static void emit_div64(Buf *b)                { const uint8_t x[] = {0x48, 0xF7, 0xF1}; buf_bytes(b, x, 3); }                   
                                                                       
+//@fn 1 bfb079f045fe21e0a5d819487b8c66ebd098c64774b1df5d6c8360654dc3cadb #01218
 static void emit_u2l(Buf *b)                  { const uint8_t x[] = {0x89, 0xC0}; buf_bytes(b, x, 2); }
                                                                            
                                                                    
@@ -636,6 +759,7 @@ static void emit_u2l(Buf *b)                  { const uint8_t x[] = {0x89, 0xC0}
                                                             
                                                        
                                        
+//@fn 1 f9f871f55a00cc701607506f39cf5fae7a939f61159bd268c8e3f4e3028be823 #01219
 static void emit_mov_rax_imm64(Buf *b, long long v) {
   if (v >= -2147483648LL && v <= 2147483647LL) {
     const uint8_t x[] = {0x48, 0xC7, 0xC0};
@@ -665,21 +789,32 @@ static void emit_mov_rax_imm64(Buf *b, long long v) {
 }
 
                             
+//@fn 1 41699593c2eef02fd2c0479c53a2fb69aacd0820458a3776e566445be8c2c329 #01220
 static void emit_push_rcx(Buf *b)             { buf_byte(b, 0x51); g_rspm = (g_rspm - 8) & 15; }                        
+//@fn 1 b7e6fd011b276cb8ade44b772a4970a94cff40bf0caacaaa7d54e28e1b564beb #01221
 static void emit_lea_rax_rdx8(Buf *b)         { const uint8_t x[] = {0x48, 0x8D, 0x42, 0x08}; buf_bytes(b, x, 4); }                               
+//@fn 1 b9a0871d908d8709aae849c758ac55c6e99a99a4b8e0d72fa8e6727ec3f1b91d #01222
 static void emit_sub_rax8(Buf *b)             { const uint8_t x[] = {0x48, 0x83, 0xE8, 0x08}; buf_bytes(b, x, 4); }                       
+//@fn 1 9888f0eda94d8ea19df2fe915456aa3854d37d26f7bb8ff46114c4c740fdc204 #01223
 static void emit_mov_rax_rdx(Buf *b)          { const uint8_t x[] = {0x48, 0x89, 0xD0}; buf_bytes(b, x, 3); }               
+//@fn 1 2bb7162d275c2f6e66893e15e4ffc4af43ed1b6cdf23ade1929777af6b03df4c #01224
 static void emit_inc_eax(Buf *b)              { const uint8_t x[] = {0x83, 0xC0, 0x01}; buf_bytes(b, x, 3); }                         
+//@fn 1 5e2e66d9852b9dd0cd472ff60837ec529403c65e2340104c8610b5376ee4400f #01225
 static void emit_dec_eax(Buf *b)              { const uint8_t x[] = {0x83, 0xC0, 0xFF}; buf_bytes(b, x, 3); }                          
+//@fn 1 1a8f814fe75dd2727b6a58b1799eaee85be125cff295c547d23925a45055e10c #01226
 static void emit_inc_rax(Buf *b)              { const uint8_t x[] = {0x48, 0xFF, 0xC0}; buf_bytes(b, x, 3); }                                                          
+//@fn 1 dbb07b20c71375cac06fe2e118e370c5974ec6587187d0984b09a352234e2d82 #01227
 static void emit_dec_rax(Buf *b)              { const uint8_t x[] = {0x48, 0xFF, 0xC8}; buf_bytes(b, x, 3); }                                        
 
+//@fn 1 84948b4fba99cea765296f47a5f9f70f245d6170f9f94fd0b9545600b99f8680 #01228
 static void emit_push_rbp(Buf *b)             { buf_byte(b, 0x55); g_rspm = (g_rspm - 8) & 15; }
                                                                     
                                                                    
 #define FRAME_SLOT_BYTES 8
+//@fn 1 43debdefec7d2e138b5552b30c387db140f6c812272612c8aa08eb567158593d #01229
 static void emit_mov_rbp_rsp(Buf *b)          { const uint8_t x[] = {0x48, 0x89, 0xE5}; buf_bytes(b, x, 3); }
 
+//@fn 1 5d7563c397f69d48f8bbb64f2669b0c10a981f9ed184358b4b95ee67240fea9d #01230
 static void emit_sub_rsp(Buf *b, int imm) {
   g_rspm = (g_rspm - imm) & 15;
   if (imm <= 127) {
@@ -691,6 +826,7 @@ static void emit_sub_rsp(Buf *b, int imm) {
 }
 
                                               
+//@fn 1 8fe0848d5d539e2c84aef40f24ae6fa85285ffd6725a89ed530f60a848ac6c55 #01231
 static void emit_add_rsp(Buf *b, int imm) {
   g_rspm = (g_rspm + imm) & 15;
   if (imm <= 127) {
@@ -707,6 +843,7 @@ static void emit_add_rsp(Buf *b, int imm) {
                                                                    
                                                                  
                                         
+//@fn 1 b828bc1920c8cca59fbca0100e8be140f6135dc0828220e8df5979b04d12ee8d #01232
 static void emit_stack_alloc(Buf *b, int frame) {
   const uint8_t probe[] = {0xC6, 0x04, 0x24, 0x00};                           
   int rem = frame;
@@ -727,14 +864,20 @@ static void emit_stack_alloc(Buf *b, int frame) {
                                                       
                                                                             
                                                          
+//@fn 1 b42e88ceae9bf1a3a1bde2f7f2ea675f1ef4802696f26f4a2af7f15553f1cf1d #01233
 static void emit_load_byte_at_rax(Buf *b) { const uint8_t x[] = {0x0F, 0xB6, 0x00}; buf_bytes(b, x, 3); }                         
+//@fn 1 00046e730f450dababcd476cb70ef1fef7690a8bdffdb3ffafc5bbd6f123d7ff #01234
 static void emit_load_byte_at_rdx(Buf *b) { const uint8_t x[] = {0x0F, 0xB6, 0x02}; buf_bytes(b, x, 3); }                         
+//@fn 1 53b3086afa59b0464c95d3170397c9425da02497039f2d5dc234d41d18546b59 #01235
 static void emit_store_byte_at_rdx(Buf *b) { const uint8_t x[] = {0x88, 0x02}; buf_bytes(b, x, 2); }                      
                                                               
+//@fn 1 df3a8ee5ca2b19fd0c38ba007b8d9180ef817bdc777fbfdd883ae4ba690a4552 #01236
 static void emit_inc_byte_at_edx(Buf *b) { const uint8_t x[] = {0xFE, 0x02}; buf_bytes(b, x, 2); }                  
+//@fn 1 475b09befdb6820e9ec6d74303e0803c9d7b058973ee4e51e3bd1d81605fd212 #01237
 static void emit_dec_byte_at_edx(Buf *b) { const uint8_t x[] = {0xFE, 0x0A}; buf_bytes(b, x, 2); }                  
                                                                              
                                                           
+//@fn 1 0126d5414b46c9b715ca328eb0569e0589a3c4b10791fd84caf109003b1e9442 #01238
 static bool lv_is_char(Node *lv) { return ty_is8(lv->ty); }
                                                 
                                                                              
@@ -743,6 +886,7 @@ static bool lv_is_char(Node *lv) { return ty_is8(lv->ty); }
                                                                       
 
                                        
+//@fn 1 63dd3fcc6cd2e7a5c7d5bdc0aeba3825705b996aed65fadd6e877d6001168712 #01239
 static void emit_call_iat(Buf *b, size_t *disp_off) {
   rsp_assert_ok("ExitProcess 调用");              
   slotmap_note_call();                                           
@@ -754,6 +898,7 @@ static void emit_call_iat(Buf *b, size_t *disp_off) {
 }
 
                                    
+//@fn 1 eff1f5c679c48b84731d83c67c2305d9677491c1173515c74055f5834417b00c #01240
 static void emit_jmp_label(FuncCtx *c, int label) {
   slotmap_bb_boundary(BB_JMP);                                          
   buf_byte(&c->code, 0xE9);
@@ -762,6 +907,7 @@ static void emit_jmp_label(FuncCtx *c, int label) {
 }
 
                                                                                         
+//@fn 1 71619a545964bf66c807a105a7c6ddc74f25d0a0807f195965900daf6d11ccac #01241
 static void emit_jcc_label(FuncCtx *c, uint8_t cc, int label) {
   slotmap_bb_boundary(BB_JCC);                                     
   buf_byte(&c->code, 0x0F);
@@ -780,6 +926,7 @@ static void gen_stmt(FuncCtx *c, Node *node);
                                                    
                                                                        
                                                          
+//@fn 1 20b3375e9fec4741d1a55a6dd8f3087471c49ed72073a423325e13292e333dff #01242
 static bool is_addr_expr(Node *n) {
   if (!n) return false;
   switch (n->kind) {
@@ -813,6 +960,7 @@ static bool is_addr_expr(Node *n) {
                                                         
                                                   
                                                   
+//@fn 1 63f93a1773e645e930dc5c57134ec982ca65a0a1a398bb20d172d31bcf91aec1 #01243
 static bool is64_value(Node *n) { return is_addr_expr(n) || expr_is_i64(n); }
 
                                                                   
@@ -827,6 +975,7 @@ static bool is64_value(Node *n) { return is_addr_expr(n) || expr_is_i64(n); }
                                            
                                                          
                                                         
+//@fn 1 0ae420e1f9c1fc8900af9763edeb568aa8fd31b05f25495368719889bbda83db #01244
 static bool slot_marked(int off) {
   (void)off;
   return false;
@@ -834,6 +983,7 @@ static bool slot_marked(int off) {
 
                                                   
                                                                   
+//@fn 1 6d10ae1deebeecc38ef1b8ee870734b21ddb4cffeca9dbf5ddb3ed11e107dcc7 #01245
 static bool is_addr_value(Node *n) {
   if (!n) return false;
   switch (n->kind) {
@@ -874,6 +1024,7 @@ static bool is_addr_value(Node *n) {
                                                                          
                                                         
                                                               
+//@fn 1 2f0a583dca1ff8d961040300a0eee16158138f44e49f813880892f29739d0e01 #01246
 static bool addr_diff_is_scalar(Node *n) {
   if (!n || n->kind != ND_SUB) return false;
   return is_addr_value(n->lhs) && is_addr_value(n->rhs);
@@ -887,6 +1038,7 @@ static bool addr_diff_is_scalar(Node *n) {
                                                                       
                                                                    
                                                                                
+//@fn 1 09e537d2965d399d7264f6b7565220485e60cf3aafecec7c0a192b178792d7f0 #01247
 static void emit_arg_rax_to_gp(Buf *b, int gi, Node *arg) {
                                                             
   bool addr = is_addr_value(arg) || is_addr_expr(arg) || expr_is_i64(arg);
@@ -904,6 +1056,7 @@ static void emit_arg_rax_to_gp(Buf *b, int gi, Node *arg) {
                                                                        
                                                                  
 static void error_at_node(Node *n, const char *msg);                         
+//@fn 1 a5c8d7e3e92f1c0f4b92a1a240c5d3ab3e02601cab213ad71e45a42fbe16e69d #01248
 static bool ai_pass(Node *n) {
   bool changed = false;
   for (; n; n = n->next) {
@@ -927,6 +1080,7 @@ static bool ai_pass(Node *n) {
                                                              
                                                    
                                            
+//@fn 1 9b1744cc9b9649772f8b1dff92f5f713a1052bf5d1db204c7a07778b0a699fbd #01249
 static void slotmap_declare_ast(Node *n) {
   for (; n; n = n->next) {
     if (n->kind == ND_VAR && !n->is_global) {                              
@@ -964,6 +1118,7 @@ static void slotmap_declare_ast(Node *n) {
                                                                          
                                                              
                                            
+//@fn 1 b8bf757573812dc78e4b75f3c471ee2dc338f0a8b0f21b4a093a888a4d23c522 #01250
 static bool ast_has_call(Node *n) {
   for (; n; n = n->next) {
     if (n->kind == ND_CALL || n->kind == ND_APICALL || n->kind == ND_NEW) return true;
@@ -990,15 +1145,18 @@ static bool ast_has_call(Node *n) {
                                                   
                                                                         
                                            
+//@fn 1 982d2681d7cf2e3ffbb1f40d4e673a410ff40907c8406d79e6461baad5c72fce #01251
 static bool is_local_array_var(Node *n) {
   return n && n->kind == ND_VAR && n->ty == TY_ARR && !n->is_ref && !n->is_global;
 }
+//@fn 1 6b844730a4fa3dde25db4d0f94468f8bebc837c9aec80984548f2a3eaf66f32d #01252
 static bool is_local_ptr_var(Node *n) {
   return n && n->kind == ND_VAR && n->ty == TY_PTR && !n->is_ref && !n->is_global;
 }
 
                                        
                                                                
+//@fn 1 ab8577fd4bb1ef93f1d8b5dd4395a86ac47c75dc12fecc747298c64a26da3042 #01253
 static bool is_nonneg_idx(Node *n) {
   if (!n) return false;
   if (n->kind == ND_NUM) return n->val >= 0;
@@ -1011,6 +1169,7 @@ static bool is_nonneg_idx(Node *n) {
 }
 
                                                                 
+//@fn 1 e09bb0ee01aca9d4d2f29824fb6bf698d51b0304aa97227565a9cc2c1a42172c #01254
 static bool is_pure_expr(Node *n) {
   if (!n) return true;
   switch (n->kind) {
@@ -1028,6 +1187,7 @@ static bool is_pure_expr(Node *n) {
 }
 
                                                                               
+//@fn 1 b095265ccd1bbc42259b588b8d84071e9b65e9e976110f122d74b1839a458fbb #01255
 static bool split_elem_addr(Node *addr, Node **base, Node **idx, int *scale) {
   if (!addr || addr->kind != ND_ADD || !addr->lhs || !addr->rhs) return false;
   Node *l = addr->lhs, *r = addr->rhs;
@@ -1038,6 +1198,7 @@ static bool split_elem_addr(Node *addr, Node **base, Node **idx, int *scale) {
 }
 
                                                   
+//@fn 1 63299e699731fbdc443eaeaf09036f00529efaf011a5be8a25e6f3a6632fb4c6 #01256
 static bool make_elem_addr(Node *addr, ElemAddr *ea, Node **idx_out) {
   Node *base = NULL, *idx = NULL; int scale = 1;
   if (!split_elem_addr(addr, &base, &idx, &scale)) return false;
@@ -1057,6 +1218,7 @@ static bool make_elem_addr(Node *addr, ElemAddr *ea, Node **idx_out) {
 }
 
                                                   
+//@fn 1 0c077deb3ecf533640e8667253fa9487c8e1e9debbc296338d8f15aeeed07a26 #01257
 static bool try_gen_elem_addr(FuncCtx *c, Node *node) {
   ElemAddr ea; Node *idx = NULL;
   if (make_elem_addr(node, &ea, &idx)) {                   
@@ -1096,12 +1258,14 @@ static bool try_gen_elem_addr(FuncCtx *c, Node *node) {
 }
 
                                
+//@fn 1 3055110a2f0cc20c157f0516941f8c159c59dd98cd7145214f1a49b4e5dbdb23 #01258
 static bool elem_of(Node *n, ElemAddr *ea, Node **idx) {
   if (!n || n->kind != ND_DEREF || n->ty != TY_INT) return false;
   return n->lhs && make_elem_addr(n->lhs, ea, idx);
 }
 
                                                                 
+//@fn 1 58bf8ea40e1212ae600d9af681e453f1b6a4feae9d4e076e477f5db00b649053 #01259
 static bool same_int_expr(Node *a, Node *b) {
   if (!a || !b) return a == b;
   if (a->kind != b->kind) return false;
@@ -1114,6 +1278,7 @@ static bool same_int_expr(Node *a, Node *b) {
     default: return false;
   }
 }
+//@fn 1 8fa75bf216d6559047888d661aaf7f7b4e17e046d6b84e21038abc8ba3203634 #01260
 static bool same_elem(Node *x, Node *y) {
   ElemAddr ex, ey; Node *ix = NULL, *iy = NULL;
   if (!elem_of(x, &ex, &ix) || !elem_of(y, &ey, &iy)) return false;
@@ -1131,11 +1296,13 @@ static bool same_elem(Node *x, Node *y) {
                                                                         
                          
                                                            
+//@fn 1 2d9deb3b75106f6bc3df780edbb19bfc486623935fd735337b04312b91a378c8 #01261
 static bool same_int_var(Node *a, Node *b) {
   return a && b && a->kind == ND_VAR && b->kind == ND_VAR
       && !a->is_ref && !b->is_ref && !a->is_global && !b->is_global
       && a->ty == TY_INT && b->ty == TY_INT && a->offset == b->offset;
 }
+//@fn 1 875629ab3539d6d990a7ca9b4950826a00abbbd8541900e65a3f008545361543 #01262
 static bool is_reg_int_var(Node *n) {
   return n && n->kind == ND_VAR && !n->is_ref && !n->is_global && n->ty == TY_INT
       && slotmap_kind_of(n->offset) == SLOTK_REG;
@@ -1146,6 +1313,7 @@ static bool is_reg_int_var(Node *n) {
                                                 
                                                           
                                                               
+//@fn 1 38d23fcf9cf89bad9f44c377538f200a0a68717c7081cc175b4ecd870ffc0b38 #01263
 static bool try_fused_self_elem(FuncCtx *c, Node *st, Node *t, int incdec) {
   ElemAddr ea; Node *idx = NULL;
   if (!elem_of(t, &ea, &idx)) return false;
@@ -1207,6 +1375,7 @@ static bool try_fused_self_elem(FuncCtx *c, Node *st, Node *t, int incdec) {
 static Node *inl_find_param(Node *n, int off);
 static bool inl_is_param_leaf(Node *n, Node *param);
 
+//@fn 1 a1b10db2fcae9cb9e124cf91bf69afc2e5c13bce683b3d155792676b2784b9c1 #01264
 static bool try_fused_self_stmt(FuncCtx *c, Node *st) {
   if (!st) return false;
   Node *t = NULL;
@@ -1319,6 +1488,7 @@ static bool try_fused_self_stmt(FuncCtx *c, Node *st) {
 }
 
                                                              
+//@fn 1 cd93789ce1ee6098536a5707c4ffb61d34bb7a41c483c7b3c8e4ace54c845f8b #01265
 static void error_at_node(Node *n, const char *msg) {
   if (n && n->loc) error_at(n->loc, "%s", (char *)msg);
   else error((char *)msg);
@@ -1326,6 +1496,7 @@ static void error_at_node(Node *n, const char *msg) {
 
                                                                  
                                             
+//@fn 1 426fee14a911fbe6c59b76780870257101630d2036bd69e1c5036af23af71396 #01266
 static void error_at_nodef(Node *n, const char *fmt, ...) {
   char buf[512];
   va_list ap;
@@ -1336,6 +1507,7 @@ static void error_at_nodef(Node *n, const char *fmt, ...) {
 }
 
                                                           
+//@fn 1 8cda95d348f91bfbfc51518834ac621d78d6b41e34522daccd766c168e8b31c4 #01267
 static void check_ptr_target(Node *st, Node *rhs) {
   if (is_addr_expr(rhs)) return;                                                        
   if (rhs->kind == ND_NUM) return;                                                    
@@ -1369,6 +1541,7 @@ static void check_ptr_target(Node *st, Node *rhs) {
                                                       
                                               
                                                 
+//@fn 1 f4235d23cfcb7cf6363e84a8df8c09cc9d68487461ca2c7d0d10abf7b557d735 #01268
 static bool try_load_var_to_ecx(FuncCtx *c, Node *n, bool wide) {
   Buf *b = &c->code;
   if (!n || n->kind != ND_VAR) return false;
@@ -1384,6 +1557,7 @@ static bool try_load_var_to_ecx(FuncCtx *c, Node *n, bool wide) {
                                                          
                                                                           
                                      
+//@fn 1 37d625213bf8d3129b8438ea06a0f7b6c2266350e1c8b77da9ad75e8b472f1fc #01269
 static int simple_int_var_off(Node *n) {
   if (!n || n->kind != ND_VAR) return -1;
   if (n->is_global || n->is_ref) return -1;
@@ -1393,6 +1567,7 @@ static int simple_int_var_off(Node *n) {
   return n->offset;
 }
 
+//@fn 1 be46ab2b3a9985ac68914467eecaa8d6a4281f57e2c56fe71cd2fc27d83e6772 #01270
 static void gen_binop(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
                                                               
@@ -1489,20 +1664,31 @@ static void gen_binop(FuncCtx *c, Node *node) {
                                            
                                                         
                                                                            
+//@fn 1 39b9c01555ab8f0758f2dfe0ec0fa14309a470a792ad8919144ca8f8b9ae7314 #01271
 static void emit_movq_rax_xmm0(Buf *b)  { const uint8_t x[] = {0x66, 0x48, 0x0F, 0x7E, 0xC0}; buf_bytes(b, x, 5); }
+//@fn 1 9af484f0d6e9530e282af4d3ed6a2cf27569f341e7350cf163f64c7ce93d1c49 #01272
 static void emit_movq_xmm0_rax(Buf *b)  { const uint8_t x[] = {0x66, 0x48, 0x0F, 0x6E, 0xC0}; buf_bytes(b, x, 5); }
+//@fn 1 13982365733bbf444367249fc2ca73b651c895c9fd6ecf97e61ab4fc1e4057eb #01273
 static void emit_movq_xmm1_rax(Buf *b)  { const uint8_t x[] = {0x66, 0x48, 0x0F, 0x6E, 0xC8}; buf_bytes(b, x, 5); }
+//@fn 1 947ab79b5d43e78f1ea39004f18ba8c97b4fa19a6c50820f9ca8f1ff5959c789 #01274
 static void emit_movq_xmm2_rax(Buf *b)  { const uint8_t x[] = {0x66, 0x48, 0x0F, 0x6E, 0xD0}; buf_bytes(b, x, 5); }
+//@fn 1 b3ecdfa92261dffe591aa9a07f78ad672d905bf821bfdf05741eafd2456f35a8 #01275
 static void emit_movq_xmm3_rax(Buf *b)  { const uint8_t x[] = {0x66, 0x48, 0x0F, 0x6E, 0xD8}; buf_bytes(b, x, 5); }
+//@fn 1 fdd26a0763dc39ad40e8e4afe5545dc0976835be95d25eeb947da1228b899068 #01276
 static void emit_cvtsi2sd_xmm0_eax(Buf *b) { const uint8_t x[] = {0xF2, 0x0F, 0x2A, 0xC0}; buf_bytes(b, x, 4); }
+//@fn 1 bbf5105af4850020e8ec9c4bfec7d85c326547da0f5c0cb604092a31f1853ee8 #01277
 static void emit_cvttsd2si_eax_xmm0(Buf *b) { const uint8_t x[] = {0xF2, 0x0F, 0x2C, 0xC0}; buf_bytes(b, x, 4); }
                                                         
                                                            
                                          
+//@fn 1 d25b42cad555e323ce738047f838a0a19202624ea4bd57e21265d1d48dd2296f #01278
 static void emit_cvtsi2sd_xmm0_rax(Buf *b) { const uint8_t x[] = {0xF2, 0x48, 0x0F, 0x2A, 0xC0}; buf_bytes(b, x, 5); }
+//@fn 1 bdf3b6b821b825554346cc6cbbcece7601908a4230d6af36e41a9cf8eb85d436 #01279
 static void emit_cvttsd2si_rax_xmm0(Buf *b) { const uint8_t x[] = {0xF2, 0x48, 0x0F, 0x2C, 0xC0}; buf_bytes(b, x, 5); }
                                                                                           
+//@fn 1 692bfa2f5c8398e40ca5cbf7fa34a07301aca8571d0d5f39af3960a2e9e57c39 #01280
 static void emit_cvtsi2sd_xmm0_rcx(Buf *b) { const uint8_t x[] = {0xF2, 0x48, 0x0F, 0x2A, 0xC1}; buf_bytes(b, x, 5); }
+//@fn 1 c4f30006403036874a41f04061c78dd6a9eb96739a1d9639283b5107e83a366b #01281
 static void emit_sse_binop(Buf *b, char op) {
   switch (op) {
     case '+': { const uint8_t x[] = {0xF2, 0x0F, 0x58, 0xC1}; buf_bytes(b, x, 4); return; }                   
@@ -1512,25 +1698,40 @@ static void emit_sse_binop(Buf *b, char op) {
   }
 }
                                                                      
+//@fn 1 6666f9fa9cace18a73f4bc06942d04aa8069c51a6bbf959f3bf3ee017558c9b1 #01282
 static void emit_xorpd_xmm0_xmm1(Buf *b) { const uint8_t x[] = {0x66, 0x0F, 0x57, 0xC1}; buf_bytes(b, x, 4); }
                                                                       
+//@fn 1 34a8491cf19c5670cc66a6225557964e6baeb1817ccc8126e6a18f566ff0edaa #01283
 static void emit_movapd_xmm1_xmm0(Buf *b) { const uint8_t x[] = {0x66, 0x0F, 0x28, 0xC8}; buf_bytes(b, x, 4); }                    
+//@fn 1 0ecc48bee8ab46b0db7f033c967bc827e9ebcf5a2d209b2d684c840e1be5e324 #01284
 static void emit_load_dbl_at_rdx(Buf *b)   { const uint8_t x[] = {0xF2, 0x0F, 0x10, 0x02}; buf_bytes(b, x, 4); }                    
+//@fn 1 5f0802b8414e0ee18f9fdbefdfb146492e758dda5b90021de674352e0e5db75d #01285
 static void emit_store_dbl_at_rdx(Buf *b)  { const uint8_t x[] = {0xF2, 0x0F, 0x11, 0x02}; buf_bytes(b, x, 4); }                    
                                                                           
                                   
+//@fn 1 4e6ab582d066e4fd10bddbb44fa4acd6aabb9dd58010d737e061058f90969498 #01286
 static void emit_ucomisd_xmm0_xmm1(Buf *b) { const uint8_t x[] = {0x66, 0x0F, 0x2E, 0xC1}; buf_bytes(b, x, 4); }
+//@fn 1 53f4f171a9508c81ce8e380a6e187e875c2275a8a08f2e4a799682cb14ee0000 #01287
 static void emit_setnp_al(Buf *b)  { const uint8_t x[] = {0x0F, 0x9B, 0xC0}; buf_bytes(b, x, 3); }
+//@fn 1 196112f64a5679a798cd6ff02ddb901df6a7cf419c597632d46866aac9948f4e #01288
 static void emit_setp_al(Buf *b)   { const uint8_t x[] = {0x0F, 0x9A, 0xC0}; buf_bytes(b, x, 3); }                            
+//@fn 1 7d9f7e55331e2f37cf0270825459a598e79d03430d71c8d974a823af0c31af70 #01289
 static void emit_seta_al(Buf *b)   { const uint8_t x[] = {0x0F, 0x97, 0xC0}; buf_bytes(b, x, 3); }
+//@fn 1 af6bf36a2433c99e8520a8144f27166ca0d84f4fb1f3e03a2ae95fd825878e65 #01290
 static void emit_setae_al(Buf *b)  { const uint8_t x[] = {0x0F, 0x93, 0xC0}; buf_bytes(b, x, 3); }
+//@fn 1 4e3536e99bb25052273b29c9c8d90a904fdde9b41055a228f032d7b9e30eb6e2 #01291
 static void emit_setb_al(Buf *b)   { const uint8_t x[] = {0x0F, 0x92, 0xC0}; buf_bytes(b, x, 3); }
+//@fn 1 53c7e8a625eeff1088cf4abeb03f2efa786d3053ea09c01cf1045bc9f0276ad4 #01292
 static void emit_setbe_al(Buf *b)  { const uint8_t x[] = {0x0F, 0x96, 0xC0}; buf_bytes(b, x, 3); }
+//@fn 1 6443523f4490d7244fb1760217fa85e453feb5f383534d9b9344448459b5b0fa #01293
 static void emit_sete_al(Buf *b)   { const uint8_t x[] = {0x0F, 0x94, 0xC0}; buf_bytes(b, x, 3); }
+//@fn 1 b8d3a3174c838eb70053275b86cbaaa87dfb12be6e2b9847811db2b50d96cbf1 #01294
 static void emit_setne_al(Buf *b)  { const uint8_t x[] = {0x0F, 0x95, 0xC0}; buf_bytes(b, x, 3); }
+//@fn 1 14b6bccb3ccf9978305a92cd912b736a1bcd8501e23cc86ee917a702f5588721 #01295
 static void emit_movzx_eax_al_now(Buf *b) { const uint8_t x[] = {0x0F, 0xB6, 0xC0}; buf_bytes(b, x, 3); }
 
                                                                         
+//@fn 1 d59065cd3eb5e1c48d9c7ac95cdd86c0ce468630e8e08c62dc26b9c863d130d9 #01296
 static void gen_dbl_binop(FuncCtx *c, Node *node, char op) {
   Buf *b = &c->code;
   gen_expr(c, node->lhs);
@@ -1548,6 +1749,7 @@ static void gen_dbl_binop(FuncCtx *c, Node *node, char op) {
                                                           
                                                                     
                                                                    
+//@fn 1 408b9dfb00473ba52e06c2a89bba1b04e751c370f7853719d92d8c10f3b03ca4 #01297
 static void gen_pow(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
   gen_expr(c, node->lhs);                         
@@ -1589,6 +1791,7 @@ static void gen_pow(FuncCtx *c, Node *node) {
                                                       
                                                                         
                                                                   
+//@fn 1 90c9bea2eb5e826b716eaa8deb9902a60997f8a566a465db2680160a44f0c5de #01298
 static void gen_dbl_cmp(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
   gen_expr(c, node->lhs);
@@ -1638,6 +1841,7 @@ static void gen_dbl_cmp(FuncCtx *c, Node *node) {
 }
 
                                                               
+//@fn 1 7433ddf08da0f891a8bcbeb7bd39f84e42f19ac543dc745674426e0c75d31057 #01299
 static void gen_dbl_neg(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
   gen_expr(c, node->lhs);                              
@@ -1653,6 +1857,7 @@ static void gen_dbl_neg(FuncCtx *c, Node *node) {
                                                                       
                                                   
                                                   
+//@fn 1 f9dc9747274d8b5e991d7c1a48ddead17168bf0d9fbdb832c7756d6e93c26a04 #01300
 static void gen_cmp_flags(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
                                                                                   
@@ -1706,7 +1911,9 @@ static void gen_cmp_flags(FuncCtx *c, Node *node) {
                                                                
                                                           
                                          
+//@fn 1 8def9380c610026b0d5f5150593731a5ca79e6fef70724e7b6e5bd7a5338cc8b #01301
 static bool cmp_is_uns(Node *n) { return n && ty_uns(n->elem_ty); }
+//@fn 1 c90918431d64fca6d7315f360d9b8978ccba0686fb7fee42ef76bdd1d3b40596 #01302
 static int setcc_of(Node *n) {
   if (!n) return 0;
   bool uns = cmp_is_uns(n);
@@ -1721,6 +1928,7 @@ static int setcc_of(Node *n) {
   }
 }
 
+//@fn 1 f033cbaba0c91aaae65071d7d273d248ce19fbdc03ae8f4e93de76cb36b83492 #01303
 static void gen_cmp(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
   gen_cmp_flags(c, node);
@@ -1743,6 +1951,7 @@ static void gen_cmp(FuncCtx *c, Node *node) {
                                                         
                                                          
                                                         
+//@fn 1 26cdd11900b57728923f9e0d17dce7468c98faee716db7001bdce888eba2f5f5 #01304
 static bool rev_leaf_ok(FuncCtx *c, Node *n) {
   (void)c;
   if (!n) return false;
@@ -1753,6 +1962,7 @@ static bool rev_leaf_ok(FuncCtx *c, Node *n) {
   }
   return false;
 }
+//@fn 1 7dd5f38441704db7f408614e31ed9d295d86be6aa0692d54ccf0c55abf4d3764 #01305
 static bool rev_cond_ok(FuncCtx *c, Node *cond) {
   if (!cond) return true;                                                    
   int k = cond->kind;
@@ -1761,6 +1971,7 @@ static bool rev_cond_ok(FuncCtx *c, Node *cond) {
   return false;
 }
 
+//@fn 1 280a12a5226ff94b1029a0cdad5b4d877b39d757b1b2a8783c8dd93fbf10412f #01306
 static bool try_gen_cmp_branch(FuncCtx *c, Node *cond, bool jump_if_false, int label) {
   Buf *b = &c->code;
   if (!cond) return false;
@@ -1797,6 +2008,7 @@ static bool try_gen_cmp_branch(FuncCtx *c, Node *cond, bool jump_if_false, int l
 }
 
                                                            
+//@fn 1 f4338468d78cfb2668025de0eafb55ebec5c56581d62b750ab335f9bdd31d0e3 #01307
 static void gen_logand(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
   int f = new_label(c), end = new_label(c);
@@ -1814,6 +2026,7 @@ static void gen_logand(FuncCtx *c, Node *node) {
 }
 
                                                          
+//@fn 1 942a2c409f1371007fc2f47b54fee20244a3eee2ef43feb19f5cf3971eff43e2 #01308
 static void gen_logor(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
   int t = new_label(c), end = new_label(c);
@@ -1842,6 +2055,7 @@ static void gen_logor(FuncCtx *c, Node *node) {
                                                         
                                                               
                                                             
+//@fn 1 cb26bd1da4f0aa9ee898b3b0a0e289782936024d295bb43ad44f8696e423ca79 #01309
 static bool is_call_free(Node *n) {
   if (!n) return true;
   switch (n->kind) {
@@ -1893,6 +2107,7 @@ static bool is_call_free(Node *n) {
                                                           
                                                
                                                                 
+//@fn 1 54815b53ecdad96a1837c316d95f06a2c04d7ab3c48900c552126e7c460e2b25 #01310
 static bool try_gen_arg_to_rcx(FuncCtx *c, Node *a) {
   Buf *b = &c->code;
   if (!a || expr_is_dbl(a)) return false;
@@ -1944,9 +2159,11 @@ static bool try_gen_arg_to_rcx(FuncCtx *c, Node *a) {
                                                  
                                                     
                                                          
+//@fn 1 5a73d3b60f81135db58b63923592f5e0a0f95ab513f879ac78b93b0baad6d284 #01311
 static bool inl_is_param_leaf(Node *n, Node *param) { return n && n->kind == ND_VAR && n == param; }
 
                                    
+//@fn 1 8832a21c70132753418f999d801facd08bf3d4cb624059f7e07fa42870d492c3 #01312
 static Node *inl_find_param(Node *n, int off) {
   if (!n) return NULL;
   if (n->kind == ND_VAR && n->offset == off) return n;
@@ -1958,6 +2175,7 @@ static Node *inl_find_param(Node *n, int off) {
 }
 
                              
+//@fn 1 ee7c17d74338723c95de631544287534c3869e769ee3d40cb188e86bd726b2bd #01313
 static bool inl_body_ok(Node *e, Node *param) {
   if (!e || !param) return false;
   if (inl_is_param_leaf(e, param)) return true;                                  
@@ -1970,6 +2188,7 @@ static bool inl_body_ok(Node *e, Node *param) {
                                           
                                                                         
                                                              
+//@fn 1 df4a4f01d98a5fe1ee2b668ec2915abd4d6b3b52ae5bb97f7e14531fc9a814f0 #01314
 static void inl_emit_on_eax(FuncCtx *c, Node *e) {
   if (e->kind == ND_VAR) return;                                             
   int v = e->rhs->val;
@@ -1977,6 +2196,7 @@ static void inl_emit_on_eax(FuncCtx *c, Node *e) {
   else                   emit_alu_imm(&c->code, 5, false, v);
 }
 
+//@fn 1 1678a9fe4ccc84ab69779c019b8e4d18d21988b2847eddfe3ef2284c59f00278 #01315
 static bool try_inline_call(FuncCtx *c, Node *node) {
   if (!c->prog || node->func_index < 0) return false;                        
   if (node->is_void || node->ty != TY_INT) return false;                                         
@@ -2000,6 +2220,7 @@ static bool try_inline_call(FuncCtx *c, Node *node) {
                                                                               
 static void gen_call_many(FuncCtx *c, Node *node, Node **args, int n);
 
+//@fn 1 f0a69b8c5300cd9f4dac350c45fa2ee4ca92aef45f8d9c82827706fc32ef4083 #01316
 static void gen_call(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
                                                           
@@ -2186,6 +2407,7 @@ static void gen_call(FuncCtx *c, Node *node) {
                                                                                 
                                                                   
                                                              
+//@fn 1 67bb15162416166a0176f12c4f9d4d5c3104a9588259bd335e21c9ebac8bd063 #01317
 static void emit_store_rax_rsp(Buf *b, int off) {
   if (off <= 127) {
                                             
@@ -2204,6 +2426,7 @@ static void emit_store_rax_rsp(Buf *b, int off) {
                                                             
                                                     
                                                           
+//@fn 1 b7c4555740cbf26476e0bf43c8d5d4398b4c9c4b9228218b9ad87bd169382b0b #01318
 static void emit_load_rbp_pos(Buf *b, int disp, int kind) {
   if (kind == 2) {
     const uint8_t x[] = {0xF2, 0x0F, 0x10, 0x85};
@@ -2224,6 +2447,7 @@ static void emit_load_rbp_pos(Buf *b, int disp, int kind) {
                                                       
                                                                        
                                                               
+//@fn 1 3cc5852a4379ecdae314cb91779564daabbc44d5ed01a8fbfabd664baebb4c63 #01319
 static void gen_call_many(FuncCtx *c, Node *node, Node **args, int n) {
   Buf *b = &c->code;
                                                               
@@ -2301,6 +2525,7 @@ static void apicall_tail(FuncCtx *c, int api_index, int total);
                                                                     
                                                        
                                                
+//@fn 1 2b34fd00be49d3627b0adc2e570b83f810a6ef778503d311d2bacc26ea1d26e0 #01320
 static void gen_apicall(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
                                                 
@@ -2366,6 +2591,7 @@ static void gen_apicall(FuncCtx *c, Node *node) {
 
                                                        
                                                     
+//@fn 1 b63572199d5bb6c0dd192b03c45cc2d8d7caa0035f0fdea11bfa7c92a2a8e725 #01321
 static void apicall_tail(FuncCtx *c, int api_index, int total) {
   Buf *b = &c->code;
   rsp_assert_ok("FF15 API 发射");                                            
@@ -2393,6 +2619,7 @@ static void apicall_tail(FuncCtx *c, int api_index, int total) {
                                                       
                                                                 
                                                           
+//@fn 1 b79cc86aced4f50aaa29e33f00e5b01b460735a21f055dfffca5bd6ac8a1fee7 #01322
 static void emit_virtual_free(FuncCtx *c, int api_free) {
   Buf *b = &c->code;
   emit_push_rax(b);                                  
@@ -2413,6 +2640,7 @@ static void emit_virtual_free(FuncCtx *c, int api_free) {
                                                
                                                               
                                                
+//@fn 1 f2debdea04748b61980f0e887750e8ae13b25453ed27edf2e15639ed762b5ec6 #01323
 static bool is_direct_var(Node *n) {
   return n && n->kind == ND_VAR && !n->is_ref && !n->is_global;
 }
@@ -2422,6 +2650,7 @@ static bool is_direct_var(Node *n) {
                                                                   
                                       
                                                    
+//@fn 1 7dab60ed5e98bbd223521c190ac024964dd614cb0e1371948405a714af7ba790 #01324
 static void gen_lvalue_addr(FuncCtx *c, Node *lv) {
   Buf *b = &c->code;
   if (lv->kind == ND_DEREF) { gen_expr(c, lv->lhs); return; }
@@ -2432,6 +2661,7 @@ static void gen_lvalue_addr(FuncCtx *c, Node *lv) {
 
                                                          
                                           
+//@fn 1 2a1a88e2d9f5d5fcd7340f3b20deca71eef1df295f4e8c160819a55ab69c78d5 #01325
 static void gen_cast(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
       gen_expr(c, node->lhs);
@@ -2505,6 +2735,7 @@ static void gen_cast(FuncCtx *c, Node *node) {
 
                                                                           
                                                                     
+//@fn 1 50196a5fca8c41ab63f0ed4f0ee2d2f4024957bad766f2cfe3100a6d8472a72e #01326
 static void gen_str_literal(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
                                                                
@@ -2520,6 +2751,7 @@ static void gen_str_literal(FuncCtx *c, Node *node) {
 }
 
                                                             
+//@fn 1 9d8db32513d8990800ec6cf32fa28dc8005ef35de520c8c1369186a20299c260 #01327
 static void gen_var_read(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
                                                                
@@ -2583,6 +2815,7 @@ static void gen_var_read(FuncCtx *c, Node *node) {
 }
 
                                                    
+//@fn 1 bd0aa15735aaef848606e5b4facea9de30ddac16ddfd813980392a82adbfbb4b #01328
 static void gen_deref(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
       gen_expr(c, node->lhs);                       
@@ -2604,6 +2837,7 @@ static void gen_deref(FuncCtx *c, Node *node) {
                                             
                                                                      
                                      
+//@fn 1 e2dc8c2afacc51ed8fbf8e65fd43f3ca12eeab7d42a55334936c0a56f3615589 #01329
 static void gen_assign(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
                                                                              
@@ -2720,21 +2954,25 @@ static void gen_assign(FuncCtx *c, Node *node) {
                                                        
                                                           
                                                       
+//@fn 1 4c9c4e114d950371d9dbcb6162356242b003bed8e22481594174fff1d740918b #01330
 static void emit_mov_rcx_mem_rdx(Buf *b, int off) {                                   
   const uint8_t x[] = {0x48, 0x8B, 0x8A};
   buf_bytes(b, x, 3);
   buf_u32(b, (uint32_t)off);
 }
+//@fn 1 ef0f59fc473f2eb8cd0e70624c022194d6a6b99920e42fdf945d3000de71012c #01331
 static void emit_mov_mem_rax_rcx(Buf *b, int off) {                                    
   const uint8_t x[] = {0x48, 0x89, 0x88};
   buf_bytes(b, x, 3);
   buf_u32(b, (uint32_t)off);
 }
+//@fn 1 a6620f8d4d07bc4b44ba7ab417b63e058ab33e00cc8eb5d8c0f96242f991db89 #01332
 static void emit_mov_cl_mem_rdx(Buf *b, int off) {                                   
   const uint8_t x[] = {0x8A, 0x8A};
   buf_bytes(b, x, 2);
   buf_u32(b, (uint32_t)off);
 }
+//@fn 1 15b6ea4a53dac3a8fbc7c79c7002ea890af46ea83000a79720cb966535a05dd9 #01333
 static void emit_mov_mem_rax_cl(Buf *b, int off) {                          
   const uint8_t x[] = {0x88, 0x88};
   buf_bytes(b, x, 2);
@@ -2744,6 +2982,7 @@ static void emit_mov_mem_rax_cl(Buf *b, int off) {
                                                                      
                                                                         
                                   
+//@fn 1 c0d47b8e0ee38b6d74c9be4b2711d74979d8b8dae7f5ebab71e2a939f05677a1 #01334
 static void emit_struct_bytes_rdx_to_rax(Buf *b, int size) {
   int off = 0;
   for (; off + 8 <= size; off += 8) {              
@@ -2758,6 +2997,7 @@ static void emit_struct_bytes_rdx_to_rax(Buf *b, int size) {
 
                                                        
                                                      
+//@fn 1 2ff18ede89982435ad84a5f2f37fca1552a46de82d1cb93cba3d8afd0fcc94e4 #01335
 static void emit_struct_zero_at_rax(Buf *b, int size) {
   const uint8_t xor_ecx[] = {0x31, 0xC9};                
   buf_bytes(b, xor_ecx, 2);
@@ -2769,6 +3009,7 @@ static void emit_struct_zero_at_rax(Buf *b, int size) {
                             
                                                      
                                          
+//@fn 1 270a2659b253531db37f39fc269bcc0d772f778b391a9b5c2b79374c667bfbeb #01336
 static void gen_struct_zero(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
   int size = c->prog->structs[node->struct_idx].size;
@@ -2780,6 +3021,7 @@ static void gen_struct_zero(FuncCtx *c, Node *node) {
                                                  
                                                          
                              
+//@fn 1 f3cb67e0ac61cfc88c1b95eb07a6c276644cac08e251a3cf508b3485c722caf6 #01337
 static void gen_struct_copy(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
   int size = c->prog->structs[node->struct_idx].size;
@@ -2803,6 +3045,7 @@ static void gen_struct_copy(FuncCtx *c, Node *node) {
 
                                                    
                                                                         
+//@fn 1 163b3315d4104690ffdbac64b33cc470d56074ec15ceda691b466dbdeefefeb6 #01338
 static void gen_assign_op(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
       bool direct = is_direct_var(node->lhs);                             
@@ -2917,6 +3160,7 @@ static void gen_assign_op(FuncCtx *c, Node *node) {
                                                                                    
                                                                   
                                      
+//@fn 1 9daa569272b7432dc34193d7a79b944e04286e760e65995bafa6fdb66cde1108 #01339
 static void gen_incdec(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
   switch (node->kind) {
@@ -3142,6 +3386,7 @@ static void gen_incdec(FuncCtx *c, Node *node) {
                                                                  
                                                            
                                      
+//@fn 1 daee7b12da8fa2ef3ca6a8f0a42cbc94dd4fe16351c92ed0fba2621e031e41ba #01340
 static void gen_heap_op(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
   switch (node->kind) {
@@ -3195,6 +3440,7 @@ static void gen_heap_op(FuncCtx *c, Node *node) {
   }
 }
 
+//@fn 1 03f4b20f7edd30547f16f8dbf81f469eef13e70541adb1b0f8637247ed944387 #01341
 static void gen_expr(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
   switch (node->kind) {
@@ -3339,12 +3585,14 @@ static void gen_expr(FuncCtx *c, Node *node) {
                                                       
                                                  
                                                                                 
+//@fn 1 184ab6fc0e718f19ecf549cd265f17a32523d3ffdc3d87dd15e41e5fdf1b4587 #01342
 static bool dbg_is_container(NodeKind k) {
   return k == ND_BLOCK || k == ND_IF || k == ND_WHILE || k == ND_FOR || k == ND_SWITCH;
 }
 
                                                                     
                                                       
+//@fn 1 9c5f635953dc6b2be9f87ecbabc9bde66f77ce26cafe15434aeba202f9784e5d #01343
 static void dbg_record(FuncCtx *c, Node *node, size_t start, size_t end) {
   if (!flint_debug_info || end <= start) return;
   if (c->ndbg == c->dbg_cap) {
@@ -3363,6 +3611,7 @@ static void dbg_record(FuncCtx *c, Node *node, size_t start, size_t end) {
 
 static void gen_stmt_inner(FuncCtx *c, Node *node);
 
+//@fn 1 92693a15732f78a7e1a93413e777e31a431d0e5c400cfe439e7907565ca04130 #01344
 static void gen_stmt(FuncCtx *c, Node *node) {
   if (!flint_debug_info || dbg_is_container(node->kind)) { gen_stmt_inner(c, node); return; }
   size_t start = c->code.len;
@@ -3370,6 +3619,7 @@ static void gen_stmt(FuncCtx *c, Node *node) {
   dbg_record(c, node, start, c->code.len);
 }
 
+//@fn 1 cd91046b192793912fccbb466634d3bb5909bddd380ea92d7b8107c5443b80f6 #01345
 static void gen_stmt_inner(FuncCtx *c, Node *node) {
   Buf *b = &c->code;
   switch (node->kind) {
@@ -3577,6 +3827,7 @@ static void gen_stmt_inner(FuncCtx *c, Node *node) {
                                
                                                        
                                                   
+//@fn 1 5b500969cb271721590082db7ce1e01746445922ce8608c595023b2a3ae1f874 #01346
 static void collect_managed_vars(Node *n, int *uniq, int *nuniq, int *sh, int *nsh, int cap) {
   if (!n) return;
   switch (n->kind) {
@@ -3620,6 +3871,7 @@ static void collect_managed_vars(Node *n, int *uniq, int *nuniq, int *sh, int *n
   }
 }
 
+//@fn 1 2a8e93dd9bd1eb9378a1cb2cd1bdb5ebd1d378c69fdaa37eec6816ab10cee906 #01347
 static void codegen_func(FuncCtx *c, FuncDef *fn, Program *prog) {
   g_rspm = 8;                                                    
                                                                          
@@ -3888,6 +4140,7 @@ static void codegen_func(FuncCtx *c, FuncDef *fn, Program *prog) {
                              
                                                         
                                           
+//@fn 1 9afaa56fbb3abaec4c115618d7d1eb5144ef487c5996b2c98eb089007b79f506 #01348
 GenResult codegen_main(Program prog) {
   int n = prog.nfuncs;
   int *order = xmalloc((size_t)n * sizeof(int));                         

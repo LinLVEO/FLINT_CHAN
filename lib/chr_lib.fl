@@ -3,12 +3,14 @@
                                                          
 
                      
+//@fn 1 ea989ad3644e7a2a6f99abd277542d221bfcef5fd7a9d2fe2ed075851e34de7f #00033
 int std::is_digit(int c) {
   if (c >= '0' && c <= '9') { return 1; }
   return 0;
 }
 
            
+//@fn 1 2fd214396719cc373c5d1a7dca5eea9877faa1d34fe23802baa571e0908de2ad #00034
 int std::is_alpha(int c) {
   if (c >= 'a' && c <= 'z') { return 1; }
   if (c >= 'A' && c <= 'Z') { return 1; }
@@ -16,6 +18,7 @@ int std::is_alpha(int c) {
 }
 
                                    
+//@fn 1 9592221a5f092e7c5fd7cb9b812044cf2156e9916f2edbffd4fbc1929b0d13e4 #00035
 int std::is_space(int c) {
   if (c == ' ') { return 1; }
   if (c == 9 || c == 10 || c == 13) { return 1; }
@@ -23,12 +26,14 @@ int std::is_space(int c) {
 }
 
                   
+//@fn 1 4df475b94474123ea59fbe52ea6a040ec8463ddaeb1c3be03b58820245c97ca0 #00036
 int std::to_upper(int c) {
   if (c >= 'a' && c <= 'z') { return c - 32; }
   return c;
 }
 
                   
+//@fn 1 6cb4824c7880c1eced1e482561da14dea23febf7d7c11d109b45e4db8074f848 #00037
 int std::to_lower(int c) {
   if (c >= 'A' && c <= 'Z') { return c + 32; }
   return c;

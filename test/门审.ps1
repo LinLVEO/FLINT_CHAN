@@ -1,4 +1,4 @@
-                                  
+﻿
  
                                  
  
@@ -68,9 +68,12 @@ try {
     $gos_srcSha = if (Test-Path $gos_src) { (Get-FileHash $gos_src -Algorithm SHA256).Hash } else { '' }
     $gos_self = 'test/facts/' + $Tower + '.fl'
     if (-not $gos_orig.Contains($gos_self)) { Say ('FATAL 塔内找不到自引用: ' + $gos_self); exit 1 }
+    $gos_tmpDir = Join-Path $gos_lab 'tmp\gate'
+    New-Item -ItemType Directory -Force -Path $gos_tmpDir | Out-Null
+    Get-ChildItem -LiteralPath $gos_tmpDir -Filter '_mhgate_*.fl' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
     $gos_tmpName = '_mhgate_' + $Tower + '_' + $PID + '_' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.fl'
-    $gos_tmpTower = Join-Path $PSScriptRoot ('facts\' + $gos_tmpName)
-    $gos_tmpRel = 'test/facts/' + $gos_tmpName
+    $gos_tmpTower = Join-Path $gos_tmpDir $gos_tmpName
+    $gos_tmpRel = 'tmp/gate/' + $gos_tmpName
     $gos_base = $gos_orig.Replace($gos_self, $gos_tmpRel)
 
     Say '=== 二、编译 ==='

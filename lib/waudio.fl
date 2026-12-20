@@ -79,12 +79,14 @@ int v_amp[8];
 int v_seed[8];
 
                 
+//@fn 1 31045b65b18cc6ecbf33798c71068b40254517792167af2d484432f49fae958b #01068
 int wput16(int *p, int off, int v) {
     char *p2 = p;
     p2[off] = v & 255;
     p2[off + 1] = (v >> 8) & 255;
     return 0;
 }
+//@fn 1 efc53d665a260e32f5b767cb7da0b16e1095570e15e71061eac247e90182fb76 #01069
 int wput32(int *p, int off, int v) {
     char *p2 = p;
     p2[off] = v & 255;
@@ -93,6 +95,7 @@ int wput32(int *p, int off, int v) {
     p2[off + 3] = (v >> 24) & 255;
     return 0;
 }
+//@fn 1 a140da0e2fce3005247bfb2b14b5e54f27680b4033cdad5da643726a3014d32b #01070
 int wget32(int *p, int off) {
     char *p2 = p;
     int v = (p2[off] & 255);
@@ -101,6 +104,7 @@ int wget32(int *p, int off) {
     v = v | ((p2[off + 3] & 255) << 24);
     return v;
 }
+//@fn 1 df44cab10ecea17e2907007ed748ad49da8a769e6bd5aab5cedd70c6bb0df839 #01071
 int izget(int *dst, int *src) {
     char *d = dst;
     char *s = src;
@@ -108,6 +112,7 @@ int izget(int *dst, int *src) {
     while (i < 8) { d[i] = s[i]; i = i + 1; }
     return 0;
 }
+//@fn 1 35f7456cb5bb084e2432de0414b81268a9b72552eb93690a14ad7747888216d7 #01072
 int izput(int *base, int off, int *srca) {
     char *b = base;
     char *s = srca;
@@ -115,6 +120,7 @@ int izput(int *base, int off, int *srca) {
     while (i < 8) { b[off + i] = s[i]; i = i + 1; }
     return 0;
 }
+//@fn 1 c0cdacfe0614b039d54b19531e5d73d84f7892bfa195acf63847843a3036bcf6 #01073
 int wclamp16(int v) {
     if (v > 32767) { return 32767; }
     if (v < -32768) { return -32768; }
@@ -123,6 +129,7 @@ int wclamp16(int v) {
 
                                                             
                                       
+//@fn 1 dfc3fdc100b9845a37a2e6a2511cea98d4f76e19a528e30c7be4ad4e17a0bba5 #01074
 int sfx_len_ms(int kind) {
     if (kind == WA_SFX_BLIP) { return 70; }
     if (kind == WA_SFX_SLASH) { return 110; }
@@ -133,6 +140,7 @@ int sfx_len_ms(int kind) {
     if (kind == WA_SFX_DIE) { return 420; }
     return 0;
 }
+//@fn 1 98ba8769053bd0fe887baebe441aa76670704b05b1fa3e6f5c13f78c4dacb869 #01075
 int sfx_f0(int kind) {
     if (kind == WA_SFX_BLIP) { return 620; }
     if (kind == WA_SFX_SLASH) { return 1800; }
@@ -143,6 +151,7 @@ int sfx_f0(int kind) {
     if (kind == WA_SFX_DIE) { return 700; }
     return 440;
 }
+//@fn 1 fa0916331a6ac3a013939dc6a6eb35470ab1622e2c050209e5db7ae9d52c6cb8 #01076
 int sfx_f1(int kind) {
     if (kind == WA_SFX_BLIP) { return 880; }
     if (kind == WA_SFX_SLASH) { return 420; }
@@ -153,6 +162,7 @@ int sfx_f1(int kind) {
     if (kind == WA_SFX_DIE) { return 120; }
     return 440;
 }
+//@fn 1 4f3ba2b37232f4ca90194155ce2b1719d3a6f3aa7f462026ec3ec925f1007b8d #01077
 int sfx_amp(int kind) {
     if (kind == WA_SFX_BLIP) { return 5000; }
     if (kind == WA_SFX_SLASH) { return 6000; }
@@ -163,6 +173,7 @@ int sfx_amp(int kind) {
     if (kind == WA_SFX_DIE) { return 9000; }
     return 5000;
 }
+//@fn 1 b45823173c21759d881bec29f97930c0c4b85fe17764eaadedd22ebe8f4a69cc #01078
 int sfx_wave(int kind) {
     if (kind == WA_SFX_BLIP) { return 0; }
     if (kind == WA_SFX_SLASH) { return 1; }
@@ -175,6 +186,7 @@ int sfx_wave(int kind) {
 }
 
                      
+//@fn 1 86275d6e4305dc1ac9d22b978bfa4d3b06ea9b1b7d2abe083256f5434096e914 #01079
 int voice_reset_all() {
     int i = 0;
     while (i < 8) {
@@ -192,6 +204,7 @@ int voice_reset_all() {
 }
 
                                               
+//@fn 1 7af729c0c1aa25d715d235f8d42389c9640b61c82578802288427e3d831b5366 #01080
 int wa_play(int kind, int vol) {
     if (kind <= 0) { return -1; }
     g_wa_plays = g_wa_plays + 1;
@@ -233,6 +246,7 @@ int wa_play(int kind, int vol) {
 }
 
                          
+//@fn 1 fa90f6b8362acc8c60e9458c21d2d47f46415a78837c031b7acfb56578804401 #01081
 int voice_freq(int i) {
     int kind = v_kind[i];
     int f0 = sfx_f0(kind);
@@ -242,6 +256,7 @@ int voice_freq(int i) {
 }
 
                              
+//@fn 1 6d24ea292b500f5f9bd821135d6060c00e952378bab6b028192a7f0ed77b9447 #01082
 int voice_next(int i) {
     if (v_on[i] == 0) { return 0; }
     int kind = v_kind[i];
@@ -307,6 +322,7 @@ int voice_next(int i) {
 }
 
                                        
+//@fn 1 8c2c400315262ffb6e7ab440931525a104e9927e5e53c14bbe944e32e1e1f843 #01083
 int mix_into(int *pcm, int nsamp) {
     char *p = pcm;
     int i = 0;
@@ -327,8 +343,10 @@ int mix_into(int *pcm, int nsamp) {
 }
 
                                   
+//@fn 1 ff591852a1ef03be307c493c6c0f494a90f52d6e1e52fd2da9d7daf1c77cca5c #01084
 int hdr_block() { return 48; }
 
+//@fn 1 b7af5c7e1eb2d7049bbc1b7888d1425acea7987f160c95e9a0c7837be0edd6c1 #01085
 int make_buf(int *hdr, int *pcm, int_64 hw) {
     RtlZeroMemory(hdr, 64);
     RtlZeroMemory(pcm, WA_NSAMP * 2);
@@ -345,6 +363,7 @@ int make_buf(int *hdr, int *pcm, int_64 hw) {
     return waveOutPrepareHeader(hw, hdr, 48);
 }
 
+//@fn 1 50a2cb89e721b48a10f2bb9a12ca7a10f145dc26c31e7d230eba93b2aaa9b110 #01086
 int wa_init() {
     if (g_wa_ok == 1) { return 1; }
     voice_reset_all();
@@ -396,12 +415,17 @@ int wa_init() {
     return 1;
 }
 
+//@fn 1 b0b687df8e7e900816ab0bec947ecd8e230c7cfe5700229dc0756315fc5c34e0 #01087
 int wa_alive() { return g_wa_ok; }
+//@fn 1 4ba0e0cbf3f9194e0ab08921db4a44e9fa0f2f4be23836b0b047dc488cbfd8a0 #01088
 int wa_frames() { return g_wa_frames; }
+//@fn 1 b36c2a597bf7e9e26b3080ef6f16bfe09dacc937103ac9f5d51ca32edad1dec6 #01089
 int wa_mixed() { return g_wa_mix_samples; }
+//@fn 1 f78d2aebf8f26d17de492f4292e7d4e0cb7705e324965934b9ef382f69af9771 #01090
 int wa_plays() { return g_wa_plays; }
 
                       
+//@fn 1 8d18679ff80cba3dcdf07edd3d0ead91ffbef72e127d84b31da233d5896237a4 #01091
 int wa_update() {
     if (g_wa_ok == 0) { return 0; }
     int i = 0;
@@ -424,11 +448,13 @@ int wa_update() {
     return 0;
 }
 
+//@fn 1 bbe9cc9034822df4428c0327c4786c4f5a7c9e4f5d5714aba08c71c188c7f53e #01092
 int wa_stop_all() {
     voice_reset_all();
     return 0;
 }
 
+//@fn 1 b72e07edb32f553dcc1d97fa8dc38af94de02439e27be6eff16893083c219e7d #01093
 int wa_close() {
     if (g_wa_ok == 0) { return 0; }
     waveOutReset(g_wa_h);
@@ -444,6 +470,7 @@ int wa_close() {
                                                    
                                   
                                         
+//@fn 1 f8472f55bb5c60bdd3e93fed5696e9f8f23a40ea7bbdbfc35c1375f580316d63 #01094
 int wa_render(int kind, int *pcm, int maxsamp) {
     voice_reset_all();
     int ms = sfx_len_ms(kind);
@@ -468,6 +495,7 @@ int wa_render(int kind, int *pcm, int maxsamp) {
 }
 
                   
+//@fn 1 a2798254d55834a9999949a26cab04a219c2d876ca2d414b5a4d0ead6cb78a73 #01095
 int wa_save_wav(int *pcm, int nsamp, char *path) {
     int data = nsamp * 2;
     int *hdr = VirtualAlloc(0, 64, 0x3000, 0x04);

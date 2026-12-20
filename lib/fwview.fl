@@ -37,6 +37,7 @@ char fwv_tmp[2048];
 api kernel32 int MultiByteToWideChar(int, int, int, int, int, int);
 api kernel32 int WideCharToMultiByte(int, int, int, int, int, int, int, int);
 
+//@fn 1 16512354da5651791ba2863980104a0e755d8a0a5501a1b418bb7636d0dcf14b #00680
 int fwv_put(char *s) {
   int off = 0;
   int need = 0;
@@ -78,6 +79,7 @@ int fwv_put(char *s) {
                                                       
                                                   
                                             
+//@fn 1 b17fb71659ae2b96bf53e4c0d217071aeddb227d8a39c17a6a8b5148ab57c436 #00681
 int fwv_reset() {
   int i = 0;
   fwv_n = 0;
@@ -98,6 +100,7 @@ int fwv_reset() {
   return 0;
 }
 
+//@fn 1 a98e523da02bac06db97553acfd72cb9133e3c794656cc321a70a3e0fe07a4a5 #00682
 int fwv_count_at(int slot) {
   int i = 0;
   int n = 0;
@@ -109,6 +112,7 @@ int fwv_count_at(int slot) {
 }
 
                         
+//@fn 1 0751f1e88d5371814e7cf26c63677b597edfd99abb73679fcda4e49a4a8058b7 #00683
 int fwv_order_to_idx(int slot, int ord) {
   int i = 0;
   int n = 0;
@@ -123,6 +127,7 @@ int fwv_order_to_idx(int slot, int ord) {
 }
 
                                               
+//@fn 1 5c9f36a644d3da9e011a95f9d4a7ba7d3a531c0a989baa2b36bb435c90f0ce87 #00684
 int fwv_def(int slot, char *key, char *title, int (*build)(int)) {
   int i = 0;
   int n = 0;
@@ -146,6 +151,7 @@ int fwv_def(int slot, char *key, char *title, int (*build)(int)) {
   return n;
 }
 
+//@fn 1 6c75b8778cffa3d662f92ddee5ccb77a7d2d3be2592c7d2e6fe258c918253fd8 #00685
 char *fwv_key_at(int slot, int ord) {
   int i = 0;
   i = fwv_order_to_idx(slot, ord);
@@ -153,6 +159,7 @@ char *fwv_key_at(int slot, int ord) {
   return &fwv_pool[fwv_keyo[i]];
 }
 
+//@fn 1 e3ae3ba02d61fd25e9eded288ae346fc001f16746dc5260f8262d29e3abbc990 #00686
 char *fwv_title_at(int slot, int ord) {
   int i = 0;
   i = fwv_order_to_idx(slot, ord);
@@ -162,6 +169,7 @@ char *fwv_title_at(int slot, int ord) {
 
                                                                            
                                            
+//@fn 1 c583846e5b40182bd84a82c86d709406739186e18442f5a45e688945882e5550 #00687
 int fwv_bar(int parent, int slot, int idbase, int hh) {
   int i = 0;
   int n = 0;
@@ -180,6 +188,7 @@ int fwv_bar(int parent, int slot, int idbase, int hh) {
 
                                                       
           
+//@fn 1 e66a343e1ce03b60f3f6d0c0ffcdda2e74d7024b0340aade5ebc3f1526d3adb9 #00688
 int fwv_pages(int stack, int slot, int idbase) {
   int i = 0;
   int n = 0;
@@ -198,6 +207,7 @@ int fwv_pages(int stack, int slot, int idbase) {
 }
 
          
+//@fn 1 33e5657afa3089c977e625c7864e215bbe6999611c7ff4a4b3a18dab7cc397fe #00689
 int fwv_sel(int slot) {
   if (slot < 0) { return 0; }
   if (slot >= 8) { return 0; }
@@ -205,6 +215,7 @@ int fwv_sel(int slot) {
 }
 
                            
+//@fn 1 4dcaf99bf913019d84c58688367eb3ef151908fa1db3df9629db149c0f2cc6b0 #00690
 int fwv_pick(int slot, int ord, int stack) {
   int n = 0;
   n = fwv_count_at(slot);
@@ -219,6 +230,7 @@ int fwv_pick(int slot, int ord, int stack) {
 }
 
                        
+//@fn 1 dd9402bec5130238c699ab71eda43b8070c3c3f759386a7fc99dbcd1d7a4a3c1 #00691
 int fwv_find(int slot, char *key) {
   int i = 0;
   int n = 0;

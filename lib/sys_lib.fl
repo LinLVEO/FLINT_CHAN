@@ -56,6 +56,7 @@ api kernel32 int GetFileAttributesExA(int, int, int);
                                   
 
                                                           
+//@fn 1 3179bfe91684985fd930fb30a7b4b577f1ca8bc841d51009c515fb5e922ad7ad #00986
 int std::env_get(char *name, char *buf, int cap) {
   int need = 0;
   int n = 0;
@@ -74,6 +75,7 @@ int std::env_get(char *name, char *buf, int cap) {
 }
 
                                                                
+//@fn 1 f8239f1a6dfc44da56bb9fc849952751b781e3919e91a5eb4cb617a24b4a334a #00987
 int std::env_set(char *name, char *val) {
   if (name == 0) { return 0; }
   if (name[0] == 0) { return 0; }
@@ -94,6 +96,7 @@ int std::env_set(char *name, char *val) {
                                 
 
                                                                               
+//@fn 1 230ec3ae3b9f0807365ade19c45b770f2a3b50a6b50270ea645a60d8481f6264 #00988
 int env_bounds(char *cmd, int idx, int *ps, int *pe) {
   int i = 0;
   int n = 0;
@@ -130,6 +133,7 @@ int env_bounds(char *cmd, int idx, int *ps, int *pe) {
 }
 
                         
+//@fn 1 5c8c6abc639d7de129880f7cd7894790d62a53b7387516d59795436193e35561 #00989
 int std::env_argc() {
   char *cmd = GetCommandLineA();
   int i = 0;
@@ -165,6 +169,7 @@ int std::env_argc() {
 }
 
                                                         
+//@fn 1 07d4c3be0586bb4195c29f17a40b006a22954ca5b54770f4e79f748f612df0d3 #00990
 int std::env_arg(int idx, char *buf, int cap) {
   char *cmd = 0;
   int s = 0;
@@ -193,6 +198,7 @@ int std::env_arg(int idx, char *buf, int cap) {
                                                             
 
                                                                
+//@fn 1 d11e26972255bce145c75fcfbad5127ecd519a3b5ba12c19aae7ba12256c2749 #00991
 int path_copyn(char *src, int soff, int n, char *out, int ooff) {
   int i = 0;
   while (i < n) {
@@ -203,6 +209,7 @@ int path_copyn(char *src, int soff, int n, char *out, int ooff) {
 }
 
                     
+//@fn 1 65808d19a5b0107603fc190e5ef84add2b45cee2b1fd08e8a0cb81738da30fa7 #00992
 int path_clen(char *s) {
   int i = 0;
   while (s[i] != 0) { i = i + 1; }
@@ -210,6 +217,7 @@ int path_clen(char *s) {
 }
 
                                         
+//@fn 1 ec72df37a3b8f0a271198fa67f941da1ec68bb6fc91722029c46241f68d500e3 #00993
 int path_issep(int c) {
   if (c == 92) { return 1; }
   if (c == 47) { return 1; }
@@ -217,6 +225,7 @@ int path_issep(int c) {
 }
 
                                                
+//@fn 1 f4898e8aa4422db85544351d56d33de4f62fcefdf02a22a55048febb02934f8d #00994
 int std::path_join(char *a, char *b, char *out, int cap) {
   int la = 0;
   int lb = 0;
@@ -244,6 +253,7 @@ int std::path_join(char *a, char *b, char *out, int cap) {
 }
 
                                                                 
+//@fn 1 9dde2cc8ce15c459d3c1033f5aaaa35dd2593c9af972dcd4694d10cb4ea6374d #00995
 int std::path_full(char *in, char *out, int cap) {
   int need = 0;
   int n = 0;
@@ -262,6 +272,7 @@ int std::path_full(char *in, char *out, int cap) {
 }
 
                                            
+//@fn 1 50593c34c6bac3e50de17105bc2e8ecb8bddec12f8983def8ac1172fcaa8d00b #00996
 int std::path_dir(char *path, char *out, int cap) {
   int n = 0;
   int i = 0;
@@ -286,6 +297,7 @@ int std::path_dir(char *path, char *out, int cap) {
 }
 
                                                     
+//@fn 1 5ea6ccd12c8af94ceb264f2c41cdf8284dba645de517384268e0e8ee17f5b34b #00997
 int std::path_name(char *path, char *out, int cap) {
   int n = 0;
   int i = 0;
@@ -308,6 +320,7 @@ int std::path_name(char *path, char *out, int cap) {
 }
 
                                                           
+//@fn 1 aa2b79923aa867b36398982bd999cbf2db5dff78b502933a4008f0f3deed4081 #00998
 int std::path_ext(char *path, char *out, int cap) {
   int n = 0;
   int i = 0;
@@ -338,6 +351,7 @@ int std::path_ext(char *path, char *out, int cap) {
 }
 
                                      
+//@fn 1 0659fd2a9a853302a096b950efc1290fcd4b318c6a6458115d5d385599745ea8 #00999
 int std::path_exists(char *path) {
   int a = 0;
   if (path == 0) { return 0; }
@@ -348,6 +362,7 @@ int std::path_exists(char *path) {
 }
 
                                                 
+//@fn 1 70f8af3fb2f901d9b8d4821e7fc144b25125bf1f6944115e4cef495bf3e0291a #01000
 int std::path_mkdir(char *path) {
   if (path == 0) { return 0; }
   if (path[0] == 0) { return 0; }
@@ -383,6 +398,7 @@ struct DirSt {
 struct Dir { int *h; }
 
                                                     
+//@fn 1 e8fb1c95673f7cd1961012af349b7dcae056316ac92cc1a43b88555ac26161a3 #01001
 int std::dir_open(struct Dir *d, char *pattern) {
   struct DirSt *st;
   int *h = 0;
@@ -406,6 +422,7 @@ int std::dir_open(struct Dir *d, char *pattern) {
                                                          
                                                                
                                               
+//@fn 1 32c4e8fffb0560b15d611df281a1664d15a86ccd4d42d76357f925f59de4dab4 #01002
 int std::dir_next(struct Dir *d, char *name, int cap) {
   struct DirSt *st;
   int i = 0;
@@ -435,6 +452,7 @@ int std::dir_next(struct Dir *d, char *name, int cap) {
 }
 
                                               
+//@fn 1 a5c194e8d1716d7772c4e1f9b3b0ef7c71d13e3177f13a91f264a1f9ba3df34c #01003
 int std::dir_close(struct Dir *d) {
   struct DirSt *st;
   int *h = 0;
@@ -458,6 +476,7 @@ int std::dir_close(struct Dir *d) {
                                          
 
                                                    
+//@fn 1 b86a7f8dcca2584f8631e752958df36536f936d2687bb9598a800ca009a818bf #01004
 int std::clip_set_text(char *s, int n) {
   int *h = 0;
   char *mem = 0;
@@ -491,6 +510,7 @@ int std::clip_set_text(char *s, int n) {
 }
 
                                                               
+//@fn 1 c71f78e6ef2cfcf0da1eb5eb37e173c81221c615ab2ef102013be72835900ea7 #01005
 int std::clip_get_text(char *buf, int cap) {
   int *h = 0;
   char *mem = 0;
@@ -535,6 +555,7 @@ int std::clip_get_text(char *buf, int cap) {
 
                                                                 
                                                       
+//@fn 1 b343646ce0aeeea1396d77bf0fc3b41a3f74a4b4d01069a07ecc90a8d1070418 #01006
 int reg_parse(char *root_sub, int *phk, char *sub, int cap) {
   int i = 0;
   int j = 0;
@@ -568,6 +589,7 @@ int reg_parse(char *root_sub, int *phk, char *sub, int cap) {
 
                                                         
                                                              
+//@fn 1 3f5d541581a45de2197028017069ae021faa9387b959c7565f3f50ac96cf5cc1 #01007
 int std::reg_set_str(char *root_sub, char *name, char *val, int n) {
   char sub[1024];
   int hk = 0;
@@ -598,6 +620,7 @@ int std::reg_set_str(char *root_sub, char *name, char *val, int n) {
 
                                                                  
                                 
+//@fn 1 ed802c961298cdc39a3a10e641229ab8180e0c2ccae2f5ae7d81547afe0f7c67 #01008
 int std::reg_get_str(char *root_sub, char *name, char *buf, int cap) {
   char sub[1024];
   int hk = 0;
@@ -638,6 +661,7 @@ int std::reg_get_str(char *root_sub, char *name, char *buf, int cap) {
 }
 
                                                               
+//@fn 1 16e2bb19d64b320fbdaf245c38b54352f8dfe6193fedec2f31032401a536a8d6 #01009
 int std::reg_del_str(char *root_sub, char *name) {
   char sub[1024];
   int hk = 0;
@@ -659,6 +683,7 @@ int std::reg_del_str(char *root_sub, char *name) {
 }
 
                                                               
+//@fn 1 d78d12479337000e7260a5063464fbcc1d4f7047ea55309c9a7537baaad631a4 #01010
 int std::reg_del_key(char *root_sub) {
   char sub[1024];
   int hk = 0;
@@ -686,6 +711,7 @@ struct Pi { int *hProcess; int *hThread; int pid; int tid; }
 
                                                                                     
                                                                   
+//@fn 1 a2a3b98a46ed1fe4b038b333fa9bb2c216bfebc66fd5114413337c0ea5845ae0 #01011
 int std::proc_run_wait(char *cmdline) {
   struct Si si = {0};
   struct Pi pi = {0};
@@ -706,6 +732,7 @@ int std::proc_run_wait(char *cmdline) {
 
                                                    
                                                      
+//@fn 1 ee4d30d6a04e1478052db4dfe735d082d1166cea601d710b51ab739b48a246c9 #01012
 int std::proc_run_nowait(char *cmdline) {
   struct Si si = {0};
   struct Pi pi = {0};
@@ -726,6 +753,7 @@ int std::proc_run_nowait(char *cmdline) {
                                 
                                                                            
                                                                    
+//@fn 1 039be3d752ceb5dd201f27e17abaab9c1cbf2d049ec4f4113906253def90273e #01013
 int std::dir_remove_tree(char *path) {
   char full[1024];
   char fd[320];
@@ -792,6 +820,7 @@ int std::dir_remove_tree(char *path) {
                                                       
                                                                                                 
                                    
+//@fn 1 1c2ed980027c8589a5b3f2fe15d59ec4a87835b0bafdb4bb69f8fbf87f057a1e #01014
 int std::file_mtime(char *path, int *lo, int *hi) {
   char d[40];
   int i = 0;

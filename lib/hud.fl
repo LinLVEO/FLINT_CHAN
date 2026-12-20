@@ -23,6 +23,7 @@ include "hud_font.fl"
 int hud_font_buf[665];
 
                                     
+//@fn 1 fb684323fed03263a2724adc05939edb47e59f46791d1425c0d8b557291bcfca #00757
 int hud_init() {
   hud_font_load(hud_font_buf);
   return 0;
@@ -30,6 +31,7 @@ int hud_init() {
 
                                                    
                                  
+//@fn 1 cbca185f0b94efd5eb82f95213e563dfb997cb9960abcfe07353a2c221da1113 #00758
 int hud_glyph(int ch, int row) {
   int idx = 0;
   if (row < 0) { return 0; }
@@ -47,6 +49,7 @@ int hud_glyph(int ch, int row) {
 
                                                       
                                         
+//@fn 1 052937ded32981481d61a8bbb09390e45293ad325ea6013d71745e8cd075f2ef #00759
 int hud_char(struct GfxBuf *b, int x0, int y0, int ch, int col, int scale) {
   int row = 0;
   int c = 0;
@@ -84,6 +87,7 @@ int hud_char(struct GfxBuf *b, int x0, int y0, int ch, int col, int scale) {
 
                                                  
                              
+//@fn 1 c484712a92921893fa259a5cf3de15a4632bb3c197d2468d56e69cba523c0905 #00760
 int hud_text(struct GfxBuf *b, int x, int y, char *s, int col, int scale) {
   int i = 0;
   int cx = x;
@@ -98,6 +102,7 @@ int hud_text(struct GfxBuf *b, int x, int y, char *s, int col, int scale) {
 }
 
                               
+//@fn 1 f398c4083d28894b33f4e4add474e9b2a698d25468e4bf54d796b9fcb944d67f #00761
 int hud_num(struct GfxBuf *b, int x, int y, int n, int col, int scale) {
   int digits[12];
   int nd = 0;
@@ -134,6 +139,7 @@ int hud_num(struct GfxBuf *b, int x, int y, int n, int col, int scale) {
 }
 
                               
+//@fn 1 0c5a9aa9c0dc33fc3c07f9dedf5127f49c45cfe6a3f46eb734008ed078f1426a #00762
 int hud_width(char *s, int scale) {
   int i = 0;
   if (scale < 1) { scale = 1; }
@@ -144,6 +150,7 @@ int hud_width(char *s, int scale) {
 }
 
                           
+//@fn 1 b6df2d3876cd474eed446a02d95eaaf2ed6c8108d666d0ba0676741476f89811 #00763
 int hud_num_width(int n, int scale) {
   int v = 0;
   int nd = 1;

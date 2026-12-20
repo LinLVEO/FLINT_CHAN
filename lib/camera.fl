@@ -23,6 +23,7 @@ struct Camera { int x; int y; int vw; int vh; int dx; int dy; }
 
                                               
                                                    
+//@fn 1 68b5b56b9715c04c2ae4f15793d123a8b028a0f58a96f03b3ecc1dd863e4ca19 #00029
 int camera_init(struct Camera *c, int vw, int vh, int dx, int dy) {
   if (c == 0) { return 0; }
   if (vw <= 0) { return 0; }
@@ -43,6 +44,7 @@ int camera_init(struct Camera *c, int vw, int vh, int dx, int dy) {
                                   
                                                 
                                         
+//@fn 1 83b63553ffa1542f110a813d4feece482642157fd9c88b99c5abe15cd867aa9f #00030
 int camera_follow(struct Camera *c, int tx, int ty, int ww, int wh) {
   int cx = 0;
   int cy = 0;
@@ -77,6 +79,7 @@ int camera_follow(struct Camera *c, int tx, int ty, int ww, int wh) {
 }
 
                                     
+//@fn 1 729c0ac80fdbdcf3fefc159675e1e23df0d0d48e3b585cea83d67397854b8d24 #00031
 int camera_cx(struct Camera *c) {
   if (c == 0) { return 0; }
   if (c->vw <= 0) { return c->x; }
@@ -84,6 +87,7 @@ int camera_cx(struct Camera *c) {
 }
 
                        
+//@fn 1 9e7ef59ff7f8d0a8d554cfb04699c6386e36a9dc7a14fab5ce602dafcbad4050 #00032
 int camera_cy(struct Camera *c) {
   if (c == 0) { return 0; }
   if (c->vh <= 0) { return c->y; }

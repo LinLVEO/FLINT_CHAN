@@ -12,6 +12,7 @@
 
                                                                         
                                                 
+//@fn 1 6169c8b441ed98264ffebbc303012822901ce96b92b631c871d85ac9846c55fd #00058
 int compose_upscale(int *dst, int dw, int dh, int *src, int sw, int sh, int scale) {
   if (scale < 1) { return 0; }
   int y = 0;
@@ -32,6 +33,7 @@ int compose_upscale(int *dst, int dw, int dh, int *src, int sw, int sh, int scal
 
                                                 
                               
+//@fn 1 392b1ee045c2e1889f54f4a0541d93c9e61a96d1ae173b3e5f856b95a72aa29b #00059
 int compose_over(int *dst, int *vec, int n) {
   int i = 0;
   int hits = 0;
@@ -59,6 +61,7 @@ int compose_over(int *dst, int *vec, int n) {
 }
 
                                         
+//@fn 1 88bb95a77aef34b6beb515ea3ed591728328e91925b7b183816170289f4a6f4f #00060
 int compose_to_rgba(int *src, int n, char *dst) {
   int i = 0;
   while (i < n) {

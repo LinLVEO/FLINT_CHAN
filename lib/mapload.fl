@@ -9,6 +9,7 @@
 include "grid.fl"
 include "io_lib.fl"
 
+//@fn 1 36bfe393d8075e761b1bfa57f29b99e6da752df01000611e5165c2b56077325b #00840
 int mapload_ascii(char *path, int *buf, int w, int h) {
   char data[8192];
   int n = 0;

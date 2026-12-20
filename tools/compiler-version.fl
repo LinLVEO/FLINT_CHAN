@@ -1,0 +1,318 @@
+include "io_lib.fl"
+include "codec_lib.fl"
+include "sys_lib.fl"
+
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+api kernel32 int VirtualFree(int, int, int);
+api kernel32 int GetModuleFileNameA(int, int, int);
+
+int *cv_mem;
+int cv_len;
+
+int cv_strlen(char *s) {
+  int n = 0;
+  while (s[n] != 0) { n = n + 1; }
+  return n;
+}
+
+int cv_copy(char *dst, char *src, int cap) {
+  int i = 0;
+  while (src[i] != 0 && i < cap - 1) {
+    dst[i] = src[i];
+    i = i + 1;
+  }
+  dst[i] = 0;
+  return i;
+}
+
+int cv_append(char *dst, char *src, int cap) {
+  int p = 0;
+  int i = 0;
+  while (dst[p] != 0) { p = p + 1; }
+  while (src[i] != 0 && p < cap - 1) {
+    dst[p] = src[i];
+    p = p + 1;
+    i = i + 1;
+  }
+  dst[p] = 0;
+  return p;
+}
+
+int cv_self_hlc(char *out) {
+  char exe[600];
+  char cand[600];
+  int n = 0;
+  int last = -1;
+  int i = 0;
+  n = GetModuleFileNameA(0, exe, 560);
+  if (n <= 0 || n >= 600) { return 0; }
+  exe[n] = 0;
+  while (i < n) {
+    if (exe[i] == 92) { last = i; }
+    i = i + 1;
+  }
+  if (last <= 0) { return 0; }
+  exe[last + 1] = 0;
+  cv_copy(cand, exe, 512);
+  cv_append(cand, "hlc.exe", 512);
+  if (std::file_exists(cand) == 1) {
+    cv_copy(out, cand, 512);
+    return 1;
+  }
+  cv_copy(cand, exe, 512);
+  cv_append(cand, "..\\hlc.exe", 512);
+  if (std::file_exists(cand) == 1) {
+    cv_copy(out, cand, 512);
+    return 1;
+  }
+  return 0;
+}
+
+int cv_eqb(char *a, char *b, int n) {
+  int i = 0;
+  while (i < n) {
+    if ((a[i] & 255) != (b[i] & 255)) { return 0; }
+    i = i + 1;
+  }
+  return 1;
+}
+
+int cv_hex(char *out, char *raw, int n) {
+  int i = 0;
+  int v = 0;
+  while (i < n) {
+    v = raw[i] & 255;
+    out[i * 2] = 48 + (v >> 4);
+    if (out[i * 2] > 57) {
+      out[i * 2] = out[i * 2] + 39;
+    }
+    out[i * 2 + 1] = 48 + (v & 15);
+    if (out[i * 2 + 1] > 57) {
+      out[i * 2 + 1] = out[i * 2 + 1] + 39;
+    }
+    i = i + 1;
+  }
+  out[n * 2] = 0;
+  return n * 2;
+}
+
+int cv_rd32(char *b, int off) {
+  return (b[off] & 255) |
+         ((b[off + 1] & 255) << 8) |
+         ((b[off + 2] & 255) << 16) |
+         ((b[off + 3] & 255) << 24);
+}
+
+int cv_load(char *path) {
+  int *h = 0;
+  int sz = 0;
+  int got = 0;
+  if (path == 0) { return -1; }
+  h = CreateFileA(path, 0x80000000, 1, 0, 3, 0x80, 0);
+  if (h == 0) { return -1; }
+  sz = GetFileSize(h, 0);
+  if (sz < 0 || sz > 268435456) {
+    CloseHandle(h);
+    return -1;
+  }
+  cv_mem = VirtualAlloc(0, sz + 16, 0x3000, 4);
+  if (cv_mem == 0) {
+    CloseHandle(h);
+    return -2;
+  }
+  got = 0;
+  if (ReadFile(h, cv_mem, sz, &got, 0) == 0 || got != sz) {
+    CloseHandle(h);
+    VirtualFree(cv_mem, 0, 0x8000);
+    cv_mem = 0;
+    return -1;
+  }
+  CloseHandle(h);
+  cv_len = sz;
+  return 0;
+}
+
+int cv_unload() {
+  if (cv_mem != 0) {
+    VirtualFree(cv_mem, 0, 0x8000);
+    cv_mem = 0;
+  }
+  cv_len = 0;
+  return 0;
+}
+
+int cv_hash_file(char *path, char *out) {
+  char *b = 0;
+  int r = 0;
+  r = cv_load(path);
+  if (r != 0) { return 0; }
+  b = cv_mem;
+  r = std::sha256(b, cv_len, out);
+  cv_unload();
+  if (r != 32) { return 0; }
+  return 1;
+}
+
+int cv_self_stamp(char *out) {
+  char path[600];
+  char *b = 0;
+  int n = 0;
+  int pe = 0;
+  int nsec = 0;
+  int opt = 0;
+  int sec = 0;
+  int i = 0;
+  int off = 0;
+  int raw = 0;
+  int rs = 0;
+  int found = 0;
+  int q = 0;
+  n = GetModuleFileNameA(0, path, 560);
+  if (n <= 0 || n >= 600) { return 0; }
+  path[n] = 0;
+  if (cv_load(path) != 0) { return 0; }
+  b = cv_mem;
+  if (cv_len < 64) { cv_unload(); return 0; }
+  pe = cv_rd32(b, 60);
+  if (pe < 0 || pe + 24 > cv_len) { cv_unload(); return 0; }
+  if (b[pe] != 80 || b[pe + 1] != 69 || b[pe + 2] != 0 || b[pe + 3] != 0) {
+    cv_unload();
+    return 0;
+  }
+  nsec = (b[pe + 6] & 255) | ((b[pe + 7] & 255) << 8);
+  opt = (b[pe + 20] & 255) | ((b[pe + 21] & 255) << 8);
+  sec = pe + 24 + opt;
+  if (nsec <= 0 || sec < 0 || sec + nsec * 40 > cv_len) {
+    cv_unload();
+    return 0;
+  }
+  while (i < nsec && found == 0) {
+    off = sec + i * 40;
+    if (b[off] == 46 && b[off + 1] == 102 && b[off + 2] == 108 &&
+        b[off + 3] == 99 && b[off + 4] == 115 && b[off + 5] == 116 &&
+        b[off + 6] == 109 && b[off + 7] == 112) {
+      raw = cv_rd32(b, off + 20);
+      rs = cv_rd32(b, off + 16);
+      if (rs >= 48 && raw >= 0 && raw + 48 <= cv_len &&
+          cv_eqb(b + raw, "FLCSTMP1", 8) == 1 &&
+          cv_rd32(b, raw + 8) == 1) {
+        q = 0;
+        while (q < 32) {
+          out[q] = b[raw + 16 + q];
+          q = q + 1;
+        }
+        out[32] = 0;
+        found = 1;
+      }
+    }
+    i = i + 1;
+  }
+  cv_unload();
+  return found;
+}
+
+int cv_lookup(char *tbl, char *hx, char *out, int cap) {
+  int i = 0;
+  int start = 0;
+  int j = 0;
+  int k = 0;
+  int same = 0;
+  int p = 0;
+  int o = 0;
+  while (tbl[i] != 0) {
+    while (tbl[i] == 10 || tbl[i] == 13) { i = i + 1; }
+    if (tbl[i] == 0) { break; }
+    start = i;
+    j = 0;
+    while (tbl[i + j] != 0 && tbl[i + j] != 10 && tbl[i + j] != 13) { j = j + 1; }
+    if (j >= 64) {
+      same = 1;
+      k = 0;
+      while (k < 64) {
+        if ((tbl[start + k] & 255) != (hx[k] & 255)) { same = 0; }
+        k = k + 1;
+      }
+      if (same == 1) {
+        p = start + 64;
+        while (p < start + j && (tbl[p] == 32 || tbl[p] == 9)) { p = p + 1; }
+        if (p < start + j && tbl[p] == 58) {
+          p = p + 1;
+          while (p < start + j && (tbl[p] == 32 || tbl[p] == 9)) { p = p + 1; }
+          o = 0;
+          while (p < start + j && o < cap - 1) {
+            out[o] = tbl[p];
+            o = o + 1;
+            p = p + 1;
+          }
+          out[o] = 0;
+          if (o > 0) { return 1; }
+        }
+      }
+    }
+    i = start + j;
+  }
+  return 0;
+}
+
+int main() {
+  char *tbl = "742277ddb5428ab4971f0222980cb18503f15f76e3efd5187fe08c788029c16b : 0.1_20261219224044\nabf43759f3214b486696ce54c51bd2275022bca7d11753ad821a11c14a745b57 : 0.1_20261220114419\n374d04d4257c9eb27520380ff87981bd62dae2065ade431ce84ff3ae34f55005 : 0.1_20261220213840\n";
+  char hlc[512];
+  char hx[65];
+  char shx[65];
+  char now[32];
+  char self[32];
+  char ver[128];
+  int argc = 0;
+  int i = 0;
+  int same = 1;
+
+  argc = std::env_argc();
+  if (argc > 2) {
+    print(["usage: compiler-version.exe [hlc.exe]\n"]);
+    return 2;
+  }
+  if (argc == 2) {
+    if (std::env_arg(1, &hlc[0], 512) < 0) {
+      print(["usage: compiler-version.exe [hlc.exe]\n"]);
+      return 2;
+    }
+  } else {
+    cv_copy(&hlc[0], "hlc.exe", 512);
+    if (std::file_exists(&hlc[0]) == 0) {
+      if (std::file_exists("..\\hlc.exe") == 1) {
+        cv_copy(&hlc[0], "..\\hlc.exe", 512);
+      } else {
+        cv_self_hlc(&hlc[0]);
+      }
+    }
+  }
+
+  if (cv_hash_file(&hlc[0], &now[0]) != 1) {
+    print(["cannot hash hlc: ", hlc, "\n"]);
+    return 2;
+  }
+  if (cv_self_stamp(&self[0]) != 1) {
+    print(["self has no .flcstmp (compile with -stamp)\n"]);
+    return 2;
+  }
+
+  i = 0;
+  while (i < 32) {
+    if ((now[i] & 255) != (self[i] & 255)) { same = 0; }
+    i = i + 1;
+  }
+  cv_hex(&shx[0], &self[0], 32);
+  cv_hex(&hx[0], &now[0], 32);
+  if (same != 1) {
+    print(["self-old: self=", shx, "\n"]);
+    print(["          hlc=", hx, "\n"]);
+    return 1;
+  }
+
+  if (cv_lookup(tbl, &hx[0], &ver[0], 128) != 1) {
+    print([hx, " : unmapped\n"]);
+    return 2;
+  }
+  print([hx, " : ", ver, "\n"]);
+  return 0;
+}

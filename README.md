@@ -35,6 +35,28 @@ To rebuild the compiler from source, use MinGW-w64 `gcc`:
 cmd /c "gcc -O2 src\*.c -o hlc.exe"
 ```
 
+Version stamping is on by default: the compiler embeds a read-only `.flcstmp` section holding the SHA-256 of `hlc.exe`. By default it writes no sidecar; `-stamp-json` explicitly writes `<output>.stamp.json` with the full provenance record (compiler hash, artifact hash, every source file read, and arguments). `-stamp` remains as a compatibility switch:
+
+```powershell
+.\hlc.exe examples\hello\hello.fl
+.\tools\stamp-check.exe examples\hello\hello.exe
+
+# Optional: also write the sidecar and verify sources
+.\hlc.exe -stamp-json examples\hello\hello.fl
+.\tools\stamp-check.exe examples\hello\hello.exe --sources
+```
+
+`stamp-check.exe` is a native FLC checker: without a sidecar it verifies the embedded compiler hash against the current `hlc.exe`; when a sidecar exists it also verifies the artifact hash and source list, and `--sources` requires that sidecar. The stamp records provenance; correctness still comes from towers and gates.
+
+Compiler version lookup is an FLC program at `tools\compiler-version.fl`, with known `<sha256> : <major>_<YYYYMMDDHHMMSS>` pairs embedded in its source. Compile it with the current compiler, then run:
+
+```powershell
+.\hlc.exe -o tools\compiler-version.exe tools\compiler-version.fl
+.\tools\compiler-version.exe
+```
+
+It hashes `hlc.exe` in the current directory (or the path in argument 1) and compares it with the compiler hash embedded in its own `.flcstmp` section. A mismatch prints `self-old` and exits 1: the checker itself was built by an older compiler. Minor changes update only the timestamp suffix; the current version is `0.1_20261220213840`.
+
 ## Mistsea: executable assertions
 
 Mistsea is the assertion system that keeps behavior from rotting in prose. Its complete implementation is in `test/`:

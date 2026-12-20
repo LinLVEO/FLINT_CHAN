@@ -1,4 +1,4 @@
-                                                        
+﻿
  
                                        
                               
@@ -17,7 +17,8 @@ param(
     [switch]$Report,
     [int]$Bit = -1,
     [switch]$ReportAll,
-    [switch]$Change
+    [switch]$Change,
+    [switch]$Audit
 )
 
 $ErrorActionPreference = 'Stop'
@@ -250,7 +251,7 @@ $result = [ordered]@{
     verdict = $(if ($notRegistered.Count -eq 0 -and $stale.Count -eq 0 -and $mismatch.Count -eq 0 -and $anchorBad.Count -eq 0 -and $textDrift.Count -eq 0 -and $unreported.Count -eq 0 -and $noReport.Count -eq 0 -and $staleTower.Count -eq 0 -and $specialBad.Count -eq 0) { 'consistent' } else { 'inconsistent' })
 }
 
-if ($Zone -eq '') {
+if ($Zone -eq '' -and $Audit) {
     $auditTowers = @($towerEntries | ForEach-Object { $_.tower } | Sort-Object -Unique).Count
     $audit = [ordered]@{ verdict = $result.verdict; at = (Get-Date).ToString('o'); bits = $result.actual_bits; entries = $result.entries; towers = $auditTowers; gaps = $result.gap_files.Count; by = (Get-MHBy) }
     try { Write-MHJsonAtomic (Join-Path $lab 'tmp\mh_audit.json') $audit 4 } catch { }

@@ -7,18 +7,24 @@
                                                    
                    
 
+//@fn 1 655d5b3a980309bf7435ab278139b0d4c61ed4ed8a29a4f54af0bb9001ce19ac #00879
 int fx_one() { return 65536; }
 
                
+//@fn 1 73e8f132d319e6c3941efe6a05b1043728c3077d897d02570dcb27acf05f0a90 #00880
 int fx_from_int(int v) { return v * 65536; }
 
                                 
+//@fn 1 24761f2074b8df978fbc0ffb7c58b6e5b6fe939facda50d999a547e3323b0f73 #00881
 int fx_to_int(int v) { return v / 65536; }
 
+//@fn 1 efcafcde49a3575f9ea6535e98f221b35698072a8ca7c9f3724e145a84f54d85 #00882
 int fx_add(int a, int b) { return a + b; }
+//@fn 1 251807ee99b7dcb804c0e1925d59a6ef8b3871460080ec46ad552263f0540d78 #00883
 int fx_sub(int a, int b) { return a - b; }
 
                                     
+//@fn 1 7523fd536c3287911cae1cc32801f9c456fb5bc42b1640dc29974b7fda94c47e #00884
 int fx_mul(int a, int b) {
   int ai = a / 256;
   int bi = b / 256;
@@ -26,6 +32,7 @@ int fx_mul(int a, int b) {
 }
 
                                                
+//@fn 1 f2a969d70ea700b6f6d62a5cbd960f269e3bf67262a86008d48a8f0574e01ddf #00885
 int phys_aabb(int ax, int ay, int aw, int ah, int bx, int by, int bw, int bh) {
   if (ax >= bx + bw) { return 0; }
   if (bx >= ax + aw) { return 0; }
@@ -35,6 +42,7 @@ int phys_aabb(int ax, int ay, int aw, int ah, int bx, int by, int bw, int bh) {
 }
 
                                                           
+//@fn 1 1bb27ed3dd9b82ff5b19fe6b338f26856d425d49acc4c81159163104d7d6181f #00886
 int phys_land(int *py, int *vy, int floor_y) {
   if (*py >= floor_y) {
     *py = floor_y;

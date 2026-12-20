@@ -20,6 +20,7 @@
 struct LayRect layg_r;
 
                                               
+//@fn 1 48dfe107c30693ef38dff67e2ee242e09685290e735510808ddb9ef9cc65f3fc #00269
 int layg_place(struct GuiCtx *c) {
   struct GuiRect g;
   lay_last(&layg_r);
@@ -32,18 +33,21 @@ int layg_place(struct GuiCtx *c) {
 }
 
                                                 
+//@fn 1 04f5e6cfb30ebe74c79b95bc4d1e9acf4649d0362d4a51b7679762a6104c527e #00270
 int layg_item(struct GuiCtx *c, int w, int h) {
   lay_next(w, h);
   return layg_place(c);
 }
 
                               
+//@fn 1 fb0e24652db305bddfce9f3ff473300e34f8bc1709dc7d19a62688f1ecc33844 #00271
 int layg_item_end(struct GuiCtx *c, int w, int h) {
   lay_next_end(w, h);
   return layg_place(c);
 }
 
                                                                        
+//@fn 1 70d83acc62fc7eb7ffb883b1fffc8751666d1d39ebc628109f76dd7d5e3e11c6 #00272
 int layg_fill(struct GuiCtx *c, int w, int h, int kind) {
   lay_next(w, h);
   lay_last(&layg_r);
@@ -53,6 +57,7 @@ int layg_fill(struct GuiCtx *c, int w, int h, int kind) {
   return 0;
 }
 
+//@fn 1 e20493a4acad0658aa2faf34e04fffcfeba0120f7b87cc5e89c8911f8a7fb22b #00273
 int layg_fill_end(struct GuiCtx *c, int w, int h, int kind) {
   lay_next_end(w, h);
   lay_last(&layg_r);
@@ -63,6 +68,7 @@ int layg_fill_end(struct GuiCtx *c, int w, int h, int kind) {
 }
 
                          
+//@fn 1 ecef8951283aab09f8f249ccc39d0a837463b6a0dffb5680a1b8a910a5c2ffa2 #00274
 int layg_button(struct GuiCtx *c, int w, int h, char *s) {
   int r = 0;
   lay_next(w, h);
@@ -72,6 +78,7 @@ int layg_button(struct GuiCtx *c, int w, int h, char *s) {
 }
 
              
+//@fn 1 1f6861bf46c7f7fdb9aa77d693b1c13d3ffc262474979902415222751f88b1d4 #00275
 int layg_label(struct GuiCtx *c, int w, int h, char *s) {
   lay_next(w, h);
   layg_place(c);
@@ -80,6 +87,7 @@ int layg_label(struct GuiCtx *c, int w, int h, char *s) {
 }
 
                                                            
+//@fn 1 5658b5fa2331c8140db5781a8a58237f18ac4b51ff128e312a1f75aea5c01e6d #00276
 int layg_push(int dir, int gap) {
   struct LayRect r;
   lay_last(&r);

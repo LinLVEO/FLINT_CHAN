@@ -57,4 +57,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File test\位图.ps1
 
 ## Current snapshot
 
-At the time of this update, `node test\入口.mjs overview` reports 106 registered towers, 680 head bit entries, and 2 special entries. `node test\入口.mjs map` reports `VERDICT consistent` with `stale=0`, `mismatch=0`, and `text-drift=0`.
+At the time of this update, `node test\入口.mjs overview` reports 107 registered towers, 684 head bit entries, and 3 special entries. `node test\入口.mjs map` reports `VERDICT consistent` with `stale=0`, `mismatch=0`, and `text-drift=0`. Core source and `lib/` coverage gaps are zero; `project` files outside the mandatory scope remain informational gaps.

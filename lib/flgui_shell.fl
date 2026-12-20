@@ -54,6 +54,7 @@ int sh_dbl_x = 0;
 int sh_dbl_y = 0;
 
           
+//@fn 1 a2bb01ea3d7ee1cac2a6c2f4f3bad3d4fb82fed2bc6dc08d974a372b48ed3dba #00294
 int sh_init(int minw, int minh) {
   sh_minw = minw;
   sh_minh = minh;
@@ -66,6 +67,7 @@ int sh_init(int minw, int minh) {
 }
 
                                                
+//@fn 1 724367fcd26d1d2458b3f5b86eb0e8344a8f35a1dfcfb06e85126cf0a5030814 #00295
 int sh_toggle_max(struct GuiWin *g) {
   struct RECT wr;
   if (sh_max == 0) {
@@ -93,6 +95,7 @@ int sh_toggle_max(struct GuiWin *g) {
 }
 
                                                      
+//@fn 1 e46a38f388b47a8eb4a9623ac26de78056dbf7fede28f6f6a41410601304eae1 #00296
 int sh_cursor(int m) {
   int idc = 32512;                                   
   if (m == 5) { idc = 32642; }                               
@@ -109,6 +112,7 @@ int sh_cursor(int m) {
 
                         
                                
+//@fn 1 dece5dedfd51e10606728475cb46b21cffdfb7584e922eb67a052edf0d8be7fe #00297
 int sh_edges(struct GuiWin *g, struct GuiCtx *c) {
   struct P pt;
   struct RECT wr;
@@ -185,6 +189,7 @@ int sh_edges(struct GuiWin *g, struct GuiCtx *c) {
                                                                    
                                                             
                                 
+//@fn 1 216d5bc0cd5244a469e3b0277acfb4329310e1d50e4f0e4cf59fd60798d514d0 #00298
 int sh_bar(struct GuiCtx *c, struct GuiWin *g, int w, int h) {
   struct P pt;
   struct RECT wr;
@@ -283,6 +288,7 @@ int sh_bar(struct GuiCtx *c, struct GuiWin *g, int w, int h) {
 }
 
                        
+//@fn 1 151d888280eb40aadee170d391089248b634d47c1dc7da7f292b827964f8661c #00299
 int sh_done() {
   sh_dir = 0;
   sh_armed = 0;

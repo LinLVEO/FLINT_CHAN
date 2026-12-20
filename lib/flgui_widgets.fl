@@ -14,6 +14,7 @@ include "flgui_edit.fl"
                                                                       
                                                                            
                                                  
+//@fn 1 bac11dfb1b716e62603cf88805d5307fc4768bcf7d504c36dcb4940df4343b15 #00300
 int gui_focus_mark(struct GuiCtx *c) {
   if (gui_clip_visible(c) == 0) { return 0; }
   c->scratch_off = 0;
@@ -23,6 +24,7 @@ int gui_focus_mark(struct GuiCtx *c) {
 }
 
                           
+//@fn 1 51c9c47a342d03169bd15807aac6cd9a97918b9c177dac57d0a1ce31acad4645 #00301
 int gui_label(struct GuiCtx *c, char *s) {
   gui_text_put(c, s);
   gui_item_rect(c, gui_text_w(s), c->line_h);
@@ -32,6 +34,7 @@ int gui_label(struct GuiCtx *c, char *s) {
 
                                      
                                                                        
+//@fn 1 552547761b66e88cd6ebf9833d293246744148d083f75ab9f424753ce01329f6 #00302
 int gui_button(struct GuiCtx *c, char *s) {
   int id = gui_id(s);
   int w = gui_text_w(s) + c->pad * 2;
@@ -72,6 +75,7 @@ int gui_button(struct GuiCtx *c, char *s) {
 }
 
                     
+//@fn 1 9ad65faa1f24877bb956bf679e22585684700a25ca6afd95cea09653fb57fc2e #00303
 int gui_separator(struct GuiCtx *c) {
   gui_text_put(c, "");
   gui_item_rect(c, c->lay_w, 1);
@@ -82,6 +86,7 @@ int gui_separator(struct GuiCtx *c) {
                                                       
                                                 
                                              
+//@fn 1 b12ee9e2497a278aeae0c82e510cda1bc42be18c4c42254db4bbb61258628795 #00304
 int gui_slider(struct GuiCtx *c, char *s, int value, int max) {
   int id = gui_id(s);
   int v = value;
@@ -141,6 +146,7 @@ int gui_slider(struct GuiCtx *c, char *s, int value, int max) {
 }
 
                          
+//@fn 1 5a72fdd5e408af4accb0ad61f6611be8f1ebbfcb9b305c53357c1c13db690e53 #00305
 int gui_progressbar(struct GuiCtx *c, char *s, int value, int max) {
   int fill = 0;
   int iw = 0;
@@ -172,6 +178,7 @@ int gui_progressbar(struct GuiCtx *c, char *s, int value, int max) {
 }
 
                                                     
+//@fn 1 ad2354794bc6dda34fd7bfe8a3ab6448ff1a0aa21c4cd0d0ac07a1f87d6723be #00306
 int gui_textfield(struct GuiCtx *c, char *s) {
   int fit = 0;
   int toff = 0;
@@ -200,6 +207,7 @@ int gui_textfield(struct GuiCtx *c, char *s) {
 
                                            
                                                                      
+//@fn 1 bc6e04004f5f5738a3c8662a82884b96cab2019eff81b7c7e2bd3848e9b443ca #00307
 int gui_checkbox(struct GuiCtx *c, char *s) {
   int id = gui_id(s);
   int on = gui_pool_get(id) & 1;
@@ -264,12 +272,14 @@ int gui_checkbox(struct GuiCtx *c, char *s) {
                                                                            
                                                                  
                                                                    
+//@fn 1 37863f79026a2a30ce37678b37e112599d764788288adc6c97f8d312b1b17680 #00308
 int gui_radio_key(char *g) {
   return (gui_hash(g) ^ 0x2C1B3D4F) & 0x7FFFFFFF;
 }
 
                                   
                                        
+//@fn 1 4680b08bb193d9de6b247ff0c3d72cac1ccb61b5a5b8a736f22b4758cad0149b #00309
 int gui_radio_g(struct GuiCtx *c, char *g, char *s) {
   int id = gui_id(s);
   int gk = gui_radio_key(g);
@@ -332,6 +342,7 @@ int gui_radio_g(struct GuiCtx *c, char *g, char *s) {
 }
 
                                                 
+//@fn 1 15f8a81b754a12e86ce5bd0f6cf6a488d91287b94af2d121b827599ec1397c6b #00310
 int gui_radio(struct GuiCtx *c, char *s) { return gui_radio_g(c, "", s); }
 
                                                       
@@ -344,6 +355,7 @@ int gui_sc_grab[4];
 int gui_sc_py[4];
                                                   
                                                                 
+//@fn 1 1a666e9ea4679a9761d50b14af9489366292dcb74787b749cdb734c38de9d7d4 #00311
 int gui_scroll_begin(struct GuiCtx *c, char *s, int view_h) {
   struct GuiRect r;
   int id = gui_id(s);
@@ -388,6 +400,7 @@ int gui_scroll_begin(struct GuiCtx *c, char *s, int view_h) {
 }
 
                                                      
+//@fn 1 5238ce2cc907aee0bf8da8ddc07c737f7180d727e249806025f0abd97264e3c4 #00312
 int gui_scroll_end(struct GuiCtx *c) {
   int i = gui_sc_n - 1;
   int view = 0;
@@ -474,6 +487,7 @@ int gui_scroll_end(struct GuiCtx *c) {
 
                                                          
                                  
+//@fn 1 3032e174f34bfd0ab40b4cd653b411fb3c20f44fe9fb08404a7aa520e7028911 #00313
 int gui_popup_open(struct GuiCtx *c, char *s, int x, int y) {
   int id = gui_id(s);
   gui_pool_set(id, 1);
@@ -485,6 +499,7 @@ int gui_popup_open(struct GuiCtx *c, char *s, int x, int y) {
 
                                                         
 int gui_pop_on;                                          
+//@fn 1 f38442f5ec463fef3f807fdaa735e70f1e4c230d96b6acf7c3ccdff9fc89dfd8 #00314
 int gui_popup_begin(struct GuiCtx *c, char *s, int n_items) {
   struct GuiRect r;
   int id = gui_id(s);
@@ -525,6 +540,7 @@ int gui_popup_begin(struct GuiCtx *c, char *s, int n_items) {
 }
 
                       
+//@fn 1 01d44122036bccf6155efbef1d4fea035aec19abc6d0a11e246abd98aea04234 #00315
 int gui_popup_item(struct GuiCtx *c, char *s) {
   int clicked = gui_button(c, s);
   if (clicked) { gui_pool_set(c->popup_id, 0); }
@@ -532,6 +548,7 @@ int gui_popup_item(struct GuiCtx *c, char *s) {
 }
 
                                        
+//@fn 1 98352c2770d71e267a1832c4c5913d6f95503799b3bc0042cd9cfd0d07479343 #00316
 int gui_popup_end(struct GuiCtx *c) {
   int outside = 1;
   if (gui_pop_on == 0) { return 0; }                                  
@@ -570,6 +587,7 @@ int gui_popup_end(struct GuiCtx *c) {
                                                                            
                                                                                    
                                                                       
+//@fn 1 dae48b2b07997f03c90f74a95c7e77e6fa3018b2438056e3d9bc49fc733f6651 #00317
 int gui_textfield_edit(struct GuiCtx *c, int slot, int maxlen) {
   int fit = 0;
   int n = 0;

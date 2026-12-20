@@ -33,12 +33,14 @@ double FM_C1 = 1.57079632673412561417;
 double FM_C2 = 6.07710050650619224932e-11;
 double FM_C3 = 2.02226624879595063154e-21;
 
+//@fn 1 4828e84dfcdb9091f0ee8498b13797f42d1a995f7cfac83989893eabeecda7af #00647
 double fm_abs(double x) {
   if (x < 0.0) { return 0.0 - x; }
   return x;
 }
 
                                                                 
+//@fn 1 15a9ff313c0056594bc1c5a11c10b0cd05d598acba17bb3901f1ace6d05d4ca9 #00648
 int fm_near_int(double x) {
   double kd = x * FM_2_PI;
   if (kd >= 0.0) { return (int)(kd + 0.5); }
@@ -46,12 +48,14 @@ int fm_near_int(double x) {
 }
 
                                                       
+//@fn 1 d63f80527d687481fd2122b720231601f0e38cbe1084ffdd4b46437f1c8df999 #00649
 double fm_reduce(double x, int k) {
   double kd = (double)k;
   return (((x - (kd * FM_C1)) - (kd * FM_C2)) - (kd * FM_C3));
 }
 
                                                     
+//@fn 1 65b915cd58e014b31b6fd4ee1317c24481e095dcae1e34206a854f7a7cdb0c58 #00650
 double fm_sin_core(double r) {
   double x2 = r * r;
   double s = 0.0 - 1.0 / 121645100408832000.0;
@@ -68,6 +72,7 @@ double fm_sin_core(double r) {
 }
 
                                                     
+//@fn 1 86b5bf0732992931c5999d8332e80b22efceebdfe37fe5837ca4909d633a46fe #00651
 double fm_cos_core(double r) {
   double x2 = r * r;
   double c = 0.0 - 1.0 / 6402373705728000.0;
@@ -84,6 +89,7 @@ double fm_cos_core(double r) {
 }
 
                                                                         
+//@fn 1 bb9c5816b699dafb790b2d225b5729a02187a83509c753583691a69f43a6b734 #00652
 void fm_sincos(double x, double *ps, double *pc) {
   int k = fm_near_int(x);
   int q = k - (k / 4) * 4;
@@ -97,6 +103,7 @@ void fm_sincos(double x, double *ps, double *pc) {
   *ps = 0.0 - c; *pc = s;
 }
 
+//@fn 1 9862518af9fddb8ba72e06aada2c97976b36c0be640fb5a8f39a5fee9c4b9269 #00653
 double fm_sin(double x) {
   double s = 0.0;
   double c = 0.0;
@@ -104,6 +111,7 @@ double fm_sin(double x) {
   return s;
 }
 
+//@fn 1 54e8f5afed3aabb0068d65e15b7efdf14280c8dcb483e1fd7a1cb70e9555ac62 #00654
 double fm_cos(double x) {
   double s = 0.0;
   double c = 0.0;
@@ -116,6 +124,7 @@ double fm_cos(double x) {
                                                                                  
                                                                                   
                                                               
+//@fn 1 5eefb5c210834130303e63f8a73860a20e4fa54b24d434faa1d83fd444208051 #00655
 double fm_sqrt(double x) {
   if (x <= 0.0) { return 0.0; }
   double g = 1.0;
@@ -166,6 +175,7 @@ double FM_DBL_MAX = 1.7976931348623157e308;
 
                                                                                  
                                                        
+//@fn 1 21ee4ca0b4402f2d4996987b4f8683f21d679e9bc1df650673de0de42f40eb10 #00656
 double fm_exp(double x) {
   if (x > 709.78271289338397) { return FM_DBL_MAX; }
   if (x < -745.13321910194111) { return 0.0; }
@@ -197,6 +207,7 @@ double fm_exp(double x) {
 }
 
                                                                          
+//@fn 1 2556bb885c0cccaae92d84ff3e0ef50a73164499bc04cbfe9647513f27baf1e7 #00657
 double fm_atan_small(double t) {
   double t2 = t * t;
   double s = 1.0 / 41.0;
@@ -225,6 +236,7 @@ double fm_atan_small(double t) {
 
                                                              
                                                          
+//@fn 1 acc2afad1b066b21928dbc6ea5341e3334227f6526f8b7a164887a33b80bd701 #00658
 double fm_atan(double t) {
   int neg = 0;
   if (t < 0.0) { t = 0.0 - t; neg = 1; }
@@ -242,6 +254,7 @@ double fm_atan(double t) {
 }
 
                                                   
+//@fn 1 57bf631516e17b4a05f5870f9a37c11853acd887314c2ddf15b1de6e0ed3787a #00659
 double fm_atan2(double y, double x) {
   if (x > 0.0) { return fm_atan(y / x); }
   if (x < 0.0) {
@@ -257,6 +270,7 @@ double fm_atan2(double y, double x) {
                                                                    
                                                                     
                                
+//@fn 1 366d3d361bfd009c035e7328020d8b18ebbd87c1495bc784373eb20c6d3cc240 #00660
 double fm_log(double x) {
   if (x <= 0.0) { return 0.0 - FM_DBL_MAX; }
   int e = 0;
@@ -286,6 +300,7 @@ double fm_log(double x) {
 
                                                      
                                                            
+//@fn 1 7860736663cab09ff0363aa4364354cc9ae8a93bfa8021400360ccb08609f05d #00661
 double fm_pow(double a, double b) {
   if (b == 0.0) { return 1.0; }
   if (a == 0.0) {

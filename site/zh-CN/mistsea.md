@@ -57,4 +57,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File test\位图.ps1
 
 ## 当前快照
 
-本次更新时，`node test\入口.mjs overview` 报告：106 座注册塔、680 条塔头位域、2 条特殊条目。`node test\入口.mjs map` 报告 `VERDICT consistent`，且 `stale=0`、`mismatch=0`、`text-drift=0`。
+本次更新时，`node test\入口.mjs overview` 报告：107 座注册塔、684 条塔头位域、3 条特殊条目。`node test\入口.mjs map` 报告 `VERDICT consistent`，且 `stale=0`、`mismatch=0`、`text-drift=0`。核心源码与 `lib/` 的覆盖缺口为 0；`project` 中不在必包范围的文件仍只作提示缺口。

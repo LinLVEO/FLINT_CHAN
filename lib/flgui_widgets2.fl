@@ -38,6 +38,7 @@ include "flgui_widgets.fl"
                                             
                                                          
                                                    
+//@fn 1 1b3fedf0f68733abae0eab92cae57e03896b56cbafd6f7c7ef9e05852c7bb433 #00318
 int gui_switch(struct GuiCtx *c, char *s, int on) {
   int id = gui_id(s);
   int clicked = 0;
@@ -82,12 +83,14 @@ int gui_switch(struct GuiCtx *c, char *s, int on) {
                         
                                         
                                             
+//@fn 1 8aa80f40bbb285d05b676a16cfe48bb88dcc0340a032f7242f1ecbf8c4fd6156 #00319
 int gui_tab_bar_begin(struct GuiCtx *c) {
   c->same_line = 1;
   return 0;
 }
 
                                                            
+//@fn 1 b0590184200e316421d2bb0b2e46f4c772f49bb1a028624e7e1f06f46f315902 #00320
 int gui_tab(struct GuiCtx *c, char *s, int idx, int active) {
   int id = gui_id(s);
   int clicked = 0;
@@ -126,6 +129,7 @@ int gui_tab(struct GuiCtx *c, char *s, int idx, int active) {
   return clicked;
 }
 
+//@fn 1 040d029b41308675e315642593c765345aa747445f50773e7002fbac4a139b18 #00321
 int gui_tab_bar_end(struct GuiCtx *c) {
   c->same_line = 0;
   return 0;
@@ -136,6 +140,7 @@ int gui_tab_bar_end(struct GuiCtx *c) {
                                              
                                               
                                             
+//@fn 1 5c0b0afacde9d34e63a749ac88e6c554d14b80e730e8c1f6660236abd1e505eb #00322
 int gui_tree_row(struct GuiCtx *c, char *s, int depth, int expanded, int has_child) {
   int id = gui_id(s);
   int fo = 0;
@@ -209,6 +214,7 @@ int gui_tree_row(struct GuiCtx *c, char *s, int depth, int expanded, int has_chi
                                                                    
                                                        
                      
+//@fn 1 8d539db657ac22cdb6d84eb744cc2a3b29ef8ec891357cb61d29c33f4dd4749d #00323
 int gui_table_head(struct GuiCtx *c, int *ws, int n, int row_h) {
   int i = 0;
   int x = 0;
@@ -251,6 +257,7 @@ int gui_table_head(struct GuiCtx *c, int *ws, int n, int row_h) {
 
                                                 
                                
+//@fn 1 a2c6585ce3249dc1688ad097f429cbe729dab2d7fab1cdcd0d44179c4c088237 #00324
 int gui_table_row(struct GuiCtx *c, char *s, int selected) {
   int id = gui_id(s);
   int clicked = 0;
@@ -285,6 +292,7 @@ int gui_table_row(struct GuiCtx *c, char *s, int selected) {
 
                                                                                      
                                         
+//@fn 1 e436d45983b5d74cf3b10dc49dd9d4908407430f021db162fb0ce9e9dc1d51f7 #00325
 int gui_row_item(struct GuiCtx *c, char *s, int selected) {
   int id = gui_id(s);
   int clicked = 0;
@@ -323,6 +331,7 @@ int gui_row_item(struct GuiCtx *c, char *s, int selected) {
                                                      
                                                     
                                         
+//@fn 1 b31ed104610fcdda8286ea9237bfc9d6a370655dc13b7ca166d18ca60faa884e #00326
 int gui_mask(struct GuiCtx *c) {
   struct GuiRect r;
   r.x = c->lay_x;
@@ -343,6 +352,7 @@ int gui_mask(struct GuiCtx *c) {
                                                  
                                                            
                                                        
+//@fn 1 4f1b2243ba61d57f75d2d78163c90b231525c240aa894c35863b2746a62713ff #00327
 int gui_toast(struct GuiCtx *c, char *s, int t) {
   struct GuiRect r;
   int tw = 0;
@@ -390,6 +400,7 @@ int gui_toast(struct GuiCtx *c, char *s, int t) {
                                                        
   
                                                                 
+//@fn 1 5650486ddfa152b23079550375b69baadc31940f8550041310707025682af2a8 #00328
 int gui_splitter(struct GuiCtx *c, char *s, int d, int val) {
   int id = gui_id(s);
   int ix = 0;
@@ -432,6 +443,7 @@ int gui_splitter(struct GuiCtx *c, char *s, int d, int val) {
 
                                                    
                                                           
+//@fn 1 c36cc99d51f54db801c23c2411ef2bcbe77855e9d84b35283c0971d5b9d9c5e3 #00329
 int gui_splitter_r(struct GuiCtx *c, char *s, int d, int val) {
   int id = gui_id(s);
   int ix = 0;
@@ -481,6 +493,7 @@ int gui_splitter_r(struct GuiCtx *c, char *s, int d, int val) {
                                                            
   
                                         
+//@fn 1 f06789edd9842d98962cef34c9b650188061b485f427c46cd4049f80ce15e3b5 #00330
 int gui_combo(struct GuiCtx *c, char *s, char *cur, int open) {
   int id = gui_id(s);
   int clicked = 0;
@@ -554,6 +567,7 @@ int gui_combo(struct GuiCtx *c, char *s, char *cur, int open) {
                                                            
                                                           
                                                       
+//@fn 1 681d31ef4b9805d3553bdaa324812683af870df0b529c1c384844ad4e543f1dc #00331
 int gui_combo_open(struct GuiCtx *c, char *s, int n) {
   int id = gui_id(s);
   int w = 0;
@@ -582,6 +596,7 @@ int gui_combo_open(struct GuiCtx *c, char *s, int n) {
                                                             
                                                                     
                                                                      
+//@fn 1 2ed505d037f4f8e9f82f0a462c02e126e8f788405c71c6033d379f2d2e826f07 #00332
 int gui_ta_gut(int rows) {
   int g = 26;
   if (rows >= 100) { g = 34; }
@@ -590,6 +605,7 @@ int gui_ta_gut(int rows) {
 }
 
                           
+//@fn 1 eaebba53c65c17c87b1282658139b04a2bb7279964bd782e8d1dbfe104108eb1 #00333
 int gui_ta_linelen(char *buf, int at) {
   int i = at;
   while (buf[i] != 0) {
@@ -600,6 +616,7 @@ int gui_ta_linelen(char *buf, int at) {
 }
 
                     
+//@fn 1 a450dba46109cac829df77b501ec45e5e056b999026e6622447f5ca242770058 #00334
 int gui_ta_rowpos(char *buf, int pos) {
   int i = 0;
   int r = 0;
@@ -612,6 +629,7 @@ int gui_ta_rowpos(char *buf, int pos) {
 }
 
                                     
+//@fn 1 0303194ad1207f16d1b18ff4d49ed3f8232dad4bc4d348db4ed1d00c9326bf14 #00335
 int gui_ta_num(int v, char *out) {
   int n = 0;
   int i = 0;
@@ -632,6 +650,7 @@ int gui_ta_num(int v, char *out) {
 }
 
                     
+//@fn 1 a90799b559780a45b307e3e31e3a9e76a6c023a3572f91a525ae0cce1d33eece #00336
 int gui_ta_rows(char *buf) {
   int i = 0;
   int r = 1;
@@ -642,6 +661,7 @@ int gui_ta_rows(char *buf) {
   return r;
 }
 
+//@fn 1 9286b5a9aa92f4daaaca021b0d76850ba206cedf17474d720d301f4c6989ba8a #00337
 int gui_textarea(struct GuiCtx *c, char *s, char *buf, int pos) {
   struct GuiRect cr;
   int id = gui_id(s);

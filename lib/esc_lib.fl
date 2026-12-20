@@ -60,6 +60,7 @@
                                                                    
 
                                           
+//@fn 1 cc3af38bd425da6a35156a7b05247f2a79081012ed3d1b3a9e14a3ab655ca911 #00092
 int esc_ihex(int c) {
   if (c >= '0' && c <= '9') { return c - '0'; }
   if (c >= 'a' && c <= 'f') { return c - 'a' + 10; }
@@ -68,6 +69,7 @@ int esc_ihex(int c) {
 }
 
                                                         
+//@fn 1 0daef0ec5d891b63755506bd523515229e033b4c708dc0b10635d4102580f5c8 #00093
 int esc_iesc(int c) {
   if (c == '"') { return 34; }
   if (c == '\\') { return 92; }
@@ -82,12 +84,14 @@ int esc_iesc(int c) {
 
                                                         
                                             
+//@fn 1 957f3a9dbdf039a04f7855dbb80224127b788e5b705a90a25b565d48a6d65d63 #00094
 int esc_iescw(int c) {
   if (c == 'u') { return 1; }                                   
   return -1;
 }
 
                                                          
+//@fn 1 a8f17c11dfef66d05c57351c3a0df82929ae06613e6afbe89c7c12d42eab19bb #00095
 int esc_ipair(int hi, int lo) {
   if (hi < 0xD800) { return -1; }
   if (hi > 0xDBFF) { return -1; }
@@ -100,9 +104,11 @@ int esc_ipair(int hi, int lo) {
                                                        
                                                               
                                                
+//@fn 1 3841414970079755219d811b305481d7764e9f96fbcbc150bec95c68b16570cc #00096
 int esc_ibufcap() { return 4096; }
 
                                         
+//@fn 1 94dbb3e70dcb7f54a894e58a4810dd4e5b9327c8fb5fb278f6a7bd8006600b52 #00097
 int esc_iuw(char *dst, int *at, int byte) {
   dst[*at] = byte & 255;
   *at = *at + 1;
@@ -111,6 +117,7 @@ int esc_iuw(char *dst, int *at, int byte) {
 
                                                              
                                               
+//@fn 1 245f268b1a6c86f38ca54e3690f3217017dbf67d2378aa4476535f19c4382696 #00098
 int esc_iutf8(char *dst, int *at, int cp) {
   if (cp < 0) { return -1; }
   if (cp < 0x80) {
@@ -136,6 +143,7 @@ int esc_iutf8(char *dst, int *at, int cp) {
 
                                            
                                                               
+//@fn 1 ae807a173b2f2ca7f4f5e57edaf89ca3ffc378d1bb8a01663ca18774ae84bfb6 #00099
 int std::esc_json(char *dst, int cap, char *src, int n) {
   if (dst == 0) { return -1; }
   if (src == 0) { return -1; }

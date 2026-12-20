@@ -29,6 +29,7 @@ struct Lt { char w[16]; }
                                                        
 
                                                      
+//@fn 1 d466e68935549762345e5c06ea14b42517c14cd2920c0e5ed7ee3f118447b576 #00902
 int_64 std::time_now() {
   struct Ft ft;
   int_64 t = 0;
@@ -45,6 +46,7 @@ int_64 std::time_now() {
 }
 
                            
+//@fn 1 0abb67226b759381e75216fa43d111e2fb054947fed7bde26db071696709ce31 #00903
 int std::time_year() {
   struct Lt lt = {0};
   int y = 0;
@@ -55,6 +57,7 @@ int std::time_year() {
 }
 
                     
+//@fn 1 8a98d8cf7f0cea4e4b4864f70162473cf94c57ccb38317390e1562bd54d73a30 #00904
 int std::time_month() {
   struct Lt lt = {0};
   int mo = 0;
@@ -65,6 +68,7 @@ int std::time_month() {
 }
 
                     
+//@fn 1 09de3f254ef0dd731b5094b432fefc7b1aca8f60ea11b49c022f3956712a7eac #00905
 int std::time_day() {
   struct Lt lt = {0};
   int d = 0;
@@ -75,6 +79,7 @@ int std::time_day() {
 }
 
                      
+//@fn 1 32a18e3d0b8e8e38fe8e0c77cdb51826714d47587a59a069f4dec930e5420d53 #00906
 int std::time_hour() {
   struct Lt lt = {0};
   int h = 0;
@@ -85,6 +90,7 @@ int std::time_hour() {
 }
 
                      
+//@fn 1 71c189ea0fbc1d4e94c42313825486f56523d519560680154dc95df54bfb0288 #00907
 int std::time_minute() {
   struct Lt lt = {0};
   int mi = 0;
@@ -95,6 +101,7 @@ int std::time_minute() {
 }
 
                     
+//@fn 1 cf44f08f86f2912938a1740eb96ed24585b0fa2ea056e5925141f688520f609e #00908
 int std::time_second() {
   struct Lt lt = {0};
   int s = 0;
@@ -105,6 +112,7 @@ int std::time_second() {
 }
 
                                                           
+//@fn 1 71bb90a6a0039a1be9bbf7d6d9186e16ecd293c19cdd7efffb0aef7e07db3c1a #00909
 int std::time_format(char *buf, int cap) {
   struct Lt lt = {0};
   int y = 0;
@@ -152,6 +160,7 @@ int std::time_format(char *buf, int cap) {
 }
 
                                               
+//@fn 1 c3fa5c735ff7e57540433ad6ce9665d84fa6c24b9b5b08e3451489b0ceb936dc #00910
 int_64 std::time_ms() {
   return GetTickCount64();
 }
@@ -166,6 +175,7 @@ int_64 std::time_ms() {
 uint_64 g_rand_state = 0x9E3779B97F4A7C15;
 
                          
+//@fn 1 5403c6f79c99c772cc792bd572d2b95430e09f94d0d153e0385d635c1fc58d9e #00911
 int_64 std::rand_next() {
   uint_64 x = g_rand_state;
   x = x ^ (x >> 12);
@@ -176,12 +186,14 @@ int_64 std::rand_next() {
 }
 
                      
+//@fn 1 c63d3b6c7d186851f9467edab9856071f805755f18f8353f303af2d3c42a88ce #00912
 void std::rand_seed(int_64 s) {
   if (s == 0) { g_rand_state = 0x9E3779B97F4A7C15; }
   else { g_rand_state = (uint_64)s; }
 }
 
                                    
+//@fn 1 595a80e854345fc4229353d8d0f8d077ed9f0569f240f537dd7c43d0a9e3f2cf #00913
 void std::rand_seed_now() {
   int_64 q = 0;
   int_64 f = 0;
@@ -199,6 +211,7 @@ void std::rand_seed_now() {
 }
 
                                    
+//@fn 1 c0142c61a326cedfbd756a295d467081a1e5d964738efa3a7a989bc154e5431d #00914
 int std::rand_range(int lo, int hi) {
   int_64 span = 0;
   int_64 r = 0;

@@ -35,6 +35,7 @@ uint_64 png_crctab[256];
 int  png_tab_ready = 0;
 
                
+//@fn 1 7015bb8b83dbdebc79f593b88bbe01c37a8a3a3eefc68f16175c1c90ac33e86c #00887
 int png_u8(char c) {
   int v = c;
   if (v < 0) { v = v + 256; }
@@ -42,6 +43,7 @@ int png_u8(char c) {
 }
 
            
+//@fn 1 aeb3a9a3f8a7beaf3422b65d9a7f1f849a251f98e57ae5278ede635b050150fb #00888
 void png_be32(char *b, int pos, int v) {
   b[pos + 0] = (v >> 24) & 255;
   b[pos + 1] = (v >> 16) & 255;
@@ -50,6 +52,7 @@ void png_be32(char *b, int pos, int v) {
 }
 
                                            
+//@fn 1 83c6a1935f3018cca1559a855e90ba5085ed012cdd1fdb6b91a6ade0bbfe4212 #00889
 void png_mk_tab() {
   uint_64 poly = ((uint_64)60856 << 16) | 33568;                           
   int i = 0;
@@ -71,6 +74,7 @@ void png_mk_tab() {
 }
 
                                                       
+//@fn 1 4ee51eea0f0ead47661afa066a1a809a021904dd85709b6fa3f2f444da9c1f17 #00890
 uint_64 png_crc32(uint_64 crc, char *buf, int len) {
   if (png_tab_ready == 0) { png_mk_tab(); }
   uint_64 x = crc;
@@ -84,6 +88,7 @@ uint_64 png_crc32(uint_64 crc, char *buf, int len) {
 }
 
                    
+//@fn 1 571213fc815be14e0f2a997d23d835bee3e739e5491f1a8d03e3d118deeed751 #00891
 void png_adler(char *buf, int len) {
   int i = 0;
   while (i < len) {
@@ -96,6 +101,7 @@ void png_adler(char *buf, int len) {
 }
 
       
+//@fn 1 605651cecd01a16a2886624928b072edde4f49782fc3262098ba4970051894d3 #00892
 int png_write(char *buf, int len) {
   int wrote = 0;
   int ok = WriteFile(png_fh, buf, len, &wrote, 0);
@@ -108,6 +114,7 @@ int png_write(char *buf, int len) {
 char png_tmp[65540];                                                   
 
                                                   
+//@fn 1 67aa03cc9c2902efb90850b39b3900485b19981108b9bf1c52e5732e7b177846 #00893
 int png_chunk(char *type, char *data, int len) {
   char hdr[8];
   png_be32(hdr, 0, len);
@@ -126,6 +133,7 @@ int png_chunk(char *type, char *data, int len) {
 }
 
                                              
+//@fn 1 5885a808e37eb8912d3561100969e085d9dbe7da5ed3d45f5a41f9d112a7ced2 #00894
 int png_flush(int final) {
   int n = png_blk_n;
   int pos = 0;
@@ -159,6 +167,7 @@ int png_flush(int final) {
 }
 
                                
+//@fn 1 8b8420426029c37fda5af1e8f04416aede134ebd3f00db7801eeab7bdffb2273 #00895
 int png_put(char c) {
   if (png_blk_n >= 65535) {
     if (!png_flush(0)) { return 0; }
@@ -173,6 +182,7 @@ int png_put(char c) {
 }
 
                                    
+//@fn 1 c71684c858848aa84d80cf396383872d4ee7a9cbb264a670d71fe7ca9aaf3f7c #00896
 int png_save(char *path, int *pix, int w, int h) {
   if (w <= 0) { return 0; }
   if (h <= 0) { return 0; }

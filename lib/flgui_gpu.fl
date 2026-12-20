@@ -8,12 +8,14 @@ api kernel32 int QueryPerformanceFrequency(int);
 
 int g_gpu_cfg[24];
 
+//@fn 1 f649b60b882173db713f1daf356a9915e9ab02fa9309fb0751f125b3af76873e #00222
 int gui_gpu_start(struct GuiWin *g, struct Surf *s) {
   s->cw = g->w;
   s->ch = g->h;
   return fgpu_init(g->hwnd, g->w, g->h);
 }
 
+//@fn 1 dfe5bb626eb3bb6a0b3534a38794be2ceaed1a875a8dc663bbe29ded1842fcb9 #00223
 int gui_gpu_render(struct Surf *s, struct GuiCtx *c, int *hf) {
   g_gpu_cfg[0] = c->theme_bg;
   g_gpu_cfg[1] = c->theme_panel;

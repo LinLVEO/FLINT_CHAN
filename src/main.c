@@ -27,10 +27,12 @@
 
 #include "flint.h"
 #include "slotmap.h"
+#include "stamp.h"
 
                                                        
                                                       
                                           
+//@fn 1 d2b875baa63fced05d03124eb2e8c4bc099c8e503a037471048fbcdb5bec907b #01371
 static int run_program(const char *exe_path) {
   char cmd[4096];
   STARTUPINFOA si;
@@ -54,6 +56,7 @@ static int run_program(const char *exe_path) {
                                                                            
                                       
                                                
+//@fn 1 cd7b02f3f99c3782d8a657f3e323c6f95e42a1389acaba96a130ecb75807ccdc #01372
 static char *build_out_path(const char *src) {
   static char buf[1024];
   const char *base = src;
@@ -69,6 +72,7 @@ static char *build_out_path(const char *src) {
 }
 
                        
+//@fn 1 d8b9c44d491bd3d27b5f84bfd7057340023df0b773142f5a6d21c88afef770f1 #01373
 static char *read_file(char *path) {
   FILE *fp = fopen(path, "rb");
   if (!fp) return NULL;
@@ -80,6 +84,7 @@ static char *read_file(char *path) {
   char *buf = malloc((size_t)size + 2);
   size_t n = fread(buf, 1, (size_t)size, fp);
   fclose(fp);
+  stamp_record_source(path, buf, n);
 
                                
   size_t w = 0;
@@ -91,6 +96,7 @@ static char *read_file(char *path) {
 }
 
                          
+//@fn 1 ffc2e6d114310ea01d21fc8c86e9cdc86d8c6defbfaf28e4d5ece3842d1b9a9a #01374
 static void print_tokens(Token *tok) {
   for (; tok->kind != TK_EOF; tok = tok->next) {
     switch (tok->kind) {
@@ -107,6 +113,7 @@ static void print_tokens(Token *tok) {
 }
 
       
+//@fn 1 a542cb5aad606f2bb1a726f4eac909351317dfb3e538bd1bdbb1c4591ef50ba2 #01375
 static int write_file(char *path, const uint8_t *data, size_t len) {
   FILE *fp = fopen(path, "wb");
   if (!fp) return 0;
@@ -116,6 +123,7 @@ static int write_file(char *path, const uint8_t *data, size_t len) {
 }
 
                            
+//@fn 1 4b063fe706d05477489a6d7309109b6545919bbeead46ef5475a8165b7fec4aa #01376
 static char *default_out(char *src_path) {
   static char out[1024];
   snprintf(out, sizeof(out), "%s", src_path);
@@ -129,6 +137,7 @@ static char *default_out(char *src_path) {
                                               
                                                
                                                             
+//@fn 1 643e07f6698733731d03b614167fcd1e1aa6e51470ff1790471b772de5803295 #01377
 static int explain_diag(const char *raw) {
   char buf[64];
   int n = 0;
@@ -170,6 +179,7 @@ static int explain_diag(const char *raw) {
   return 0;
 }
 
+//@fn 1 6237674883e181f523d3449fad2e630173988f1b59cad79d138f151d335786ee #01378
 static void usage(void) {
   fprintf(stderr, "hlc %s\n", FLINT_VERSION);
   fprintf(stderr, "用法: flint [-t] [-safe] [-o 输出.exe] <源文件> [源文件...]\n");
@@ -196,6 +206,8 @@ static void usage(void) {
   fprintf(stderr, "             ③ 变量/帧腿 = 同源的 <输出>.dbg.json（D-1 变量位置表 + D-3 帧表：\n");
   fprintf(stderr, "                帧大小/返回地址偏移/保存寄存器/序言·尾声区间 + 局部量与形参的帧内槽位）。\n");
   fprintf(stderr, "             默认关：不加节、不写旁文件，产物与现在逐字节相同。\n");
+  fprintf(stderr, "  -stamp     兼容开关；版本戳默认开启：产物内嵌 .flcstmp\n");
+  fprintf(stderr, "  -stamp-json 可选：额外写 <输出>.stamp.json（产物/源码完整来源清单）\n");
   fprintf(stderr, "  多文件     多个 .fl 合并编译；源文件可用 include \"路径.fl\" 拼接（相对本文件目录）\n");
   fprintf(stderr, "  -I <目录>  追加 include 搜索目录（可重复，最多 16 个）。搜索顺序：-I 目录 → 源文件目录\n");
   fprintf(stderr, "             → <编译器目录>\\lib\\ → <编译器目录>\\..\\lib\\。编译器被挪出仓库时用它指回仓库 lib\\。\n");
@@ -204,14 +216,17 @@ static void usage(void) {
 
                                                 
 
+//@fn 1 6377154d86b1443167e6f4b649d383313939ed53b95a7217b164afa321f536b1 #01379
 static bool is_punct_tok(Token *tok, char op) {
   return tok->kind == TK_PUNCT && tok->len == 1 && tok->loc[0] == op;
 }
+//@fn 1 e5503f19be5f24c809357ffbc3679c09b9d1fecbb3d69df9927288a04d016600 #01380
 static bool is_ident_tok(Token *tok, char *s) {
   return tok->kind == TK_IDENT && (int)strlen(s) == tok->len && strncmp(tok->loc, s, tok->len) == 0;
 }
 
                                       
+//@fn 1 3064b8f0d096ec062bd14b188094b8d481c6a3c114a65fa7fa1a2e92613dbfc2 #01381
 static void lst_push(Token **head, Token **tail, Token *t) {
   t->next = NULL;
   if (*head) { (*tail)->next = t; *tail = t; }
@@ -219,6 +234,7 @@ static void lst_push(Token **head, Token **tail, Token *t) {
 }
 
                            
+//@fn 1 c05b831b71a09d7c39a5d0674b97299475bd3c4b86097ad08aeb7879f29be695 #01382
 static char *dir_of(const char *path) {
   static char dir[1024];
   dir[0] = '\0';
@@ -235,6 +251,7 @@ static char *dir_of(const char *path) {
 }
 
                          
+//@fn 1 aff98958a662c0c89419b291c13e9b137d498a08a08cad9936a43d0e38cd5b7b #01383
 static char *cat_path(const char *dir, const char *name) {
   size_t dl = strlen(dir), nl = strlen(name);
   char *out = malloc(dl + 1 + nl + 1);
@@ -266,6 +283,7 @@ static int   g_inc_n = 0;
                                                           
 static char g_inc_tried[1400];
 
+//@fn 1 ef738429ba6a3e8dd22040aea28babdf9142afc1174a38dcd329e60c1795b1e9 #01384
 static bool file_exists(const char *p) {
   FILE *fp = fopen(p, "rb");
   if (!fp) return false;
@@ -279,6 +297,7 @@ static bool file_exists(const char *p) {
                                                  
                                                           
                                                               
+//@fn 1 1c272c6e139cd4312dc1975ce33d4b6f08dbe688a980960423e4c06b2b5ebbd7 #01385
 static char *resolve_include(const char *dir, const char *name) {
   char buf[1024];
   char *p1;
@@ -308,12 +327,14 @@ static char *resolve_include(const char *dir, const char *name) {
                                        
                                                
                                                               
+//@fn 1 33c2a28569a11c017da2d9ba2650c514e4817b0ae5d5614997e966256eadebe7 #01386
 static char *canon_path(const char *p) {
   char buf[1024];
   if (_fullpath(buf, p, sizeof(buf)) == NULL) return strdup(p);
   return strdup(buf);
 }
                                            
+//@fn 1 f8b32431af148e1db888463d3ea904a021382cae4b0f418c40cadf99d223bf51 #01387
 static int path_eq(const char *a, const char *b) {
   while (*a && *b) {
     char ca = *a, cb = *b;
@@ -326,6 +347,7 @@ static int path_eq(const char *a, const char *b) {
 }
 
                                      
+//@fn 1 7147912839e4fb7a029241b34784857a88ec421bc1d58fb24d2808963f546c86 #01388
 static bool is_include_dir(Token *t) {
   if (is_ident_tok(t, "include") && t->next && t->next->kind == TK_STR) return true;
   if (is_ident_tok(t, "import") && t->next
@@ -341,6 +363,7 @@ static bool is_include_dir(Token *t) {
                                                                                
                                                      
                                       
+//@fn 1 edeaadfb54d731798cbf159f0d4d58f53a72ada3185f2053004ec211b2ab5b40 #01389
 static bool is_api_decl_start(Token *t) {
   return is_ident_tok(t, "api") && t->next
       && (t->next->kind == TK_IDENT || t->next->kind == TK_STR);
@@ -624,6 +647,7 @@ static const char *LIB_STR_SRC =
                                                                    
                                            
                                                     
+//@fn 1 1b4383cb8b99d7fcd2acb0a7b9c2d36c075473b90cf2bda9b6510d7f772a2c27 #01390
 static char *lib_src_build(bool with_str, bool with_i64, bool with_u32, bool with_u64) {
   const char *g = with_str ? LIB_STR_GLOBALS_SRC : "";
   const char *h = with_str ? LIB_SINK_HOOK_SRC : "";
@@ -643,6 +667,7 @@ static char *lib_src_build(bool with_str, bool with_i64, bool with_u32, bool wit
 }
 
                                                         
+//@fn 1 f861a4c38d5a9979b518d28781f73d4eec1fbdce017204bb1426b588b9119aa9 #01391
 static bool uses_print(Token *head) {
   for (Token *t = head; t->kind != TK_EOF; t = t->next) {
     if (is_ident_tok(t, "print") && t->next && is_punct_tok(t->next, '(')
@@ -653,6 +678,7 @@ static bool uses_print(Token *head) {
 }
 
                                                  
+//@fn 1 4f0703a323532377d7c064a7005d1e9b13288c854a7c3e89a6e8c6bbc17a2d87 #01392
 static bool uses_str(Token *head) {
   for (Token *t = head; t->kind != TK_EOF; t = t->next) {
     if (is_ident_tok(t, "str") && t->next && is_punct_tok(t->next, '(')
@@ -668,6 +694,7 @@ static bool uses_str(Token *head) {
                                                  
                                                     
                                                         
+//@fn 1 65e78f2ebf82110d086919f4844e9528d12bbab6a55e99a2dc1b5242178e9491 #01393
 static bool uses_int64(Token *head) {
   for (Token *t = head; t->kind != TK_EOF; t = t->next) {
     if (t->kind == TK_NUM64) return true;
@@ -678,11 +705,13 @@ static bool uses_int64(Token *head) {
                                         
                                                                   
                                                          
+//@fn 1 ff6cd5db3450aa646a238687c3e88b0f6d1241b206e730bca42ab3f607d8a894 #01394
 static bool uses_uint32(Token *head) {
   for (Token *t = head; t->kind != TK_EOF; t = t->next)
     if (is_ident_tok(t, "uint_8") || is_ident_tok(t, "uint_32")) return true;
   return false;
 }
+//@fn 1 ad3aeb43deb28565412809f3339239b0d28dffbf98ca9d8031186f83c730c12f #01395
 static bool uses_uint64(Token *head) {
   for (Token *t = head; t->kind != TK_EOF; t = t->next)
     if (is_ident_tok(t, "uint_64")) return true;
@@ -692,6 +721,7 @@ static bool uses_uint64(Token *head) {
                                     
                                                                    
                                     
+//@fn 1 7751f6693829f3fc523daa6bbd10aea5d07574b3e85853fa0e91caa583cac0c5 #01396
 static Token *inject_print_lib(Token *head, bool with_str, bool with_i64, bool with_u32, bool with_u64) {
   Token *lib = tokenize(lib_src_build(with_str, with_i64, with_u32, with_u64),
                         with_str ? "<builtin print+str>" : "<builtin print>");
@@ -706,6 +736,7 @@ typedef struct { char *paths[64]; int n; char *seen[128]; int nseen; } IncStack;
 
                                                     
                                               
+//@fn 1 49b81ed994784500a760958e4b5306fb16a2f6dcc244b1344de5db9bfc6942af #01397
 static Token *expand_includes(Token *head, const char *path, IncStack *st, int depth) {
   if (depth > 32)
     error("include 嵌套超过 32 层（疑似循环 include）");
@@ -767,6 +798,7 @@ static Token *expand_includes(Token *head, const char *path, IncStack *st, int d
 }
 
                                                
+//@fn 1 162f6077ed44c753d89660e480f123e17e67de2b37f3d9927cda75e61cc33bd4 #01398
 static Token *load_unit(const char *path, IncStack *st) {
   char *src = read_file((char *)path);
   if (!src) error("hlc: 无法打开文件 %s", path);
@@ -790,6 +822,7 @@ static Token *load_unit(const char *path, IncStack *st) {
                                         
                                                    
                                        
+//@fn 1 f7aefa32b8ccb9f7524420e416ce57093816becaa08a56e1c6de8a8b80f0dfdb #01399
 static Token *hoist_apis(Token *head) {
   Token *api = NULL, *api_tail = NULL;
   Token *oth = NULL, *oth_tail = NULL;
@@ -829,6 +862,7 @@ static Token *hoist_apis(Token *head) {
   return oth;
 }
 
+//@fn 1 20309ff9f240e5c3b35486349f5ea31b51da85de5a88cfcf9e3e2c71bf8022fd #01400
 int main(int argc, char **argv) {
   if (argc < 2) { usage(); return 1; }
   if (strcmp(argv[1], "--explain") == 0) {
@@ -849,6 +883,8 @@ int main(int argc, char **argv) {
   bool want_debug = false;                                              
   bool want_stats = false;                                          
   bool want_run = false;                                        
+  bool want_stamp = true;
+  bool want_stamp_json = false;
   char *files[32];
   int nfiles = 0;
   char *out_path = NULL;
@@ -871,6 +907,8 @@ int main(int argc, char **argv) {
     else if (strcmp(argv[i], "-debug") == 0) want_debug = true;
     else if (strcmp(argv[i], "-stats") == 0) { want_stats = true; flint_stats = true; }
     else if (strcmp(argv[i], "-run") == 0) want_run = true;
+    else if (strcmp(argv[i], "-stamp") == 0) want_stamp = true;
+    else if (strcmp(argv[i], "-stamp-json") == 0) { want_stamp = true; want_stamp_json = true; }
                                                             
     else if (strcmp(argv[i], "-strict") == 0) flint_strict = true;
     else if (strcmp(argv[i], "-mode") == 0 && i + 1 < argc) {
@@ -893,6 +931,8 @@ int main(int argc, char **argv) {
     }
   }
   if (nfiles == 0) { usage(); return 1; }
+  stamp_set_enabled(want_stamp);
+  stamp_set_sidecar(want_stamp_json ? 1 : 0);
 
                                                        
   compiler_dir = strdup(dir_of(argv[0]));
@@ -948,6 +988,7 @@ int main(int argc, char **argv) {
   gen.want_admin = want_admin ? 1 : 0;
   gen.want_gui = want_gui ? 1 : 0;                                                  
   gen.want_debug = want_debug ? 1 : 0;                                         
+  gen.want_stamp = want_stamp ? 1 : 0;
 
                               
                                                  
@@ -964,6 +1005,14 @@ int main(int argc, char **argv) {
     fprintf(stderr, "hlc: 无法写入 %s\n", out);
     return 1;
   }
+  if (!stamp_write(out, exe.data, exe.len, argc, argv)) {
+    fprintf(stderr, "hlc: 写入版本戳旁文件失败 %s.stamp.json\n", out);
+    return 1;
+  }
+  if (want_stamp) {
+    if (want_stamp_json) printf("   版本戳 → %s.stamp.json（内嵌 .flcstmp）\n", out);
+    else printf("   版本戳 → 内嵌 .flcstmp\n");
+  }
 
                                                       
                                                         
@@ -971,7 +1020,8 @@ int main(int argc, char **argv) {
   if (want_debug) {
                                                                 
     uint32_t text_raw = pe_headers_size(pe_nsec_all(gen.data_size > 0 ? 1 : 0,
-                                                    gen.want_admin != 0, gen.want_debug != 0));
+                                                    gen.want_admin != 0, gen.want_debug != 0,
+                                                    gen.want_stamp != 0));
     Buf tsv;
     char tpath[2048];
     snprintf(tpath, sizeof(tpath), "%s.tsv", out);
