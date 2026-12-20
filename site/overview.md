@@ -12,7 +12,8 @@ FLINT_CHAN is an experimental Windows x64 programming language and compiler tool
 | `src/` | Compiler core in C: tokenize → parse → codegen → PE. |
 | `boot/` | A second compiler implementation written in FLINT_CHAN itself. |
 | `lib/` | Source-level standard library and FLGUI. |
-| `test/` | Complete Mistsea implementation: towers, bitmap, gate audits, regression tests. |
+| `test/` | Legacy TIOW tower implementation: towers, bitmap, gate audits, regression tests. |
+| `tools/` | Native FLC validation chain: declarations, bitmap, logs, stamps. |
 | `tools/` | Provenance and compiler-version checks, including the embedded `.flcstmp` stamp tools. |
 | `apps/`, `games/` | Working FLINT_CHAN programs, including the *MIST SEA* demo. |
 | `examples/` | Minimal FLINT_CHAN programs. |
@@ -43,4 +44,4 @@ cmd /c "gcc -O2 src\*.c -o hlc.exe"
 
 ## Documentation scope
 
-This site covers the project overview, compiler architecture, and Mistsea. It intentionally does not include a language tutorial while FLINT_CHAN is in the AI-agent phase.
+This site covers the project overview, compiler architecture, and TIOW. It intentionally does not include a language tutorial while FLINT_CHAN is in the AI-agent phase.

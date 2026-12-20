@@ -24,9 +24,9 @@ FLINT_CHAN source
 
 The boot side has a narrower type universe than the full compiler. Known differences are tracked by the differential gate, and `boot/verify.ps1` runs the bootstrap verification.
 
-## Mistsea
+## TIOW
 
-Mistsea is the executable-assertion system used to verify the compiler and libraries. The complete implementation lives in `test/`; see [Mistsea assertions](./mistsea.md) for the kernel, commands, and failure model.
+TIOW is the method used to verify the compiler and libraries through executable evidence. The legacy tower implementation lives in `test/`; the native FLC validation chain lives in `tools/`; see [TIOW assertions](./tiow.md) for both entry points.
 
 ## Main checks
 

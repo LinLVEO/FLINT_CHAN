@@ -1,5 +1,5 @@
-import "../mistsea/scene.fl";
-import "../mistsea/sound.fl";
+import "../tiow/scene.fl";
+import "../tiow/sound.fl";
 import "font.fl";
 import "jpeg.fl";
 
@@ -189,7 +189,7 @@ int render_frame(int ms) {
     draw_t("GitHub  LinLVEO/FLINT_CHAN", 108, 650, 34, 0xFFF0C8, ms, 27650, 29950);
     draw_t("linlveo.github.io/FLINT_CHAN", 108, 706, 34, 0x8CE8FF, ms, 27950, 29950);
   }
-  char *foot = "背景：mistsea.exe 实时渲染 · 320×180 → 1080p";
+  char *foot = "背景：tiow.exe 实时渲染 · 320×180 → 1080p";
   int fw = font::font_width(foot, 28);
   draw_t(foot, 1920 - fw - 36, 1038, 28, 0xBEC8E6, ms, 300, 29950);
   if (ms < 500) {

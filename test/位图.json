@@ -6755,7 +6755,7 @@
       "tower": "f292_intel_station",
       "bit": 3,
       "zone": "sub",
-      "file": "apps/mistsea/scene.fl",
+      "file": "apps/tiow/scene.fl",
       "name": "sea_frame",
       "does": "sea_frame",
       "sample": "test/facts/f292_intel_station.fl"
@@ -6765,7 +6765,7 @@
       "tower": "f292_intel_station",
       "bit": 4,
       "zone": "sub",
-      "file": "apps/mistsea/sound.fl",
+      "file": "apps/tiow/sound.fl",
       "name": "snd_mix",
       "does": "snd_mix",
       "sample": "test/facts/f292_intel_station.fl"

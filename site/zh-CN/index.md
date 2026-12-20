@@ -9,8 +9,8 @@ hero:
       text: 总览
       link: /zh-CN/overview
     - theme: alt
-      text: 迷雾海
-      link: /zh-CN/mistsea
+      text: 思考代替文字
+      link: /zh-CN/tiow
     - theme: alt
       text: GitHub
       link: https://github.com/LinLVEO/FLINT_CHAN
@@ -22,5 +22,5 @@ features:
   - title: 整条链都是自己的
     details: tokenize → parse → x86-64 机器码 → PE，不借 LLVM、汇编器、链接器或 C 运行时。
   - title: 可执行断言
-    details: 迷雾海把位绑定到文件 + 函数；行为漂移时对应的位变红，并由门审变异证明它确实能抓错。
+    details: 思考代替文字的塔式实现把位绑定到文件 + 函数；行为漂移时对应的位变红，并由门审变异证明它确实能抓错。
 ---

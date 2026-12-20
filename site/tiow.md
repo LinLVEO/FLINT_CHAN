@@ -1,8 +1,12 @@
-# Mistsea — executable assertions
+# TIOW — Thinking Instead of Words
 
-Mistsea is the assertion system that replaces behavior descriptions with runnable checks. Its complete implementation ships in this repository, under `test/`.
+TIOW is a method: keep behavior from rotting in prose by expressing verdicts through executable checks, coordinates, and bitmaps. This repository carries two implementations: the legacy tower system in `test/` and the native FLC validation chain in `tools/`.
 
-The methodology and a small three-bit JavaScript demo are in the separate [mistsea repository](https://github.com/LinLVEO/mistsea).
+The methodology and a small three-bit JavaScript demo are in the separate [TIOW repository](https://github.com/LinLVEO/tiow).
+
+## Native FLC implementation
+
+`tools\system-gate.exe` is the entry point for the native chain: `scan`, `validate`, `probe`, `bitmap`, `log`, and `stamp`. The operating contract is in `skill\SKILL.md`.
 
 ## The kernel
 
@@ -23,7 +27,7 @@ The system does not describe what a function is supposed to do. The check is wri
 | A target file is missing | `BITFIELD-INVALID bitN FILE-MISSING`, exit `255` |
 | A binding is invalid | Other bits still report their conclusions; the tower does not exit early |
 
-Making a check red on any relevant source change is intentional. Mistsea is not a mutation-testing or semantic-equivalence system; maintenance is kept simple by requiring the check and the source to move together.
+Making a check red on any relevant source change is intentional. TIOW is not a mutation-testing or semantic-equivalence system; maintenance is kept simple by requiring the check and the source to move together.
 
 ## Files in this repository
 

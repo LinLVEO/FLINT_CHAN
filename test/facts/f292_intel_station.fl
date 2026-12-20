@@ -3,8 +3,8 @@
 // bit0 apps/promo/jpeg.fl jpeg_frame
 // bit1 apps/promo/font.fl font_text
 // bit2 apps/promo/font.fl f_open
-// bit3 apps/mistsea/scene.fl sea_frame
-// bit4 apps/mistsea/sound.fl snd_mix
+// bit3 apps/tiow/scene.fl sea_frame
+// bit4 apps/tiow/sound.fl snd_mix
 // bit5 apps/promo/promo7.fl mp4_write_moov
 // bit6 apps/promo/promo7.fl rec_frames
 // bit7 apps/promo/promo7.fl upscale
@@ -369,10 +369,10 @@ int main() {
     if (f292_b1() == 1) { m = m | 2; }
     if (f292_b2() == 1) { m = m | 4; }
   }
-  if (f292_take("apps/mistsea/scene.fl") >= 0) {
+  if (f292_take("apps/tiow/scene.fl") >= 0) {
     if (f292_b3() == 1) { m = m | 8; }
   }
-  if (f292_take("apps/mistsea/sound.fl") >= 0) {
+  if (f292_take("apps/tiow/sound.fl") >= 0) {
     if (f292_b4() == 1) { m = m | 16; }
   }
   if (f292_take("apps/promo/promo7.fl") >= 0) {

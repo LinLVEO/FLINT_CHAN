@@ -14,7 +14,8 @@ FLINT_CHAN is an experimental programming language for Windows x64, exploring ne
 - **`src/`** — the original compiler in C: `tokenize → parse → codegen → PE`, in about a dozen files.
 - **`boot/`** — a second compiler implementation written in FLINT_CHAN itself. The two implementations are checked against each other by the differential gate.
 - **`lib/`** — the source-level standard library: strings, encoding, networking, HTTP, images, audio, game support, FLGUI.
-- **`test/`** — the complete Mistsea implementation: towers, bit declarations, the bitmap, gate mutation audits, and the tide runner.
+- **`test/`** — the legacy tower-based TIOW implementation: towers, bit declarations, the bitmap, gate mutation audits, and the tide runner.
+- **`tools/`** — the native FLC validation chain: function declarations, bitmap, modification log, version stamps, and `system-gate.exe`.
 - **`apps/` and `games/`** — working FLINT_CHAN programs, including *MIST SEA*, a single-file demo with its own offline AVI recorder.
 - **`site/`** — the bilingual project documentation site. It documents the project, not how to learn the language.
 
@@ -57,9 +58,11 @@ Compiler version lookup is an FLC program at `tools\compiler-version.fl`, with k
 
 It hashes `hlc.exe` in the current directory (or the path in argument 1) and compares it with the compiler hash embedded in its own `.flcstmp` section. A mismatch prints `self-old` and exits 1: the checker itself was built by an older compiler. Minor changes update only the timestamp suffix; the current version is `0.1_20261220213840`.
 
-## Mistsea: executable assertions
+## TIOW: Thinking Instead of Words
 
-Mistsea is the assertion system that keeps behavior from rotting in prose. Its complete implementation is in `test/`:
+TIOW is a method: keep behavior from rotting in prose by expressing verdicts through executable checks, coordinates, and bitmaps. This repository carries two implementations: the legacy tower system in `test/` and the native FLC validation chain in `tools/`. The entry point for the native chain is `tools\system-gate.exe`.
+
+### Legacy tower implementation
 
 - A bit names a `file + function`; it stores no line number and no description.
 - A tower is an ordinary runnable test program. Passing checks set bits. All declared bits set exits `42`; otherwise the exit code is the bitmask of failing functions.
@@ -74,7 +77,7 @@ node test\入口.mjs tide --all
 node test\入口.mjs gate f177_buf_le_writer
 ```
 
-The methodology and a small three-bit JavaScript demo are in the separate [mistsea repository](https://github.com/LinLVEO/mistsea).
+The methodology and a small three-bit JavaScript demo are in the separate [TIOW repository](https://github.com/LinLVEO/tiow).
 
 ## Status and limitations
 
@@ -94,7 +97,8 @@ FLINT_CHAN is an experiment, not a finished product.
 | `src/` | Compiler core in C |
 | `boot/` | Self-hosted compiler in FLINT_CHAN |
 | `lib/` | Standard library and FLGUI |
-| `test/` | Mistsea towers, bitmap, gates, and regression tests |
+| `test/` | Legacy TIOW tower implementation: towers, bitmap, gates, regression tests |
+| `tools/` | Native FLC validation chain: declarations, bitmap, logs, version stamps |
 | `apps/`, `games/` | FLINT_CHAN applications and games |
 | `examples/` | Minimal FLINT_CHAN programs |
 | `site/` | Bilingual documentation site source |
@@ -104,7 +108,7 @@ FLINT_CHAN is an experiment, not a finished product.
 
 <https://linlveo.github.io/FLINT_CHAN/>
 
-The site covers the project overview, compiler architecture, and Mistsea. API and language behavior are defined by the source and the executable checks in the repository.
+The site covers the project overview, compiler architecture, and TIOW. API and language behavior are defined by the source and the executable checks in the repository.
 
 ## License
 

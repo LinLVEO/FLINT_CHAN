@@ -9,8 +9,8 @@ hero:
       text: Overview
       link: /overview
     - theme: alt
-      text: Mistsea
-      link: /mistsea
+      text: TIOW
+      link: /tiow
     - theme: alt
       text: GitHub
       link: https://github.com/LinLVEO/FLINT_CHAN
@@ -22,5 +22,5 @@ features:
   - title: Whole chain is owned
     details: tokenize → parse → x86-64 machine code → PE, without LLVM, an assembler, a linker, or a C runtime.
   - title: Executable assertions
-    details: Mistsea towers bind bits to file + function, turn red when behavior drifts, and are checked by gate mutation audits.
+    details: TIOW's tower implementation binds bits to file + function, turns red when behavior drifts, and is checked by gate mutation audits.
 ---

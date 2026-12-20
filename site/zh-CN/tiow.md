@@ -1,8 +1,12 @@
-# 迷雾海——可执行断言
+# 思考代替文字（TIOW）
 
-迷雾海是一套用可运行检查取代行为描述文字的断言系统。完整实装就在本仓库的 `test/` 下。
+TIOW 是一种方法：用可运行检查、坐标和位图取代行为描述文字，让判断不在文字里腐烂。本仓库有两套落地：`test/` 的旧塔式实现，以及 `tools/` 的原生 FLC 校验链。
 
-方法论与一个三位 JavaScript 小演示在独立的 [mistsea 仓库](https://github.com/LinLVEO/mistsea)。
+方法论与一个三位 JavaScript 小演示在独立的 [TIOW 仓库](https://github.com/LinLVEO/tiow)。
+
+## 原生 FLC 实现
+
+`tools\system-gate.exe` 是原生链的入口：`scan`、`validate`、`probe`、`bitmap`、`log`、`stamp`。操作契约见 `skill\SKILL.md`。
 
 ## 内核
 
@@ -23,7 +27,7 @@
 | 目标文件缺失 | `BITFIELD-INVALID bitN FILE-MISSING`，退出 `255` |
 | 绑定失效 | 其他位仍继续给出结论，不早退 |
 
-只要相关的源码一变，检查就该变红，这是故意的。迷雾海不是变异测试或语义等价系统；维护简单来自“检查跟着源码一起改”这条纪律。
+只要相关的源码一变，检查就该变红，这是故意的。思考代替文字不是变异测试或语义等价系统；维护简单来自“检查跟着源码一起改”这条纪律。
 
 ## 仓库里的文件
 

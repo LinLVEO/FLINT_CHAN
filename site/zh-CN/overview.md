@@ -12,7 +12,8 @@ FLINT_CHAN 是一门面向 Windows x64 的实验性编程语言与编译器工�
 | `src/` | C 写的编译器本体：tokenize → parse → codegen → PE。 |
 | `boot/` | 用 FLINT_CHAN 自己写的第二套编译器。 |
 | `lib/` | 源码级标准库与 FLGUI。 |
-| `test/` | 完整的迷雾海实装：塔、位图、门审、回归测试。 |
+| `test/` | 旧塔式 TIOW 落地：塔、位图、门审、回归测试。 |
+| `tools/` | 原生 FLC 校验链：函数声明、位图、日志、版本戳。 |
 | `tools/` | 来源戳与编译器版本查询工具，包括内嵌 `.flcstmp` 版本戳工具。 |
 | `apps/`、`games/` | 能跑的 FLINT_CHAN 程序，包括《雾海 MIST SEA》演示。 |
 | `examples/` | 最小 FLINT_CHAN 程序。 |
@@ -43,4 +44,4 @@ cmd /c "gcc -O2 src\*.c -o hlc.exe"
 
 ## 文档范围
 
-本站只讲项目总览、编译器架构和迷雾海。FLINT_CHAN 当前处于 AI agent 阶段，因此刻意不提供语言教学。
+本站只讲项目总览、编译器架构和思考代替文字。FLINT_CHAN 当前处于 AI agent 阶段，因此刻意不提供语言教学。

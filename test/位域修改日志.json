@@ -6833,7 +6833,7 @@
     {
       "tower": "f292_intel_station",
       "bit": 3,
-      "file": "apps/mistsea/scene.fl",
+      "file": "apps/tiow/scene.fl",
       "name": "sea_frame",
       "fp": "48F2F6EA",
       "at": "2026-12-17T03:29:02.8352948+08:00",
@@ -6843,7 +6843,7 @@
     {
       "tower": "f292_intel_station",
       "bit": 4,
-      "file": "apps/mistsea/sound.fl",
+      "file": "apps/tiow/sound.fl",
       "name": "snd_mix",
       "fp": "542DE903",
       "at": "2026-12-17T03:29:02.8352948+08:00",

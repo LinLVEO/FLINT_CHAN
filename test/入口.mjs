@@ -440,7 +440,7 @@ function findKw(kw) {
 }
 
 switch (cmd) {
-  case 'overview': case '迷雾海': case 'status': case 'method': overview(); break;
+  case 'overview': case 'tiow': case '思考代替文字': case 'status': case 'method': overview(); break;
   case '图': case 'map': cmdMap(); break;
   case '报': case 'report': report(); break;
   case '塔': case 'tower': towerInfo(argv[1] || ''); break;
