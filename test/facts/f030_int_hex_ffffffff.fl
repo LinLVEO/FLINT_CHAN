@@ -1,6 +1,0 @@
-int main() {
-  int h = 0xFFFFFFFF;
-  print(["hex=", h, "\n"]);
-  if (h == (0 - 1)) { return 42; }
-  return 7;
-}

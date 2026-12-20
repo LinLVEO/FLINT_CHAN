@@ -1,4 +1,0 @@
-FLGUI9 p0=0 p16=67 p32=124 A96=239 B96=200 B160=253 C160=253 D192=67 p5000=256
-FLGUI9 stampA=0 flagA=1 flagE=0 r=2147483647
-FRAME 9 mouse=0,0 in=000 ms=5000 hot=0 active=0 cur=0,0,0,0 cmdn=0 over=0 clipn=0 err=0
-  POOLSUM 1704758041 textn=0 textover=0

@@ -1,6 +1,0 @@
-FRAME 1 mouse=0,0 in=000 ms=0 hot=0 active=0 cur=6,6,24,14 cmdn=1 over=0 clipn=0 err=0
-  CMD 0 kind=5 rect=6,6,24,14 text=0,3
-  POOLSUM 0 textn=3 textover=0
-FRAME 2 mouse=0,0 in=000 ms=0 hot=0 active=0 cur=6,6,24,14 cmdn=1 over=0 clipn=0 err=0
-  CMD 0 kind=5 rect=6,6,24,14 text=0,3
-  POOLSUM 0 textn=3 textover=0

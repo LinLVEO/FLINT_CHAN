@@ -1,8 +1,0 @@
-int main() {
-  int x = 2147483648;
-  int zero = 0;
-  if (x < zero) { print(["bigint=negative\n"]); }
-  if (x > zero) { print(["bigint=positive\n"]); }
-  if (x == zero) { print(["bigint=zero\n"]); }
-  return 0;
-}

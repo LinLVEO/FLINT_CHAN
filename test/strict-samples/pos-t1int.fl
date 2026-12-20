@@ -1,7 +1,0 @@
-                                                                     
-int main() {
-  int x = 7;
-  int *t = &x;
-  int *p = t;
-  return *p;
-}

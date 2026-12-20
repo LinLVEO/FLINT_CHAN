@@ -1,6 +1,0 @@
-                                                                       
-int take(int v) { return v; }
-int main() {
-  int x = 7;
-  return take(&x);
-}

@@ -1,64 +1,62 @@
 # 思考代替文字（TIOW）
 
-TIOW 是一种方法：用可运行检查、坐标和位图取代行为描述文字，让判断不在文字里腐烂。本仓库有两套落地：`test/` 的旧塔式实现，以及 `tools/` 的原生 FLC 校验链。
+TIOW 是一种**方法**：用可执行结构承载判断，减少对行为描述文字的依赖。仓库只是这种方法的实现，实现本身不另起名字。
 
-方法论与一个三位 JavaScript 小演示在独立的 [TIOW 仓库](https://github.com/LinLVEO/tiow)。
+目标不是取消所有文字。意图、范围和背景仍然需要文字说明。目标是不再把文字当作行为的权威；能由工具检查的结论，就应以工具结果为依据。
 
-## 原生 FLC 实现
+## 当前实现做什么
 
-`tools\system-gate.exe` 是原生链的入口：`scan`、`validate`、`probe`、`bitmap`、`log`、`stamp`。操作契约见 `skill\SKILL.md`。
+当前落地是 `tools/` 下的原生 FLC 链。它没有样本层，也不依赖塔系统。
 
-## 内核
-
-1. 一个位指名 `文件 + 函数`，不存行号，也不写描述。
-2. 塔是一个普通可运行测试程序。对声明函数写的检查通过就点亮对应的位；所有声明的位都亮时，程序退出 `42`，否则退出码就是失败位的掩码。
-3. 门审在临时副本里注入故障，要求对应的位变红。检查必须被证明能失败，才值得信任。
-4. 位图是塔头的投影。它不保存行为描述；位图检查要求塔头一致且文字漂移为 0。
-
-系统不知道、也不描述一个函数应该做什么。检查由作者（或 AI agent）写；系统只记录检查在哪里、现在通不通过。
-
-## 失败模型
-
-| 情况 | 结果 |
-|---|---|
-| 声明的检查全部通过 | `MASK` 全亮，退出 `42` |
-| 被覆盖的源码行改变 | 对应的位熄灭；退出码就是掩码 |
-| 目标函数缺失或重复 | `BITFIELD-INVALID bitN DEF-COUNT=...`，退出 `255` |
-| 目标文件缺失 | `BITFIELD-INVALID bitN FILE-MISSING`，退出 `255` |
-| 绑定失效 | 其他位仍继续给出结论，不早退 |
-
-只要相关的源码一变，检查就该变红，这是故意的。思考代替文字不是变异测试或语义等价系统；维护简单来自“检查跟着源码一起改”这条纪律。
-
-## 仓库里的文件
-
-- `test\facts\*.fl` —— 塔与位头。
-- `test\位图.json` —— 位图投影。
-- `test\入口.mjs` —— 站 CLI：图、报、塔、潮、审。
-- `test\门审.ps1` —— 在临时副本上做门审变异。
-- `test\位图.ps1` —— 位图一致性检查。
-- `test\tower-verify.ps1` —— 编译并运行所有注册塔，要求退出 `42`。
-- `test\塔模板.fl` 与 `test\立塔.ps1` —— 塔模板与立塔工具。
-
-## 命令
-
-在仓库根目录运行：
-
-```powershell
-node test\入口.mjs overview
-node test\入口.mjs map
-node test\入口.mjs report f177#0
-node test\入口.mjs tower f177_buf_le_writer
-node test\入口.mjs tide --all
-node test\入口.mjs gate f177_buf_le_writer
+```text
+编译来源
+→ 函数声明
+→ 探针
+→ 结果
 ```
 
-PowerShell 门也保留：
+### 函数声明
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File test\tower-verify.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File test\位图.ps1
+声明紧贴 `src/` C 源码和 `lib/` FLC 标准库中的函数定义上方：
+
+```text
+//@fn <函数版本> <文本哈希> #<坐标>
 ```
 
-## 当前快照
+- **函数版本**由修改该函数的人或 agent 维护。
+- **文本哈希**是函数签名与函数体的 SHA-256，计算时排除声明行。
+- **坐标**是存活函数的永久数字身份证。
+- 函数删除后，坐标进入空号池；缺坐标的函数取当前最小空号。
+- 同一时刻两个活函数不能共用坐标。
 
-本次更新时，`node test\入口.mjs overview` 报告：107 座注册塔、684 条塔头位域、3 条特殊条目。`node test\入口.mjs map` 报告 `VERDICT consistent`，且 `stale=0`、`mismatch=0`、`text-drift=0`。核心源码与 `lib/` 的覆盖缺口为 0；`project` 中不在必包范围的文件仍只作提示缺口。
+`function-scan.exe` 会找出缺失声明、缺失版本、缺失哈希、文本哈希漂移、缺失坐标和重复坐标。
+
+### 位图
+
+`bitmap/bitmap.json` 是当前函数记录的投影。`bitmap-edit.exe sync` 从源码和声明重建位图，并保留已有的 `zone` 和 `note` 字段。位图是可导航索引，不是行为描述。
+
+### 修改日志
+
+`logs/修改日志.jsonl` 是追加式日志。每条记录包含 `time`、`kind`、`target`、`field`、`old`、`new`。每个字段变化单独记录。`log-query.exe` 支持按文件、类别、目标、字段或时间筛选。
+
+### 编译器来源
+
+每个编译产物内嵌只读 `.flcstmp` 节，记录生成它的 `hlc.exe` 的 SHA-256。默认构建不写旁文件。`-stamp-json` 才额外写入 `<输出>.stamp.json`，包含产物哈希、编译器哈希、参数和源码列表。`stamp-check.exe` 用当前编译器核对内嵌节；旁文件存在时再核对产物哈希，带 `--sources` 时复核记录的源码文件。
+
+## 范围
+
+当前原生链检查**结构和来源**：声明存在性、文本哈希、坐标、探针选择、位图一致性、日志记录和编译器身份。它不证明语义或行为正确。行为覆盖由 `boot\verify.ps1` 和 `test/samples/` 提供。
+
+方法和具体实现是分开的。旧的塔式系统是更早的一种实现；它已经不在当前链上，这些工具也不依赖它。
+
+## 入口
+
+在仓库根目录：
+
+```powershell
+.\tools\system-gate.exe scan
+.\tools\system-gate.exe probe --all
+.\tools\system-gate.exe validate --all --artifact <产物>
+```
+
+完整命令见[工具](./tools.md)。

@@ -1,9 +1,0 @@
-module app3;
-import types;
-int main() {
-  struct types::Point p;
-  p.x = 2;
-  p.y = 3;
-  print([p.x + p.y, " ", types::g_total, " ", types::RED, " ", types::get_total(), "\n"]);
-  return types::make_point(1, 4);
-}

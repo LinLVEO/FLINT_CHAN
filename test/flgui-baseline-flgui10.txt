@@ -1,7 +1,0 @@
-FLGUI10 t0_rect=0,80,40,10 mid_t=224 b_y_no_overlay=24 b_y_with_overlay=24
-FLGUI10 cursor a: x=18 row_y=6 row_h=14 r=16383
-FRAME 6 mouse=0,0 in=000 ms=0 hot=0 active=0 cur=6,24,8,14 cmdn=3 over=0 clipn=0 err=0
-  CMD 0 kind=5 rect=6,6,8,14 text=0,1
-  CMD 1 kind=1 rect=5,5,40,10 text=1,0
-  CMD 2 kind=5 rect=6,24,8,14 text=1,1
-  POOLSUM 0 textn=2 textover=0

@@ -1,8 +1,0 @@
-char *f() {
-  return "AB";
-}
-
-int main() {
-  print(["callsub=", f()[0], " ref=", 'A', "\n"]);
-  return 0;
-}

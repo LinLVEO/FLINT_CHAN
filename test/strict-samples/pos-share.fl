@@ -1,8 +1,0 @@
-                                                                
-int main() {
-  int *share a = new int;
-  if (*(a - 8) != 1) return 90;
-  int *share b = a;
-  if (*(b - 8) != 2) return 91;
-  return 0;
-}

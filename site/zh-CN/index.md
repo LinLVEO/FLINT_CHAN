@@ -2,8 +2,8 @@
 layout: home
 hero:
   name: FLINT_CHAN
-  text: 一门探索 AI 时代新可能的 Windows x64 语言
-  tagline: FLC 是自包含的编译器、标准库、GUI 库与可执行断言系统。不借 LLVM、不借汇编器、不借链接器、不背 C 运行时。
+  text: 面向 agent 全链路开发的 Windows x64 自包含工具链
+  tagline: FLC 自己掌握编译器链、标准库、GUI 层和原生 FLC 校验工具。不借 LLVM、不借汇编器、不借链接器、不背 C 运行时。
   actions:
     - theme: brand
       text: 总览
@@ -12,15 +12,20 @@ hero:
       text: 思考代替文字
       link: /zh-CN/tiow
     - theme: alt
+      text: 语言看板
+      link: /zh-CN/showcase
+    - theme: alt
       text: GitHub
       link: https://github.com/LinLVEO/FLINT_CHAN
 features:
-  - title: 当前阶段：只开放给 AI agent
-    details: 面向人类的 IDE 尚未完成；等 IDE 做完后，人类即可使用 FLINT_CHAN。
-  - title: 仓库自带编译器成品
-    details: hlc.exe 就在仓库根目录，源码级标准库在 lib/。
-  - title: 整条链都是自己的
-    details: tokenize → parse → x86-64 机器码 → PE，不借 LLVM、汇编器、链接器或 C 运行时。
-  - title: 可执行断言
-    details: 思考代替文字的塔式实现把位绑定到文件 + 函数；行为漂移时对应的位变红，并由门审变异证明它确实能抓错。
+  - title: 设计目标就是 agent
+    details: IDE 是 agent 全链路开发环境。面向人类的 IDE 使用已被放弃，不是尚未完成的阶段。
+  - title: 整条链自己掌握
+    details: tokenize → parse → x86-64 机器码 → PE，不借 LLVM、汇编器、链接器，也不依赖 C 运行时。
+  - title: TIOW 是方法
+    details: Thinking Instead of Words 用可执行结构承载判断，减少对行为描述文字的依赖。仓库只是它的实现，不给实现另起名字。
+  - title: 原生 FLC 校验链
+    details: 函数声明、临时坐标、文本哈希、位图、追加式日志、探针和编译版本戳由 FLC 编写的工具维护。
+  - title: 语言看板
+    details: 跳一跳（JumpJoy）是一个用 FLINT_CHAN 写的可玩 Windows 游戏，用真实交互负载展示语言和标准库。
 ---

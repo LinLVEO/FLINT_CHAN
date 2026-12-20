@@ -1,4 +1,0 @@
-int main() {
-  print([endl + 1]);
-  return 0;
-}

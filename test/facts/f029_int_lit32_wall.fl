@@ -1,9 +1,0 @@
-// f032/f033, the C-layout half is f034.
-int main() {
-  int i = 3000000000;
-  int zero = 0;
-  if (i < zero) { print(["lit32=negative value=", i, "\n"]); }
-  if (i > zero) { print(["lit32=positive value=", i, "\n"]); }
-  if (i == zero) { print(["lit32=zero\n"]); }
-  return 0;
-}

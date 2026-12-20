@@ -1,7 +1,0 @@
-module types;
-struct Point { int x; int y; }
-enum Color { RED, GREEN }
-int g_total = 10;
-int make_point(int x, int y) { return x + y; }
-int get_total() { return g_total; }
-int get_red() { return RED; }

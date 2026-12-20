@@ -1,5 +1,0 @@
-int main() {
-  char z = 0;
-  print(["head[", z, "] tail int=", 0, "\n"]);
-  return 0;
-}

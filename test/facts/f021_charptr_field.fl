@@ -1,9 +1,0 @@
-struct S { char *p; int n; }
-
-int main() {
-  struct S s;
-  s.p = "ABC";
-  s.n = 7;
-  print([s.p, " n=", s.n, "\n"]);
-  return 0;
-}

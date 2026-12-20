@@ -1,6 +1,0 @@
-                                                                
-int take(int *p) { return *p; }
-int main() {
-  int n = 5;
-  return take(n);
-}

@@ -1,6 +1,0 @@
-                                                         
-int main() {
-  int n;
-  n = 7.5;
-  return 0;
-}

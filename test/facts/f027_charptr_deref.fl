@@ -1,5 +1,0 @@
-int main() {
-  char *p = "AB";
-  print(["deref=", *p, " ref=", 'A', " idx=", p[0], "\n"]);
-  return 0;
-}

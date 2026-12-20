@@ -1,7 +1,0 @@
-int main() {
-  int i = 2147483647;
-  i = i + 1;
-  print(["ovf=", i, "\n"]);
-  if (i == (0 - 2147483647 - 1)) { return 42; }
-  return 7;
-}

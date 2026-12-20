@@ -1,8 +1,0 @@
-FLGUI11 default_a=255 pushed=128 cur=255 n20=2 n21=2 err=48 r=1048575
-FRAME 8 mouse=0,0 in=000 ms=96 hot=0 active=0 cur=6,6,24,14 cmdn=5 over=0 clipn=0 err=48
-  CMD 0 kind=5 rect=6,6,24,14 text=0,3
-  CMD 1 kind=20 rect=6,6,24,14 text=0,0
-  CMD 2 kind=20 rect=6,6,24,14 text=0,0
-  CMD 3 kind=21 rect=6,6,24,14 text=0,0
-  CMD 4 kind=21 rect=6,6,24,14 text=0,0
-  POOLSUM 0 textn=3 textover=0

@@ -1,8 +1,0 @@
-                                         
-                                                           
-int add(int a, int b) { return a + b; }
-
-int main() {
-  int x = 40;
-  return add(x, 2);
-}

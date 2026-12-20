@@ -2,7 +2,7 @@
                                                                                      
                                                
                                                         
-include "../../apps/m2_float/hw.fl"
+include "hw.fl"
 
 api kernel32 void Sleep(int);
 

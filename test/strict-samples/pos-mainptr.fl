@@ -1,9 +1,0 @@
-                                                                
-                                                              
-struct M { int *p; }
-int main() {
-  struct M m;
-  int *a = new int;
-  m.p = a;
-  return m.p;
-}

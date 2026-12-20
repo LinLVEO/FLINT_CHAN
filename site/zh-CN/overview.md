@@ -1,8 +1,8 @@
 # 总览
 
-> **当前阶段：只开放给 AI agent。** 面向人类的 IDE 尚未完成；等 IDE 做完后，人类即可使用 FLINT_CHAN。
+> **agent 原生环境。** IDE 是 agent 全链路开发环境。面向人类的 IDE 使用已被放弃，没有人类 IDE 路线。
 
-FLINT_CHAN 是一门面向 Windows x64 的实验性编程语言与编译器工具链，从零自建，探索 AI 时代的新可能。编译器 `hlc` 直接生成 x86-64 机器码并自己写出 PE 可执行文件。标准库是 FLINT_CHAN 源码，GUI 库自绘控件，行为由可执行断言验证。
+FLINT_CHAN 是一门从零自建的实验性 Windows x64 编程语言与工具链。编译器 `hlc` 直接生成 x86-64 机器码并写出 PE 可执行文件。标准库是 FLINT_CHAN 源码，GUI 层自包含，当前校验链由 FLC 编写。
 
 ## 仓库里有什么
 
@@ -12,12 +12,14 @@ FLINT_CHAN 是一门面向 Windows x64 的实验性编程语言与编译器工�
 | `src/` | C 写的编译器本体：tokenize → parse → codegen → PE。 |
 | `boot/` | 用 FLINT_CHAN 自己写的第二套编译器。 |
 | `lib/` | 源码级标准库与 FLGUI。 |
-| `test/` | 旧塔式 TIOW 落地：塔、位图、门审、回归测试。 |
-| `tools/` | 原生 FLC 校验链：函数声明、位图、日志、版本戳。 |
-| `tools/` | 来源戳与编译器版本查询工具，包括内嵌 `.flcstmp` 版本戳工具。 |
-| `apps/`、`games/` | 能跑的 FLINT_CHAN 程序，包括《雾海 MIST SEA》演示。 |
+| `tools/` | 原生 FLC 校验链：函数声明、探针、位图、日志和版本戳。 |
+| `bitmap/` | 当前函数位图投影。 |
+| `logs/` | 追加式修改日志。 |
+| `skill/` | 校验系统的操作契约。 |
+| `apps/jumpjoy/` | 语言看板游戏：跳一跳（JumpJoy）。 |
+| `test/samples/` | `boot\verify.ps1` 使用的回归样本。 |
 | `examples/` | 最小 FLINT_CHAN 程序。 |
-| `site/` | 本站，中英双语文档源文件。 |
+| `site/` | 本站中英文文档源文件。 |
 
 ## 直接运行仓库自带的编译器
 
@@ -28,20 +30,34 @@ FLINT_CHAN 是一门面向 Windows x64 的实验性编程语言与编译器工�
 .\examples\hello\hello.exe
 ```
 
-`hlc.exe` 会从同级目录的 `lib\` 找标准库。挪走它时，把 `lib\` 一起挪走。从源码重建需要 MinGW-w64 `gcc`：
+`hlc.exe` 从自身同级目录找 `lib\`。挪走编译器时把 `lib\` 一起挪走。从源码重建需要 MinGW-w64 `gcc`：
 
 ```powershell
 cmd /c "gcc -O2 src\*.c -o hlc.exe"
 ```
 
+## 当前校验
+
+当前链是 `tools/` 里的原生 FLC 工具链。它核对编译版本来源、函数声明与坐标、源码文本哈希、探针选择、位图和追加式日志。当前链没有样本层，也不依赖旧塔系统。
+
+在仓库根目录运行公开入口：
+
+```powershell
+.\tools\system-gate.exe scan
+.\tools\system-gate.exe probe --all
+.\tools\system-gate.exe validate --all
+```
+
+`validate --artifact <产物>` 额外核对带版本戳产物的编译器来源。产物是可选参数；不提供时版本戳步骤显示 unchecked，探针仍然运行。`--sources` 依赖产物的可选 `.stamp.json` 旁文件。
+
 ## 状态与限制
 
-- 只支持 Windows x64。
-- 没有泛型，没有线程/并发，没有包管理；`module` / `import` v0 已有。
-- 安全方向——默认安全语义、显式 `unsafe`、切片、`defer`、代际句柄——正在推进，尚未完成。
-- **面向人类的 IDE 尚未完成。当前阶段由 AI agent 使用，待 IDE 完成后人类可用。暂不提供人类使用教学。**
-- 真值源是 `test/` 里能跑的判据；文档只做索引。
+- 仅支持 Windows x64。
+- 没有泛型、线程/并发、包管理；`module` / `import` v0 已存在。
+- 安全方向——默认安全语义、显式 `unsafe`、切片、`defer`、代际句柄——仍在推进。
+- 面向人类的 IDE 已明确不在计划内。目标用户是 AI agent。
+- 当前原生链检查结构和来源，不证明行为等价；语义检查仍由测试和自举验证承担。
 
 ## 文档范围
 
-本站只讲项目总览、编译器架构和思考代替文字。FLINT_CHAN 当前处于 AI agent 阶段，因此刻意不提供语言教学。
+本站覆盖项目总览、编译器架构、TIOW、原生工具和跳一跳语言看板。当前不提供人类语言教学。

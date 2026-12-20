@@ -1,8 +1,0 @@
-
-int main() {
-  char *s = "\x41";
-  int b0 = s[0];
-  int b1 = s[1];
-  print(["xesc=", b0, ",", b1, "\n"]);
-  return 0;
-}

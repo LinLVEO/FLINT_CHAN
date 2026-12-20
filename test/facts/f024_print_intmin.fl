@@ -1,7 +1,0 @@
-int main() {
-  int hi = 0x7FFFFFFF;
-  int mi = 0x80000000;
-  int m1 = 0x80000001;
-  print(["max=[", hi, "] min=[", mi, "] min1=[", m1, "]\n"]);
-  return 0;
-}

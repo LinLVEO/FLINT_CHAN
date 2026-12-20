@@ -1,64 +1,62 @@
 # TIOW — Thinking Instead of Words
 
-TIOW is a method: keep behavior from rotting in prose by expressing verdicts through executable checks, coordinates, and bitmaps. This repository carries two implementations: the legacy tower system in `test/` and the native FLC validation chain in `tools/`.
+TIOW is a **method**: carry judgements through executable structure instead of prose. The repository is an implementation of the method; the implementation does not get a separate name.
 
-The methodology and a small three-bit JavaScript demo are in the separate [TIOW repository](https://github.com/LinLVEO/tiow).
+The point is not to remove all writing. Prose still explains intent and scope. The point is to stop treating prose as the authority for behavior. When a conclusion can be checked by tooling, the tool result should be the evidence.
 
-## Native FLC implementation
+## What the current implementation does
 
-`tools\system-gate.exe` is the entry point for the native chain: `scan`, `validate`, `probe`, `bitmap`, `log`, and `stamp`. The operating contract is in `skill\SKILL.md`.
+The active implementation is the native FLC chain in `tools/`. It runs without a sample layer and does not depend on a tower system.
 
-## The kernel
-
-1. A bit names a `file + function`, never a line number or prose.
-2. A tower is an ordinary runnable test program. Checks for the declared functions set bits. When every declared bit is set, the program exits `42`; otherwise the exit code is the bitmask of failing bits.
-3. A gate audit injects failures into a temporary copy and requires the matching bit to go red. A check is trusted only after it has been shown it can fail.
-4. The bitmap is a projection of tower headers. It stores no behavior descriptions; the map check requires consistent headers and zero text drift.
-
-The system does not describe what a function is supposed to do. The check is written by the author (or an AI agent); the system records where it is and whether it passes now.
-
-## Failure model
-
-| Condition | Result |
-|---|---|
-| All declared checks pass | `MASK` with every bit set, exit `42` |
-| A covered source line changes | The corresponding bit stays dark; exit code is the mask |
-| A target function is missing or duplicated | `BITFIELD-INVALID bitN DEF-COUNT=...`, exit `255` |
-| A target file is missing | `BITFIELD-INVALID bitN FILE-MISSING`, exit `255` |
-| A binding is invalid | Other bits still report their conclusions; the tower does not exit early |
-
-Making a check red on any relevant source change is intentional. TIOW is not a mutation-testing or semantic-equivalence system; maintenance is kept simple by requiring the check and the source to move together.
-
-## Files in this repository
-
-- `test\facts\*.fl` — towers and bit headers.
-- `test\位图.json` — the bitmap projection.
-- `test\入口.mjs` — the station CLI: map, report, tower, tide, gate.
-- `test\门审.ps1` — gate mutation audit on a temporary copy.
-- `test\位图.ps1` — bitmap consistency check.
-- `test\tower-verify.ps1` — build and run every registered tower, requiring exit `42`.
-- `test\塔模板.fl` and `test\立塔.ps1` — tower template and creation tool.
-
-## Commands
-
-Run from the repository root:
-
-```powershell
-node test\入口.mjs overview
-node test\入口.mjs map
-node test\入口.mjs report f177#0
-node test\入口.mjs tower f177_buf_le_writer
-node test\入口.mjs tide --all
-node test\入口.mjs gate f177_buf_le_writer
+```text
+compiler provenance
+→ function declarations
+→ probes
+→ result
 ```
 
-The PowerShell gates are also available:
+### Function declarations
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File test\tower-verify.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File test\位图.ps1
+A declaration sits directly above each function in `src/` C sources and `lib/` FLC sources:
+
+```text
+//@fn <function version> <text hash> #<coord>
 ```
 
-## Current snapshot
+- **Function version** is maintained by the person or agent changing the function.
+- **Text hash** is the SHA-256 of the function signature and body, excluding the declaration line.
+- **Coordinate** is a permanent numeric ID for a live function.
+- A deleted coordinate enters a free pool. A missing coordinate takes the smallest free ID.
+- Two live functions cannot share a coordinate.
 
-At the time of this update, `node test\入口.mjs overview` reports 107 registered towers, 684 head bit entries, and 3 special entries. `node test\入口.mjs map` reports `VERDICT consistent` with `stale=0`, `mismatch=0`, and `text-drift=0`. Core source and `lib/` coverage gaps are zero; `project` files outside the mandatory scope remain informational gaps.
+`function-scan.exe` finds missing declarations, missing versions, missing hashes, text-hash drift, missing coordinates, and duplicate coordinates.
+
+### Bitmap
+
+`bitmap/bitmap.json` is a projection of the current function records. `bitmap-edit.exe sync` rebuilds it from source and declarations while preserving existing `zone` and `note` fields. The bitmap is a navigable index, not a behavior description.
+
+### Modification log
+
+`logs/修改日志.jsonl` is append-only. Each record has `time`, `kind`, `target`, `field`, `old`, and `new`. Every changed field gets its own record. `log-query.exe` filters by file, kind, target, field, or time.
+
+### Compiler provenance
+
+Every compiled artifact embeds a read-only `.flcstmp` section holding the SHA-256 of the `hlc.exe` that built it. The default build writes no sidecar. `-stamp-json` explicitly writes `<output>.stamp.json` with the artifact hash, compiler hash, arguments, and source list. `stamp-check.exe` verifies the embedded section against the current compiler; when the sidecar exists it also verifies the artifact hash and, with `--sources`, the recorded source files.
+
+## Scope
+
+The current native chain checks **structure and provenance**: declaration presence, text hashes, coordinates, probe selection, bitmap consistency, log records, and compiler identity. It does not prove semantic or behavioral correctness. Behavioral coverage is provided by `boot\verify.ps1` and `test/samples/`.
+
+The method is separate from a particular implementation. The old tower-based system was an earlier implementation; it is not part of the current chain and is not required by these tools.
+
+## Entry point
+
+From the repository root:
+
+```powershell
+.\tools\system-gate.exe scan
+.\tools\system-gate.exe probe --all
+.\tools\system-gate.exe validate --all --artifact <artifact>
+```
+
+See [Tools](./tools.md) for the full command set.

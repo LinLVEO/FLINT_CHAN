@@ -1,7 +1,0 @@
-                                                               
-                                
-int main() {
-  int n = 7.5;
-  print(["声明带初始化 n = ", n, "\n"]);
-  return 0;
-}
