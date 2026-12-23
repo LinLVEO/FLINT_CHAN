@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 
 const repo = 'https://github.com/LinLVEO/FLINT_CHAN'
+const ideRepo = 'https://github.com/LinLVEO/FLINT_CHAN_IDE'
 
 const en = {
   nav: [
@@ -9,6 +10,7 @@ const en = {
     { text: 'TIOW', link: '/tiow' },
     { text: 'Tools', link: '/tools' },
     { text: 'Showcase', link: '/showcase' },
+    { text: 'IDE', link: ideRepo },
     { text: '中文', link: '/zh-CN/' },
   ],
   sidebar: [
@@ -20,6 +22,7 @@ const en = {
         { text: 'TIOW', link: '/tiow' },
         { text: 'Tools', link: '/tools' },
         { text: 'Showcase', link: '/showcase' },
+        { text: 'IDE introduction', link: ideRepo },
       ],
     },
   ],
@@ -38,6 +41,7 @@ const zh = {
     { text: '思考代替文字', link: '/zh-CN/tiow' },
     { text: '工具', link: '/zh-CN/tools' },
     { text: '语言看板', link: '/zh-CN/showcase' },
+    { text: 'IDE', link: ideRepo },
     { text: 'English', link: '/' },
   ],
   sidebar: [
@@ -49,6 +53,7 @@ const zh = {
         { text: '思考代替文字', link: '/zh-CN/tiow' },
         { text: '工具', link: '/zh-CN/tools' },
         { text: '语言看板', link: '/zh-CN/showcase' },
+        { text: 'IDE 介绍', link: ideRepo },
       ],
     },
   ],

@@ -1,0 +1,164 @@
+include "../fls_core.fl"
+
+char dc_buf[2500000];
+char dc_exe[2048];
+char dc_src[2048];
+char dc_func[256];
+char dc_args[2048];
+char dc_path[2200];
+char dc_cmd[4096];
+char dc_pat[512];
+char dc_out[2500000];
+
+int dc_find(char *s, int start, char *needle) {
+  int n = std::strlen(s);
+  int m = std::strlen(needle);
+  int i = start;
+  int j = 0;
+  if (m < 1) { return -1; }
+  while (i + m <= n) {
+    j = 0;
+    while (j < m) {
+      if (s[i + j] != needle[j]) { break; }
+      j = j + 1;
+    }
+    if (j == m) { return i; }
+    i = i + 1;
+  }
+  return -1;
+}
+
+int dc_rfind(char *s, int before, char *needle) {
+  int m = std::strlen(needle);
+  int i = before - m;
+  int j = 0;
+  if (m < 1 || before < m) { return -1; }
+  while (i >= 0) {
+    j = 0;
+    while (j < m) {
+      if (s[i + j] != needle[j]) { break; }
+      j = j + 1;
+    }
+    if (j == m) { return i; }
+    i = i - 1;
+  }
+  return -1;
+}
+
+int dc_print_func(char *buf, char *func) {
+  int p = 0;
+  int start = 0;
+  int end = 0;
+  int n = 0;
+  int i = 0;
+  fs_copy(&dc_pat[0], "\nfn ", 512);
+  fs_append(&dc_pat[0], func, 512);
+  fs_append(&dc_pat[0], "(", 512);
+  p = dc_find(buf, 0, &dc_pat[0]);
+  if (p < 0) {
+    print(["function not found in decompile view: ", func, "\n"]);
+    return 0;
+  }
+  p = p + 1;
+  start = dc_rfind(buf, p, "// @0x");
+  if (start < 0) { start = p; }
+  end = dc_find(buf, p, "\n// @0x");
+  if (end < 0) { n = std::strlen(buf); end = n; }
+  n = end - start;
+  i = 0;
+  while (i < n && i < 2499999) {
+    dc_out[i] = buf[start + i];
+    i = i + 1;
+  }
+  dc_out[i] = 0;
+  print([dc_out, "\n"]);
+  return 1;
+}
+
+int main() {
+  int argc = std::env_argc();
+  int ai = 1;
+  int want_behavior = 0;
+  int rc = 0;
+  int n = 0;
+  char a[4096];
+  dc_exe[0] = 0;
+  dc_src[0] = 0;
+  dc_func[0] = 0;
+  dc_args[0] = 0;
+  while (ai < argc) {
+    if (std::env_arg(ai, &a[0], 4096) < 0) { print(["argument too long\n"]); return 2; }
+    if (std::streq(&a[0], "--exe") == 1) {
+      ai = ai + 1;
+      if (ai >= argc) { print(["missing --exe value\n"]); return 2; }
+      if (std::env_arg(ai, &dc_exe[0], 2048) < 0) { return 2; }
+    } else if (std::streq(&a[0], "--source") == 1) {
+      ai = ai + 1;
+      if (ai >= argc) { print(["missing --source value\n"]); return 2; }
+      if (std::env_arg(ai, &dc_src[0], 2048) < 0) { return 2; }
+    } else if (std::streq(&a[0], "--func") == 1) {
+      ai = ai + 1;
+      if (ai >= argc) { print(["missing --func value\n"]); return 2; }
+      if (std::env_arg(ai, &dc_func[0], 256) < 0) { return 2; }
+    } else if (std::streq(&a[0], "--args") == 1) {
+      ai = ai + 1;
+      if (ai >= argc) { print(["missing --args value\n"]); return 2; }
+      if (std::env_arg(ai, &dc_args[0], 2048) < 0) { return 2; }
+    } else if (std::streq(&a[0], "--behavior") == 1) {
+      want_behavior = 1;
+    } else {
+      print(["unknown argument: ", a, "\n"]);
+      return 2;
+    }
+    ai = ai + 1;
+  }
+  if (dc_src[0] != 0 && dc_exe[0] == 0) {
+    fs_copy(&dc_exe[0], "tmp\\decompile-flc-target.exe", 2048);
+    fs_copy(&dc_cmd[0], "hlc.exe -decompile -o ", 4096);
+    fs_append(&dc_cmd[0], &dc_exe[0], 4096);
+    fs_append(&dc_cmd[0], " \"", 4096);
+    fs_append(&dc_cmd[0], &dc_src[0], 4096);
+    fs_append(&dc_cmd[0], "\"", 4096);
+    rc = std::proc_run_wait(&dc_cmd[0]);
+    if (rc != 0) {
+      print(["hlc -decompile failed\n"]);
+      return 2;
+    }
+  }
+  if (dc_exe[0] == 0) {
+    print(["usage: decompile-flc --exe FILE.exe [--func NAME] [--args \"...\"] [--behavior]\n"]);
+    print(["       decompile-flc --source FILE.fl [--func NAME] [--args \"...\"] [--behavior]\n"]);
+    return 2;
+  }
+  fs_copy(&dc_path[0], &dc_exe[0], 2200);
+  fs_append(&dc_path[0], ".dbg.fl", 2200);
+  n = fs_read_wide(&dc_path[0], &dc_buf[0], 2500000);
+  if (n < 0) {
+    print(["cannot read decompile view: ", dc_path, "\n"]);
+    return 2;
+  }
+  if (dc_func[0] != 0) {
+    if (dc_print_func(&dc_buf[0], &dc_func[0]) == 0) { return 2; }
+  } else {
+    print([dc_buf]);
+  }
+  if (want_behavior == 1) {
+    if (dc_func[0] == 0) {
+      print(["--behavior requires --func\n"]);
+      return 2;
+    }
+    print(["\n--- behavior ---\n"]);
+    fs_copy(&dc_cmd[0], "tools\\behavior\\derive-flc.exe --exe \"", 4096);
+    fs_append(&dc_cmd[0], &dc_exe[0], 4096);
+    fs_append(&dc_cmd[0], "\" --func ", 4096);
+    fs_append(&dc_cmd[0], &dc_func[0], 4096);
+    if (dc_args[0] != 0) {
+      fs_append(&dc_cmd[0], " --args \"", 4096);
+      fs_append(&dc_cmd[0], &dc_args[0], 4096);
+      fs_append(&dc_cmd[0], "\"", 4096);
+    }
+    rc = std::proc_run_wait(&dc_cmd[0]);
+    print(["--- behavior_exit=", rc, " ---\n"]);
+  }
+  return 0;
+}

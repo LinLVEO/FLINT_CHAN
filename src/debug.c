@@ -452,9 +452,9 @@ static int cmp_var_ptr(const void *a, const void *b) {
   return c;
 }
 
-//@fn 1 54abc766c9e6f5d2b78a0f78e46f1cd4a53e2cff6f1c4c62497544ce04ff98ba #01370
+//@fn 1 b96d48fd0d4ae50c9124065aa656d3c0ac11a374bac8a782ee93011f0b40029d #01370
 void debug_build_map(GenResult *gen, uint32_t text_rva, uint32_t text_raw_ptr,
-                     const char *exe_name, Buf *out) {
+                     uint32_t data_rva, int full, const char *exe_name, Buf *out) {
   buf_init(out);
   int nf = gen->ndbg_funcs;
   DebugFuncSpan **fs = NULL;
@@ -471,7 +471,15 @@ void debug_build_map(GenResult *gen, uint32_t text_rva, uint32_t text_raw_ptr,
   jint(out, (long long)text_rva);
   jraw(out, ", \"rawPtr\": ");
   jint(out, (long long)text_raw_ptr);
-  jraw(out, " },\n  \"functions\": [");
+  jraw(out, " }");
+  if (full) {
+    jraw(out, ",\n  \"data\": { \"rva\": ");
+    jint(out, (long long)data_rva);
+    jraw(out, ", \"size\": ");
+    jint(out, (long long)gen->data_size);
+    jraw(out, " }");
+  }
+  jraw(out, ",\n  \"functions\": [");
 
   for (int f = 0; f < nf; f++) {
     DebugFuncSpan *sp = fs[f];
@@ -534,6 +542,29 @@ void debug_build_map(GenResult *gen, uint32_t text_rva, uint32_t text_raw_ptr,
       jraw(out, "]\n    }");
     }
   }
-  jraw(out, nf ? "\n  ]\n}\n" : "]\n}\n");
+  jraw(out, nf ? "\n  ]" : "]");
+  if (full) {
+    jraw(out, ",\n  \"globals\": [");
+    for (int g = 0; g < gen->nglobals; g++) {
+      GlobalVar *gv = &gen->globals[g];
+      jraw(out, g ? ",\n    { \"name\": " : "\n    { \"name\": ");
+      jstr(out, gv->name ? gv->name : "?");
+      jraw(out, ", \"ty\": ");
+      jint(out, (long long)gv->ty);
+      jraw(out, ", \"size\": ");
+      jint(out, (long long)gv->size);
+      jraw(out, ", \"offset\": ");
+      jint(out, (long long)gv->doff);
+      jraw(out, ", \"arrLen\": ");
+      jint(out, (long long)gv->arr_len);
+      jraw(out, ", \"elemTy\": ");
+      jint(out, (long long)gv->elem_ty);
+      jraw(out, ", \"structIdx\": ");
+      jint(out, (long long)gv->struct_idx);
+      jraw(out, " }");
+    }
+    jraw(out, "\n  ]");
+  }
+  jraw(out, "\n}\n");
   free(fs);
 }

@@ -1,0 +1,706 @@
+include "../fls_core.fl"
+
+api kernel32 int WaitForDebugEvent(ptr, int);
+api kernel32 int ContinueDebugEvent(int, int, int);
+api kernel32 int ReadProcessMemory(ptr, ptr, ptr, int, ptr);
+api kernel32 int WriteProcessMemory(ptr, ptr, ptr, int, ptr);
+api kernel32 int VirtualProtectEx(ptr, ptr, int, int, ptr);
+api kernel32 int FlushInstructionCache(ptr, ptr, int);
+api kernel32 int GetThreadContext(ptr, ptr);
+api kernel32 int SetThreadContext(ptr, ptr);
+api kernel32 int TerminateProcess(ptr, int);
+api kernel32 ptr VirtualAlloc(int, int, int, int);
+
+char bd_json[400000];
+char bd_ev[256];
+char *bd_ctx; 
+char bd_cmd[4096];
+char bd_exe[2048];
+char bd_func[256];
+char bd_args[2048];
+char bd_pat[1024];
+char bd_tmp[8192];
+char bd_vbuf[64];
+
+int *bd_proc;
+int *bd_thread;
+int bd_pid = 0;
+int bd_tid = 0;
+int bd_done = 0;
+int bd_exit_code = 0;
+int bd_events = 0;
+
+int_64 bd_base = 0;
+int_64 bd_delta = 0;
+int_64 bd_fn_start = 0;
+int_64 bd_fn_end = 0;
+int_64 bd_fn_entry = 0;
+int_64 bd_fn_exit = 0;
+int_64 bd_bp0 = 0;
+int_64 bd_bp1 = 0;
+int bd_bp0_orig = 0;
+int bd_bp1_orig = 0;
+int bd_bp0_on = 0;
+int bd_bp1_on = 0;
+int bd_pending_bp = 0;
+int bd_call_seq = 0;
+int bd_sp = 0;
+int bd_active[32];
+
+int bd_var_n = 0;
+int bd_vname_off[64];
+int bd_vtype_off[64];
+int bd_vkind[64];
+int bd_vparam[64];
+int bd_vslot[64];
+int bd_vline[64];
+char bd_vpool[16384];
+int bd_vpool_off = 1;
+
+int_64 bd_data_rva = 0;
+int bd_g_n = 0;
+int bd_g_name_off[128];
+int bd_g_ty[128];
+int bd_g_size[128];
+int bd_g_off[128];
+int bd_g_arr[128];
+char bd_gpool[16384];
+int bd_gpool_off = 1;
+
+int bd_r32(char *p, int off) {
+  int a = p[off] & 255;
+  int b = p[off + 1] & 255;
+  int c = p[off + 2] & 255;
+  int d = p[off + 3] & 255;
+  return a | (b << 8) | (c << 16) | (d << 24);
+}
+
+int_64 bd_r64(char *p, int off) {
+  int_64 v = 0;
+  int i = 0;
+  while (i < 8) {
+    v = v | ((int_64)(p[off + i] & 255) << (i * 8));
+    i = i + 1;
+  }
+  return v;
+}
+
+int bd_w32(char *p, int off, int v) {
+  p[off] = v & 255;
+  p[off + 1] = (v >> 8) & 255;
+  p[off + 2] = (v >> 16) & 255;
+  p[off + 3] = (v >> 24) & 255;
+  return 0;
+}
+
+int bd_w8(char *p, int off, int v) {
+  p[off] = v & 255;
+  return 0;
+}
+
+int bd_find(char *s, int start, char *needle) {
+  int n = std::strlen(s);
+  int m = std::strlen(needle);
+  int i = start;
+  int j = 0;
+  if (m < 1) { return -1; }
+  while (i + m <= n) {
+    j = 0;
+    while (j < m) {
+      if (s[i + j] != needle[j]) { break; }
+      j = j + 1;
+    }
+    if (j == m) { return i; }
+    i = i + 1;
+  }
+  return -1;
+}
+
+int_64 bd_parse_i64(char *s, int pos, int *endp) {
+  int i = pos;
+  int neg = 0;
+  int_64 v = 0;
+  if (s[i] == 45) { neg = 1; i = i + 1; }
+  while (s[i] >= 48) {
+    if (s[i] > 57) { break; }
+    v = v * 10 + (s[i] - 48);
+    i = i + 1;
+  }
+  if (endp != 0) { *endp = i; }
+  if (neg == 1) { v = 0 - v; }
+  return v;
+}
+
+int bd_read_str(char *s, int pos, char *out, int cap) {
+  int i = pos;
+  int n = 0;
+  if (s[i] != 34) { out[0] = 0; return 0; }
+  i = i + 1;
+  while (s[i] != 0 && s[i] != 34 && n < cap - 1) {
+    out[n] = s[i];
+    n = n + 1;
+    i = i + 1;
+  }
+  out[n] = 0;
+  return n;
+}
+
+int bd_find_value(char *s, int start, char *key, int *val) {
+  int p = bd_find(s, start, key);
+  int e = 0;
+  if (p < 0) { return 0; }
+  p = p + std::strlen(key);
+  while (s[p] == 32 || s[p] == 13 || s[p] == 10) { p = p + 1; }
+  *val = (int)bd_parse_i64(s, p, &e);
+  return 1;
+}
+
+int bd_find_i64(char *s, int start, char *key, int_64 *out) {
+  int p = bd_find(s, start, key);
+  int e = 0;
+  int_64 v = 0;
+  if (p < 0) { return 0; }
+  p = p + std::strlen(key);
+  while (s[p] == 32 || s[p] == 13 || s[p] == 10) { p = p + 1; }
+  v = bd_parse_i64(s, p, &e);
+  *out = v;
+  return 1;
+}
+
+int bd_store(char *pool, int *off, char *s) {
+  int n = std::strlen(s);
+  int base = *off;
+  if (base + n + 1 > 16384) { return 0; }
+  fs_copy(&pool[base], s, n + 1);
+  *off = base + n + 1;
+  return 1;
+}
+
+int bd_type_code(char *t) {
+  if (std::streq(t, "int") == 1) { return 1; }
+  if (std::streq(t, "int_32") == 1) { return 1; }
+  if (std::streq(t, "uint_32") == 1) { return 2; }
+  if (std::streq(t, "char") == 1) { return 3; }
+  if (std::streq(t, "uint_8") == 1) { return 3; }
+  if (std::streq(t, "int_16") == 1) { return 4; }
+  if (std::streq(t, "int_64") == 1) { return 5; }
+  if (std::streq(t, "uint_64") == 1) { return 6; }
+  if (std::streq(t, "double") == 1) { return 7; }
+  if (t[std::strlen(t) - 1] == 42) { return 5; }
+  return 0;
+}
+
+int bd_parse_meta() {
+  int p = 0;
+  int q = 0;
+  int e = 0;
+  int i = 0;
+  char key[64];
+  int_64 v = 0;
+  int n = 0;
+  int obj_start = 0;
+  int obj_end = 0;
+  int vars_at = 0;
+  int vars_end = 0;
+  int_64 lo = 0;
+  int_64 hi = 0;
+  int slot = 0;
+  char tbuf[96];
+  char nbuf[96];
+  char kbuf[32];
+
+  fs_copy(&bd_pat[0], "\"name\": \"", 1024);
+  fs_append(&bd_pat[0], &bd_func[0], 1024);
+  fs_append(&bd_pat[0], "\"", 1024);
+  p = bd_find(&bd_json[0], 0, &bd_pat[0]);
+  if (p < 0) { print(["function not found: ", bd_func, "\n"]); return 0; }
+
+  q = bd_find(&bd_json[0], p, "\"start\":");
+  if (q < 0) { return 0; }
+  q = q + 8;
+  while (bd_json[q] == 32 || bd_json[q] == 13 || bd_json[q] == 10) { q = q + 1; }
+  bd_fn_start = bd_parse_i64(&bd_json[0], q, &e);
+
+  q = bd_find(&bd_json[0], p, "\"end\":");
+  if (q < 0) { return 0; }
+  q = q + 6;
+  while (bd_json[q] == 32 || bd_json[q] == 13 || bd_json[q] == 10) { q = q + 1; }
+  bd_fn_end = bd_parse_i64(&bd_json[0], q, &e);
+
+  q = bd_find(&bd_json[0], p, "\"prologue\":");
+  if (q < 0) { return 0; }
+  q = bd_find(&bd_json[0], q, "\"len\":");
+  if (q < 0) { return 0; }
+  bd_find_i64(&bd_json[0], q, "\"len\":", &lo);
+  bd_fn_entry = bd_fn_start + lo;
+
+  q = bd_find(&bd_json[0], p, "\"epilogue\":");
+  if (q < 0) { return 0; }
+  q = bd_find(&bd_json[0], q, "\"start\":");
+  if (q < 0) { return 0; }
+  bd_find_i64(&bd_json[0], q, "\"start\":", &hi);
+  bd_fn_exit = hi;
+
+  bd_var_n = 0;
+  bd_vpool_off = 1;
+  q = bd_find(&bd_json[0], p, "\"vars\":");
+  if (q >= 0) {
+  vars_at = bd_find(&bd_json[0], q, "[");
+  vars_end = -1;
+  if (vars_at >= 0) { vars_end = bd_find(&bd_json[0], vars_at, "]"); }
+  if (vars_at < 0 || vars_end < 0) { vars_at = 0; vars_end = 0; }
+
+  q = vars_at + 1;
+  while (q < vars_end && bd_var_n < 64) {
+    obj_start = bd_find(&bd_json[0], q, "{");
+    if (obj_start < 0 || obj_start >= vars_end) { break; }
+    obj_end = bd_find(&bd_json[0], obj_start, "}");
+    if (obj_end < 0 || obj_end > vars_end) { break; }
+
+    n = bd_find(&bd_json[0], obj_start, "\"name\": ");
+    if (n < 0 || n > obj_end) { break; }
+    n = n + 8;
+    bd_read_str(&bd_json[0], n, &nbuf[0], 96);
+
+    n = bd_find(&bd_json[0], obj_start, "\"type\": ");
+    if (n < 0 || n > obj_end) { break; }
+    n = n + 8;
+    bd_read_str(&bd_json[0], n, &tbuf[0], 96);
+
+    n = bd_find(&bd_json[0], obj_start, "\"kind\": ");
+    if (n < 0 || n > obj_end) { break; }
+    n = n + 8;
+    bd_read_str(&bd_json[0], n, &kbuf[0], 32);
+
+    n = bd_find(&bd_json[0], obj_start, "\"slot\":");
+    if (n < 0 || n > obj_end) { break; }
+    n = n + 7;
+    while (bd_json[n] == 32 || bd_json[n] == 13 || bd_json[n] == 10) { n = n + 1; }
+    lo = bd_parse_i64(&bd_json[0], n, &e);
+
+    n = bd_find(&bd_json[0], obj_start, "\"line\":");
+    if (n < 0 || n > obj_end) { break; }
+    n = n + 7;
+    while (bd_json[n] == 32 || bd_json[n] == 13 || bd_json[n] == 10) { n = n + 1; }
+    hi = bd_parse_i64(&bd_json[0], n, &e);
+
+    bd_vname_off[bd_var_n] = bd_vpool_off;
+    bd_store(&bd_vpool[0], &bd_vpool_off, &nbuf[0]);
+    bd_vtype_off[bd_var_n] = bd_vpool_off;
+    bd_store(&bd_vpool[0], &bd_vpool_off, &tbuf[0]);
+    bd_vkind[bd_var_n] = bd_type_code(&tbuf[0]);
+    bd_vparam[bd_var_n] = 0;
+    if (std::streq(&kbuf[0], "param") == 1) { bd_vparam[bd_var_n] = 1; }
+    bd_vslot[bd_var_n] = (int)lo;
+    bd_vline[bd_var_n] = (int)hi;
+    bd_var_n = bd_var_n + 1;
+    q = obj_end + 1;
+  }
+  }
+
+  bd_data_rva = 0;
+  bd_g_n = 0;
+  bd_gpool_off = 1;
+  q = bd_find(&bd_json[0], 0, "\"data\":");
+  if (q >= 0) {
+    q = bd_find(&bd_json[0], q, "\"rva\":");
+    if (q >= 0) { bd_find_i64(&bd_json[0], q, "\"rva\":", &bd_data_rva); }
+  }
+  q = bd_find(&bd_json[0], 0, "\"globals\":");
+  if (q >= 0) {
+    vars_at = bd_find(&bd_json[0], q, "[");
+    vars_end = -1;
+    if (vars_at >= 0) { vars_end = bd_find(&bd_json[0], vars_at, "]"); }
+    if (vars_at >= 0 && vars_end >= 0) {
+      q = vars_at + 1;
+      while (q < vars_end && bd_g_n < 128) {
+        obj_start = bd_find(&bd_json[0], q, "{");
+        if (obj_start < 0 || obj_start >= vars_end) { break; }
+        obj_end = bd_find(&bd_json[0], obj_start, "}");
+        if (obj_end < 0 || obj_end > vars_end) { break; }
+        n = bd_find(&bd_json[0], obj_start, "\"name\": ");
+        if (n < 0 || n > obj_end) { break; }
+        n = n + 8;
+        bd_read_str(&bd_json[0], n, &nbuf[0], 96);
+        bd_g_name_off[bd_g_n] = bd_gpool_off;
+        bd_store(&bd_gpool[0], &bd_gpool_off, &nbuf[0]);
+        n = 0;
+        bd_g_ty[bd_g_n] = bd_find_value(&bd_json[0], obj_start, "\"ty\":", &n) ? n : 0;
+        bd_g_size[bd_g_n] = bd_find_value(&bd_json[0], obj_start, "\"size\":", &n) ? n : 0;
+        bd_g_off[bd_g_n] = bd_find_value(&bd_json[0], obj_start, "\"offset\":", &n) ? n : 0;
+        bd_g_arr[bd_g_n] = bd_find_value(&bd_json[0], obj_start, "\"arrLen\":", &n) ? n : 1;
+        bd_g_n = bd_g_n + 1;
+        q = obj_end + 1;
+      }
+    }
+  }
+  return 1;
+}
+
+int bd_read_mem(int *proc, int_64 addr, char *buf, int len) {
+  int got = 0;
+  if (ReadProcessMemory(proc, (char *)addr, &buf[0], len, &got) == 0) { return 0; }
+  return got;
+}
+
+int bd_write_u8(int *proc, int_64 addr, int v) {
+  int old = 0;
+  int wrote = 0;
+  char b = v & 255;
+  if (VirtualProtectEx(proc, (char *)addr, 1, 0x40, &old) == 0) { return 0; }
+  if (WriteProcessMemory(proc, (char *)addr, &b, 1, &wrote) == 0) { return 0; }
+  VirtualProtectEx(proc, (char *)addr, 1, old, &old);
+  FlushInstructionCache(proc, (char *)addr, 1);
+  return wrote;
+}
+
+int bd_install_bp(int which) {
+  int_64 a = 0;
+  int orig = 0;
+  if (which == 0) {
+    a = bd_bp0;
+    if (bd_read_mem(bd_proc, a, &bd_vbuf[0], 1) != 1) { return 0; }
+    orig = bd_vbuf[0] & 255;
+    bd_bp0_orig = orig;
+    if (bd_write_u8(bd_proc, a, 0xCC) == 0) { return 0; }
+    bd_bp0_on = 1;
+  } else {
+    a = bd_bp1;
+    if (bd_read_mem(bd_proc, a, &bd_vbuf[0], 1) != 1) { return 0; }
+    orig = bd_vbuf[0] & 255;
+    bd_bp1_orig = orig;
+    if (bd_write_u8(bd_proc, a, 0xCC) == 0) { return 0; }
+    bd_bp1_on = 1;
+  }
+  return 1;
+}
+
+int bd_restore_bp(int which) {
+  if (which == 0) {
+    if (bd_bp0_on == 0) { return 0; }
+    bd_write_u8(bd_proc, bd_bp0, bd_bp0_orig);
+    bd_bp0_on = 0;
+    return 1;
+  }
+  if (bd_bp1_on == 0) { return 0; }
+  bd_write_u8(bd_proc, bd_bp1, bd_bp1_orig);
+  bd_bp1_on = 0;
+  return 1;
+}
+
+int bd_get_ctx() {
+  int i = 0;
+  int rc = 0;
+  while (i < 1232) { bd_ctx[i] = 0; i = i + 1; }
+  bd_w32(bd_ctx, 48, 0x10000b);
+  rc = GetThreadContext(bd_thread, bd_ctx);
+  if (rc == 0) { print(["GetThreadContext failed\n"]); return 0; }
+  return 1;
+}
+
+int bd_set_ctx() {
+  if (SetThreadContext(bd_thread, bd_ctx) == 0) { print(["SetThreadContext failed\n"]); return 0; }
+  return 1;
+}
+
+int bd_print_vars(char *label, int only_params) {
+  int i = 0;
+  int_64 rbp = 0;
+  int_64 addr = 0;
+  int code = 0;
+  int got = 0;
+  int v32 = 0;
+  int_64 v64 = 0;
+  char *name = 0;
+  char *type = 0;
+  if (bd_get_ctx() == 0) { print([label, " (no ctx)\n"]); return 0; }
+  rbp = bd_r64(bd_ctx, 160);
+  while (i < bd_var_n) {
+    if (only_params == 1 && bd_vparam[i] == 0) { i = i + 1; continue; }
+    name = &bd_vpool[bd_vname_off[i]];
+    type = &bd_vpool[bd_vtype_off[i]];
+    code = bd_vkind[i];
+    addr = rbp + bd_vslot[i];
+    if (code == 0) {
+      print([label, " ", name, "=? (" , type, ")\n"]);
+    } else if (code == 1 || code == 2 || code == 3 || code == 4) {
+      got = bd_read_mem(bd_proc, addr, &bd_vbuf[0], 4);
+      if (got < 1) { print([label, " ", name, "=?\n"]); }
+      else {
+        v32 = bd_r32(&bd_vbuf[0], 0);
+        print([label, " ", name, "=", v32, "\n"]);
+      }
+    } else if (code == 5 || code == 6) {
+      got = bd_read_mem(bd_proc, addr, &bd_vbuf[0], 8);
+      if (got < 1) { print([label, " ", name, "=?\n"]); }
+      else {
+        v64 = bd_r64(&bd_vbuf[0], 0);
+        print([label, " ", name, "=", v64, "\n"]);
+      }
+    } else {
+      print([label, " ", name, "=<", type, ">\n"]);
+    }
+    i = i + 1;
+  }
+  return 1;
+}
+
+int bd_print_globals(char *label) {
+  int i = 0;
+  int_64 addr = 0;
+  int sz = 0;
+  int ty = 0;
+  int arr = 0;
+  int j = 0;
+  int elem = 0;
+  int got = 0;
+  int v32 = 0;
+  int_64 v64 = 0;
+  char *name = 0;
+  if (bd_g_n < 1 || bd_data_rva == 0) { return 1; }
+  while (i < bd_g_n) {
+    name = &bd_gpool[bd_g_name_off[i]];
+    addr = bd_base + bd_data_rva + bd_g_off[i];
+    sz = bd_g_size[i];
+    ty = bd_g_ty[i];
+    arr = bd_g_arr[i];
+    if (arr > 1) {
+      if (arr <= 8 && sz > 0 && sz <= 64) {
+        elem = sz / arr;
+        print([label, " ", name, "=["]);
+        j = 0;
+        while (j < arr) {
+          if (j > 0) { print([","]); }
+          if (elem == 4) {
+            got = bd_read_mem(bd_proc, addr + j * 4, &bd_vbuf[0], 4);
+            if (got < 1) { print(["?"]); }
+            else { v32 = bd_r32(&bd_vbuf[0], 0); print([v32]); }
+          } else if (elem == 8) {
+            got = bd_read_mem(bd_proc, addr + j * 8, &bd_vbuf[0], 8);
+            if (got < 1) { print(["?"]); }
+            else { v64 = bd_r64(&bd_vbuf[0], 0); print([v64]); }
+          } else {
+            print(["?"]);
+          }
+          j = j + 1;
+        }
+        print(["]\n"]);
+      } else {
+        print([label, " ", name, "=<array ", arr, ">\n"]);
+      }
+    } else if (ty == 5 || sz > 8) {
+      print([label, " ", name, "=<", sz, " bytes>\n"]);
+    } else if (sz > 4) {
+      got = bd_read_mem(bd_proc, addr, &bd_vbuf[0], 8);
+      if (got < 1) { print([label, " ", name, "=?\n"]); }
+      else { v64 = bd_r64(&bd_vbuf[0], 0); print([label, " ", name, "=", v64, "\n"]); }
+    } else {
+      got = bd_read_mem(bd_proc, addr, &bd_vbuf[0], 4);
+      if (got < 1) { print([label, " ", name, "=?\n"]); }
+      else { v32 = bd_r32(&bd_vbuf[0], 0); print([label, " ", name, "=", v32, "\n"]); }
+    }
+    i = i + 1;
+  }
+  return 1;
+}
+
+int bd_on_breakpoint(int_64 hit) {
+  int which = -1;
+  int_64 rip = 0;
+  int flags = 0;
+  if (hit == bd_bp0 || hit == bd_bp0 - 1) { which = 0; }
+  else if (hit == bd_bp1 || hit == bd_bp1 - 1) { which = 1; }
+  if (which < 0) { return 0; }
+
+  bd_restore_bp(which);
+  if (bd_get_ctx() == 0) { return 0; }
+  rip = which == 0 ? bd_bp0 : bd_bp1;
+  bd_w32(bd_ctx, 248, (int)(rip & 0xFFFFFFFF));
+  bd_w32(bd_ctx, 252, (int)((rip >> 32) & 0xFFFFFFFF));
+  flags = bd_r32(bd_ctx, 68);
+  bd_w32(bd_ctx, 68, flags | 0x100);
+  bd_set_ctx();
+
+  if (which == 0) {
+    bd_call_seq = bd_call_seq + 1;
+    bd_active[bd_sp] = bd_call_seq;
+    bd_sp = bd_sp + 1;
+    print(["CALL ", bd_call_seq, " ", bd_func, "\n"]);
+    bd_print_vars("  entry", 1);
+    bd_print_globals("  entry GLOBAL");
+  } else {
+    if (bd_sp > 0) {
+      bd_sp = bd_sp - 1;
+      print(["EXIT ", bd_active[bd_sp], " ", bd_func, "\n"]);
+      bd_print_vars("  exit", 0);
+      bd_print_globals("  exit GLOBAL");
+      print(["  return=", bd_r32(bd_ctx, 120), "\n"]);
+    }
+  }
+  bd_pending_bp = which + 1;
+  return 1;
+}
+
+int bd_reinsert_pending() {
+  int which = 0;
+  if (bd_pending_bp == 0) { return 0; }
+  which = bd_pending_bp - 1;
+  bd_pending_bp = 0;
+  if (which == 0) { bd_write_u8(bd_proc, bd_bp0, 0xCC); bd_bp0_on = 1; }
+  else { bd_write_u8(bd_proc, bd_bp1, 0xCC); bd_bp1_on = 1; }
+  if (bd_get_ctx() == 0) { return 0; }
+  bd_w32(bd_ctx, 68, bd_r32(bd_ctx, 68) & ~0x100);
+  bd_set_ctx();
+  return 1;
+}
+
+int bd_handle_event() {
+  int code = bd_r32(&bd_ev[0], 0);
+  int pid = bd_r32(&bd_ev[0], 4);
+  int tid = bd_r32(&bd_ev[0], 8);
+  int exc = 0;
+  int_64 addr = 0;
+  int first = 0;
+  bd_pid = pid;
+  bd_tid = tid;
+  if (code == 3) {
+    bd_proc = (int *)bd_r64(&bd_ev[0], 24);
+    bd_thread = (int *)bd_r64(&bd_ev[0], 32);
+    bd_base = bd_r64(&bd_ev[0], 40);
+    bd_delta = bd_base - 0x140000000;
+    bd_bp0 = bd_fn_entry + bd_delta;
+    bd_bp1 = bd_fn_exit + bd_delta;
+    bd_install_bp(0);
+    bd_install_bp(1);
+    ContinueDebugEvent(pid, tid, 0x10002);
+    return 1;
+  }
+  if (code == 1) {
+    exc = bd_r32(&bd_ev[0], 16);
+    addr = bd_r64(&bd_ev[0], 32);
+    first = bd_r32(&bd_ev[0], 168);
+    if (exc == (0 - 2147483645)) {
+      if (bd_on_breakpoint(addr) == 0) {
+        ContinueDebugEvent(pid, tid, 0x10002);
+      } else {
+        ContinueDebugEvent(pid, tid, 0x10002);
+      }
+      return 1;
+    }
+    if (exc == (0 - 2147483644)) {
+      if (bd_pending_bp != 0) { bd_reinsert_pending(); }
+      ContinueDebugEvent(pid, tid, 0x10002);
+      return 1;
+    }
+    ContinueDebugEvent(pid, tid, 0x10002);
+    return 1;
+  }
+  if (code == 5) {
+    bd_exit_code = bd_r32(&bd_ev[0], 16);
+    bd_done = 1;
+    ContinueDebugEvent(pid, tid, 0x10002);
+    return 1;
+  }
+  ContinueDebugEvent(pid, tid, 0x10002);
+  return 1;
+}
+
+int bd_run() {
+  struct Si si = {0};
+  struct Pi pi = {0};
+  int flags = 0x08000002;
+  int ok = 0;
+  int loops = 0;
+  fs_copy(&bd_cmd[0], "\"", 4096);
+  fs_append(&bd_cmd[0], &bd_exe[0], 4096);
+  fs_append(&bd_cmd[0], "\"", 4096);
+  if (bd_args[0] != 0) {
+    fs_append(&bd_cmd[0], " ", 4096);
+    fs_append(&bd_cmd[0], &bd_args[0], 4096);
+  }
+  si.cb = 68;
+  ok = CreateProcessA(0, &bd_cmd[0], 0, 0, 0, flags, 0, 0, &si, &pi);
+  if (ok == 0) {
+    print(["CreateProcessA failed\n"]);
+    return 0;
+  }
+  bd_pid = pi.pid;
+  bd_tid = pi.tid;
+  while (bd_done == 0 && loops < 100000) {
+    if (WaitForDebugEvent(&bd_ev[0], 1000) == 0) {
+      loops = loops + 1;
+      if (bd_exit_code == 0) { }
+    } else {
+      bd_handle_event();
+    }
+    loops = loops + 1;
+  }
+  if (bd_done == 0) {
+    TerminateProcess(bd_proc, 1);
+  }
+  if (bd_proc != 0) { CloseHandle(bd_proc); }
+  if (bd_thread != 0) { CloseHandle(bd_thread); }
+  return 1;
+}
+
+int main() {
+  int argc = std::env_argc();
+  int ai = 1;
+  int i = 0;
+  char a[4096];
+  char src[2048];
+  bd_proc = 0;
+  bd_thread = 0;
+  bd_ctx = (char *)VirtualAlloc(0, 4096, 0x3000, 4);
+  if (bd_ctx == 0) { print(["VirtualAlloc ctx failed\n"]); return 2; }
+  bd_exe[0] = 0;
+  bd_func[0] = 0;
+  bd_args[0] = 0;
+  src[0] = 0;
+  while (ai < argc) {
+    if (std::env_arg(ai, &a[0], 4096) < 0) { print(["argument too long\n"]); return 2; }
+    if (std::streq(&a[0], "--exe") == 1) {
+      ai = ai + 1;
+      if (std::env_arg(ai, &bd_exe[0], 2048) < 0) { return 2; }
+    } else if (std::streq(&a[0], "--func") == 1) {
+      ai = ai + 1;
+      if (std::env_arg(ai, &bd_func[0], 256) < 0) { return 2; }
+    } else if (std::streq(&a[0], "--args") == 1) {
+      ai = ai + 1;
+      if (std::env_arg(ai, &bd_args[0], 2048) < 0) { return 2; }
+    } else if (std::streq(&a[0], "--source") == 1) {
+      ai = ai + 1;
+      if (std::env_arg(ai, &src[0], 2048) < 0) { return 2; }
+    } else {
+      print(["unknown argument: ", a, "\n"]);
+      return 2;
+    }
+    ai = ai + 1;
+  }
+  if (src[0] != 0 && bd_exe[0] == 0) {
+    fs_copy(&bd_exe[0], "tmp\\bd-flc.exe", 2048);
+    fs_copy(&bd_cmd[0], "hlc.exe -debugmax -o ", 4096);
+    fs_append(&bd_cmd[0], &bd_exe[0], 4096);
+    fs_append(&bd_cmd[0], " ", 4096);
+    fs_append(&bd_cmd[0], &src[0], 4096);
+    if (std::proc_run_wait(&bd_cmd[0]) != 0) {
+      print(["hlc compile failed\n"]);
+      return 2;
+    }
+  }
+  if (bd_exe[0] == 0 || bd_func[0] == 0) {
+    print(["usage: derive-flc --exe FILE.exe --func NAME [--args \"...\"]\n"]);
+    print(["       derive-flc --source FILE.fl --func NAME [--args \"...\"]\n"]);
+    return 2;
+  }
+  fs_copy(&bd_tmp[0], &bd_exe[0], 8192);
+  fs_append(&bd_tmp[0], ".dbg.json", 8192);
+  if (fs_read_wide(&bd_tmp[0], &bd_json[0], 400000) < 0) {
+    print(["cannot read debug metadata: ", bd_tmp, "\n"]);
+    return 2;
+  }
+  if (bd_parse_meta() == 0) { return 2; }
+  if (bd_run() == 0) { return 1; }
+  print(["EXIT_CODE ", bd_exit_code, "\n"]);
+  return 0;
+}

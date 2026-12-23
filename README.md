@@ -15,6 +15,7 @@ FLINT_CHAN is an experimental Windows x64 programming language. Its compiler tur
 - **`boot/`** — a second compiler implementation written in FLINT_CHAN itself. The two implementations are checked against each other by the differential gate.
 - **`lib/`** — the source-level standard library: strings, encoding, networking, HTTP, images, audio, GUI, and runtime support.
 - **`tools/`** — the native FLC validation chain: function declarations, probes, bitmap, modification log, compiler version lookup, and version stamps.
+- **`tools/ide/`** — the agent-native headless IDE prototype. Its introduction and design notes live in the separate [FLINT_CHAN_IDE](https://github.com/LinLVEO/FLINT_CHAN_IDE) repository.
 - **`bitmap/`** — the current function bitmap projection.
 - **`logs/`** — the append-only modification log.
 - **`skill/`** — the operating contract for the validation system.
@@ -52,6 +53,30 @@ Version stamping is on by default: the compiler embeds a read-only `.flcstmp` se
 ```
 
 `stamp-check.exe` verifies the embedded compiler hash against the current `hlc.exe`; when a sidecar exists it also verifies the artifact hash and source list. `--sources` requires that sidecar. `validate --artifact` is optional; without it the version-stamp step is reported as unchecked and the probe still runs.
+
+## Behavior derivation (pure FLC)
+
+The compiler's `-debugmax` mode adds global-variable and data-section metadata to `<output>.dbg.json` on top of the line, frame and local-variable data produced by `-debug`. The derivation tool is itself written in FLC: it launches the target, installs entry/exit breakpoints and reads parameters, locals, global state and return values. Its output describes sampled executions, not a complete semantic proof.
+
+```powershell
+.\hlc.exe -debugmax -o tmp\classify.exe examples\behavior\classify.fl
+.\tools\behavior\derive.cmd --exe tmp\classify.exe --func classify
+.\tools\behavior\derive.cmd --source examples\behavior\classify.fl --func classify --args "..."
+```
+
+With `--source`, the tool compiles using `-debugmax` automatically; every `CALL`/`EXIT` pair is one actual call of the target function.
+
+## Complete decompile view (pure FLC tool)
+
+The compiler's `-decompile` mode writes `<output>.dbg.fl`: a complete decompiled view alongside the `-debugmax` information, function addresses, entry/exit addresses, parameters, locals, globals and control flow. The view covers every function, rather than a single extracted snippet.
+
+```powershell
+.\hlc.exe -decompile -o tmp\classify.exe examples\behavior\classify.fl
+.\tools\decompile\decompile.cmd --exe tmp\classify.exe --func classify
+.\tools\decompile\decompile.cmd --source examples\behavior\classify.fl --func classify --behavior
+```
+
+`decompile.cmd` and its executable are written in FLC. With `--behavior`, the same command prints the selected decompiled function and then runs behavior derivation to append one actual entry/exit/return observation. Artifacts without `.dbg.fl` need to be rebuilt with `-decompile`. This is a compiler-IR decompile view; it does not claim to recover original source from an arbitrary bare binary.
 
 ## TIOW: Thinking Instead of Words
 
@@ -102,6 +127,7 @@ FLINT_CHAN is experimental, not finished.
 | `boot/` | FLINT_CHAN self-hosted compiler |
 | `lib/` | Standard library and GUI support |
 | `tools/` | Native FLC validation chain |
+| `tools/ide/` | Agent-native headless IDE prototype; intro in [FLINT_CHAN_IDE](https://github.com/LinLVEO/FLINT_CHAN_IDE) |
 | `bitmap/` | Current function bitmap |
 | `logs/` | Append-only modification log |
 | `skill/` | Validation system operating contract |

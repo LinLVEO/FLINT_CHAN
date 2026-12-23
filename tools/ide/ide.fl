@@ -1,0 +1,2858 @@
+include "../fls_core.fl"
+include "../../lib/json_lib.fl"
+
+api kernel32 ptr GetStdHandle(int);
+api kernel32 int CopyFileA(ptr, ptr, int);
+api kernel32 int GetCurrentProcessId();
+api kernel32 int GetFullPathNameA(int, int, int, int);
+api kernel32 int TerminateProcess(int, int);
+api kernel32 int FileTimeToSystemTime(int, int);
+
+char ide_pool[500000];
+int ide_pool_off = 1;
+int ide_used[256];
+int ide_id[256];
+int ide_kind[256];
+int ide_value[256];
+int ide_ran[256];
+int ide_status[256];
+int ide_img[256];
+int ide_edit_base[256];
+int ide_key[256];
+int ide_key_no = 10;
+int ide_snap_ids[64];
+int ide_at_chain[64];
+int ide_next_id = 1;
+int ide_quit = 0;
+int ide_link_n = 0;
+int ide_l_id[1024];
+int ide_l_from[1024];
+int ide_l_to[1024];
+int ide_l_label[1024];
+int ide_l_cont[1024];
+int ide_l_key[1024];
+int ide_l_tool[1024];
+int ide_link_next_id = 1;
+int ide_link_key_no = 10;
+int ide_chain_n = 0;
+int ide_chain_key[64];
+int ide_chain_start[64];
+int ide_chain_off[64];
+int ide_chain_len[64];
+int ide_chain_links[4096];
+int ide_chain_link_used = 0;
+int ide_chain_key_no = 10;
+int ide_c_nodes[256];
+int ide_c_newnodes[256];
+int ide_c_n = 0;
+char ide_line[8192];
+char ide_word[2048];
+char ide_restbuf[2048];
+char ide_arg1[2048];
+char ide_arg2[2048];
+char ide_exec[4096];
+char ide_cmd[4096];
+char ide_imgbuf[2048];
+char ide_imgpath[2048];
+char ide_bmphead[64];
+char ide_art[2048];
+char ide_num[64];
+char ide_path[2048];
+char ide_esc[8];
+char ide_seqkey[64];
+char ide_keybuf[2048];
+char ide_nbuf[4096];
+char ide_edit_srcbuf[2048];
+char ide_edit_tmpbuf[2048];
+char ide_mod_kind[256];
+char ide_mod_key[256];
+char ide_mod_val[2048];
+char ide_mod_rel[64];
+char ide_mod_anchor[256];
+char ide_scriptbuf[32768];
+int ide_call_seq = 1;
+char ide_callbuf[64];
+char ide_toolbuf[2048];
+char ide_workbuf[2048];
+char ide_reqbuf[2048];
+char ide_workabs[2048];
+char ide_cmdbuf[8192];
+char ide_cur_tool[2048];
+char ide_cur_cmd[8192];
+char ide_cur_start[64];
+char ide_cur_end[64];
+char ide_cur_behavior_source[32];
+int ide_cur_rootpid = 0;
+int ide_cur_exit = 0;
+int ide_cur_timedout = 0;
+int ide_cur_declared = 0;
+int ide_cur_effective = 0;
+int ide_cur_elapsed = 0;
+int ide_art_n = 0;
+int ide_art_path[512];
+int ide_art_size[512];
+int ide_art_mtime[512];
+int ide_art_after[512];
+int ide_art_fault[512];
+struct JNode ide_jnodes[2048];
+char ide_jsonbuf[262144];
+
+int ide_itoa(int v, char *out) {
+  char t[32];
+  int n = 0;
+  int o = 0;
+  int neg = 0;
+  if (v < 0) { neg = 1; v = 0 - v; }
+  if (v == 0) { t[n] = 48; n = 1; }
+  while (v > 0) {
+    t[n] = 48 + v % 10;
+    n = n + 1;
+    v = v / 10;
+  }
+  if (neg == 1) { out[o] = 45; o = o + 1; }
+  while (n > 0) {
+    n = n - 1;
+    out[o] = t[n];
+    o = o + 1;
+  }
+  out[o] = 0;
+  return o;
+}
+
+int ide_parse_int(char *s) {
+  int i = 0;
+  int v = 0;
+  while (s[i] >= 48 && s[i] <= 57) {
+    v = v * 10 + s[i] - 48;
+    i = i + 1;
+  }
+  return v;
+}
+
+int ide_skip(char *s, int p) {
+  while (s[p] == 32 || s[p] == 9) { p = p + 1; }
+  return p;
+}
+
+int ide_token(char *s, int *pp, char *out, int cap) {
+  int p = ide_skip(s, *pp);
+  int n = 0;
+  int quote = 0;
+  if (s[p] == 34) {
+    quote = 1;
+    p = p + 1;
+  }
+  while (s[p] != 0) {
+    if (quote == 1) {
+      if (s[p] == 34) { p = p + 1; break; }
+    } else {
+      if (s[p] == 32 || s[p] == 9) { break; }
+    }
+    if (n < cap - 1) {
+      out[n] = s[p];
+      n = n + 1;
+    }
+    p = p + 1;
+  }
+  out[n] = 0;
+  *pp = p;
+  return n;
+}
+
+int ide_rest(char *s, int p, char *out, int cap) {
+  int n = 0;
+  p = ide_skip(s, p);
+  while (s[p] != 0 && n < cap - 1) {
+    out[n] = s[p];
+    n = n + 1;
+    p = p + 1;
+  }
+  out[n] = 0;
+  return n;
+}
+
+int ide_store(char *s) {
+  int n = std::strlen(s);
+  int off = ide_pool_off;
+  if (off + n + 1 > 500000) { return 0; }
+  fs_copy(&ide_pool[off], s, n + 1);
+  ide_pool_off = off + n + 1;
+  return off;
+}
+
+int ide_readline(char *buf, int cap) {
+  int i = 0;
+  int got = 0;
+  char c[4];
+  int *h = GetStdHandle(-10);
+  if (h == 0) { return -1; }
+  while (i < cap - 1) {
+    got = 0;
+    if (ReadFile(h, &c[0], 1, &got, 0) == 0 || got != 1) { break; }
+    if (c[0] == 10) { break; }
+    if (c[0] == 13) { continue; }
+    buf[i] = c[0];
+    i = i + 1;
+  }
+  buf[i] = 0;
+  if (i == 0 && got != 1) { return -1; }
+  return i;
+}
+
+int ide_find(int id) {
+  int i = 0;
+  while (i < 256) {
+    if (ide_used[i] != 0 && ide_id[i] == id) { return i; }
+    i = i + 1;
+  }
+  return -1;
+}
+
+int ide_make_seq(char *prefix, int no, char *out) {
+  char digs[16];
+  int d = 0;
+  int i = 0;
+  if (no < 0) { no = 0; }
+  if (no >= 1000) {
+    ide_itoa(no, &digs[0]);
+    fs_copy(out, prefix, 64);
+    fs_append(out, &digs[0], 64);
+    return 1;
+  }
+  digs[0] = 48 + (no / 100) % 10;
+  digs[1] = 48 + (no / 10) % 10;
+  digs[2] = 48 + no % 10;
+  digs[3] = 0;
+  fs_copy(out, prefix, 64);
+  fs_append(out, &digs[0], 64);
+  return 1;
+}
+
+int ide_key_eq(char *a, char *b) {
+  int x = 0;
+  int y = 0;
+  if (a != 0 && a[0] == 64) { x = 1; }
+  if (b != 0 && b[0] == 64) { y = 1; }
+  return std::streq(a + x, b + y);
+}
+
+int ide_find_key(char *key) {
+  int i = 0;
+  while (i < 256) {
+    if (ide_used[i] != 0 && ide_key[i] != 0) {
+      if (ide_key_eq(key, &ide_pool[ide_key[i]]) == 1) { return i; }
+    }
+    i = i + 1;
+  }
+  return -1;
+}
+
+int ide_next_node_key(char *out) {
+  int tries = 0;
+  while (tries < 1000) {
+    ide_make_seq("k", ide_key_no, out);
+    ide_key_no = ide_key_no + 1;
+    if (ide_find_key(out) < 0) { return 1; }
+    tries = tries + 1;
+  }
+  return 0;
+}
+
+int ide_find_link_key(char *key) {
+  int i = 0;
+  while (i < ide_link_n) {
+    if (ide_l_key[i] != 0 && ide_key_eq(key, &ide_pool[ide_l_key[i]]) == 1) { return i; }
+    i = i + 1;
+  }
+  return -1;
+}
+
+int ide_find_chain_key(char *key) {
+  int i = 0;
+  while (i < ide_chain_n) {
+    if (ide_chain_key[i] != 0 && ide_key_eq(key, &ide_pool[ide_chain_key[i]]) == 1) { return i; }
+    i = i + 1;
+  }
+  return -1;
+}
+
+int ide_find_link(int id) {
+  int i = 0;
+  while (i < ide_link_n) {
+    if (ide_l_id[i] == id) { return i; }
+    i = i + 1;
+  }
+  return -1;
+}
+
+int ide_js(char *s) {
+  int i = 0;
+  int c = 0;
+  fs_out_str("\"");
+  while (s[i] != 0) {
+    c = s[i] & 255;
+    if (c == 34) { fs_out_str("\\\""); }
+    else if (c == 92) { fs_out_str("\\\\"); }
+    else if (c == 10) { fs_out_str("\\n"); }
+    else if (c == 13) { fs_out_str("\\r"); }
+    else if (c == 9) { fs_out_str("\\t"); }
+    else {
+      ide_esc[0] = c;
+      ide_esc[1] = 0;
+      fs_out_str(&ide_esc[0]);
+    }
+    i = i + 1;
+  }
+  fs_out_str("\"");
+  return 1;
+}
+
+int ide_jnode(int si) {
+  ide_itoa(ide_id[si], &ide_num[0]);
+  fs_out_str("{\"id\":");
+  fs_out_str(&ide_num[0]);
+  fs_out_str(",\"key\":");
+  if (ide_key[si] != 0) { ide_js(&ide_pool[ide_key[si]]); }
+  else { fs_out_str("\"\""); }
+  fs_out_str(",\"kind\":");
+  ide_js(&ide_pool[ide_kind[si]]);
+  fs_out_str(",\"value\":");
+  ide_js(&ide_pool[ide_value[si]]);
+  ide_images_json(si);
+  if (ide_ran[si] != 0) {
+    ide_itoa(ide_status[si], &ide_num[0]);
+    fs_out_str(",\"status\":");
+    fs_out_str(&ide_num[0]);
+  }
+  fs_out_str("}");
+  return 1;
+}
+
+int ide_jlink(int li) {
+  ide_itoa(ide_l_id[li], &ide_num[0]);
+  fs_out_str("{\"id\":");
+  fs_out_str(&ide_num[0]);
+  fs_out_str(",\"key\":");
+  if (ide_l_key[li] != 0) { ide_js(&ide_pool[ide_l_key[li]]); }
+  else { fs_out_str("\"\""); }
+  ide_itoa(ide_l_from[li], &ide_num[0]);
+  fs_out_str(",\"from\":");
+  fs_out_str(&ide_num[0]);
+  ide_itoa(ide_l_to[li], &ide_num[0]);
+  fs_out_str(",\"to\":");
+  fs_out_str(&ide_num[0]);
+  if (ide_l_cont[li] != 0) { fs_out_str(",\"class\":\"program\",\"label\":\"continue\""); }
+  else {
+    fs_out_str(",\"class\":\"general\",\"label\":");
+    ide_js(&ide_pool[ide_l_label[li]]);
+  }
+  fs_out_str("}");
+  return 1;
+}
+
+int ide_build_all() {
+  int i = 0;
+  int emitted = 0;
+  fs_out_reset();
+  fs_out_str("{\"nodes\":[");
+  while (i < 256) {
+    if (ide_used[i] != 0) {
+      if (emitted > 0) { fs_out_str(","); }
+      ide_jnode(i);
+      emitted = emitted + 1;
+    }
+    i = i + 1;
+  }
+  fs_out_str("],\"links\":[");
+  i = 0;
+  while (i < ide_link_n) {
+    if (i > 0) { fs_out_str(","); }
+    ide_jlink(i);
+    i = i + 1;
+  }
+  fs_out_str("],\"chains\":[");
+  emitted = 0;
+  i = 0;
+  while (i < ide_chain_n) {
+    if (ide_chain_key[i] != 0) {
+      if (emitted > 0) { fs_out_str(","); }
+      ide_chain_body(i);
+      emitted = emitted + 1;
+    }
+    i = i + 1;
+  }
+  fs_out_str("]}");
+  return 1;
+}
+
+int ide_list() {
+  int i = 0;
+  char *kind = 0;
+  char *value = 0;
+  print(["id\tkind\tvalue\n"]);
+  for (i = 0; i < 256; i = i + 1) {
+    if (ide_used[i] != 0) {
+      kind = &ide_pool[ide_kind[i]];
+      value = &ide_pool[ide_value[i]];
+      print([ide_id[i], "\t", kind, "\t", value, "\n"]);
+    }
+  }
+  return 1;
+}
+
+int ide_show(int id) {
+  int si = 0;
+  char *outp = 0;
+  if (id > 0) {
+    si = ide_find(id);
+    if (si < 0) { print(["unknown node\n"]); return 1; }
+    fs_out_reset();
+    ide_jnode(si);
+  } else {
+    ide_build_all();
+  }
+  outp = &fs_out[0];
+  print([outp, "\n"]);
+  return 1;
+}
+
+int ide_links(int id) {
+  int i = 0;
+  int emitted = 0;
+  char *outp = 0;
+  fs_out_reset();
+  fs_out_str("[");
+  while (i < ide_link_n) {
+    if (id == 0 || ide_l_from[i] == id || ide_l_to[i] == id) {
+      if (emitted > 0) { fs_out_str(","); }
+      ide_jlink(i);
+      emitted = emitted + 1;
+    }
+    i = i + 1;
+  }
+  fs_out_str("]");
+  outp = &fs_out[0];
+  print([outp, "\n"]);
+  return 1;
+}
+
+int ide_snapshot_body(int si) {
+  int exists = 0;
+  int i = 0;
+  int emitted = 0;
+  fs_out_str("{\"id\":");
+  ide_itoa(ide_id[si], &ide_num[0]);
+  fs_out_str(&ide_num[0]);
+  fs_out_str(",\"key\":");
+  if (ide_key[si] != 0) { ide_js(&ide_pool[ide_key[si]]); }
+  else { fs_out_str("\"\""); }
+  fs_out_str(",\"kind\":");
+  ide_js(&ide_pool[ide_kind[si]]);
+  fs_out_str(",\"value\":");
+  ide_js(&ide_pool[ide_value[si]]);
+  if (std::streq(&ide_pool[ide_kind[si]], "file") == 1) {
+    exists = GetFileAttributesA(&ide_pool[ide_value[si]]);
+    if (exists == -1) {
+      fs_out_str(",\"exists\":0");
+    } else {
+      fs_out_str(",\"exists\":1");
+      if ((exists & 16) != 0) { fs_out_str(",\"isdir\":1"); }
+      else { fs_out_str(",\"isdir\":0"); }
+    }
+  }
+  if (std::streq(&ide_pool[ide_kind[si]], "repository") == 1) {
+    if (ide_pool[ide_value[si]] == 0) { fs_out_str(",\"mode\":\"memory\""); }
+    else {
+      fs_out_str(",\"mode\":\"directory\",\"path\":");
+      ide_js(&ide_pool[ide_value[si]]);
+    }
+  }
+  if (ide_ran[si] != 0) {
+    ide_itoa(ide_status[si], &ide_num[0]);
+    fs_out_str(",\"status\":");
+    fs_out_str(&ide_num[0]);
+  }
+  ide_images_json(si);
+  fs_out_str(",\"links\":[");
+  while (i < ide_link_n) {
+    if (ide_l_from[i] == ide_id[si] || ide_l_to[i] == ide_id[si]) {
+      if (emitted > 0) { fs_out_str(","); }
+      ide_jlink(i);
+      emitted = emitted + 1;
+    }
+    i = i + 1;
+  }
+  fs_out_str("]}");
+  return 1;
+}
+
+int ide_snapshot_json(int si) {
+  fs_out_reset();
+  return ide_snapshot_body(si);
+}
+
+int ide_snapshot(int id) {
+  int si = ide_find(id);
+  char *outp = 0;
+  if (si < 0) { print(["unknown node\n"]); return 1; }
+  ide_snapshot_json(si);
+  outp = &fs_out[0];
+  print([outp, "\n"]);
+  return 1;
+}
+
+int ide_snapshot_multi(char *args) {
+  int p = 0;
+  int count = 0;
+  int i = 0;
+  int si = 0;
+  int emitted = 0;
+  char *outp = 0;
+  while (count < 64 && ide_token(args, &p, &ide_word[0], 2048) != 0) {
+    ide_snap_ids[count] = ide_parse_int(&ide_word[0]);
+    count = count + 1;
+  }
+  if (count == 0) { print(["snapshot <node> [<node> ...]\n"]); return 1; }
+  if (count == 1) { return ide_snapshot(ide_snap_ids[0]); }
+  fs_out_reset();
+  fs_out_str("[");
+  while (i < count) {
+    si = ide_find(ide_snap_ids[i]);
+    if (si < 0) {
+      print(["unknown node ", ide_snap_ids[i], "\n"]);
+      return 1;
+    }
+    if (emitted > 0) { fs_out_str(","); }
+    ide_snapshot_body(si);
+    emitted = emitted + 1;
+    i = i + 1;
+  }
+  fs_out_str("]");
+  outp = &fs_out[0];
+  print([outp, "\n"]);
+  return 1;
+}
+
+int ide_save(char *path) {
+  int len = 0;
+  CreateDirectoryA("tmp", 0);
+  CreateDirectoryA("tmp\\ide", 0);
+  if (path == 0 || path[0] == 0) { fs_copy(&ide_path[0], "tmp\\ide\\nodes.json", 2048); }
+  else { fs_copy(&ide_path[0], path, 2048); }
+  ide_build_all();
+  len = std::strlen(&fs_out[0]);
+  if (std::file_write(&ide_path[0], &fs_out[0], len) == 0) {
+    print(["save failed: ", ide_path, "\n"]);
+    return 0;
+  }
+  print(["saved ", ide_path, " ", len, " bytes\n"]);
+  return 1;
+}
+
+int ide_remove_links(int id) {
+  int i = 0;
+  int j = 0;
+  while (i < ide_link_n) {
+    if (ide_l_from[i] == id || ide_l_to[i] == id) {
+      j = i;
+      while (j + 1 < ide_link_n) {
+        ide_l_id[j] = ide_l_id[j + 1];
+        ide_l_from[j] = ide_l_from[j + 1];
+        ide_l_to[j] = ide_l_to[j + 1];
+        ide_l_label[j] = ide_l_label[j + 1];
+        ide_l_cont[j] = ide_l_cont[j + 1];
+        ide_l_key[j] = ide_l_key[j + 1];
+        ide_l_tool[j] = ide_l_tool[j + 1];
+        j = j + 1;
+      }
+      ide_link_n = ide_link_n - 1;
+    } else {
+      i = i + 1;
+    }
+  }
+  return 1;
+}
+
+int ide_delete(int id) {
+  int si = ide_find(id);
+  if (si < 0) { print(["unknown node\n"]); return 1; }
+  ide_chain_remove_node(id);
+  ide_remove_links(id);
+  ide_used[si] = 0;
+  ide_ran[si] = 0;
+  print(["deleted ", id, "\n"]);
+  return 1;
+}
+
+int ide_artpath(int id, char *out, int cap) {
+  int n = 0;
+  fs_copy(out, "tmp\\ide\\node", cap);
+  ide_itoa(id, &ide_num[0]);
+  fs_append(out, &ide_num[0], cap);
+  fs_append(out, ".exe", cap);
+  return 1;
+}
+
+int ide_proc_headless(char *cmdline) {
+  struct Si si = {0};
+  struct Pi pi = {0};
+  int w = 0;
+  int code = 0;
+  if (cmdline == 0 || cmdline[0] == 0) { return -1; }
+  si.cb = 68;
+  if (CreateProcessA(0, cmdline, 0, 0, 0, 0x08000000, 0, 0, &si, &pi) == 0) { return -1; }
+  w = WaitForSingleObject(pi.hProcess, 0 - 1);
+  if (GetExitCodeProcess(pi.hProcess, &code) == 0) { code = -1; }
+  CloseHandle(pi.hProcess);
+  CloseHandle(pi.hThread);
+  if (w == -1) { return -1; }
+  return code;
+}
+
+int ide_extract_images(char *src, char *cmd, char *imgs, int cap) {
+  int pos = std::strstr(src, "--images");
+  int dlen = 8;
+  int i = 0;
+  int p = 0;
+  int q = 0;
+  if (pos < 0) {
+    pos = std::strstr(src, "--image");
+    dlen = 7;
+  }
+  if (pos < 0) {
+    fs_copy(cmd, src, cap);
+    imgs[0] = 0;
+    return 1;
+  }
+  i = 0;
+  while (i < pos && i < cap - 1) {
+    cmd[i] = src[i];
+    i = i + 1;
+  }
+  while (i > 0 && (cmd[i - 1] == 32 || cmd[i - 1] == 9)) { i = i - 1; }
+  cmd[i] = 0;
+  p = pos + dlen;
+  while (src[p] == 32 || src[p] == 9) { p = p + 1; }
+  if (src[p] == 61) {
+    p = p + 1;
+    while (src[p] == 32 || src[p] == 9) { p = p + 1; }
+  }
+  while (src[p] != 0) {
+    if (src[p] == 32 || src[p] == 9) { break; }
+    if (src[p] == 34) { p = p + 1; continue; }
+    if (q < cap - 1) {
+      imgs[q] = src[p];
+      q = q + 1;
+    }
+    p = p + 1;
+  }
+  imgs[q] = 0;
+  return 1;
+}
+
+int ide_u16(char *p, int o) {
+  return (p[o] & 255) + ((p[o + 1] & 255) * 256);
+}
+
+int ide_u32(char *p, int o) {
+  return (p[o] & 255) + ((p[o + 1] & 255) * 256) + ((p[o + 2] & 255) * 65536) + ((p[o + 3] & 255) * 16777216);
+}
+
+int ide_bmp_info(char *path, int *w, int *h) {
+  int n = 0;
+  *w = 0;
+  *h = 0;
+  n = std::file_read(path, &ide_bmphead[0], 54);
+  if (n < 54) { return 0; }
+  if (ide_bmphead[0] != 66 || ide_bmphead[1] != 77) { return 0; }
+  *w = ide_u32(&ide_bmphead[0], 18);
+  *h = ide_u32(&ide_bmphead[0], 22);
+  return 1;
+}
+
+int ide_images_json(int si) {
+  int i = 0;
+  int n = 0;
+  int w = 0;
+  int h = 0;
+  int exists = 0;
+  int emitted = 0;
+  char *s = 0;
+  if (ide_img[si] == 0) { return 0; }
+  s = &ide_pool[ide_img[si]];
+  fs_out_str(",\"images\":[");
+  while (s[i] != 0) {
+    while (s[i] == 32 || s[i] == 9 || s[i] == 44 || s[i] == 59) { i = i + 1; }
+    if (s[i] == 0) { break; }
+    n = 0;
+    while (s[i] != 0 && s[i] != 44 && s[i] != 59) {
+      if (s[i] != 32 && s[i] != 9 && s[i] != 34 && n < 2047) {
+        ide_imgpath[n] = s[i];
+        n = n + 1;
+      }
+      i = i + 1;
+    }
+    ide_imgpath[n] = 0;
+    if (n == 0) { continue; }
+    if (emitted > 0) { fs_out_str(","); }
+    fs_out_str("{\"path\":");
+    ide_js(&ide_imgpath[0]);
+    exists = std::file_exists(&ide_imgpath[0]);
+    ide_itoa(exists, &ide_num[0]);
+    fs_out_str(",\"exists\":");
+    fs_out_str(&ide_num[0]);
+    if (exists != 0) {
+      ide_bmp_info(&ide_imgpath[0], &w, &h);
+      ide_itoa(w, &ide_num[0]);
+      fs_out_str(",\"width\":");
+      fs_out_str(&ide_num[0]);
+      ide_itoa(h, &ide_num[0]);
+      fs_out_str(",\"height\":");
+      fs_out_str(&ide_num[0]);
+    }
+    fs_out_str("}");
+    emitted = emitted + 1;
+  }
+  fs_out_str("]");
+  return 1;
+}
+
+int ide_edit_source(int si, char *out, int cap) {
+  char *v = 0;
+  int fi = -1;
+  if (si < 0) { return 0; }
+  v = &ide_pool[ide_value[si]];
+  if (v[0] == 64) {
+    fi = ide_find_key(v + 1);
+    if (fi < 0) { return 0; }
+    if (std::streq(&ide_pool[ide_kind[fi]], "file") != 1) { return 0; }
+    fs_copy(out, &ide_pool[ide_value[fi]], cap);
+    return 1;
+  }
+  fs_copy(out, v, cap);
+  return 1;
+}
+
+int ide_edit_temp(int si, char *out, int cap) {
+  CreateDirectoryA("tmp", 0);
+  CreateDirectoryA("tmp\\ide", 0);
+  CreateDirectoryA("tmp\\ide\\edit", 0);
+  fs_copy(out, "tmp\\ide\\edit\\edit", cap);
+  ide_itoa(ide_id[si], &ide_num[0]);
+  fs_append(out, &ide_num[0], cap);
+  fs_append(out, ".tmp", cap);
+  return 1;
+}
+
+int ide_edit_prepare(int si) {
+  char *src = 0;
+  char *tmp = 0;
+  int rc = 0;
+  if (si < 0 || std::streq(&ide_pool[ide_kind[si]], "edit") != 1) { return 0; }
+  src = &ide_edit_srcbuf[0];
+  tmp = &ide_edit_tmpbuf[0];
+  if (ide_edit_source(si, src, 2048) == 0) { print(["[edit] source missing\n"]); return 0; }
+  if ((GetFileAttributesA(src) & 16) != 0) { print(["[edit] source is a directory\n"]); return 0; }
+  ide_edit_temp(si, tmp, 2048);
+  if (std::file_exists(tmp) == 0) {
+    rc = CopyFileA(src, tmp, 0);
+    if (rc == 0) { print(["[edit] copy failed\n"]); return 0; }
+    ide_edit_base[si] = std::file_size(src);
+  } else if (ide_edit_base[si] == 0) {
+    ide_edit_base[si] = std::file_size(src);
+  }
+  print(["[edit] temp ", tmp, " base=", ide_edit_base[si], "\n"]);
+  return 1;
+}
+
+int ide_edit_write(int id, char *text, int append) {
+  int si = ide_find(id);
+  char *tmp = 0;
+  int n = 0;
+  int len = 0;
+  if (si < 0 || std::streq(&ide_pool[ide_kind[si]], "edit") != 1) { print(["not an edit node\n"]); return 0; }
+  if (ide_edit_prepare(si) == 0) { return 0; }
+  tmp = &ide_edit_tmpbuf[0];
+  len = std::strlen(text);
+  if (append == 1) {
+    n = std::file_read(tmp, &ide_nbuf[0], 4096);
+    if (n < 0) { print(["[edit] draft read failed\n"]); return 0; }
+    if (n + len >= 4096) { print(["[edit] draft too large\n"]); return 0; }
+    fs_copy(&ide_exec[0], &ide_nbuf[0], 4096);
+    ide_nbuf[n] = 0;
+    fs_copy(&ide_nbuf[0], &ide_exec[0], 4096);
+    fs_append(&ide_nbuf[0], text, 4096);
+    text = &ide_nbuf[0];
+    len = std::strlen(text);
+  }
+  if (std::file_write(tmp, text, len) == 0) { print(["[edit] draft write failed\n"]); return 0; }
+  print(["[edit] wrote ", len, " bytes to ", tmp, "\n"]);
+  return 1;
+}
+
+int ide_edit_read(int id) {
+  int si = ide_find(id);
+  char *tmp = 0;
+  int n = 0;
+  char *kp = 0;
+  if (si < 0 || std::streq(&ide_pool[ide_kind[si]], "edit") != 1) { print(["not an edit node\n"]); return 0; }
+  if (ide_edit_prepare(si) == 0) { return 0; }
+  tmp = &ide_edit_tmpbuf[0];
+  n = std::file_read(tmp, &ide_nbuf[0], 4095);
+  if (n < 0) { print(["[edit] draft read failed\n"]); return 0; }
+  ide_nbuf[n] = 0;
+  kp = &ide_nbuf[0];
+  print([kp, "\n"]);
+  return 1;
+}
+
+int ide_edit_commit(int id, int overwrite) {
+  int si = ide_find(id);
+  char *src = 0;
+  char *tmp = 0;
+  int now = 0;
+  int rc = 0;
+  if (si < 0 || std::streq(&ide_pool[ide_kind[si]], "edit") != 1) { print(["not an edit node\n"]); return 0; }
+  src = &ide_edit_srcbuf[0];
+  tmp = &ide_edit_tmpbuf[0];
+  if (ide_edit_source(si, src, 2048) == 0) { print(["[edit] source missing\n"]); return 0; }
+  ide_edit_temp(si, tmp, 2048);
+  if (std::file_exists(tmp) == 0) { print(["[edit] no draft\n"]); return 0; }
+  now = std::file_size(src);
+  if (overwrite == 0 && ide_edit_base[si] != 0 && now != ide_edit_base[si]) {
+    print(["[edit] conflict; use commit overwrite\n"]);
+    return 0;
+  }
+  rc = CopyFileA(tmp, src, 0);
+  if (rc == 0) { print(["[edit] commit failed\n"]); return 0; }
+  ide_edit_base[si] = std::file_size(src);
+  print(["[edit] committed ", src, "\n"]);
+  return 1;
+}
+
+int ide_edit_discard(int id) {
+  int si = ide_find(id);
+  char *tmp = 0;
+  if (si < 0 || std::streq(&ide_pool[ide_kind[si]], "edit") != 1) { print(["not an edit node\n"]); return 0; }
+  tmp = &ide_edit_tmpbuf[0];
+  ide_edit_temp(si, tmp, 2048);
+  if (std::file_exists(tmp) != 0) { DeleteFileA(tmp); }
+  ide_edit_base[si] = 0;
+  print(["[edit] discarded\n"]);
+  return 1;
+}
+
+int ide_fullpath(char *src, char *out, int cap) {
+  int n = 0;
+  n = GetFullPathNameA(src, cap, out, 0);
+  if (n <= 0 || n >= cap) { out[0] = 0; return 0; }
+  return 1;
+}
+
+int ide_quoted(char *out, int cap, char *arg) {
+  int i = 0;
+  int c = 0;
+  int need = 0;
+  if (arg[0] == 0) { need = 1; }
+  while (arg[i] != 0) {
+    c = arg[i] & 255;
+    if (c == 32 || c == 9 || c == 34) { need = 1; }
+    i = i + 1;
+  }
+  if (need == 0) { fs_append(out, arg, cap); return 1; }
+  fs_append(out, "\"", cap);
+  i = 0;
+  while (arg[i] != 0) {
+    c = arg[i] & 255;
+    if (c == 34) { fs_append(out, "\\\"", cap); }
+    else { ide_esc[0] = c; ide_esc[1] = 0; fs_append(out, &ide_esc[0], cap); }
+    i = i + 1;
+  }
+  fs_append(out, "\"", cap);
+  return 1;
+}
+
+int ide_pad2(char *out, int v) {
+  out[0] = '0' + (v / 10) % 10;
+  out[1] = '0' + v % 10;
+  return 2;
+}
+
+int ide_ftime_iso(int lo, int hi, char *out) {
+  char ft[8];
+  char st[16];
+  int y = 0;
+  int mo = 0;
+  int d = 0;
+  int h = 0;
+  int mi = 0;
+  int s = 0;
+  ft[0] = lo & 255;
+  ft[1] = (lo >> 8) & 255;
+  ft[2] = (lo >> 16) & 255;
+  ft[3] = (lo >> 24) & 255;
+  ft[4] = hi & 255;
+  ft[5] = (hi >> 8) & 255;
+  ft[6] = (hi >> 16) & 255;
+  ft[7] = (hi >> 24) & 255;
+  if (FileTimeToSystemTime(&ft[0], &st[0]) == 0) { out[0] = 0; return 0; }
+  y = (st[0] & 255) | ((st[1] & 255) << 8);
+  mo = (st[2] & 255) | ((st[3] & 255) << 8);
+  d = (st[6] & 255) | ((st[7] & 255) << 8);
+  h = (st[8] & 255) | ((st[9] & 255) << 8);
+  mi = (st[10] & 255) | ((st[11] & 255) << 8);
+  s = (st[12] & 255) | ((st[13] & 255) << 8);
+  out[0] = '0' + (y / 1000) % 10;
+  out[1] = '0' + (y / 100) % 10;
+  out[2] = '0' + (y / 10) % 10;
+  out[3] = '0' + y % 10;
+  out[4] = '-';
+  ide_pad2(&out[5], mo);
+  out[7] = '-';
+  ide_pad2(&out[8], d);
+  out[10] = 'T';
+  ide_pad2(&out[11], h);
+  out[13] = ':';
+  ide_pad2(&out[14], mi);
+  out[16] = ':';
+  ide_pad2(&out[17], s);
+  out[19] = 'Z';
+  out[20] = 0;
+  return 20;
+}
+
+int ide_scan_dir(char *dir, char *rel) {
+  char pat[2048];
+  char full[2048];
+  char rel2[1024];
+  char fd[320];
+  char fad[40];
+  char mbuf[64];
+  char *h = 0;
+  char *name = 0;
+  int attr = 0;
+  int i = 0;
+  int n = 0;
+  fs_copy(&pat[0], dir, 2048);
+  n = std::strlen(&pat[0]);
+  if (n > 0 && pat[n - 1] != 92 && pat[n - 1] != 47) { fs_append(&pat[0], "\\", 2048); }
+  fs_append(&pat[0], "*", 2048);
+  h = FindFirstFileA(&pat[0], &fd[0]);
+  if (h == 0 - 1) { return 0; }
+  while (1) {
+    if (!(fd[44] == 46 && (fd[45] == 0 || (fd[45] == 46 && fd[46] == 0)))) {
+      name = &fd[44];
+      fs_copy(&full[0], dir, 2048);
+      if (full[std::strlen(&full[0]) - 1] != 92 && full[std::strlen(&full[0]) - 1] != 47) { fs_append(&full[0], "\\", 2048); }
+      fs_append(&full[0], name, 2048);
+      if (rel[0] == 0) { fs_copy(&rel2[0], name, 1024); }
+      else {
+        fs_copy(&rel2[0], rel, 1024);
+        fs_append(&rel2[0], "\\", 1024);
+        fs_append(&rel2[0], name, 1024);
+      }
+      attr = GetFileAttributesA(&full[0]);
+      if (attr != -1 && (attr & 16) != 0) {
+        ide_scan_dir(&full[0], &rel2[0]);
+      } else if (ide_art_n < 512) {
+        if (std::streq(name, "behavior.json") != 1 && std::streq(name, "endlog.json") != 1) {
+          i = 0;
+          while (i < 40) { fad[i] = 0; i = i + 1; }
+          GetFileAttributesExA(&full[0], 0, &fad[0]);
+          ide_art_path[ide_art_n] = ide_store(&rel2[0]);
+          ide_art_size[ide_art_n] = ide_u32(&fad[0], 32);
+          ide_ftime_iso(ide_u32(&fad[0], 20), ide_u32(&fad[0], 24), &mbuf[0]);
+          ide_art_mtime[ide_art_n] = ide_store(&mbuf[0]);
+          ide_art_after[ide_art_n] = 0;
+          ide_art_fault[ide_art_n] = 0;
+          ide_art_n = ide_art_n + 1;
+        }
+      }
+    }
+    if (FindNextFileA(h, &fd[0]) == 0) { break; }
+  }
+  FindClose(h);
+  return 1;
+}
+
+int ide_scan_workspace() {
+  ide_art_n = 0;
+  ide_scan_dir(&ide_workabs[0], "");
+  return ide_art_n;
+}
+
+int ide_proc_exec(char *cmdline, char *cwd, int timeout_ms, int *out_pid, int *out_timeout) {
+  struct Si si = {0};
+  struct Pi pi = {0};
+  int w = 0;
+  int code = 0;
+  char kb[256];
+  char num[32];
+  if (out_pid != 0) { *out_pid = 0; }
+  if (out_timeout != 0) { *out_timeout = 0; }
+  if (cmdline == 0 || cmdline[0] == 0) { return -1; }
+  si.cb = 68;
+  if (CreateProcessA(0, cmdline, 0, 0, 0, 0, 0, cwd, &si, &pi) == 0) { return -1; }
+  if (out_pid != 0) { *out_pid = pi.pid; }
+  if (timeout_ms < 0) { w = WaitForSingleObject(pi.hProcess, 0 - 1); }
+  else { w = WaitForSingleObject(pi.hProcess, timeout_ms); }
+  if (w == 258) {
+    fs_copy(&kb[0], "taskkill.exe /PID ", 256);
+    ide_itoa(pi.pid, &num[0]);
+    fs_append(&kb[0], &num[0], 256);
+    fs_append(&kb[0], " /T /F", 256);
+    std::proc_run_wait(&kb[0]);
+    TerminateProcess(pi.hProcess, 124);
+    if (out_timeout != 0) { *out_timeout = 1; }
+    code = 124;
+  } else if (w == 0) {
+    if (GetExitCodeProcess(pi.hProcess, &code) == 0) { code = -1; }
+  } else {
+    TerminateProcess(pi.hProcess, 1);
+    code = -1;
+  }
+  CloseHandle(pi.hProcess);
+  CloseHandle(pi.hThread);
+  return code;
+}
+
+int ide_write_baseline_tree() {
+  char path[2048];
+  int i = 0;
+  fs_copy(&path[0], &ide_workabs[0], 2048);
+  fs_append(&path[0], "\\behavior.json", 2048);
+  fs_out_reset();
+  fs_out_str("{\"id\":\"root\",\"kind\":\"process\",\"ref\":{\"pid\":");
+  ide_itoa(ide_cur_rootpid, &ide_num[0]);
+  fs_out_str(&ide_num[0]);
+  fs_out_str("},\"after\":\"cleanup\",\"declared_ms\":");
+  if (ide_cur_declared == 0) { fs_out_str("null"); } else { ide_itoa(ide_cur_declared, &ide_num[0]); fs_out_str(&ide_num[0]); }
+  fs_out_str(",\"effective_timeout_ms\":");
+  ide_itoa(ide_cur_effective, &ide_num[0]);
+  fs_out_str(&ide_num[0]);
+  fs_out_str(",\"timed_out\":");
+  if (ide_cur_timedout != 0) { fs_out_str("true"); } else { fs_out_str("false"); }
+  fs_out_str(",\"children\":[");
+  i = 0;
+  while (i < ide_art_n) {
+    if (i > 0) { fs_out_str(","); }
+    fs_out_str("{\"id\":\"artifact-");
+    ide_itoa(i, &ide_num[0]);
+    fs_out_str(&ide_num[0]);
+    fs_out_str("\",\"kind\":\"file\",\"path\":");
+    ide_js(&ide_pool[ide_art_path[i]]);
+    fs_out_str(",\"after\":\"keep\",\"last_write_at\":");
+    ide_js(&ide_pool[ide_art_mtime[i]]);
+    if (ide_cur_timedout != 0) {
+      fs_out_str(",\"fault\":{\"type\":\"timeout\",\"source\":{\"tool\":");
+      ide_js(&ide_cur_tool[0]);
+      fs_out_str(",\"command\":");
+      ide_js(&ide_cur_cmd[0]);
+      fs_out_str(",\"call\":");
+      ide_js(&ide_callbuf[0]);
+      fs_out_str(",\"root_pid\":");
+      ide_itoa(ide_cur_rootpid, &ide_num[0]);
+      fs_out_str(&ide_num[0]);
+      fs_out_str("},\"killed_at\":");
+      ide_js(&ide_cur_end[0]);
+      fs_out_str(",\"last_write_at\":");
+      ide_js(&ide_pool[ide_art_mtime[i]]);
+      fs_out_str("}");
+    }
+    fs_out_str("}");
+    i = i + 1;
+  }
+  fs_out_str("]}");
+  if (std::file_write(&path[0], &fs_out[0], std::strlen(&fs_out[0])) == 0) { return 0; }
+  return 1;
+}
+
+int ide_write_endlog() {
+  char path[2048];
+  int i = 0;
+  fs_copy(&path[0], &ide_workabs[0], 2048);
+  fs_append(&path[0], "\\endlog.json", 2048);
+  fs_out_reset();
+  fs_out_str("{\"protocol\":\"flc-tool-log/1\",\"call\":{\"id\":");
+  ide_js(&ide_callbuf[0]);
+  fs_out_str(",\"tool\":");
+  ide_js(&ide_cur_tool[0]);
+  fs_out_str(",\"command\":");
+  ide_js(&ide_cur_cmd[0]);
+  fs_out_str(",\"workspace\":");
+  ide_js(&ide_workabs[0]);
+  fs_out_str(",\"root_pid\":");
+  ide_itoa(ide_cur_rootpid, &ide_num[0]);
+  fs_out_str(&ide_num[0]);
+  fs_out_str(",\"declared_ms\":");
+  if (ide_cur_declared == 0) { fs_out_str("null"); } else { ide_itoa(ide_cur_declared, &ide_num[0]); fs_out_str(&ide_num[0]); }
+  fs_out_str(",\"effective_timeout_ms\":");
+  ide_itoa(ide_cur_effective, &ide_num[0]);
+  fs_out_str(&ide_num[0]);
+  fs_out_str(",\"started_at\":");
+  ide_js(&ide_cur_start[0]);
+  fs_out_str(",\"ended_at\":");
+  ide_js(&ide_cur_end[0]);
+  fs_out_str(",\"elapsed_ms\":");
+  ide_itoa(ide_cur_elapsed, &ide_num[0]);
+  fs_out_str(&ide_num[0]);
+  fs_out_str(",\"timed_out\":");
+  if (ide_cur_timedout != 0) { fs_out_str("true"); } else { fs_out_str("false"); }
+  fs_out_str(",\"exit_code\":");
+  ide_itoa(ide_cur_exit, &ide_num[0]);
+  fs_out_str(&ide_num[0]);
+  fs_out_str(",\"behavior_source\":");
+  ide_js(&ide_cur_behavior_source[0]);
+  fs_out_str("},\"artifacts\":[");
+  i = 0;
+  while (i < ide_art_n) {
+    if (i > 0) { fs_out_str(","); }
+    fs_out_str("{\"path\":");
+    ide_js(&ide_pool[ide_art_path[i]]);
+    fs_out_str(",\"size\":");
+    ide_itoa(ide_art_size[i], &ide_num[0]);
+    fs_out_str(&ide_num[0]);
+    fs_out_str(",\"last_write_at\":");
+    ide_js(&ide_pool[ide_art_mtime[i]]);
+    fs_out_str(",\"after\":");
+    if (ide_art_after[i] == 1) { ide_js("delete"); }
+    else if (ide_art_after[i] == 2) { ide_js("commit"); }
+    else { ide_js("keep"); }
+    if (ide_cur_timedout != 0) {
+      fs_out_str(",\"fault\":{\"type\":\"timeout\",\"source\":{\"tool\":");
+      ide_js(&ide_cur_tool[0]);
+      fs_out_str(",\"command\":");
+      ide_js(&ide_cur_cmd[0]);
+      fs_out_str(",\"call\":");
+      ide_js(&ide_callbuf[0]);
+      fs_out_str(",\"root_pid\":");
+      ide_itoa(ide_cur_rootpid, &ide_num[0]);
+      fs_out_str(&ide_num[0]);
+      fs_out_str("},\"declared_ms\":");
+      if (ide_cur_declared == 0) { fs_out_str("null"); } else { ide_itoa(ide_cur_declared, &ide_num[0]); fs_out_str(&ide_num[0]); }
+      fs_out_str(",\"effective_timeout_ms\":");
+      ide_itoa(ide_cur_effective, &ide_num[0]);
+      fs_out_str(&ide_num[0]);
+      fs_out_str(",\"killed_at\":");
+      ide_js(&ide_cur_end[0]);
+      fs_out_str(",\"last_write_at\":");
+      ide_js(&ide_pool[ide_art_mtime[i]]);
+      fs_out_str("}");
+    }
+    fs_out_str("}");
+    i = i + 1;
+  }
+  fs_out_str("]}");
+  if (std::file_write(&path[0], &fs_out[0], std::strlen(&fs_out[0])) == 0) { return 0; }
+  return 1;
+}
+
+int ide_jget(int obj, char *key) {
+  int c = 0;
+  char k[128];
+  if (obj < 0) { return -1; }
+  c = std::json_child(&ide_jnodes[0], obj);
+  while (c >= 0) {
+    if (std::json_key(&ide_jsonbuf[0], &ide_jnodes[0], c, &k[0], 128) >= 0) {
+      if (std::streq(&k[0], key) == 1) { return c; }
+    }
+    c = std::json_next(&ide_jnodes[0], c);
+  }
+  return -1;
+}
+
+int ide_jstr(int obj, char *key, char *out, int cap) {
+  int c = 0;
+  out[0] = 0;
+  c = ide_jget(obj, key);
+  if (c < 0) { return 0; }
+  if (std::json_type(&ide_jnodes[0], c) != 4) { return 0; }
+  if (std::json_str(&ide_jsonbuf[0], &ide_jnodes[0], c, out, cap) < 0) { out[0] = 0; return 0; }
+  return 1;
+}
+
+int ide_jint(int obj, char *key) {
+  int c = 0;
+  c = ide_jget(obj, key);
+  if (c < 0) { return 0; }
+  if (std::json_type(&ide_jnodes[0], c) != 3) { return 0; }
+  return std::json_num(&ide_jsonbuf[0], &ide_jnodes[0], c);
+}
+
+int ide_parse_behavior_tree() {
+  char path[2048];
+  int n = 0;
+  fs_copy(&path[0], &ide_workabs[0], 2048);
+  fs_append(&path[0], "\\behavior.json", 2048);
+  n = fs_read_wide(&path[0], &ide_jsonbuf[0], 262144);
+  if (n <= 0) { return -1; }
+  return std::json_parse(&ide_jsonbuf[0], n, &ide_jnodes[0], 2048);
+}
+
+int ide_make_repo_dir(char *name, char *out, int cap) {
+  CreateDirectoryA("tmp", 0);
+  CreateDirectoryA("tmp\\ide", 0);
+  CreateDirectoryA("tmp\\ide\\repository", 0);
+  fs_copy(out, "tmp\\ide\\repository", cap);
+  fs_append(out, "\\", cap);
+  fs_append(out, name, cap);
+  CreateDirectoryA(out, 0);
+  return 1;
+}
+
+int ide_tree_apply(int idx, int is_root) {
+  int arr = 0;
+  int c = 0;
+  int pid = 0;
+  int ref = 0;
+  int i = 0;
+  char kind[64];
+  char after[32];
+  char path[1024];
+  char full[2048];
+  char dst[2048];
+  char *base = 0;
+  char cli[256];
+  char num[32];
+  kind[0] = 0;
+  after[0] = 0;
+  path[0] = 0;
+  if (idx < 0) { return 0; }
+  arr = ide_jget(idx, "children");
+  if (arr >= 0) {
+    c = std::json_child(&ide_jnodes[0], arr);
+    while (c >= 0) {
+      ide_tree_apply(c, 0);
+      c = std::json_next(&ide_jnodes[0], c);
+    }
+  }
+  ide_jstr(idx, "kind", &kind[0], 64);
+  ide_jstr(idx, "after", &after[0], 32);
+  if (std::streq(&kind[0], "process") == 1) {
+    if (is_root == 0 && std::streq(&after[0], "kill") == 1) {
+      ref = ide_jget(idx, "ref");
+      if (ref >= 0) { pid = ide_jint(ref, "pid"); }
+      if (pid > 0) {
+        fs_copy(&cli[0], "taskkill.exe /PID ", 256);
+        ide_itoa(pid, &num[0]);
+        fs_append(&cli[0], &num[0], 256);
+        fs_append(&cli[0], " /T /F", 256);
+        std::proc_run_wait(&cli[0]);
+      }
+    }
+  } else if (std::streq(&kind[0], "file") == 1) {
+    if (ide_jstr(idx, "path", &path[0], 1024) != 0) {
+      fs_copy(&full[0], &ide_workabs[0], 2048);
+      fs_append(&full[0], "\\", 2048);
+      fs_append(&full[0], &path[0], 2048);
+      if (std::streq(&after[0], "delete") == 1) {
+        if (GetFileAttributesA(&full[0]) != -1) {
+          i = GetFileAttributesA(&full[0]);
+          if ((i & 16) != 0) { std::dir_remove_tree(&full[0]); }
+          else { DeleteFileA(&full[0]); }
+        }
+      } else if (std::streq(&after[0], "commit") == 1) {
+        ide_make_repo_dir(&ide_callbuf[0], &dst[0], 2048);
+        base = &path[0];
+        i = 0;
+        while (path[i] != 0) {
+          if (path[i] == 92 || path[i] == 47) { base = &path[i + 1]; }
+          i = i + 1;
+        }
+        fs_append(&dst[0], "\\", 2048);
+        fs_append(&dst[0], base, 2048);
+        CopyFileA(&full[0], &dst[0], 0);
+      }
+      i = 0;
+      while (i < ide_art_n) {
+        if (std::streq(&ide_pool[ide_art_path[i]], &path[0]) == 1) {
+          if (std::streq(&after[0], "delete") == 1) { ide_art_after[i] = 1; }
+          else if (std::streq(&after[0], "commit") == 1) { ide_art_after[i] = 2; }
+        }
+        i = i + 1;
+      }
+    }
+  }
+  return 1;
+}
+
+int ide_core_exec(char *tool, char *cmdline, int declared, int effective, char *cwd, char *extra_artifact, int *out_rc) {
+  int rc = 0;
+  int pid = 0;
+  int timedout = 0;
+  int_64 t0 = 0;
+  int_64 t1 = 0;
+  fs_copy(&ide_cur_tool[0], tool, 2048);
+  fs_copy(&ide_cur_cmd[0], cmdline, 8192);
+  ide_cur_declared = declared;
+  ide_cur_effective = effective;
+  ide_cur_timedout = 0;
+  ide_cur_rootpid = 0;
+  ide_cur_exit = 0;
+  ide_cur_elapsed = 0;
+  fs_copy(&ide_cur_behavior_source[0], "system", 32);
+  std::time_format(&ide_cur_start[0], 64);
+  t0 = GetTickCount64();
+  rc = ide_proc_exec(cmdline, cwd, effective, &pid, &timedout);
+  t1 = GetTickCount64();
+  ide_cur_rootpid = pid;
+  ide_cur_exit = rc;
+  ide_cur_timedout = timedout;
+  ide_cur_elapsed = (int)(t1 - t0);
+  std::time_format(&ide_cur_end[0], 64);
+  ide_scan_workspace();
+  if (extra_artifact != 0 && extra_artifact[0] != 0 && ide_art_n < 512 && GetFileAttributesA(extra_artifact) != -1) {
+    char fad[40];
+    char mbuf[64];
+    int j = 0;
+    while (j < 40) { fad[j] = 0; j = j + 1; }
+    GetFileAttributesExA(extra_artifact, 0, &fad[0]);
+    ide_art_path[ide_art_n] = ide_store(extra_artifact);
+    ide_art_size[ide_art_n] = ide_u32(&fad[0], 32);
+    ide_ftime_iso(ide_u32(&fad[0], 20), ide_u32(&fad[0], 24), &mbuf[0]);
+    ide_art_mtime[ide_art_n] = ide_store(&mbuf[0]);
+    ide_art_after[ide_art_n] = 0;
+    ide_art_fault[ide_art_n] = 0;
+    ide_art_n = ide_art_n + 1;
+  }
+  if (ide_cur_timedout != 0) {
+    int i = 0;
+    while (i < ide_art_n) { ide_art_fault[i] = 1; i = i + 1; }
+  }
+  {
+    int troot = 0;
+    troot = ide_parse_behavior_tree();
+    if (troot >= 0) {
+      fs_copy(&ide_cur_behavior_source[0], "tool", 32);
+      ide_tree_apply(troot, 1);
+    } else {
+      fs_copy(&ide_cur_behavior_source[0], "system", 32);
+      ide_write_baseline_tree();
+    }
+  }
+  ide_write_endlog();
+  if (out_rc != 0) { *out_rc = rc; }
+  return rc;
+}
+
+int ide_call_setup(int declared) {
+  int cpid = 0;
+  int effective = 600000;
+  cpid = GetCurrentProcessId();
+  fs_copy(&ide_callbuf[0], "call", 64);
+  ide_itoa(cpid, &ide_num[0]);
+  fs_append(&ide_callbuf[0], &ide_num[0], 64);
+  fs_append(&ide_callbuf[0], "_", 64);
+  ide_itoa(ide_call_seq, &ide_num[0]);
+  fs_append(&ide_callbuf[0], &ide_num[0], 64);
+  ide_call_seq = ide_call_seq + 1;
+  fs_copy(&ide_workbuf[0], "tmp\\ide\\jobs\\", 2048);
+  fs_append(&ide_workbuf[0], &ide_callbuf[0], 2048);
+  CreateDirectoryA("tmp", 0);
+  CreateDirectoryA("tmp\\ide", 0);
+  CreateDirectoryA("tmp\\ide\\jobs", 0);
+  CreateDirectoryA(&ide_workbuf[0], 0);
+  ide_fullpath(&ide_workbuf[0], &ide_workabs[0], 2048);
+  if (declared < 0) { effective = -1; }
+  else if (declared > 0) { effective = declared; }
+  return effective;
+}
+
+int ide_exec_tool(int id, char *line, int pos) {
+  int p = pos;
+  int si = ide_find(id);
+  int argc = 0;
+  int rc = 0;
+  int declared = 0;
+  int got_tool = 0;
+  int cpid = 0;
+  if (si < 0) { print(["unknown node\n"]); return 0; }
+  while (ide_token(line, &p, &ide_arg1[0], 2048) != 0) {
+    if (std::streq(&ide_arg1[0], "--timeout") == 1) {
+      if (ide_token(line, &p, &ide_arg1[0], 2048) == 0) { print(["exec --timeout <ms> <tool> ...\n"]); return 0; }
+      declared = ide_parse_int(&ide_arg1[0]);
+      continue;
+    }
+    if (std::streq(&ide_arg1[0], "--unlimited") == 1) {
+      declared = -1;
+      continue;
+    }
+    fs_copy(&ide_toolbuf[0], &ide_arg1[0], 2048);
+    got_tool = 1;
+    break;
+  }
+  if (got_tool == 0) {
+    print(["exec [--timeout ms|--unlimited] <tool> [args]\n"]);
+    return 0;
+  }
+  cpid = GetCurrentProcessId();
+  fs_copy(&ide_callbuf[0], "call", 64);
+  ide_itoa(cpid, &ide_num[0]);
+  fs_append(&ide_callbuf[0], &ide_num[0], 64);
+  fs_append(&ide_callbuf[0], "_", 64);
+  ide_itoa(ide_call_seq, &ide_num[0]);
+  fs_append(&ide_callbuf[0], &ide_num[0], 64);
+  ide_call_seq = ide_call_seq + 1;
+  fs_copy(&ide_workbuf[0], "tmp\\ide\\jobs\\", 2048);
+  fs_append(&ide_workbuf[0], &ide_callbuf[0], 2048);
+  CreateDirectoryA("tmp", 0);
+  CreateDirectoryA("tmp\\ide", 0);
+  CreateDirectoryA("tmp\\ide\\jobs", 0);
+  CreateDirectoryA(&ide_workbuf[0], 0);
+  ide_fullpath(&ide_workbuf[0], &ide_workabs[0], 2048);
+  if (declared == 0) { rc = 600000; }
+  else if (declared < 0) { rc = -1; }
+  else { rc = declared; }
+  if (ide_fullpath(&ide_toolbuf[0], &ide_path[0], 2048) != 0 && GetFileAttributesA(&ide_path[0]) != -1) {
+    fs_copy(&ide_toolbuf[0], &ide_path[0], 2048);
+  }
+  fs_copy(&ide_cmdbuf[0], "", 8192);
+  ide_quoted(&ide_cmdbuf[0], 8192, &ide_toolbuf[0]);
+  while (ide_token(line, &p, &ide_arg1[0], 2048) != 0) {
+    fs_append(&ide_cmdbuf[0], " ", 8192);
+    ide_quoted(&ide_cmdbuf[0], 8192, &ide_arg1[0]);
+  }
+  ide_core_exec(&ide_toolbuf[0], &ide_cmdbuf[0], declared, rc, &ide_workabs[0], 0, &rc);
+  ide_ran[si] = 1;
+  ide_status[si] = rc;
+  print(["[exec] call=", ide_callbuf, " exit=", rc, " work=", ide_workabs, "\n"]);
+  return (rc == 0);
+}
+
+int ide_behavior_run(int id, char *func, char *args) {
+  int si = ide_find(id);
+  int rc = 0;
+  int pos = 0;
+  int ai = 0;
+  int aq = 0;
+  int eff = 0;
+  char *src = 0;
+  char *kind = 0;
+  char *cleanargs = 0;
+  char srcabs[2048];
+  char toolabs[2048];
+  char cwd[2048];
+  if (si < 0) { print(["unknown node\n"]); return 0; }
+  kind = &ide_pool[ide_kind[si]];
+  if (func == 0 || func[0] == 0) { print(["behavior <func> [args]\n"]); return 0; }
+  fs_copy(&toolabs[0], "tools\\behavior\\derive-flc.exe", 2048);
+  if (ide_fullpath(&toolabs[0], &ide_path[0], 2048) == 0 || GetFileAttributesA(&ide_path[0]) == -1) {
+    print(["[behavior] derive tool missing\n"]);
+    return 0;
+  }
+  fs_copy(&toolabs[0], &ide_path[0], 2048);
+  eff = ide_call_setup(0);
+  fs_copy(&ide_cmdbuf[0], "", 8192);
+  ide_quoted(&ide_cmdbuf[0], 8192, &toolabs[0]);
+  if (std::streq(kind, "file") == 1) {
+    src = &ide_pool[ide_value[si]];
+    ide_fullpath(src, &srcabs[0], 2048);
+    fs_append(&ide_cmdbuf[0], " --source ", 8192);
+    ide_quoted(&ide_cmdbuf[0], 8192, &srcabs[0]);
+  } else if (std::streq(kind, "edit") == 1) {
+    if (ide_edit_prepare(si) == 0) { return 0; }
+    ide_fullpath(&ide_edit_tmpbuf[0], &srcabs[0], 2048);
+    fs_append(&ide_cmdbuf[0], " --source ", 8192);
+    ide_quoted(&ide_cmdbuf[0], 8192, &srcabs[0]);
+  } else if (std::streq(kind, "run") == 1) {
+    pos = 0;
+    if (ide_token(&ide_pool[ide_value[si]], &pos, &ide_arg1[0], 2048) == 0) {
+      print(["[behavior] missing artifact\n"]);
+      return 0;
+    }
+    ide_fullpath(&ide_arg1[0], &srcabs[0], 2048);
+    fs_append(&ide_cmdbuf[0], " --exe ", 8192);
+    ide_quoted(&ide_cmdbuf[0], 8192, &srcabs[0]);
+  } else {
+    print(["[behavior] needs file, edit, or run node\n"]);
+    return 0;
+  }
+  fs_append(&ide_cmdbuf[0], " --func ", 8192);
+  ide_quoted(&ide_cmdbuf[0], 8192, func);
+  if (args != 0 && args[0] != 0) {
+    cleanargs = &ide_cmd[0];
+    ai = 0;
+    aq = 0;
+    if (args[0] == 34) {
+      ai = 1;
+      while (args[ai] != 0 && args[ai] != 34) {
+        cleanargs[aq] = args[ai];
+        aq = aq + 1;
+        ai = ai + 1;
+      }
+      cleanargs[aq] = 0;
+    } else {
+      fs_copy(cleanargs, args, 4096);
+    }
+    fs_append(&ide_cmdbuf[0], " --args ", 8192);
+    ide_quoted(&ide_cmdbuf[0], 8192, cleanargs);
+  }
+  ide_fullpath(".", &cwd[0], 2048);
+  rc = ide_core_exec(&toolabs[0], &ide_cmdbuf[0], 0, eff, &cwd[0], 0, &rc);
+  ide_ran[si] = 1;
+  ide_status[si] = rc;
+  print(["[behavior] call=", ide_callbuf, " func=", func, " exit=", rc, "\n"]);
+  return (rc == 0);
+}
+
+int ide_run(int id) {
+  int si = ide_find(id);
+  int rc = 0;
+  int pos = 0;
+  int n = 0;
+  char *kind = 0;
+  char *val = 0;
+  char *imgp = 0;
+  if (si < 0) { print(["unknown node\n"]); return 0; }
+  kind = &ide_pool[ide_kind[si]];
+  val = &ide_pool[ide_value[si]];
+  print(["[run] ", kind, " ", id, "\n"]);
+
+  if (std::streq(kind, "file") == 1) {
+    rc = GetFileAttributesA(val);
+    if (rc == -1) { rc = 0; }
+    else { rc = 1; }
+    ide_ran[si] = 1;
+    ide_status[si] = rc;
+    print(["[file] exists=", rc, "\n"]);
+    return 1;
+  }
+  if (std::streq(kind, "compile") == 1) {
+    CreateDirectoryA("tmp", 0);
+    CreateDirectoryA("tmp\\ide", 0);
+    ide_artpath(id, &ide_art[0], 2048);
+    fs_copy(&ide_exec[0], "hlc.exe -debugmax -o \"", 4096);
+    fs_append(&ide_exec[0], &ide_art[0], 4096);
+    fs_append(&ide_exec[0], "\" \"", 4096);
+    fs_append(&ide_exec[0], val, 4096);
+    fs_append(&ide_exec[0], "\"", 4096);
+    rc = std::proc_run_wait(&ide_exec[0]);
+    ide_ran[si] = 1;
+    ide_status[si] = rc;
+    print(["[compile] exit=", rc, " artifact=", ide_art, "\n"]);
+    return 1;
+  }
+  if (std::streq(kind, "debug") == 1) {
+    pos = 0;
+    if (ide_token(val, &pos, &ide_arg1[0], 2048) == 0 || ide_token(val, &pos, &ide_arg2[0], 2048) == 0) {
+      print(["[debug] value: <exe> <func> [args]\n"]);
+      return 0;
+    }
+    fs_copy(&ide_exec[0], "tools\\behavior\\derive-flc.exe --exe \"", 4096);
+    fs_append(&ide_exec[0], &ide_arg1[0], 4096);
+    fs_append(&ide_exec[0], "\" --func ", 4096);
+    fs_append(&ide_exec[0], &ide_arg2[0], 4096);
+    ide_rest(val, pos, &ide_restbuf[0], 2048);
+    if (ide_restbuf[0] != 0) {
+      fs_append(&ide_exec[0], " --args \"", 4096);
+      fs_append(&ide_exec[0], &ide_restbuf[0], 4096);
+      fs_append(&ide_exec[0], "\"", 4096);
+    }
+    rc = std::proc_run_wait(&ide_exec[0]);
+    ide_ran[si] = 1;
+    ide_status[si] = rc;
+    print(["[debug] exit=", rc, "\n"]);
+    return 1;
+  }
+  if (std::streq(kind, "run") == 1) {
+    pos = 0;
+    if (ide_token(val, &pos, &ide_arg1[0], 2048) == 0) {
+      print(["[run] value: <exe> [args]\n"]);
+      return 0;
+    }
+    fs_copy(&ide_exec[0], "\"", 4096);
+    fs_append(&ide_exec[0], &ide_arg1[0], 4096);
+    fs_append(&ide_exec[0], "\"", 4096);
+    ide_rest(val, pos, &ide_restbuf[0], 2048);
+    if (ide_restbuf[0] != 0) {
+      fs_append(&ide_exec[0], " ", 4096);
+      fs_append(&ide_exec[0], &ide_restbuf[0], 4096);
+    }
+    rc = ide_proc_headless(&ide_exec[0]);
+    ide_ran[si] = 1;
+    ide_status[si] = rc;
+    print(["[run] exit=", rc, "\n"]);
+    if (ide_img[si] != 0) {
+      imgp = &ide_pool[ide_img[si]];
+      print(["[run] images=", imgp, "\n"]);
+    }
+    return 1;
+  }
+  if (std::streq(kind, "edit") == 1) {
+    ide_ran[si] = 1;
+    if (ide_edit_prepare(si) == 0) { ide_status[si] = 0; return 0; }
+    ide_status[si] = 1;
+    return 1;
+  }
+  if (std::streq(kind, "return") == 1) {
+    ide_ran[si] = 1;
+    ide_status[si] = 0;
+    print(["[step] ", kind, " recorded\n"]);
+    return 1;
+  }
+  if (std::streq(kind, "repository") == 1) {
+    ide_ran[si] = 1;
+    if (val[0] == 0) {
+      ide_status[si] = 1;
+      print(["[repository] memory\n"]);
+      return 1;
+    }
+    rc = GetFileAttributesA(val);
+    if (rc == -1) {
+      if (CreateDirectoryA(val, 0) == 0) {
+        ide_status[si] = 0;
+        print(["[repository] mkdir failed: ", val, "\n"]);
+        return 0;
+      }
+    }
+    ide_status[si] = 1;
+    print(["[repository] directory ", val, "\n"]);
+    return 1;
+  }
+  print(["unknown kind: ", kind, "\n"]);
+  return 0;
+}
+
+int ide_run_node(int id) {
+  return ide_run(id);
+}
+
+int ide_next_list(int from) {
+  int i = 0;
+  int emitted = 0;
+  for (i = 0; i < ide_link_n; i = i + 1) {
+    if (ide_l_cont[i] != 0 && ide_l_from[i] == from) {
+      if (emitted > 0) { print([" "]); }
+      print([ide_l_to[i]]);
+      emitted = emitted + 1;
+    }
+  }
+  if (emitted == 0) { print(["none"]); }
+  print(["\n"]);
+  return 1;
+}
+
+int ide_continue(int from, int to) {
+  int i = 0;
+  int found = 0;
+  if (ide_find(from) < 0) { print(["unknown node\n"]); return 0; }
+  if (to == 0) {
+    print(["next from ", from, ": "]);
+    return ide_next_list(from);
+  }
+  for (i = 0; i < ide_link_n; i = i + 1) {
+    if (ide_l_cont[i] != 0 && ide_l_from[i] == from && ide_l_to[i] == to) { found = 1; }
+  }
+  if (found == 0) { print(["no continue link\n"]); return 0; }
+  return ide_run_node(to);
+}
+
+int ide_next_count(int from) {
+  int i = 0;
+  int count = 0;
+  while (i < ide_link_n) {
+    if (ide_l_cont[i] != 0 && ide_l_from[i] == from) { count = count + 1; }
+    i = i + 1;
+  }
+  return count;
+}
+
+int ide_next_first(int from) {
+  int i = 0;
+  while (i < ide_link_n) {
+    if (ide_l_cont[i] != 0 && ide_l_from[i] == from) { return ide_l_to[i]; }
+    i = i + 1;
+  }
+  return 0;
+}
+
+int ide_invoke(char *args) {
+  int p = 0;
+  int count = 0;
+  int i = 0;
+  int si = 0;
+  char *outp = 0;
+  while (count < 64 && ide_token(args, &p, &ide_word[0], 2048) != 0) {
+    ide_snap_ids[count] = ide_parse_int(&ide_word[0]);
+    count = count + 1;
+  }
+  if (count == 0) { print(["invoke <node> [<node> ...]\n"]); return 1; }
+  i = 0;
+  while (i < count) {
+    if (ide_find(ide_snap_ids[i]) < 0) { print(["unknown node ", ide_snap_ids[i], "\n"]); return 1; }
+    i = i + 1;
+  }
+  i = 0;
+  while (i < count) { ide_run(ide_snap_ids[i]); i = i + 1; }
+  fs_out_reset();
+  fs_out_str("[");
+  i = 0;
+  while (i < count) {
+    if (i > 0) { fs_out_str(","); }
+    si = ide_find(ide_snap_ids[i]);
+    ide_snapshot_body(si);
+    i = i + 1;
+  }
+  fs_out_str("]");
+  outp = &fs_out[0];
+  print([outp, "\n"]);
+  return 1;
+}
+
+int ide_chain(char *args) {
+  int p = 0;
+  int count = 0;
+  int cur = 0;
+  int chosen = 0;
+  int nxt = 0;
+  int cnt = 0;
+  int steps = 0;
+  while (count < 2 && ide_token(args, &p, &ide_word[0], 2048) != 0) {
+    if (count == 0) { cur = ide_parse_int(&ide_word[0]); }
+    if (count == 1) { chosen = ide_parse_int(&ide_word[0]); }
+    count = count + 1;
+  }
+  if (cur == 0) { print(["chain <node> [<node>]\n"]); return 1; }
+  while (cur != 0 && steps < 64) {
+    if (ide_find(cur) < 0) { print(["unknown node ", cur, "\n"]); return 0; }
+    ide_run(cur);
+    steps = steps + 1;
+    cnt = ide_next_count(cur);
+    if (cnt == 0) { break; }
+    if (cnt > 1) {
+      if (chosen != 0) {
+        nxt = chosen;
+      } else {
+        print(["branch at ", cur, ": "]);
+        ide_next_list(cur);
+        break;
+      }
+    } else {
+      nxt = ide_next_first(cur);
+    }
+    chosen = 0;
+    cur = nxt;
+  }
+  if (steps >= 64) { print(["chain stopped at 64 steps\n"]); }
+  return 1;
+}
+
+int ide_add_link_as(int from, int to, char *label, int cont, char *wantkey) {
+  int off = 0;
+  int koff = 0;
+  int tries = 0;
+  int li = 0;
+  char *oldp = 0;
+  if (ide_find(from) < 0 || ide_find(to) < 0) { print(["unknown node\n"]); return 0; }
+  if (ide_link_n >= 1024) { print(["link limit\n"]); return 0; }
+  off = ide_store(label);
+  if (off == 0) { print(["link storage full\n"]); return 0; }
+  if (wantkey != 0 && wantkey[0] != 0) {
+    if (wantkey[0] == 64) { fs_copy(&ide_keybuf[0], wantkey + 1, 2048); }
+    else { fs_copy(&ide_keybuf[0], wantkey, 2048); }
+    if (ide_find_link_key(&ide_keybuf[0]) >= 0) { print(["duplicate link key\n"]); return 0; }
+  } else {
+    tries = 0;
+    while (tries < 1000) {
+      ide_make_seq("l", ide_link_key_no, &ide_seqkey[0]);
+      ide_link_key_no = ide_link_key_no + 1;
+      if (ide_find_link_key(&ide_seqkey[0]) < 0) { break; }
+      tries = tries + 1;
+    }
+    fs_copy(&ide_keybuf[0], &ide_seqkey[0], 2048);
+  }
+  koff = ide_store(&ide_keybuf[0]);
+  if (koff == 0) { print(["link storage full\n"]); return 0; }
+  li = ide_link_n;
+  ide_l_id[li] = ide_link_next_id;
+  ide_l_from[li] = from;
+  ide_l_to[li] = to;
+  ide_l_label[li] = off;
+  ide_l_cont[li] = cont;
+  ide_l_key[li] = koff;
+  ide_l_tool[li] = 0;
+  ide_link_n = ide_link_n + 1;
+  oldp = &ide_keybuf[0];
+  print(["link ", ide_link_next_id, " ", oldp, "\n"]);
+  ide_link_next_id = ide_link_next_id + 1;
+  return 1;
+}
+
+int ide_add_link(int from, int to, char *label, int cont) {
+  return ide_add_link_as(from, to, label, cont, 0);
+}
+
+int ide_relabel(int linkid, char *label) {
+  int li = ide_find_link(linkid);
+  int off = 0;
+  if (li < 0) { print(["unknown link\n"]); return 0; }
+  if (ide_l_cont[li] != 0) { print(["continue link label is fixed\n"]); return 0; }
+  off = ide_store(label);
+  if (off == 0) { print(["link storage full\n"]); return 0; }
+  ide_l_label[li] = off;
+  print(["relabeled ", linkid, "\n"]);
+  return 1;
+}
+
+int ide_help() {
+  print(["key = file path=\"...\" | edit file=\"@key\" | run target=\"...\" | repository [path=\"...\"]\n"]);
+  print(["note: quotes in path= are optional; arguments after the quoted target are kept\n"]);
+  print(["@key run | snapshot | delete\n"]);
+  print(["@[key1, key2] run | snapshot | delete\n"]);
+  print(["ord: @key1 <-> @key2 [as l010]\n"]);
+  print(["conti: @key1 <-> @key2 [as l010]\n"]);
+  print(["conti: @key1 <- @tool:flc:compile -> @key2 [as l010]\n"]);
+  print(["chain:c010 = l010, l011\n"]);
+  print(["@chain:c010 run | snapshot | insert | remove | overwrite | create-insert\n"]);
+  print(["@chain:c010 insert @node after|before @anchor\n"]);
+  print(["@chain:c010 overwrite @old with @new | with-new <kind> <key> <value>\n"]);
+  print(["@chain:c010 remove @node ; @chain:c010 delete\n"]);
+  print(["@edit commit | commit overwrite | discard\n"]);
+  print(["repository = output port; no path = memory; path = directory\n"]);
+  print(["@file|edit|run behavior <func> [args]\n"]);
+  print(["@key exec [--timeout ms|--unlimited] <tool> [args...]  (standard adapter)\n"]);
+  print(["@edit write <text> | append <text> | read\n"]);
+  print(["load <script> ; dump <script> ; save [json]\n"]);
+  print(["create <kind> <value> ; createkey <key> <kind> <value>\n"]);
+  print(["legacy: run <id>, invoke <ids...>, chain <id>, snapshot <ids...>, link, next, links, continue, relabel, list, show, save\n"]);
+  print(["quit\n"]);
+  return 1;
+}
+
+int ide_connect_header(char *line) {
+  int cont = 0;
+  int p = 0;
+  int rfrom = 0;
+  int rto = 0;
+  int li = 0;
+  int n = 0;
+  int is_tool = 0;
+  char *outp = 0;
+  if (std::strpre(line, "conti:") == 1) { cont = 1; p = 6; }
+  else if (std::strpre(line, "ord:") == 1) { cont = 0; p = 4; }
+  else { return -1; }
+  if (ide_token(line, &p, &ide_arg1[0], 2048) == 0) { print(["missing source key\n"]); return 1; }
+  rfrom = ide_find_key(&ide_arg1[0]);
+  if (rfrom < 0) { print(["unknown node key\n"]); return 1; }
+  if (ide_token(line, &p, &ide_arg2[0], 2048) == 0) { print(["missing arrow\n"]); return 1; }
+  if (std::streq(&ide_arg2[0], "<->") == 1) {
+    if (ide_token(line, &p, &ide_arg1[0], 2048) == 0) { print(["missing target key\n"]); return 1; }
+    rto = ide_find_key(&ide_arg1[0]);
+    if (rto < 0) { print(["unknown node key\n"]); return 1; }
+  } else if (std::streq(&ide_arg2[0], "<-") == 1) {
+    is_tool = 1;
+    if (cont == 0) { print(["ord links cannot execute tools\n"]); return 1; }
+    if (ide_token(line, &p, &ide_cmd[0], 2048) == 0) { print(["missing tool\n"]); return 1; }
+    if (ide_token(line, &p, &ide_arg2[0], 2048) == 0) { print(["missing arrow\n"]); return 1; }
+    if (std::streq(&ide_arg2[0], "->") != 1) { print(["expected ->\n"]); return 1; }
+    if (ide_token(line, &p, &ide_arg1[0], 2048) == 0) { print(["missing target key\n"]); return 1; }
+    rto = ide_find_key(&ide_arg1[0]);
+    if (rto < 0) { print(["unknown node key\n"]); return 1; }
+  } else {
+    print(["expected <-> or <-\n"]);
+    return 1;
+  }
+  fs_copy(&ide_keybuf[0], "", 2048);
+  if (ide_token(line, &p, &ide_arg2[0], 2048) != 0) {
+    if (std::streq(&ide_arg2[0], "as") == 1) {
+      if (ide_token(line, &p, &ide_keybuf[0], 2048) == 0) { print(["missing link key\n"]); return 1; }
+    } else {
+      print(["unexpected token\n"]);
+      return 1;
+    }
+  }
+  if (ide_add_link_as(ide_id[rfrom], ide_id[rto], "continue", cont, &ide_keybuf[0]) == 0) { return 1; }
+  li = ide_link_n - 1;
+  if (is_tool == 1) {
+    if (ide_cmd[0] != 0) { ide_l_tool[li] = ide_store(&ide_cmd[0]); }
+  }
+  return 1;
+}
+
+int ide_chain_def(char *line) {
+  int p = 0;
+  int q = 0;
+  int count = 0;
+  int li = -1;
+  int prevto = -1;
+  int startnode = 0;
+  int off = 0;
+  int firstp = 0;
+  int koff = 0;
+  int cidx = -1;
+  int ci = 0;
+  int n = 0;
+  int tries = 0;
+  char *outp = 0;
+  char *kp = 0;
+  n = ide_token(line, &p, &ide_arg1[0], 2048);
+  if (n == 0) { return -1; }
+  if (std::streq(&ide_arg1[0], "chain") == 1) {
+    if (ide_token(line, &p, &ide_arg2[0], 2048) == 0 || std::streq(&ide_arg2[0], "=") != 1) {
+      print(["chain = l010, l011\n"]);
+      return 1;
+    }
+    tries = 0;
+    while (tries < 1000) {
+      ide_make_seq("c", ide_chain_key_no, &ide_seqkey[0]);
+      ide_chain_key_no = ide_chain_key_no + 1;
+      if (ide_find_chain_key(&ide_seqkey[0]) < 0) { break; }
+      tries = tries + 1;
+    }
+    fs_copy(&ide_keybuf[0], &ide_seqkey[0], 2048);
+  } else if (std::strpre(&ide_arg1[0], "chain:") == 1) {
+    fs_copy(&ide_keybuf[0], &ide_arg1[6], 2048);
+    if (ide_token(line, &p, &ide_arg2[0], 2048) == 0 || std::streq(&ide_arg2[0], "=") != 1) {
+      print(["chain:<name> = l010, l011\n"]);
+      return 1;
+    }
+  } else {
+    return -1;
+  }
+  cidx = ide_find_chain_key(&ide_keybuf[0]);
+  if (cidx < 0) {
+    if (ide_chain_n >= 64) { print(["chain limit\n"]); return 1; }
+    cidx = ide_chain_n;
+    ide_chain_n = ide_chain_n + 1;
+    koff = ide_store(&ide_keybuf[0]);
+    if (koff == 0) { print(["chain storage full\n"]); return 1; }
+    ide_chain_key[cidx] = koff;
+    ide_chain_off[cidx] = ide_chain_link_used;
+    ide_chain_len[cidx] = 0;
+  }
+  // Replace an existing chain definition.
+  ide_chain_off[cidx] = ide_chain_link_used;
+  ide_chain_len[cidx] = 0;
+  if (ide_chain_link_used > 0) {
+    ide_chain_link_used = ide_chain_link_used;
+  }
+  firstp = p;
+  if (ide_token(line, &p, &ide_arg1[0], 2048) == 0) { print(["empty chain\n"]); return 1; }
+  n = std::strlen(&ide_arg1[0]);
+  while (n > 0 && ide_arg1[n - 1] == 44) { n = n - 1; ide_arg1[n] = 0; }
+  if (ide_find_link_key(&ide_arg1[0]) < 0) {
+    if (ide_find_key(&ide_arg1[0]) >= 0) {
+      ide_chain_start[cidx] = ide_id[ide_find_key(&ide_arg1[0])];
+      ide_chain_off[cidx] = ide_chain_link_used;
+      ide_chain_len[cidx] = 0;
+      outp = &ide_keybuf[0];
+      print(["chain ", outp, " nodes=1\n"]);
+      return 1;
+    }
+    print(["unknown link key\n"]);
+    return 1;
+  }
+  p = firstp;
+  while (p < std::strlen(line)) {
+    while (line[p] == 32 || line[p] == 9 || line[p] == 44) { p = p + 1; }
+    if (line[p] == 0) { break; }
+    q = 0;
+    while (line[p] != 0 && line[p] != 44 && line[p] != 32 && line[p] != 9) {
+      if (q < 2047) { ide_arg1[q] = line[p]; q = q + 1; }
+      p = p + 1;
+    }
+    ide_arg1[q] = 0;
+    if (q == 0) { break; }
+    li = ide_find_link_key(&ide_arg1[0]);
+    if (li < 0) { kp = &ide_arg1[0]; print(["unknown link key ", kp, "\n"]); return 1; }
+    if (prevto >= 0 && ide_l_from[li] != prevto) { print(["non-contiguous chain\n"]); return 1; }
+    if (ide_chain_link_used >= 4096) { print(["chain link storage full\n"]); return 1; }
+    if (count == 0) { startnode = ide_l_from[li]; }
+    ide_chain_links[ide_chain_link_used] = ide_l_id[li];
+    ide_chain_link_used = ide_chain_link_used + 1;
+    ide_chain_len[cidx] = ide_chain_len[cidx] + 1;
+    prevto = ide_l_to[li];
+    count = count + 1;
+  }
+  if (count == 0) { print(["empty chain\n"]); return 1; }
+  ide_chain_start[cidx] = startnode;
+  outp = &ide_keybuf[0];
+  print(["chain ", outp, " links=", count, "\n"]);
+  return 1;
+}
+
+int ide_chain_load_nodes(int ci) {
+  int i = 0;
+  int li = -1;
+  int n = 0;
+  int start = 0;
+  ide_c_n = 0;
+  if (ci < 0 || ci >= ide_chain_n) { return 0; }
+  start = ide_chain_start[ci];
+  if (start == 0 && ide_chain_len[ci] > 0) {
+    li = ide_find_link_by_id(ide_chain_links[ide_chain_off[ci]]);
+    if (li >= 0) { start = ide_l_from[li]; }
+  }
+  if (start == 0) { return 0; }
+  ide_c_nodes[0] = start;
+  n = 1;
+  i = 0;
+  while (i < ide_chain_len[ci]) {
+    li = ide_find_link_by_id(ide_chain_links[ide_chain_off[ci] + i]);
+    if (li < 0) { return 0; }
+    if (n >= 256) { return 0; }
+    ide_c_nodes[n] = ide_l_to[li];
+    n = n + 1;
+    i = i + 1;
+  }
+  ide_c_n = n;
+  return n;
+}
+
+int ide_chain_rebuild(int ci, int *nodes, int n) {
+  int i = 0;
+  int j = 0;
+  int li = -1;
+  int off = 0;
+  if (ci < 0 || ci >= ide_chain_n) { return 0; }
+  if (n <= 0) {
+    ide_chain_start[ci] = 0;
+    ide_chain_len[ci] = 0;
+    ide_chain_off[ci] = ide_chain_link_used;
+    return 1;
+  }
+  if (n > 255) { print(["chain too long\n"]); return 0; }
+  off = ide_chain_link_used;
+  if (off + n - 1 > 4096) { print(["chain link storage full\n"]); return 0; }
+  i = 0;
+  while (i < n - 1) {
+    li = -1;
+    // Reuse an existing continuous link, so unaffected tools survive an edit.
+    j = 0;
+    while (j < ide_link_n) {
+      if (ide_l_cont[j] != 0 && ide_l_from[j] == nodes[i] && ide_l_to[j] == nodes[i + 1]) { li = j; break; }
+      j = j + 1;
+    }
+    if (li < 0) {
+      if (ide_add_link(nodes[i], nodes[i + 1], "continue", 1) == 0) { return 0; }
+      li = ide_link_n - 1;
+    }
+    ide_chain_links[ide_chain_link_used] = ide_l_id[li];
+    ide_chain_link_used = ide_chain_link_used + 1;
+    i = i + 1;
+  }
+  ide_chain_start[ci] = nodes[0];
+  ide_chain_off[ci] = off;
+  ide_chain_len[ci] = n - 1;
+  return 1;
+}
+
+int ide_chain_remove_node(int nodeid) {
+  int ci = 0;
+  int i = 0;
+  int j = 0;
+  int n = 0;
+  int found = 0;
+  while (ci < ide_chain_n) {
+    n = ide_chain_load_nodes(ci);
+    if (n > 0) {
+      j = 0;
+      found = 0;
+      i = 0;
+      while (i < n) {
+        if (ide_c_nodes[i] == nodeid) { found = 1; }
+        else { ide_c_newnodes[j] = ide_c_nodes[i]; j = j + 1; }
+        i = i + 1;
+      }
+      if (found == 1) {
+        if (ide_chain_rebuild(ci, &ide_c_newnodes[0], j) == 0) { return 0; }
+      }
+    }
+    ci = ci + 1;
+  }
+  return 1;
+}
+
+int ide_find_link_by_id(int id) {
+  int i = 0;
+  while (i < ide_link_n) {
+    if (ide_l_id[i] == id) { return i; }
+    i = i + 1;
+  }
+  return -1;
+}
+
+int ide_chain_body(int ci) {
+  int i = 0;
+  int off = 0;
+  int li = -1;
+  int n = 0;
+  int si = -1;
+  char *outp = 0;
+  fs_out_str("{\"id\":");
+  ide_itoa(ci + 1, &ide_num[0]);
+  fs_out_str(&ide_num[0]);
+  fs_out_str(",\"key\":");
+  if (ide_chain_key[ci] != 0) { ide_js(&ide_pool[ide_chain_key[ci]]); } else { fs_out_str("\"\""); }
+  fs_out_str(",\"kind\":\"chain\",\"nodes\":[");
+  n = ide_chain_load_nodes(ci);
+  i = 0;
+  while (i < n) {
+    if (i > 0) { fs_out_str(","); }
+    si = ide_find(ide_c_nodes[i]);
+    if (si >= 0 && ide_key[si] != 0) { ide_js(&ide_pool[ide_key[si]]); } else { fs_out_str("\"\""); }
+    i = i + 1;
+  }
+  fs_out_str("],\"links\":[");
+  i = 0;
+  while (i < ide_chain_len[ci]) {
+    if (i > 0) { fs_out_str(","); }
+    off = ide_chain_off[ci] + i;
+    if (off < ide_chain_link_used) {
+      li = ide_find_link_by_id(ide_chain_links[off]);
+      if (li >= 0 && ide_l_key[li] != 0) { ide_js(&ide_pool[ide_l_key[li]]); } else { fs_out_str("\"\""); }
+    }
+    i = i + 1;
+  }
+  fs_out_str("]}");
+  return 1;
+}
+
+int ide_chain_snapshot(int ci) {
+  char *outp = 0;
+  fs_out_reset();
+  ide_chain_body(ci);
+  outp = &fs_out[0];
+  print([outp, "\n"]);
+  return 1;
+}
+
+int ide_run_link_tool(int li) {
+  int fromi = 0;
+  int toi = 0;
+  int rc = 0;
+  int pos = 0;
+  int n = 0;
+  int eff = 0;
+  char *tool = 0;
+  char *src = 0;
+  char *tval = 0;
+  char *kp = 0;
+  char toolabs[2048];
+  char srcabs[2048];
+  char artabs[2048];
+  char cwd[2048];
+  if (li < 0 || li >= ide_link_n) { return 0; }
+  if (ide_l_tool[li] == 0) { return 1; }
+  tool = &ide_pool[ide_l_tool[li]];
+  if (std::strpre(tool, "@tool:flc:compile") != 1) {
+    kp = tool;
+    print(["[tool] unsupported: ", kp, "\n"]);
+    return 0;
+  }
+  fromi = ide_find(ide_l_from[li]);
+  toi = ide_find(ide_l_to[li]);
+  if (fromi < 0 || toi < 0) { print(["[tool] endpoint missing\n"]); return 0; }
+  if (std::streq(&ide_pool[ide_kind[fromi]], "file") == 1) {
+    src = &ide_pool[ide_value[fromi]];
+  } else if (std::streq(&ide_pool[ide_kind[fromi]], "edit") == 1) {
+    if (ide_edit_prepare(fromi) == 0) { print(["[tool] edit draft unavailable\n"]); return 0; }
+    src = &ide_edit_tmpbuf[0];
+  } else {
+    print(["[tool] compile source must be a file or edit node\n"]);
+    return 0;
+  }
+  tval = &ide_pool[ide_value[toi]];
+  pos = 0;
+  n = ide_token(tval, &pos, &ide_arg1[0], 2048);
+  if (n == 0) {
+    fs_copy(&ide_art[0], "tmp\\ide\\link", 2048);
+    ide_itoa(ide_l_id[li], &ide_num[0]);
+    fs_append(&ide_art[0], &ide_num[0], 2048);
+    fs_append(&ide_art[0], ".exe", 2048);
+  } else {
+    fs_copy(&ide_art[0], &ide_arg1[0], 2048);
+  }
+  fs_copy(&toolabs[0], "hlc.exe", 2048);
+  if (ide_fullpath(&toolabs[0], &ide_nbuf[0], 2048) == 0 || GetFileAttributesA(&ide_nbuf[0]) == -1) {
+    print(["[tool] hlc.exe missing\n"]);
+    return 0;
+  }
+  fs_copy(&toolabs[0], &ide_nbuf[0], 2048);
+  fs_copy(&srcabs[0], src, 2048);
+  if (ide_fullpath(&srcabs[0], &ide_nbuf[0], 2048) == 0) { return 0; }
+  fs_copy(&srcabs[0], &ide_nbuf[0], 2048);
+  fs_copy(&artabs[0], &ide_art[0], 2048);
+  if (ide_fullpath(&artabs[0], &ide_nbuf[0], 2048) == 0) { return 0; }
+  fs_copy(&artabs[0], &ide_nbuf[0], 2048);
+  fs_copy(&cwd[0], ".", 2048);
+  if (ide_fullpath(&cwd[0], &ide_nbuf[0], 2048) == 0) { return 0; }
+  fs_copy(&cwd[0], &ide_nbuf[0], 2048);
+  eff = ide_call_setup(0);
+  fs_copy(&ide_cmdbuf[0], "", 8192);
+  ide_quoted(&ide_cmdbuf[0], 8192, &toolabs[0]);
+  fs_append(&ide_cmdbuf[0], " -debugmax -o ", 8192);
+  ide_quoted(&ide_cmdbuf[0], 8192, &artabs[0]);
+  fs_append(&ide_cmdbuf[0], " ", 8192);
+  ide_quoted(&ide_cmdbuf[0], 8192, &srcabs[0]);
+  rc = ide_core_exec(&toolabs[0], &ide_cmdbuf[0], 0, eff, &cwd[0], &artabs[0], &rc);
+  print(["[tool] compile exit=", rc, " artifact=", artabs, "\n"]);
+  if (rc != 0) { return 0; }
+  return 1;
+}
+
+int ide_chain_id_run(int ci) {
+  int i = 0;
+  int off = 0;
+  int li = -1;
+  int first = 0;
+  char *kp = 0;
+  if (ci < 0 || ci >= ide_chain_n) { print(["unknown chain\n"]); return 0; }
+  first = ide_chain_start[ci];
+  if (first == 0 && ide_chain_len[ci] > 0) {
+    off = ide_chain_off[ci];
+    li = ide_find_link_by_id(ide_chain_links[off]);
+    if (li < 0) { print(["chain start link missing\n"]); return 0; }
+    first = ide_l_from[li];
+  }
+  if (first == 0) { print(["empty chain\n"]); return 0; }
+  ide_run(first);
+  i = 0;
+  while (i < ide_chain_len[ci]) {
+    off = ide_chain_off[ci] + i;
+    li = ide_find_link_by_id(ide_chain_links[off]);
+    if (li < 0) { print(["chain link missing\n"]); return 0; }
+    if (ide_l_tool[li] != 0) {
+      if (ide_run_link_tool(li) == 0) { return 0; }
+    }
+    ide_run(ide_l_to[li]);
+    i = i + 1;
+  }
+  return 1;
+}
+
+int ide_split_placement(char *s, char *val, char *rel, char *anchor) {
+  int pa = -1;
+  int pb = -1;
+  int pos = -1;
+  int q = 0;
+  int i = 0;
+  int start = 0;
+  pa = std::strstr(s, " after ");
+  pb = std::strstr(s, " before ");
+  if (pa >= 0 && (pb < 0 || pa < pb)) { pos = pa; fs_copy(rel, "after", 64); start = pa + 7; }
+  else if (pb >= 0) { pos = pb; fs_copy(rel, "before", 64); start = pb + 8; }
+  else { return 0; }
+  q = 0;
+  i = 0;
+  while (i < pos) { val[q] = s[i]; q = q + 1; i = i + 1; }
+  while (q > 0 && (val[q - 1] == 32 || val[q - 1] == 9)) { q = q - 1; }
+  val[q] = 0;
+  while (s[start] == 32 || s[start] == 9) { start = start + 1; }
+  q = 0;
+  i = start;
+  while (s[i] != 0) { anchor[q] = s[i]; q = q + 1; i = i + 1; }
+  while (q > 0 && (anchor[q - 1] == 32 || anchor[q - 1] == 9)) { q = q - 1; }
+  anchor[q] = 0;
+  return (val[0] != 0 && anchor[0] != 0);
+}
+
+int ide_chain_mod(int ci, char *instr, char *line, int p) {
+  int n = 0;
+  int i = 0;
+  int j = 0;
+  int node = 0;
+  int anchor = 0;
+  int ai = -1;
+  int old = 0;
+  int found = 0;
+  n = ide_chain_load_nodes(ci);
+  if (n <= 0) { print(["chain has no nodes\n"]); return 0; }
+  if (std::streq(instr, "create-insert") == 1) {
+    if (ide_token(line, &p, &ide_mod_kind[0], 256) == 0) { print(["create-insert <kind> <key> <value> after|before <node>\n"]); return 0; }
+    if (ide_token(line, &p, &ide_mod_key[0], 256) == 0) { print(["missing new key\n"]); return 0; }
+    ide_rest(line, p, &ide_restbuf[0], 2048);
+    if (ide_split_placement(&ide_restbuf[0], &ide_mod_val[0], &ide_mod_rel[0], &ide_mod_anchor[0]) == 0) {
+      print(["create-insert <kind> <key> <value> after|before <node>\n"]);
+      return 0;
+    }
+    if (std::streq(&ide_mod_rel[0], "after") != 1 && std::streq(&ide_mod_rel[0], "before") != 1) { print(["expected after or before\n"]); return 0; }
+    if (ide_find_key(&ide_mod_key[0]) >= 0) { print(["key already exists\n"]); return 0; }
+    anchor = ide_find_key(&ide_mod_anchor[0]);
+    if (anchor < 0) { print(["unknown anchor\n"]); return 0; }
+    i = 0;
+    ai = -1;
+    while (i < n) {
+      if (ide_c_nodes[i] == ide_id[anchor]) { ai = i; }
+      i = i + 1;
+    }
+    if (ai < 0) { print(["anchor not in chain\n"]); return 0; }
+    if (std::streq(&ide_mod_rel[0], "after") == 1) { ai = ai + 1; }
+    if (n >= 255) { print(["chain too long\n"]); return 0; }
+    ide_clean_value(&ide_mod_kind[0], &ide_mod_val[0], &ide_arg1[0]);
+    if (ide_create_node(&ide_mod_kind[0], &ide_mod_key[0], &ide_arg1[0]) == 0) { return 0; }
+    node = ide_find_key(&ide_mod_key[0]);
+    if (node < 0) { print(["created node missing\n"]); return 0; }
+    j = 0;
+    i = 0;
+    while (i < n + 1) {
+      if (i == ai) { ide_c_newnodes[j] = ide_id[node]; j = j + 1; }
+      if (i < n) { ide_c_newnodes[j] = ide_c_nodes[i]; j = j + 1; }
+      i = i + 1;
+    }
+    return ide_chain_rebuild(ci, &ide_c_newnodes[0], n + 1);
+  }
+  if (std::streq(instr, "insert") == 1) {
+    if (ide_token(line, &p, &ide_arg1[0], 2048) == 0) { print(["insert <node> after|before <node>\n"]); return 0; }
+    node = ide_find_key(&ide_arg1[0]);
+    if (node < 0) { print(["unknown node key\n"]); return 0; }
+    if (ide_token(line, &p, &ide_arg2[0], 2048) == 0) { print(["missing after|before\n"]); return 0; }
+    if (std::streq(&ide_arg2[0], "after") != 1 && std::streq(&ide_arg2[0], "before") != 1) { print(["expected after or before\n"]); return 0; }
+    if (ide_token(line, &p, &ide_arg1[0], 2048) == 0) { print(["missing anchor\n"]); return 0; }
+    anchor = ide_find_key(&ide_arg1[0]);
+    if (anchor < 0) { print(["unknown anchor\n"]); return 0; }
+    i = 0;
+    while (i < n) {
+      if (ide_c_nodes[i] == ide_id[node]) { print(["node already in chain\n"]); return 0; }
+      if (ide_c_nodes[i] == ide_id[anchor]) { ai = i; }
+      i = i + 1;
+    }
+    if (ai < 0) { print(["anchor not in chain\n"]); return 0; }
+    if (std::streq(&ide_arg2[0], "after") == 1) { ai = ai + 1; }
+    if (n >= 255) { print(["chain too long\n"]); return 0; }
+    j = 0;
+    i = 0;
+    while (i < n + 1) {
+      if (i == ai) { ide_c_newnodes[j] = ide_id[node]; j = j + 1; }
+      if (i < n) { ide_c_newnodes[j] = ide_c_nodes[i]; j = j + 1; }
+      i = i + 1;
+    }
+    return ide_chain_rebuild(ci, &ide_c_newnodes[0], n + 1);
+  }
+  if (std::streq(instr, "overwrite") == 1) {
+    if (ide_token(line, &p, &ide_arg1[0], 2048) == 0) { print(["overwrite <old> with <new> | with-new <kind> <key> <value>\n"]); return 0; }
+    old = ide_find_key(&ide_arg1[0]);
+    if (old < 0) { print(["unknown old node\n"]); return 0; }
+    if (ide_token(line, &p, &ide_arg2[0], 2048) == 0) { print(["missing with\n"]); return 0; }
+    if (std::streq(&ide_arg2[0], "with") == 1) {
+      if (ide_token(line, &p, &ide_arg1[0], 2048) == 0) { print(["missing new node\n"]); return 0; }
+      node = ide_find_key(&ide_arg1[0]);
+      if (node < 0) { print(["unknown new node\n"]); return 0; }
+    } else if (std::streq(&ide_arg2[0], "with-new") == 1) {
+      if (ide_token(line, &p, &ide_mod_kind[0], 256) == 0) { print(["missing new kind\n"]); return 0; }
+      if (ide_token(line, &p, &ide_mod_key[0], 256) == 0) { print(["missing new key\n"]); return 0; }
+      ide_rest(line, p, &ide_restbuf[0], 2048);
+      if (ide_restbuf[0] == 0) { print(["missing new value\n"]); return 0; }
+      if (ide_find_key(&ide_mod_key[0]) >= 0) { print(["key already exists\n"]); return 0; }
+      ide_clean_value(&ide_mod_kind[0], &ide_restbuf[0], &ide_arg1[0]);
+      if (ide_create_node(&ide_mod_kind[0], &ide_mod_key[0], &ide_arg1[0]) == 0) { return 0; }
+      node = ide_find_key(&ide_mod_key[0]);
+      if (node < 0) { print(["created node missing\n"]); return 0; }
+    } else {
+      print(["overwrite <old> with <new> | with-new <kind> <key> <value>\n"]);
+      return 0;
+    }
+    i = 0;
+    while (i < n) {
+      if (ide_c_nodes[i] == ide_id[old]) { ide_c_newnodes[i] = ide_id[node]; found = 1; }
+      else { ide_c_newnodes[i] = ide_c_nodes[i]; }
+      i = i + 1;
+    }
+    if (found == 0) { print(["old node not in chain\n"]); return 0; }
+    return ide_chain_rebuild(ci, &ide_c_newnodes[0], n);
+  }
+  if (std::streq(instr, "remove") == 1) {
+    if (ide_token(line, &p, &ide_arg1[0], 2048) == 0) { print(["remove <node>\n"]); return 0; }
+    old = ide_find_key(&ide_arg1[0]);
+    if (old < 0) { print(["unknown node\n"]); return 0; }
+    j = 0;
+    i = 0;
+    while (i < n) {
+      if (ide_c_nodes[i] != ide_id[old]) { ide_c_newnodes[j] = ide_c_nodes[i]; j = j + 1; }
+      else { found = 1; }
+      i = i + 1;
+    }
+    if (found == 0) { print(["node not in chain\n"]); return 0; }
+    return ide_chain_rebuild(ci, &ide_c_newnodes[0], j);
+  }
+  print(["unknown chain instruction\n"]);
+  return 0;
+}
+
+int ide_resolve_target(char *tok, int *kind) {
+  int si = -1;
+  int ci = -1;
+  int p = 0;
+  if (tok == 0 || tok[0] == 0) { return -1; }
+  if (tok[0] == 64) { p = 1; }
+  if (std::strpre(tok + p, "chain:") == 1) {
+    ci = ide_find_chain_key(tok + p + 6);
+    if (ci >= 0) { *kind = 1; return ci; }
+    return -1;
+  }
+  si = ide_find_key(tok + p);
+  if (si >= 0) { *kind = 0; return ide_id[si]; }
+  ci = ide_find_chain_key(tok + p);
+  if (ci >= 0) { *kind = 1; return ci; }
+  return -1;
+}
+
+int ide_at_command(char *line) {
+  int p = 1;
+  int q = 0;
+  int count = 0;
+  int si = 0;
+  int slot = 0;
+  int kind = 0;
+  int overwrite = 0;
+  int i = 0;
+  char *outp = 0;
+  char *kp = 0;
+  if (line[0] != 64) { return -1; }
+  if (line[p] == 91) {
+    p = p + 1;
+    while (line[p] != 0) {
+      while (line[p] == 32 || line[p] == 9 || line[p] == 44) { p = p + 1; }
+      if (line[p] == 93) { p = p + 1; break; }
+      q = 0;
+      while (line[p] != 0 && line[p] != 44 && line[p] != 93 && line[p] != 32 && line[p] != 9) {
+        if (q < 2047) { ide_arg1[q] = line[p]; q = q + 1; }
+        p = p + 1;
+      }
+      ide_arg1[q] = 0;
+      if (q > 0) {
+        slot = ide_resolve_target(&ide_arg1[0], &kind);
+        if (slot < 0) { kp = &ide_arg1[0]; print(["unknown key ", kp, "\n"]); return 1; }
+        if (count >= 64) { print(["too many targets\n"]); return 1; }
+        ide_snap_ids[count] = slot;
+        ide_at_chain[count] = kind;
+        count = count + 1;
+      }
+    }
+  } else {
+    if (ide_token(line, &p, &ide_arg1[0], 2048) == 0) { print(["missing target\n"]); return 1; }
+    slot = ide_resolve_target(&ide_arg1[0], &kind);
+    if (slot < 0) { kp = &ide_arg1[0]; print(["unknown key ", kp, "\n"]); return 1; }
+    ide_snap_ids[0] = slot;
+    ide_at_chain[0] = kind;
+    count = 1;
+  }
+  if (count == 0) { print(["no targets\n"]); return 1; }
+  if (ide_token(line, &p, &ide_word[0], 2048) == 0) { print(["missing instruction\n"]); return 1; }
+  if (ide_at_chain[0] == 1 && count == 1 &&
+      (std::streq(&ide_word[0], "insert") == 1 || std::streq(&ide_word[0], "overwrite") == 1 || std::streq(&ide_word[0], "remove") == 1 || std::streq(&ide_word[0], "create-insert") == 1)) {
+    return ide_chain_mod(ide_snap_ids[0], &ide_word[0], line, p);
+  }
+  if (std::streq(&ide_word[0], "snapshot") == 1) {
+    if (count == 1) {
+      if (ide_at_chain[0] == 1) { return ide_chain_snapshot(ide_snap_ids[0]); }
+      return ide_snapshot(ide_snap_ids[0]);
+    }
+    fs_out_reset();
+    fs_out_str("[");
+    i = 0;
+    while (i < count) {
+      if (i > 0) { fs_out_str(","); }
+      if (ide_at_chain[i] == 1) {
+        ide_chain_body(ide_snap_ids[i]);
+      } else {
+        si = ide_find(ide_snap_ids[i]);
+        if (si < 0) { print(["unknown node ", ide_snap_ids[i], "\n"]); return 1; }
+        ide_snapshot_body(si);
+      }
+      i = i + 1;
+    }
+    fs_out_str("]");
+    outp = &fs_out[0];
+    print([outp, "\n"]);
+    return 1;
+  }
+  if (std::streq(&ide_word[0], "behavior") == 1 && count == 1 && ide_at_chain[0] == 0) {
+    if (ide_token(line, &p, &ide_arg2[0], 2048) == 0) { print(["behavior <func> [args]\n"]); return 1; }
+    ide_rest(line, p, &ide_restbuf[0], 2048);
+    ide_behavior_run(ide_snap_ids[0], &ide_arg2[0], &ide_restbuf[0]);
+    return 1;
+  }
+  if (std::streq(&ide_word[0], "exec") == 1 && count == 1 && ide_at_chain[0] == 0) {
+    ide_exec_tool(ide_snap_ids[0], line, p);
+    return 1;
+  }
+  if ((std::streq(&ide_word[0], "write") == 1 || std::streq(&ide_word[0], "append") == 1) && count == 1 && ide_at_chain[0] == 0) {
+    ide_rest(line, p, &ide_restbuf[0], 2048);
+    if (std::streq(&ide_word[0], "append") == 1) { return ide_edit_write(ide_snap_ids[0], &ide_restbuf[0], 1); }
+    return ide_edit_write(ide_snap_ids[0], &ide_restbuf[0], 0);
+  }
+  if (std::streq(&ide_word[0], "read") == 1 && count == 1 && ide_at_chain[0] == 0) {
+    si = ide_find(ide_snap_ids[0]);
+    if (si < 0) { print(["unknown node\n"]); return 1; }
+    if (std::streq(&ide_pool[ide_kind[si]], "edit") == 1) { return ide_edit_read(ide_snap_ids[0]); }
+    return ide_run(ide_snap_ids[0]);
+  }
+  if (std::streq(&ide_word[0], "commit") == 1) {
+    overwrite = 0;
+    if (ide_token(line, &p, &ide_arg2[0], 2048) != 0) {
+      if (std::streq(&ide_arg2[0], "overwrite") == 1) { overwrite = 1; }
+    }
+    i = 0;
+    while (i < count) {
+      if (ide_at_chain[i] == 0) { ide_edit_commit(ide_snap_ids[i], overwrite); }
+      i = i + 1;
+    }
+    return 1;
+  }
+  if (std::streq(&ide_word[0], "discard") == 1) {
+    i = 0;
+    while (i < count) {
+      if (ide_at_chain[i] == 0) { ide_edit_discard(ide_snap_ids[i]); }
+      i = i + 1;
+    }
+    return 1;
+  }
+  if (std::streq(&ide_word[0], "run") == 1 || std::streq(&ide_word[0], "read") == 1 || std::streq(&ide_word[0], "debug") == 1) {
+    i = 0;
+    while (i < count) {
+      if (ide_at_chain[i] == 1) { ide_chain_id_run(ide_snap_ids[i]); }
+      else { ide_run(ide_snap_ids[i]); }
+      i = i + 1;
+    }
+    return 1;
+  }
+  if (std::streq(&ide_word[0], "delete") == 1) {
+    i = 0;
+    while (i < count) {
+      if (ide_at_chain[i] == 1) {
+        ide_chain_key[ide_snap_ids[i]] = 0;
+        ide_chain_start[ide_snap_ids[i]] = 0;
+        ide_chain_len[ide_snap_ids[i]] = 0;
+        print(["deleted chain\n"]);
+      } else {
+        ide_delete(ide_snap_ids[i]);
+      }
+      i = i + 1;
+    }
+    return 1;
+  }
+  print(["unknown instruction: ", ide_word, "\n"]);
+  return 1;
+}
+
+int ide_create_node(char *kind, char *wantkey, char *rawval) {
+  int si = 0;
+  int koff = 0;
+  char *kp = 0;
+  if (kind == 0 || kind[0] == 0) { print(["missing kind\n"]); return 0; }
+  si = 0;
+  while (si < 256 && ide_used[si] != 0) { si = si + 1; }
+  if (si >= 256) { print(["node limit\n"]); return 0; }
+  if (wantkey != 0 && wantkey[0] != 0) {
+    if (wantkey[0] == 64) { fs_copy(&ide_keybuf[0], wantkey + 1, 2048); }
+    else { fs_copy(&ide_keybuf[0], wantkey, 2048); }
+    if (ide_find_key(&ide_keybuf[0]) >= 0) { print(["duplicate node key\n"]); return 0; }
+  } else {
+    if (ide_next_node_key(&ide_seqkey[0]) == 0) { print(["node key space full\n"]); return 0; }
+    fs_copy(&ide_keybuf[0], &ide_seqkey[0], 2048);
+  }
+  koff = ide_store(&ide_keybuf[0]);
+  if (koff == 0) { print(["node storage full\n"]); return 0; }
+  fs_copy(&ide_nbuf[0], rawval, 4096);
+  ide_kind[si] = ide_store(kind);
+  ide_img[si] = 0;
+  if (std::streq(kind, "run") == 1) {
+    ide_extract_images(&ide_nbuf[0], &ide_cmd[0], &ide_imgbuf[0], 2048);
+    ide_value[si] = ide_store(&ide_cmd[0]);
+    if (ide_imgbuf[0] != 0) { ide_img[si] = ide_store(&ide_imgbuf[0]); }
+  } else {
+    ide_value[si] = ide_store(&ide_nbuf[0]);
+  }
+  if (ide_kind[si] == 0 || ide_value[si] == 0) { print(["node storage full\n"]); return 0; }
+  ide_key[si] = koff;
+  ide_used[si] = 1;
+  ide_id[si] = ide_next_id;
+  ide_ran[si] = 0;
+  ide_status[si] = 0;
+  ide_next_id = ide_next_id + 1;
+  kp = &ide_keybuf[0];
+  print(["node ", ide_id[si], " ", kp, "\n"]);
+  return 1;
+}
+
+int ide_has_eq(char *s) {
+  int i = 0;
+  while (s[i] != 0) {
+    if (s[i] == 61) { return 1; }
+    i = i + 1;
+  }
+  return 0;
+}
+
+int ide_clean_value(char *kind, char *raw, char *out) {
+  int p = 0;
+  int q = 0;
+  int n = 0;
+  p = 0;
+  while (raw[p] == 32 || raw[p] == 9) { p = p + 1; }
+  if (std::strpre(raw + p, "path=") == 1) { p = p + 5; }
+  else if (std::strpre(raw + p, "target=") == 1) { p = p + 7; }
+  else if (std::strpre(raw + p, "file=") == 1) { p = p + 5; }
+  if (raw[p] == 34) {
+    p = p + 1;
+    while (raw[p] != 0 && raw[p] != 34) {
+      out[q] = raw[p];
+      q = q + 1;
+      p = p + 1;
+    }
+    if (raw[p] == 34) { p = p + 1; }
+    while (raw[p] != 0) {
+      out[q] = raw[p];
+      q = q + 1;
+      p = p + 1;
+    }
+    while (q > 0 && (out[q - 1] == 32 || out[q - 1] == 9)) { q = q - 1; }
+    out[q] = 0;
+    return 1;
+  }
+  while (raw[p] != 0) {
+    out[q] = raw[p];
+    q = q + 1;
+    p = p + 1;
+  }
+  while (q > 0 && (out[q - 1] == 32 || out[q - 1] == 9)) { q = q - 1; }
+  out[q] = 0;
+  return 1;
+}
+
+int ide_assign_def(char *line) {
+  int p = 0;
+  int n = 0;
+  if (ide_has_eq(line) == 0) { return -1; }
+  n = ide_token(line, &p, &ide_keybuf[0], 2048);
+  if (n == 0) { return -1; }
+  n = ide_token(line, &p, &ide_arg2[0], 2048);
+  if (n == 0 || std::streq(&ide_arg2[0], "=") != 1) { return -1; }
+  if (ide_token(line, &p, &ide_cmd[0], 2048) == 0) { print(["key = kind value\n"]); return 1; }
+  ide_rest(line, p, &ide_nbuf[0], 4096);
+  ide_clean_value(&ide_cmd[0], &ide_nbuf[0], &ide_arg1[0]);
+  return ide_create_node(&ide_cmd[0], &ide_keybuf[0], &ide_arg1[0]);
+}
+
+int ide_dump_script(char *path) {
+  int i = 0;
+  int si = -1;
+  int li = -1;
+  int ci = 0;
+  int off = 0;
+  int emitted = 0;
+  char *kp = 0;
+  char *tp = 0;
+  if (path == 0 || path[0] == 0) { print(["dump <script>\n"]); return 0; }
+  fs_out_reset();
+  i = 0;
+  while (i < 256) {
+    if (ide_used[i] != 0) {
+      if (ide_key[i] != 0) {
+        kp = &ide_pool[ide_key[i]];
+        fs_out_str("createkey ");
+        fs_out_str(kp);
+        fs_out_str(" ");
+        fs_out_str(&ide_pool[ide_kind[i]]);
+        fs_out_str(" ");
+        fs_out_str(&ide_pool[ide_value[i]]);
+        fs_out_str("\n");
+      }
+    }
+    i = i + 1;
+  }
+  i = 0;
+  while (i < ide_link_n) {
+    si = ide_find(ide_l_from[i]);
+    if (si >= 0 && ide_key[si] != 0) {
+      kp = &ide_pool[ide_key[si]];
+      if (ide_l_cont[i] != 0) { fs_out_str("conti: @"); } else { fs_out_str("ord: @"); }
+      fs_out_str(kp);
+      if (ide_l_tool[i] != 0) {
+        tp = &ide_pool[ide_l_tool[i]];
+        fs_out_str(" <- ");
+        fs_out_str(tp);
+        fs_out_str(" -> @");
+      } else {
+        fs_out_str(" <-> @");
+      }
+      si = ide_find(ide_l_to[i]);
+      if (si >= 0 && ide_key[si] != 0) { fs_out_str(&ide_pool[ide_key[si]]); }
+      fs_out_str(" as ");
+      if (ide_l_key[i] != 0) { fs_out_str(&ide_pool[ide_l_key[i]]); }
+      fs_out_str("\n");
+    }
+    i = i + 1;
+  }
+  ci = 0;
+  while (ci < ide_chain_n) {
+    if (ide_chain_key[ci] != 0) {
+      fs_out_str("chain:");
+      fs_out_str(&ide_pool[ide_chain_key[ci]]);
+      fs_out_str(" = ");
+      emitted = 0;
+      if (ide_chain_len[ci] == 0 && ide_chain_start[ci] != 0) {
+        si = ide_find(ide_chain_start[ci]);
+        if (si >= 0 && ide_key[si] != 0) {
+          fs_out_str(&ide_pool[ide_key[si]]);
+          emitted = 1;
+        }
+      }
+      i = 0;
+      while (i < ide_chain_len[ci]) {
+        off = ide_chain_off[ci] + i;
+        li = ide_find_link_by_id(ide_chain_links[off]);
+        if (li >= 0 && ide_l_key[li] != 0) {
+          if (emitted > 0) { fs_out_str(", "); }
+          fs_out_str(&ide_pool[ide_l_key[li]]);
+          emitted = emitted + 1;
+        }
+        i = i + 1;
+      }
+      fs_out_str("\n");
+    }
+    ci = ci + 1;
+  }
+  if (std::file_write(path, &fs_out[0], std::strlen(&fs_out[0])) == 0) {
+    print(["dump failed\n"]);
+    return 0;
+  }
+  print(["dumped ", path, " ", std::strlen(&fs_out[0]), " bytes\n"]);
+  return 1;
+}
+
+int ide_load_script(char *path) {
+  int n = 0;
+  int i = 0;
+  int s = 0;
+  int e = 0;
+  int keep = 1;
+  if (path == 0 || path[0] == 0) { print(["load <script>\n"]); return 0; }
+  n = std::file_read(path, &ide_scriptbuf[0], 32767);
+  if (n <= 0) { print(["load failed: ", path, "\n"]); return 0; }
+  ide_scriptbuf[n] = 0;
+  i = 0;
+  keep = 1;
+  while (i <= n && keep == 1) {
+    if (ide_scriptbuf[i] == 10 || ide_scriptbuf[i] == 0) {
+      e = i;
+      while (e > s && ide_scriptbuf[e - 1] == 13) { e = e - 1; }
+      ide_scriptbuf[e] = 0;
+      while (ide_scriptbuf[s] == 32 || ide_scriptbuf[s] == 9) { s = s + 1; }
+      if (ide_scriptbuf[s] != 0 && ide_scriptbuf[s] != 35) {
+        ide_do(&ide_scriptbuf[s]);
+        if (ide_quit != 0) { keep = 0; }
+      }
+      s = i + 1;
+    }
+    i = i + 1;
+  }
+  return 1;
+}
+
+int ide_do(char *line) {
+  int p = 0;
+  int n = 0;
+  int si = 0;
+  int from = 0;
+  int to = 0;
+  int lid = 0;
+  if (line[0] == 64) { return ide_at_command(line); }
+  if (std::strpre(line, "ord:") == 1 || std::strpre(line, "conti:") == 1) { return ide_connect_header(line); }
+  if (std::strpre(line, "chain:") == 1) { return ide_chain_def(line); }
+  if (std::strpre(line, "chain =") == 1 || std::strpre(line, "chain=") == 1) { return ide_chain_def(line); }
+  if (ide_has_eq(line) == 1) { return ide_assign_def(line); }
+  n = ide_token(line, &p, &ide_word[0], 2048);
+  if (n == 0) { return 1; }
+  if (std::streq(&ide_word[0], "create") == 1) {
+    if (ide_token(line, &p, &ide_word[0], 2048) == 0) { print(["create <kind> <value>\n"]); return 1; }
+    ide_rest(line, p, &ide_restbuf[0], 2048);
+    return ide_create_node(&ide_word[0], 0, &ide_restbuf[0]);
+  }
+  if (std::streq(&ide_word[0], "createkey") == 1) {
+    if (ide_token(line, &p, &ide_arg1[0], 2048) == 0) { print(["createkey <key> <kind> <value>\n"]); return 1; }
+    if (ide_token(line, &p, &ide_word[0], 2048) == 0) { print(["createkey <key> <kind> <value>\n"]); return 1; }
+    ide_rest(line, p, &ide_restbuf[0], 2048);
+    return ide_create_node(&ide_word[0], &ide_arg1[0], &ide_restbuf[0]);
+  }
+  if (std::streq(&ide_word[0], "run") == 1) {
+    if (ide_token(line, &p, &ide_word[0], 2048) == 0) { print(["run <node>\n"]); return 1; }
+    return ide_run(ide_parse_int(&ide_word[0]));
+  }
+  if (std::streq(&ide_word[0], "invoke") == 1) {
+    ide_rest(line, p, &ide_restbuf[0], 2048);
+    return ide_invoke(&ide_restbuf[0]);
+  }
+  if (std::streq(&ide_word[0], "chain") == 1) {
+    ide_rest(line, p, &ide_restbuf[0], 2048);
+    return ide_chain(&ide_restbuf[0]);
+  }
+  if (std::streq(&ide_word[0], "snapshot") == 1) {
+    ide_rest(line, p, &ide_restbuf[0], 2048);
+    return ide_snapshot_multi(&ide_restbuf[0]);
+  }
+  if (std::streq(&ide_word[0], "link") == 1) {
+    if (ide_token(line, &p, &ide_word[0], 2048) == 0) { print(["link <from> <to> [label]\n"]); return 1; }
+    from = ide_parse_int(&ide_word[0]);
+    if (ide_token(line, &p, &ide_word[0], 2048) == 0) { print(["link <from> <to> [label]\n"]); return 1; }
+    to = ide_parse_int(&ide_word[0]);
+    ide_rest(line, p, &ide_restbuf[0], 2048);
+    if (ide_restbuf[0] == 0) { fs_copy(&ide_restbuf[0], "link", 2048); }
+    return ide_add_link(from, to, &ide_restbuf[0], 0);
+  }
+  if (std::streq(&ide_word[0], "next") == 1) {
+    if (ide_token(line, &p, &ide_word[0], 2048) == 0) { print(["next <from> <to>\n"]); return 1; }
+    from = ide_parse_int(&ide_word[0]);
+    if (ide_token(line, &p, &ide_word[0], 2048) == 0) { print(["next <from> <to>\n"]); return 1; }
+    to = ide_parse_int(&ide_word[0]);
+    return ide_add_link(from, to, "continue", 1);
+  }
+  if (std::streq(&ide_word[0], "links") == 1) {
+    if (ide_token(line, &p, &ide_word[0], 2048) == 0) { return ide_links(0); }
+    return ide_links(ide_parse_int(&ide_word[0]));
+  }
+  if (std::streq(&ide_word[0], "continue") == 1) {
+    if (ide_token(line, &p, &ide_word[0], 2048) == 0) { print(["continue <from> [to]\n"]); return 1; }
+    from = ide_parse_int(&ide_word[0]);
+    to = 0;
+    if (ide_token(line, &p, &ide_word[0], 2048) != 0) { to = ide_parse_int(&ide_word[0]); }
+    return ide_continue(from, to);
+  }
+  if (std::streq(&ide_word[0], "relabel") == 1) {
+    if (ide_token(line, &p, &ide_word[0], 2048) == 0) { print(["relabel <link> <label>\n"]); return 1; }
+    lid = ide_parse_int(&ide_word[0]);
+    ide_rest(line, p, &ide_restbuf[0], 2048);
+    if (ide_restbuf[0] == 0) { print(["relabel <link> <label>\n"]); return 1; }
+    return ide_relabel(lid, &ide_restbuf[0]);
+  }
+  if (std::streq(&ide_word[0], "list") == 1) { return ide_list(); }
+  if (std::streq(&ide_word[0], "show") == 1) {
+    if (ide_token(line, &p, &ide_word[0], 2048) == 0) { return ide_show(0); }
+    return ide_show(ide_parse_int(&ide_word[0]));
+  }
+  if (std::streq(&ide_word[0], "delete") == 1) {
+    if (ide_token(line, &p, &ide_word[0], 2048) == 0) { print(["delete <node>\n"]); return 1; }
+    return ide_delete(ide_parse_int(&ide_word[0]));
+  }
+  if (std::streq(&ide_word[0], "save") == 1) {
+    ide_rest(line, p, &ide_restbuf[0], 2048);
+    return ide_save(&ide_restbuf[0]);
+  }
+  if (std::streq(&ide_word[0], "load") == 1) {
+    ide_rest(line, p, &ide_restbuf[0], 2048);
+    return ide_load_script(&ide_restbuf[0]);
+  }
+  if (std::streq(&ide_word[0], "dump") == 1) {
+    ide_rest(line, p, &ide_restbuf[0], 2048);
+    return ide_dump_script(&ide_restbuf[0]);
+  }
+  if (std::streq(&ide_word[0], "help") == 1) { return ide_help(); }
+  if (std::streq(&ide_word[0], "quit") == 1) { ide_quit = 1; return 1; }
+  print(["unknown command: ", ide_word, "\n"]);
+  return 1;
+}
+
+int main() {
+  int i = 0;
+  int n = 0;
+  while (i < 256) { ide_used[i] = 0; ide_id[i] = 0; ide_ran[i] = 0; i = i + 1; }
+  while (1) {
+    print(["ide> "]);
+    n = ide_readline(&ide_line[0], 8192);
+    if (n < 0) { break; }
+    ide_do(&ide_line[0]);
+    if (ide_quit != 0) { break; }
+  }
+  return 0;
+}

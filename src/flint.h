@@ -784,6 +784,7 @@ typedef struct {
   GlobalVar *globals;
   int nglobals;
   int data_size;
+  uint32_t data_rva;
                                                  
                                                                        
                                                                          
@@ -839,7 +840,8 @@ void debug_build_tsv(GenResult *gen, uint32_t text_rva, uint32_t text_raw_ptr,
                                                            
                                                                       
 void debug_build_map(GenResult *gen, uint32_t text_rva, uint32_t text_raw_ptr,
-                     const char *exe_name, Buf *out);
+                     uint32_t data_rva, int full, const char *exe_name, Buf *out);
+int decompile_write(Program *prog, GenResult *gen, const char *path, const char *exe_name);
 
           
                                                        

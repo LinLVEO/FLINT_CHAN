@@ -179,7 +179,7 @@ static int explain_diag(const char *raw) {
   return 0;
 }
 
-//@fn 1 6237674883e181f523d3449fad2e630173988f1b59cad79d138f151d335786ee #01378
+//@fn 1 00c655ca445c9791c418d1865c4055bf79e6acee5ffce0a347fb2531f0d0feb5 #01378
 static void usage(void) {
   fprintf(stderr, "hlc %s\n", FLINT_VERSION);
   fprintf(stderr, "用法: flint [-t] [-safe] [-o 输出.exe] <源文件> [源文件...]\n");
@@ -200,6 +200,8 @@ static void usage(void) {
                  "是静默错值，E-STRICT-PTRSTEP）\n");
   fprintf(stderr, "             默认关：不加这个开关，产物与从前逐字节相同。\n");
   fprintf(stderr, "  -debug     产物携带「源码行 → 机器码地址」对照：\n");
+  fprintf(stderr, "  -debugmax  全量调试模式：-debug 的全部信息 + 全局变量/数据段地址：\n");
+  fprintf(stderr, "  -decompile 编译并写出完整反编译视图 <输出>.dbg.fl（等价于 -debugmax 加反编译视图）：\n");
   fprintf(stderr, "             ① 标准腿 = 三个 DWARF5 节（.debug_line + 最小 CU 的 .debug_info/.debug_abbrev）\n");
   fprintf(stderr, "                → objdump --dwarf=decodedline / addr2line / gdb 直接能读；\n");
   fprintf(stderr, "             ② 私有腿 = 同源的 <输出>.tsv（补标准不提供的「字节区间 / 文件偏移 / 所属节」）；\n");
@@ -862,7 +864,7 @@ static Token *hoist_apis(Token *head) {
   return oth;
 }
 
-//@fn 1 20309ff9f240e5c3b35486349f5ea31b51da85de5a88cfcf9e3e2c71bf8022fd #01400
+//@fn 1 ea7f41c98d9851a5c77ba0a088a18b8419a1fa37a85a61c5c5ba12cd72d974e8 #01400
 int main(int argc, char **argv) {
   if (argc < 2) { usage(); return 1; }
   if (strcmp(argv[1], "--explain") == 0) {
@@ -880,7 +882,9 @@ int main(int argc, char **argv) {
   bool mode_safe = false;
   bool want_admin = false;                                                  
   bool want_gui = false;                                                        
-  bool want_debug = false;                                              
+  bool want_debug = false;
+  bool want_debug_max = false;
+  bool want_decompile = false;                                              
   bool want_stats = false;                                          
   bool want_run = false;                                        
   bool want_stamp = true;
@@ -905,6 +909,15 @@ int main(int argc, char **argv) {
     else if (strcmp(argv[i], "-admin") == 0) want_admin = true;
     else if (strcmp(argv[i], "-gui") == 0) want_gui = true;
     else if (strcmp(argv[i], "-debug") == 0) want_debug = true;
+    else if (strcmp(argv[i], "-debugmax") == 0 || strcmp(argv[i], "-debug-full") == 0) {
+      want_debug = true;
+      want_debug_max = true;
+    }
+    else if (strcmp(argv[i], "-decompile") == 0) {
+      want_debug = true;
+      want_debug_max = true;
+      want_decompile = true;
+    }
     else if (strcmp(argv[i], "-stats") == 0) { want_stats = true; flint_stats = true; }
     else if (strcmp(argv[i], "-run") == 0) want_run = true;
     else if (strcmp(argv[i], "-stamp") == 0) want_stamp = true;
@@ -1038,12 +1051,21 @@ int main(int argc, char **argv) {
     Buf map;
     char mpath[2048];
     snprintf(mpath, sizeof(mpath), "%s.dbg.json", out);
-    debug_build_map(&gen, FLINT_TEXT_RVA, text_raw, out, &map);
+    debug_build_map(&gen, FLINT_TEXT_RVA, text_raw, gen.data_rva, want_debug_max ? 1 : 0, out, &map);
     if (!write_file(mpath, map.data, map.len)) {
       fprintf(stderr, "hlc: 无法写入 %s\n", mpath);
       return 1;
     }
     printf("   变量/帧表 → %s （%d 个函数）\n", mpath, gen.ndbg_funcs);
+  }
+  if (want_decompile) {
+    char dpath[2048];
+    snprintf(dpath, sizeof(dpath), "%s.dbg.fl", out);
+    if (!decompile_write(&prog, &gen, dpath, out)) {
+      fprintf(stderr, "hlc: 无法写出反编译视图 %s\n", dpath);
+      return 1;
+    }
+    printf("   反编译视图 → %s\n", dpath);
   }
 
   printf("✅");

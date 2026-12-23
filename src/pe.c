@@ -809,7 +809,7 @@ static int pe_check_layout(const PeCheck *c, char **err) {
   return 0;
 }
 
-//@fn 1 334265f8a8526b76ffea7724b52b8912bf9e7f05892d861c5a01ecfdc1b6f086 #01602
+//@fn 1 81b9b9efe5940b566da4d239d24c537374613e56cfc52feb51fa49154ecd8717 #01602
 int pe_build(GenResult *gen, Buf *out, char **err) {
   buf_init(out);
   if (err) *err = NULL;
@@ -887,6 +887,7 @@ int pe_build(GenResult *gen, Buf *out, char **err) {
   const uint32_t text_file_end = hdr_size + text_raw_size;                      
   const uint32_t data_raw_ptr = align_up(text_file_end, FILE_ALIGN);                              
   const uint32_t data_rva = TEXT_RVA + align_up(text_vsize, SEC_ALIGN);
+  gen->data_rva = data_rva;
   const uint32_t data_vsize = (uint32_t)gen->data_size;                                  
   const uint32_t data_raw_size = data_vsize ? align_up(data_vsize, FILE_ALIGN) : 0;
   const int TWO_SEC = data_vsize > 0;                             

@@ -15,6 +15,9 @@ hero:
       text: Language showcase
       link: /showcase
     - theme: alt
+      text: IDE introduction
+      link: https://github.com/LinLVEO/FLINT_CHAN_IDE
+    - theme: alt
       text: GitHub
       link: https://github.com/LinLVEO/FLINT_CHAN
 features:
@@ -28,4 +31,6 @@ features:
     details: Function declarations, temporary coordinates, text hashes, a bitmap, an append-only log, probes, and compiler version stamps are handled by tools written in FLC.
   - title: Language showcase
     details: JumpJoy is a playable Windows game written in FLINT_CHAN. It exercises the language and libraries on a real interactive workload.
+  - title: Headless IDE core
+    details: The prototype lives in FLINT_CHAN/tools/ide. The introduction and design notes live in the separate FLINT_CHAN_IDE repository.
 ---

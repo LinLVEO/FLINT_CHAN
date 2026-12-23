@@ -15,6 +15,9 @@ hero:
       text: 语言看板
       link: /zh-CN/showcase
     - theme: alt
+      text: IDE 介绍
+      link: https://github.com/LinLVEO/FLINT_CHAN_IDE
+    - theme: alt
       text: GitHub
       link: https://github.com/LinLVEO/FLINT_CHAN
 features:
@@ -28,4 +31,6 @@ features:
     details: 函数声明、临时坐标、文本哈希、位图、追加式日志、探针和编译版本戳由 FLC 编写的工具维护。
   - title: 语言看板
     details: 跳一跳（JumpJoy）是一个用 FLINT_CHAN 写的可玩 Windows 游戏，用真实交互负载展示语言和标准库。
+  - title: 无头 IDE 核心
+    details: 原型在 FLINT_CHAN/tools/ide；介绍与设计说明单独放在 FLINT_CHAN_IDE 仓库。
 ---

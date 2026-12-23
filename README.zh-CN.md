@@ -15,6 +15,7 @@ FLINT_CHAN 是一门实验性 Windows x64 编程语言。编译器把 FLC 源码
 - **`boot/`** —— 用 FLINT_CHAN 自己写的第二套编译器；两套实现由差分门按行为对账。
 - **`lib/`** —— 源码级标准库：字符串、编码、网络、HTTP、图像、音频、GUI 与运行时支持。
 - **`tools/`** —— 原生 FLC 校验链：函数声明、探针、位图、修改日志、编译器版本查询和版本戳。
+- **`tools/ide/`** —— agent 原生无头 IDE 原型。介绍和设计说明放在单独的 [FLINT_CHAN_IDE](https://github.com/LinLVEO/FLINT_CHAN_IDE) 仓库。
 - **`bitmap/`** —— 当前函数位图投影。
 - **`logs/`** —— 追加式修改日志。
 - **`skill/`** —— 校验系统的操作契约。
@@ -52,6 +53,30 @@ cmd /c "gcc -O2 src\*.c -o hlc.exe"
 ```
 
 `stamp-check.exe` 用当前 `hlc.exe` 核对内嵌编译器哈希；旁文件存在时额外核对产物哈希和源码清单。`--sources` 要求旁文件存在。`validate --artifact` 是可选参数；不提供时版本戳步骤显示 unchecked，探针仍然运行。
+
+## 行为推导（纯 FLC）
+
+编译器 `-debugmax` 在 `-debug` 的行/帧/局部变量信息之上，额外把全局变量和数据段地址写进 `<输出>.dbg.json`。行为推导工具本身由 FLC 实现，直接启动目标、设置入口/退出断点并读取参数、局部变量、全局状态和返回值；它给出的是实际执行到的样本，不是完整语义证明。
+
+```powershell
+.\hlc.exe -debugmax -o tmp\classify.exe examples\behavior\classify.fl
+.\tools\behavior\derive.cmd --exe tmp\classify.exe --func classify
+.\tools\behavior\derive.cmd --source examples\behavior\classify.fl --func classify --args "..."
+```
+
+`--source` 会自动用 `-debugmax` 编译；输出中的每个 `CALL`/`EXIT` 是目标函数的一次实际调用。
+
+## 完整反编译视图（纯 FLC 工具）
+
+编译器 `-decompile` 会把 `-debugmax` 的全部信息、函数地址、入口/退出地址以及完整反编译视图写入 `<输出>.dbg.fl`。视图来自编译期规范化 IR，覆盖全部函数、参数、局部变量、全局变量和控制流，不是只给单个函数的片段。
+
+```powershell
+.\hlc.exe -decompile -o tmp\classify.exe examples\behavior\classify.fl
+.\tools\decompile\decompile.cmd --exe tmp\classify.exe --func classify
+.\tools\decompile\decompile.cmd --source examples\behavior\classify.fl --func classify --behavior
+```
+
+`decompile.cmd` 和它的可执行文件由 FLC 编写。加 `--behavior` 会在同一命令中先输出选定函数的反编译视图，再调用行为推导工具追加一次实际运行的入口/退出和返回值观察。没有 `.dbg.fl` 的旧产物需要用 `-decompile` 重新编译；视图是编译期 IR 反编译，不宣称能从任意裸 Bin 恢复原始源码。
 
 ## 思考代替文字（TIOW）
 
@@ -102,6 +127,7 @@ FLINT_CHAN 是实验，不是成品。
 | `boot/` | FLINT_CHAN 自举编译器 |
 | `lib/` | 标准库与 GUI 支持 |
 | `tools/` | 原生 FLC 校验链 |
+| `tools/ide/` | agent 原生无头 IDE 原型；介绍见 [FLINT_CHAN_IDE](https://github.com/LinLVEO/FLINT_CHAN_IDE) |
 | `bitmap/` | 当前函数位图 |
 | `logs/` | 追加式修改日志 |
 | `skill/` | 校验系统操作契约 |
