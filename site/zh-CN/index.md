@@ -16,7 +16,7 @@ hero:
       link: /zh-CN/showcase
     - theme: alt
       text: ACS
-      link: https://github.com/LinLVEO/ACS
+      link: https://github.com/LinLVEO/ACS/blob/main/README.zh-CN.md
     - theme: alt
       text: GitHub
       link: https://github.com/LinLVEO/FLINT_CHAN
@@ -32,5 +32,5 @@ features:
   - title: 语言看板
     details: 跳一跳（JumpJoy）是一个用 FLINT_CHAN 写的可玩 Windows 游戏，用真实交互负载展示语言和标准库。
   - title: ACS —— AIagent 代码工作台
-    details: 第一原型是 FLINT_CHAN/tools/ide 里的 FLC 原生 IDE；介绍、设计说明和演示图放在 ACS 仓库。
+    details: 第一原型是 FLINT_CHAN/tools/ide 里的 FLC 原生 IDE；介绍、设计说明和演示图放在 ACS 仓库，中文介绍与英文介绍可互相切换。
 ---

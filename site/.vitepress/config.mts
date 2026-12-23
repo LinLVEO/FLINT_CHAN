@@ -2,6 +2,7 @@ import { defineConfig } from 'vitepress'
 
 const repo = 'https://github.com/LinLVEO/FLINT_CHAN'
 const acsRepo = 'https://github.com/LinLVEO/ACS'
+const acsRepoZh = 'https://github.com/LinLVEO/ACS/blob/main/README.zh-CN.md'
 
 const en = {
   nav: [
@@ -41,7 +42,7 @@ const zh = {
     { text: '思考代替文字', link: '/zh-CN/tiow' },
     { text: '工具', link: '/zh-CN/tools' },
     { text: '语言看板', link: '/zh-CN/showcase' },
-    { text: 'ACS', link: acsRepo },
+    { text: 'ACS', link: acsRepoZh },
     { text: 'English', link: '/' },
   ],
   sidebar: [
@@ -53,7 +54,7 @@ const zh = {
         { text: '思考代替文字', link: '/zh-CN/tiow' },
         { text: '工具', link: '/zh-CN/tools' },
         { text: '语言看板', link: '/zh-CN/showcase' },
-        { text: 'ACS —— AIagent 代码工作台', link: acsRepo },
+        { text: 'ACS —— AIagent 代码工作台', link: acsRepoZh },
       ],
     },
   ],

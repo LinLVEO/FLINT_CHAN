@@ -13,7 +13,7 @@ FLINT_CHAN 是一门从零自建的实验性 Windows x64 编程语言与工具�
 | `boot/` | 用 FLINT_CHAN 自己写的第二套编译器。 |
 | `lib/` | 源码级标准库与 FLGUI。 |
 | `tools/` | 原生 FLC 校验链：函数声明、探针、位图、日志和版本戳。 |
-| `tools/ide/` | FLC 原生 IDE，[ACS](https://github.com/LinLVEO/ACS) 的第一原型。 |
+| `tools/ide/` | FLC 原生 IDE，[ACS](https://github.com/LinLVEO/ACS/blob/main/README.zh-CN.md) 的第一原型。 |
 | `bitmap/` | 当前函数位图投影。 |
 | `logs/` | 追加式修改日志。 |
 | `skill/` | 校验系统的操作契约。 |
@@ -61,4 +61,4 @@ cmd /c "gcc -O2 src\*.c -o hlc.exe"
 
 ## 文档范围
 
-本站覆盖项目总览、编译器架构、TIOW、原生工具和跳一跳语言看板。FLC 原生 IDE 原型在这里只做索引；[AIagent 代码工作台（ACS）](https://github.com/LinLVEO/ACS) 的介绍与设计说明放在单独的 ACS 仓库。当前不提供人类语言教学。
+本站覆盖项目总览、编译器架构、TIOW、原生工具和跳一跳语言看板。FLC 原生 IDE 原型在这里只做索引；[AIagent 代码工作台（ACS）](https://github.com/LinLVEO/ACS/blob/main/README.zh-CN.md) 的介绍与设计说明放在单独的 ACS 仓库。当前不提供人类语言教学。
