@@ -15,7 +15,7 @@ FLINT_CHAN is an experimental Windows x64 programming language. Its compiler tur
 - **`boot/`** — a second compiler implementation written in FLINT_CHAN itself. The two implementations are checked against each other by the differential gate.
 - **`lib/`** — the source-level standard library: strings, encoding, networking, HTTP, images, audio, GUI, and runtime support.
 - **`tools/`** — the native FLC validation chain: function declarations, probes, bitmap, modification log, compiler version lookup, and version stamps.
-- **`tools/ide/`** — the agent-native headless IDE prototype. Its introduction and design notes live in the separate [FLINT_CHAN_IDE](https://github.com/LinLVEO/FLINT_CHAN_IDE) repository.
+- **`tools/ide/`** — the FLC Native IDE, the first prototype of [AIagent Code Workbench (ACS)](https://github.com/LinLVEO/ACS). Its introduction and design notes live in the separate ACS repository.
 - **`bitmap/`** — the current function bitmap projection.
 - **`logs/`** — the append-only modification log.
 - **`skill/`** — the operating contract for the validation system.
@@ -127,7 +127,7 @@ FLINT_CHAN is experimental, not finished.
 | `boot/` | FLINT_CHAN self-hosted compiler |
 | `lib/` | Standard library and GUI support |
 | `tools/` | Native FLC validation chain |
-| `tools/ide/` | Agent-native headless IDE prototype; intro in [FLINT_CHAN_IDE](https://github.com/LinLVEO/FLINT_CHAN_IDE) |
+| `tools/ide/` | FLC Native IDE, first prototype of [ACS](https://github.com/LinLVEO/ACS) |
 | `bitmap/` | Current function bitmap |
 | `logs/` | Append-only modification log |
 | `skill/` | Validation system operating contract |

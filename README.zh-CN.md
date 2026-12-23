@@ -15,7 +15,7 @@ FLINT_CHAN 是一门实验性 Windows x64 编程语言。编译器把 FLC 源码
 - **`boot/`** —— 用 FLINT_CHAN 自己写的第二套编译器；两套实现由差分门按行为对账。
 - **`lib/`** —— 源码级标准库：字符串、编码、网络、HTTP、图像、音频、GUI 与运行时支持。
 - **`tools/`** —— 原生 FLC 校验链：函数声明、探针、位图、修改日志、编译器版本查询和版本戳。
-- **`tools/ide/`** —— agent 原生无头 IDE 原型。介绍和设计说明放在单独的 [FLINT_CHAN_IDE](https://github.com/LinLVEO/FLINT_CHAN_IDE) 仓库。
+- **`tools/ide/`** —— FLC 原生 IDE，[AIagent 代码工作台（ACS）](https://github.com/LinLVEO/ACS) 的第一原型。介绍和设计说明放在单独的 ACS 仓库。
 - **`bitmap/`** —— 当前函数位图投影。
 - **`logs/`** —— 追加式修改日志。
 - **`skill/`** —— 校验系统的操作契约。
@@ -127,7 +127,7 @@ FLINT_CHAN 是实验，不是成品。
 | `boot/` | FLINT_CHAN 自举编译器 |
 | `lib/` | 标准库与 GUI 支持 |
 | `tools/` | 原生 FLC 校验链 |
-| `tools/ide/` | agent 原生无头 IDE 原型；介绍见 [FLINT_CHAN_IDE](https://github.com/LinLVEO/FLINT_CHAN_IDE) |
+| `tools/ide/` | FLC 原生 IDE，[ACS](https://github.com/LinLVEO/ACS) 的第一原型 |
 | `bitmap/` | 当前函数位图 |
 | `logs/` | 追加式修改日志 |
 | `skill/` | 校验系统操作契约 |

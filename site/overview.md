@@ -13,7 +13,7 @@ FLINT_CHAN is an experimental Windows x64 programming language and toolchain bui
 | `boot/` | A second compiler implementation written in FLINT_CHAN itself. |
 | `lib/` | Source-level standard library and FLGUI. |
 | `tools/` | Native FLC validation chain: function declarations, probes, bitmap, logs, and version stamps. |
-| `tools/ide/` | Agent-native headless IDE prototype; intro in [FLINT_CHAN_IDE](https://github.com/LinLVEO/FLINT_CHAN_IDE). |
+| `tools/ide/` | FLC Native IDE, first prototype of [ACS](https://github.com/LinLVEO/ACS). |
 | `bitmap/` | Current function bitmap projection. |
 | `logs/` | Append-only modification log. |
 | `skill/` | Operating contract for the validation system. |
@@ -61,4 +61,4 @@ Run the public entry point from the repository root:
 
 ## Documentation scope
 
-This site covers the project overview, compiler architecture, TIOW, native tools, and the JumpJoy showcase. The headless IDE prototype is indexed here; its introduction and design notes live in [FLINT_CHAN_IDE](https://github.com/LinLVEO/FLINT_CHAN_IDE). The site does not include a human language tutorial.
+This site covers the project overview, compiler architecture, TIOW, native tools, and the JumpJoy showcase. The FLC Native IDE prototype is indexed here; the introduction and design notes for [AIagent Code Workbench (ACS)](https://github.com/LinLVEO/ACS) live in the separate ACS repository. The site does not include a human language tutorial.
